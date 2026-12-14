@@ -50,6 +50,7 @@ BOT_TOKEN = os.environ["BOT_TOKEN"]
 PUBLIC_URL = os.environ.get("PUBLIC_URL", "").rstrip("/")
 WEBAPP_URL = os.environ.get("WEBAPP_URL", "https://colibri2784.github.io/briz-miniapp/")
 BOT_USERNAME = os.environ.get("BOT_USERNAME", "brizgames_bot")
+has_inline = False    # включён ли у бота инлайн-режим (карточки с кнопкой на компьютере)
 has_main_app = False  # включено ли у бота «главное приложение» (тогда ссылки открывают игру сразу)
 
 
@@ -509,7 +510,7 @@ async def ws_handler(request):
         code = hub.user_room.get(uid)
         in_room = code in hub.rooms
         await ws.send_str(json.dumps({"t": "hello", "me": uid, "av": ava_sig(uid), "nick": name, "admin": uid in ADMIN_IDS, "minv": CLIENT_MIN_VER,
-                                      "ratings": {g: get_rating(uid, g) for g in ("bomb", "chess")}, "room": code if in_room else None, "main": has_main_app}))
+                                      "ratings": {g: get_rating(uid, g) for g in ("bomb", "chess")}, "room": code if in_room else None, "main": has_main_app, "inline": has_inline}))
         if in_room:  # вернулся после обрыва — снова в свою комнату
             await hub.join(uid, name, frame, code)
         bucket, window, last_word = 0, time.time(), 0.0
@@ -1058,12 +1059,15 @@ def tx(lang, key, **kw):
 async def bot_loop():
     offset = 0
     while True:
-        updates = await tg("getUpdates", {"offset": offset, "timeout": 50, "allowed_updates": ["message"]})
+        updates = await tg("getUpdates", {"offset": offset, "timeout": 50, "allowed_updates": ["message", "inline_query"]})
         if updates is None:
             await asyncio.sleep(5)
             continue
         for u in updates:
             offset = u["update_id"] + 1
+            if u.get("inline_query"):
+                await on_inline(u["inline_query"])
+                continue
             msg = u.get("message") or {}
             text = msg.get("text", "")
             if msg.get("chat", {}).get("type") != "private":
@@ -1092,12 +1096,34 @@ async def bot_loop():
                 })
 
 
+async def on_inline(q):
+    """Инлайн-режим: «@brizgames_bot f» — карточка «Добавь меня в друзья», «r_КОД» — приглашение в комнату.
+    Так на компьютере тоже уходит сообщение с кнопкой (shareMessage там неудобен)."""
+    user = q.get("from") or {}
+    uid, lc, arg = user.get("id"), user.get("language_code"), str(q.get("query") or "").strip()
+    results = []
+    m = re.fullmatch(r"r_([A-Z0-9]{5})", arg)
+    room = hub.rooms.get(m.group(1)) if m else None
+    if room and room.get(uid):
+        code = room.code
+        results.append({"type": "article", "id": f"inv{code}", "title": f"🎮 {tx(room.lang, room.mode)} · {code}",
+                        "description": tx(room.lang, "join"),
+                        "input_message_content": {"message_text": tx(room.lang, "invite", name=clean_name(user), game=tx(room.lang, room.mode), code=code)},
+                        "reply_markup": {"inline_keyboard": [[{"text": tx(room.lang, "join"), "url": app_link(f"r_{code}")}]]}})
+    elif uid:
+        results.append({"type": "article", "id": f"fr{uid}", "title": tx(lc, "frbtn"), "description": "Briz",
+                        "input_message_content": {"message_text": tx(lc, "frcard", name=clean_name(user))},
+                        "reply_markup": {"inline_keyboard": [[{"text": tx(lc, "frbtn"), "url": app_link(f"f_{uid}")}]]}})
+    await tg("answerInlineQuery", {"inline_query_id": q["id"], "results": results, "cache_time": 0, "is_personal": True})
+
+
 async def watch_main_app():
     """Раз в 10 минут спрашиваем Telegram, включено ли главное приложение бота."""
-    global has_main_app
+    global has_main_app, has_inline
     while True:
         me = await tg("getMe", {})
         if me is not None:
+            has_inline = bool(me.get("supports_inline_queries"))
             if bool(me.get("has_main_web_app")) != has_main_app:
                 log.info("main web app: %s", me.get("has_main_web_app"))
             has_main_app = bool(me.get("has_main_web_app"))

@@ -5,6 +5,10 @@
 const BOT_LINK = 'https://t.me/brizgames_bot?start=play';
 // Если у бота включено главное приложение — ссылка сразу открывает игру (startapp), иначе — чат с ботом (start)
 let mainApp = (() => { try { return localStorage.getItem('briz-main') === '1'; } catch (e) { return false; } })();
+let botInline = (() => { try { return localStorage.getItem('briz-inline') === '1'; } catch (e) { return false; } })();
+// на компьютере — через инлайн-режим бота: выбираешь чат, уходит карточка с кнопкой
+const inlineShare = q => !['ios', 'android', 'android_x'].includes(tg.platform) && botInline && tg.switchInlineQuery && tg.isVersionAtLeast && tg.isVersionAtLeast('6.7')
+  ? (tg.switchInlineQuery(q, ['users', 'groups']), true) : false;
 const BOT_START = payload => `https://t.me/brizgames_bot?${mainApp ? 'startapp' : 'start'}=${payload}`;
 // Сервер Briz: сохранение прогресса и «Поделиться» картинкой (код — в папке server/)
 const API_URL = 'https://briz.5-129-233-156.sslip.io';
@@ -1386,6 +1390,7 @@ function onNet(m) {
     if (m.ratings) { myRatings = Object.assign(myRatings, m.ratings); if (screen === 'home') drawRanks(); }
     if (rankedWait) ws.send(JSON.stringify({ t: 'rq_join', game: rankedWait, lang: wordLang() })); // после переподключения — снова в очередь
     if (m.nick && m.nick !== myNick) { myNick = m.nick; try { localStorage.setItem('briz-nick', myNick); } catch (e) {} if (screen === 'profile') go('profile'); }
+    if (typeof m.inline === 'boolean') { botInline = m.inline; try { localStorage.setItem('briz-inline', m.inline ? '1' : '0'); } catch (e) {} }
     if (typeof m.main === 'boolean') { mainApp = m.main; try { localStorage.setItem('briz-main', m.main ? '1' : '0'); } catch (e) {} }
     if (m.av && m.av !== myAv) { myAv = m.av; try { localStorage.setItem('briz-av', myAv); } catch (e) {} if (['profile', 'shop'].includes(screen)) go(screen); }
     if (document.hidden) ws.send(JSON.stringify({ t: 'friend_vis', hidden: true }));
@@ -1484,7 +1489,7 @@ function inviteByLink() {
       .then(({ data }) => { if (R && R.code === code && screen === 'room') tg.shareMessage(data.id, ok => { if (ok) toast(t('shared')); }); })
       .catch(() => { if (R && R.code === code) plain(); })
       .finally(() => { inviting = false; });
-  } else plain();
+  } else if (!inlineShare('r_' + R.code)) plain();
 }
 
 // ---------- Экран комнаты ----------
@@ -2029,7 +2034,7 @@ function shareFriendLink() {
   const mobile = ['ios', 'android', 'android_x'].includes(tg.platform);
   if (mobile && tg.shareMessage && tg.isVersionAtLeast && tg.isVersionAtLeast('8.0')) {
     api('/api/friendlink', {}).then(({ data }) => tg.shareMessage(data.id)).catch(plain);
-  } else plain();
+  } else if (!inlineShare('f')) plain();
 }
 
 // Позвать друга: создаём свою комнату (если её нет) и сразу шлём ему приглашение
