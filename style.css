@@ -943,3 +943,4 @@ body.inroom .bombzone, body.inroom .scored { cursor: text; }
 .ppcard .pname { font-size: 26px; }
 .pubprof .pstats { grid-template-columns: repeat(2, 1fr); }
 .pactions { display: flex; flex-direction: column; gap: 8px; margin: 14px 0 calc(20px + env(safe-area-inset-bottom, 0px)); }
+.sheet-wrap.page .sheet { color: #f2f6ff; } .sheet-wrap.page .pback { color: #6fb6ff; }

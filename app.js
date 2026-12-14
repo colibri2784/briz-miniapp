@@ -1300,7 +1300,10 @@ function renderProfile() {
     S.frame = f.id; save(); haptic('success'); renderProfile();
   });
   const ct = document.getElementById('cctog');
-  if (ct) ct.onclick = () => { tap(); myCcHide = !myCcHide; send({ t: 'cc_hide', on: myCcHide }); renderProfile(); };
+  if (ct) ct.onclick = () => { // переключаем только при связи — сервер подтвердит ответом «cc»
+    if (!(wsOpen && ws && ws.readyState === 1)) return toast(t('connecting'));
+    tap(); send({ t: 'cc_hide', on: !myCcHide });
+  };
   bindLang('uilangsel', v => { S.lang = v; setLang(v); save(); haptic('success'); go('profile'); });
   const ne = document.getElementById('nickedit');
   if (ne) ne.onclick = () => {
@@ -1415,7 +1418,7 @@ function onNet(m) {
     if (m.ratings) { myRatings = Object.assign(myRatings, m.ratings); if (screen === 'home') drawRanks(); }
     if (rankedWait) ws.send(JSON.stringify({ t: 'rq_join', game: rankedWait, lang: wordLang() })); // после переподключения — снова в очередь
     if (m.nick && m.nick !== myNick) { myNick = m.nick; try { localStorage.setItem('briz-nick', myNick); } catch (e) {} if (screen === 'profile') go('profile'); }
-    if (typeof m.cc === 'string') { myCc = m.cc; myCcHide = !!m.ccHide; }
+    if (typeof m.cc === 'string') { const ch = myCc !== m.cc || myCcHide !== !!m.ccHide; myCc = m.cc; myCcHide = !!m.ccHide; if (ch && screen === 'profile') setTimeout(() => go('profile'), 0); }
     if (typeof m.inline === 'boolean') { botInline = m.inline; try { localStorage.setItem('briz-inline', m.inline ? '1' : '0'); } catch (e) {} }
     if (typeof m.main === 'boolean') { mainApp = m.main; try { localStorage.setItem('briz-main', m.main ? '1' : '0'); } catch (e) {} }
     if (m.av && m.av !== myAv) { myAv = m.av; try { localStorage.setItem('briz-av', myAv); } catch (e) {} if (['profile', 'shop'].includes(screen)) go(screen); }
@@ -1467,7 +1470,7 @@ function onNet(m) {
     closeSheet(); toast(t('nick_ok')); haptic('success'); if (screen === 'profile') go('profile');
   } else if (m.t === 'cc') { myCcHide = m.hide; if (screen === 'profile') go('profile');
   } else if (m.t === 'profile' && m.p) {
-    if (m.p.h2h) { const had = m.p.id in H2H; H2H[m.p.id] = m.p.h2h; if (!had && screen === 'room' && R && R.game) updateRoom(R); }
+    if (m.p.h2h) { const was = JSON.stringify(H2H[m.p.id]); H2H[m.p.id] = m.p.h2h; if (was !== JSON.stringify(m.p.h2h) && screen === 'room' && R && R.game && R.state === 'play') updateRoom(R); }
     fillProfileSheet(m.p);
   }
   else if (m.t === 'peek' && m.p) {  // открыли ссылку «добавь меня» — спросить подтверждение
@@ -1802,7 +1805,8 @@ function updateBoard(prev, body) {
     chips = chipOf(top, top === g.white ? '⚪' : '⚫') + chipOf(bottom, bottom === g.white ? '⚪' : '⚫');
     if (g.kind === 'chess') { // экран шахмат: плашки игроков сверху и снизу, доска в светящейся рамке, кнопки внизу
       const opp = amPlayer ? (myId === g.white ? g.black : g.white) : null;
-      if (opp > 0 && !(opp in H2H) && !h2hAsked.has(opp)) { h2hAsked.add(opp); send({ t: 'profile', id: opp }); }
+      if (opp > 0 && (!prev || prev.state !== 'play' || prev.code !== R.code)) h2hAsked.delete(opp); // новая партия — свежий счёт
+      if (opp > 0 && !h2hAsked.has(opp)) { h2hAsked.add(opp); send({ t: 'profile', id: opp }); }
       const bar = (id, side) => {
         const p = R.players.find(x => x.id === id) || { id, name: '?' };
         const h = id === opp && H2H[opp] && H2H[opp].all.some(Boolean) ? H2H[opp].all : null;
@@ -1885,7 +1889,7 @@ function updateBoard(prev, body) {
   body.querySelectorAll('[data-col]').forEach(b => b.onclick = () => { if (myTurn) { send({ t: 'move', m: +b.dataset.col }); tap(); } });
   body.querySelectorAll('[data-edge]').forEach(b => b.onclick = () => { if (myTurn) { send({ t: 'move', m: b.dataset.edge }); tap(); } });
   const bd = document.getElementById('bdraw');
-  if (bd) bd.onclick = () => { tap(); send({ t: 'draw' }); if (!R.drawOffer) toast(t('draw_sent')); };
+  if (bd) bd.onclick = () => { tap(); const acc = !!R.drawOffer && R.drawOffer !== myId; send({ t: 'draw', accept: acc }); if (!acc) toast(t('draw_sent')); };
   const rs = document.getElementById('bresign');
   if (rs) rs.onclick = () => openSheet(t('b_resign') + '?', `<button class="primary" id="rsy">${t('b_resign')}</button><button class="secondary" id="rsn">${t('close')}</button>`,
     el => { el.querySelector('#rsy').onclick = () => { closeSheet(); send({ t: 'resign' }); }; el.querySelector('#rsn').onclick = closeSheet; });

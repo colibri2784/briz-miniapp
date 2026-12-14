@@ -404,8 +404,8 @@ db.execute("""CREATE TABLE IF NOT EXISTS h2h (a INTEGER, b INTEGER, game TEXT, a
 def record_h2h(winner, mode, ids):
     """Победитель — +1 против каждого соперника; двое и нет победителя — ничья. Бот не считается."""
     ids = sorted({i for i in ids if isinstance(i, int) and i > 0})
-    if len(ids) < 2 or (winner is None and len(ids) != 2):
-        return
+    if len(ids) < 2 or (winner is None and (len(ids) != 2 or mode in ("bomb", "chain"))):
+        return  # в «Бомбе»/«Цепочке» ничьих не бывает: нет победителя — партия не засчитана
     pairs = [(winner, o) for o in ids if o != winner] if winner in ids else [(None, (ids[0], ids[1]))]
     for w, o in pairs:
         a, b = sorted((w, o)) if w is not None else o
@@ -580,7 +580,11 @@ async def ws_handler(request):
                 db.commit()
                 cc_cache.pop(uid, None)
                 await ws.send_str(json.dumps({"t": "cc", "hide": bool(msg.get("on"))}))
-                push_friends(uid)
+                for fid in [uid] + list(friend_ids(uid)):  # сразу обновить флаг у друзей и в комнате
+                    push_friends(fid)
+                room = hub.rooms.get(hub.user_room.get(uid))
+                if room:
+                    hub.push_room(room)
                 continue
             if msg.get("t") == "nick":  # сменить ник в игре
                 new = check_nick(msg.get("name"))

@@ -934,6 +934,12 @@ class Hub:
                 if p.ws is not None and p.id != uid:
                     self.send(p.ws, {"t": "typing", "text": room.typing})
         elif t == "draw" and room.mode in BOARD and room.state == "play" and room.game and uid in room.game.players:
+            if room.game.tick(time.time()):  # время уже вышло — засчитываем проигрыш, а не ничью
+                room.turn = room.game.turn
+                await self.finish_board(room)
+                return None
+            if msg.get("accept") and room.draw_offer in (None, uid):
+                return {"t": "error", "code": "late"}  # предложение уже снято ходом
             if room.draw_offer not in (None, uid):  # соперник уже предлагал — соглашаемся
                 room.game._end(None, "agreed")
                 room.draw_offer = None
