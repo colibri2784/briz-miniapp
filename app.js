@@ -1695,14 +1695,16 @@ function updateRoom(prev) {
   }
 
   if (R.state === 'over') {
-    const w = R.players.find(p => p.id === R.winner);
+    // итог не меняется, даже если кто-то уже вышел: имена берём из списка участников партии
+    const pn = id => { const p = R.players.find(x => x.id === id); return p ? p.name : (R.pnames || {})[id]; };
+    const w = R.winner != null && pn(R.winner) ? { name: pn(R.winner) } : null;
     const iWon = R.winner === myId;
     if (prev && prev.state === 'play') { iWon ? (haptic('success'), confetti()) : haptic('error'); }
     body.innerHTML = `<div class="result">
       <div class="result-emoji">${iWon ? '🏆' : '💥'}</div>
       <h2>${iWon ? t('win') : w ? t('winner', { n: esc(w.name) }) : t('draw')}</h2>
       <div class="rank">${BOARD_MODES.includes(R.mode) && R.game ? t('why_' + R.game.reason) : SCORED.includes(R.mode)
-        ? R.players.filter(p => R.scores && p.id in R.scores).sort((a, b) => R.scores[b.id] - R.scores[a.id]).map(p => `${esc(p.name)}: ${R.scores[p.id]}`).join(' · ')
+        ? Object.keys(R.scores || {}).filter(id => pn(+id)).sort((a, b) => R.scores[b] - R.scores[a]).map(id => `${esc(pn(+id))}: ${R.scores[id]}`).join(' · ')
         : t('words_used', { n: R.used })}</div>
       ${R.ranked ? rankDeltaHtml() + `<button class="primary" id="rkagain">${t('rk_again')}</button>`
         : `${isHost ? `<button class="primary" id="again">${t('again')}</button>` : `<p class="small">${t('wait_again')}</p>`}

@@ -211,7 +211,7 @@ class Room:
         return {
             "code": self.code, "host": self.host, "mode": self.mode, "public": self.public, "auto": self.auto, "state": self.state,
             "ranked": self.ranked, "ratingDelta": {str(k): v for k, v in self.rating_delta.items()},
-            "lang": self.lang, "level": self.level, "tc": self.tc, "total": self.round_len, "topic": self.topic, "drawOffer": self.draw_offer, "left": round(max(0.0, self.deadline - time.time()), 1) if self.state == "play" else None,
+            "lang": self.lang, "level": self.level, "tc": self.tc, "total": self.round_len, "topic": self.topic, "pnames": {str(u): n for u, n, _ in (self.participants or [])}, "drawOffer": self.draw_offer, "left": round(max(0.0, self.deadline - time.time()), 1) if self.state == "play" else None,
             "players": [p.view() for p in self.players], "turn": self.turn, "prompt": self.prompt,
             "typing": self.typing, "winner": self.winner, "bombNo": self.bomb_no, "lastWord": self.last_word,
             "autostartIn": max(0, round(self.autostart_at - time.time())) if self.autostart_at else None,
