@@ -808,10 +808,20 @@ body { background-image: radial-gradient(120% 60% at 50% -10%, rgb(31 95 255 / .
 .big-msg { font-size: 20px; font-weight: 800; }
 
 /* 3D-иконки */
-.inl img.fx { width: 1.3em; height: 1.3em; object-fit: contain; filter: drop-shadow(0 2px 3px rgb(0 0 0 / .35)); }
-.mp-icon .inl img.fx, .cb-ic .inl img.fx { width: 1.15em; height: 1.15em; }
-.rkbtn span .inl img.fx { width: 1.2em; height: 1.2em; }
-.tab span .inl img.fx { width: 28px; height: 28px; }
-.tab:not(.on) span .inl img.fx { filter: saturate(.3) brightness(.8); }
-.gicon .inl img.fx, .ticon .inl img.fx { width: 1.15em; height: 1.15em; }
+.inl img.fx3d { width: 1.3em; height: 1.3em; object-fit: contain; filter: drop-shadow(0 2px 3px rgb(0 0 0 / .35)); }
+.mp-icon .inl img.fx, .cb-ic .inl img.fx3d { width: 1.15em; height: 1.15em; }
+.rkbtn span .inl img.fx3d { width: 1.2em; height: 1.2em; }
+.tab span .inl img.fx3d { width: 28px; height: 28px; }
+.tab:not(.on) span .inl img.fx3d { filter: saturate(.3) brightness(.8); }
+.gicon .inl img.fx, .ticon .inl img.fx3d { width: 1.15em; height: 1.15em; }
 .bclock.empty { display: none; }
+
+/* «золотая середина»: меньше блеска и теней */
+.inl img.fx3d { filter: drop-shadow(0 1px 1.5px rgb(0 0 0 / .3)); }
+img.fx-bomb { filter: saturate(0) brightness(.8) contrast(1.1) drop-shadow(0 1px 1.5px rgb(0 0 0 / .3)) !important; } /* бомба — чёрная */
+.mp-icon { animation: none; }
+.mp-icon .inl img.fx3d { width: .95em; height: .95em; }
+.setchips .inl svg, .setchips .inl img { width: 1.05em; height: 1.05em; }
+.mp, .chesscard, .rankcard { box-shadow: none; }
+.tab span .inl img.fx3d { width: 24px; height: 24px; }
+#tabs .tab { font-size: 10.5px; padding: 6px 0; }

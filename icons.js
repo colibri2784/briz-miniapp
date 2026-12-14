@@ -103,7 +103,7 @@ function pieceSvg(code) { // code: 'wK', 'bP'…
 // Текст в интерфейсе остаётся с эмодзи (удобно в переводах и сообщениях), а на экране
 // они автоматически заменяются глянцевыми иконками. Сердечки-украшения и поля ввода не трогаем (.noico).
 // Объёмные 3D-иконки: Microsoft Fluent Emoji 3D (MIT), файлы в img/fx. Монетка Briz — своя (coin()).
-const fx = name => () => `<img class="fx" src="img/fx/${name}.png" alt="" draggable="false">`;
+const fx = name => () => `<img class="fx3d fx-${name}" src="img/fx/${name}.png" alt="" draggable="false">`;
 const ICO_MAP = {
   '🪙': () => coin(), '🟢': fx('green'), '🟡': fx('yellow'), '🔴': fx('red'),
   '💣': fx('bomb'), '🔗': fx('link'), '🔀': fx('shuffle'), '🧠': fx('brain'), '♟': fx('pawn'), '🏆': fx('trophy'), '🔥': fx('fire'),
@@ -122,14 +122,20 @@ function iconize(root) {
     if (ICO_RE.test(n.nodeValue) && !n.parentElement.closest('svg, input, textarea, option, .noico, title')) nodes.push(n);
   }
   for (const n of nodes) {
+    // «спокойные» места: кнопки, переключатели режимов, подписи — там значки убираем (монетку и шарики уровней оставляем)
+    const calm = n.parentElement.closest('.primary, .secondary, .mchip:not(.lvlchip), .wlang, .langbtn, .sheet-title, #toast');
     const frag = document.createDocumentFragment();
     let last = 0;
     n.nodeValue.replace(ICO_RE, (m, e, i) => {
       if (i > last) frag.appendChild(document.createTextNode(n.nodeValue.slice(last, i)));
+      last = i + m.length;
+      if (calm && !['🪙', '🟢', '🟡', '🔴'].includes(e)) { // значок в «спокойном» месте просто убираем вместе с пробелом после него
+        if (n.nodeValue[last] === ' ') last++;
+        return m;
+      }
       const s = document.createElement('span');
       s.className = 'inl'; s.innerHTML = ICO_MAP[e]();
       frag.appendChild(s);
-      last = i + m.length;
       return m;
     });
     if (last < n.nodeValue.length) frag.appendChild(document.createTextNode(n.nodeValue.slice(last)));

@@ -332,8 +332,8 @@ function dayChanged() {
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) dayChanged(); });
 // Вкладки внизу и куда ведёт «Назад» из каждой игры
-const TABS = [['home', '🎮', 'tab_play'], ['friends', '👥', 'tab_friends'], ['shop', '🛒', 'tab_shop'], ['top', '🏆', 'tab_top'], ['profile', '👤', 'tab_profile']];
-const PARENT = { contests: 'home', quiz: 'home', word: 'home', emoji: 'home', blitz: 'home', wordfree: 'home', room: 'home', lies: 'home', groups: 'home' };
+const TABS = [['home', '🎮', 'tab_play'], ['friends', '👥', 'tab_friends'], ['contests', '🎁', 'tab_contests'], ['shop', '🛒', 'tab_shop'], ['top', '🏆', 'tab_top'], ['profile', '👤', 'tab_profile']];
+const PARENT = { quiz: 'home', word: 'home', emoji: 'home', blitz: 'home', wordfree: 'home', room: 'home', lies: 'home', groups: 'home' };
 const $tabs = document.getElementById('tabs');
 function renderTabs(name) {
   const show = TABS.some(t => t[0] === name);
@@ -484,7 +484,7 @@ const TCS = ['1+0', '3+2', '5+0', '10+0'];                // время шахм
 const myLevel = () => LEVELS.includes(S.level) ? S.level : 'normal';
 const myTc = () => TCS.includes(S.chessTc) ? S.chessTc : '5+0';
 const chips = (list, cur, attr, label, disabled) => `<div class="modes setchips" role="radiogroup">${list.map(v =>
-  `<button class="mchip ${v === cur ? 'on' : ''}" ${attr}="${v}" role="radio" aria-checked="${v === cur}" ${disabled ? 'disabled' : ''}>${label(v)}</button>`).join('')}</div>`;
+  `<button class="mchip lvlchip ${v === cur ? 'on' : ''}" ${attr}="${v}" role="radio" aria-checked="${v === cur}" ${disabled ? 'disabled' : ''}>${label(v)}</button>`).join('')}</div>`;
 const langFlag = l => (LANGS.find(x => x[0] === l) || ['', '🌐'])[1];
 // Кнопка выбора языка (в стиле приложения) — открывает нижнюю шторку со списком
 const langSelect = (cur, id, disabled) => {
@@ -1881,7 +1881,8 @@ function drawContestBanner() {
     <span><b>${esc(open[0].prize)}</b><small>${t('c_banner', { n: open.length })}</small></span><span>→</span></button>` : '';
 }
 function renderContests() {
-  $app.innerHTML = `${gameBar()}<h2 class="h">${t('contests')}</h2><p class="small sub">${t('c_sub')}</p><div id="cbody"><p class="small center">${inTelegram ? t('loading') : t('need_tg')}</p></div>`;
+  $app.innerHTML = `${topBar()}<h2 class="h">${t('contests')}</h2><p class="small sub">${t('c_sub')}</p><div id="cbody"><p class="small center">${inTelegram ? t('loading') : t('need_tg')}</p></div>`;
+  afterTop();
   send({ t: 'contests' });
   drawContests();
 }
