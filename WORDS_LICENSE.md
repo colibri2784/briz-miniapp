@@ -29,3 +29,9 @@ hermitdave/FrequencyWords (2018, по субтитрам OpenSubtitles): https:/
 Изменения: нижний регистр, снята диакритика (для латиницы), только слова от 3 букв, первые 40 000 слов.
 Лицензия данных — Creative Commons Attribution-ShareAlike 4.0 (CC BY-SA 4.0): https://creativecommons.org/licenses/by-sa/4.0/
 Эти производные списки распространяются на тех же условиях (CC BY-SA 4.0).
+
+---
+
+Списки загадок «Анаграмм» `server/words/ru_ana.txt` и `en_ana.txt` (только существительные и прилагательные в начальной форме)
+отобраны из частотных списков FrequencyWords с помощью морфологического анализатора pymorphy3 (MIT) и словаря OpenCorpora
+(https://opencorpora.org, CC BY-SA 3.0) для русского и словаря WordNet (Princeton WordNet License) для английского.

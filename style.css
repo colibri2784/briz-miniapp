@@ -776,3 +776,16 @@ body { background-image: radial-gradient(120% 60% at 50% -10%, rgb(31 95 255 / .
 .vsx { font-size: 26px; font-weight: 900; color: #ffd166; text-shadow: 0 0 12px rgb(255 209 102 / .6); }
 .rkdelta { font-size: 20px; font-weight: 800; padding: 8px 16px; border-radius: 999px; background: var(--bg2); }
 .rkdelta.up span { color: var(--green); } .rkdelta.down span { color: var(--red); }
+
+/* ---------- Иконки Briz ---------- */
+.inl { display: inline-flex; vertical-align: -0.22em; line-height: 0; }
+.inl svg { width: 1.25em; height: 1.25em; }
+.mp-icon .inl svg, .rkbtn span .inl svg { width: 1em; height: 1em; }
+.mp-icon { font-size: 46px; }
+.tab span .inl svg { width: 26px; height: 26px; }
+.tab:not(.on) span .inl svg { filter: saturate(.25) brightness(.85); }
+.tab span { filter: none !important; }
+.piece { width: 92%; height: 92%; pointer-events: none; }
+.sq.mv .piece { filter: drop-shadow(0 0 5px rgb(255 214 64 / .9)); }
+.promo .sheet-opt { padding: 6px; } .promo .piece { width: 56px; height: 56px; }
+.chip .inl svg { width: 1.15em; height: 1.15em; }

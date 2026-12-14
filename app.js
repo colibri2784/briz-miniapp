@@ -1497,7 +1497,7 @@ function updateRoom(prev) {
     const turnP = R.players.find(p => p.id === R.turn) || {};
     const queue = `<div class="pqueue">${R.players.filter(p => !p.spectator).map(p => `
       <div class="pq ${p.id === R.turn ? 'turn' : ''} ${p.alive ? '' : 'dead'} ${p.online ? '' : 'off'}" data-uid="${p.id}">
-        ${ava(p)}<b>${esc(p.name)}${p.id === myId ? ' ' + t('you') : ''}</b><small>${p.alive ? hearts(p) : '💀'}</small></div>`).join('')}</div>`;
+        ${ava(p)}<b>${esc(p.name)}${p.id === myId ? ' ' + t('you') : ''}</b><small class="noico">${p.alive ? hearts(p) : '💀'}</small></div>`).join('')}</div>`;
     const zone = `<div class="bombzone ${myTurn ? 'mine' : ''}">
         <div class="bombwrap"><div class="bomb" id="rbomb" aria-hidden="true">💣</div>
           <div class="fuse" id="rfuse" role="timer" aria-live="off"><b id="rfusen">${Math.ceil(R.left || 0)}</b><small>${t('time_left')}</small></div></div>
@@ -1683,7 +1683,7 @@ function updateBoard(prev, body) {
   if (g.kind === 'chess' || g.kind === 'checkers') {
     const flip = myId === g.black;
     const pieceOf = x => g.kind === 'chess'
-      ? (x ? `<span class="pc ${x[0] === 'w' ? 'pw' : 'pb'}">${GLYPH[x[1]]}</span>` : '')
+      ? (x ? pieceSvg(x) : '')
       : (x ? `<span class="ck ${x.toLowerCase() === 'w' ? 'cw' : 'cb'}">${x === x.toUpperCase() ? '👑' : ''}</span>` : '');
     const legal = g.legal || [];
     const fromOf = m => g.kind === 'chess' ? m.slice(0, 2) : m.split('-')[0];
@@ -1753,7 +1753,7 @@ function updateBoard(prev, body) {
       const moves = legal.filter(m => fromOf(m) === bsel && toOf(m) === name);
       if (moves.length > 1 && g.kind === 'chess') { // превращение пешки — выбор фигуры
         const col = g.turn === g.white ? 'pw' : 'pb';
-        openSheet(t('b_promo'), `<div class="promo">${['q', 'r', 'b', 'n'].map(p => `<button class="sheet-opt" data-p="${p}"><span class="pc ${col}">${GLYPH[p.toUpperCase()]}</span></button>`).join('')}</div>`,
+        openSheet(t('b_promo'), `<div class="promo">${['q', 'r', 'b', 'n'].map(p => `<button class="sheet-opt" data-p="${p}">${pieceSvg((col === 'pw' ? 'w' : 'b') + p.toUpperCase())}</button>`).join('')}</div>`,
           el => el.querySelectorAll('[data-p]').forEach(o => o.onclick = () => { closeSheet(); send({ t: 'move', m: bsel + name + o.dataset.p }); bsel = null; }));
         return;
       }
@@ -2002,13 +2002,13 @@ function drawShop() {
   const letter = esc(((u && u.first_name) || t('guest'))[0].toUpperCase());
   document.getElementById('showcase').innerHTML = `<div class="rays" aria-hidden="true"></div>
     <div class="sc-player"><div class="avatar fr-${fr.id}" style="--ring:${fr.ring}"><div>${letter}${avaImg(myTgId, myAv)}</div></div>
-      <div class="sc-hearts">${cosIcon('hearts', c.heart).repeat(3)}</div></div>
+      <div class="sc-hearts noico">${cosIcon('hearts', c.heart).repeat(3)}</div></div>
     <div class="sc-bomb"><span class="sc-bombicon">💣</span>
       <span class="ptile tile-${c.tile}">${LANG === 'ru' || LANG === 'uk' ? 'РА' : 'LE'}</span></div>`;
   document.getElementById('sgrid').innerHTML = items.map(i => `
     <button class="sitem ${i.id === pick.id ? 'pick' : ''} ${i.on ? 'on' : ''}" data-item="${i.id}">
       ${shopCat === 'frames' ? `<i class="sring fr-${i.id}" style="--ring:${i.ring}"></i>`
-        : shopCat === 'tiles' ? `<span class="ptile small tile-${i.id}">АБ</span>` : `<span class="sicon">${i.icon}</span>`}
+        : shopCat === 'tiles' ? `<span class="ptile small tile-${i.id}">АБ</span>` : `<span class="sicon noico">${i.icon}</span>`}
       <small>${i.on ? t('equipped') : i.owned ? t('equip') : i.earn ? '🏆' : i.price + ' 🪙'}</small></button>`).join('');
   document.querySelectorAll('[data-item]').forEach(b => b.onclick = () => { shopPick = b.dataset.item; tap(); drawShop(); });
   const btn = document.getElementById('sact');

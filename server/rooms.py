@@ -37,6 +37,7 @@ NAME_RE = re.compile(r"[^\w .\-]", re.U)
 # ---------- Словари и слоги (готовятся заранее: words/<язык>.txt и .json) ----------
 WORDS = {}   # язык -> множество слов
 TIERS = {}   # язык -> {"easy": [...], "mid": [...], "hard": [...], "first": [...]}
+ANAGRAM = {}  # язык -> слова-загадки для «Анаграмм» (существительные и прилагательные в начальной форме)
 COMMON = {}  # язык -> частые слова (для «Гонки» и «Анаграмм» — чтобы слова были знакомыми)
 BOARD = board.GAMES                           # настольные: шахматы, шашки, 4 в ряд, точки и квадраты
 MODES = ("bomb", "chain", "anagram", "quiz") + tuple(BOARD)  # «Гонку» (type) убрали по решению владельца
@@ -56,6 +57,8 @@ def load_words(folder):
         TIERS[lang] = json.loads((folder / f"{lang}.json").read_text(encoding="utf-8"))
         n = max(2000, min(TIERS[lang].get("common", 6000), 8000))
         COMMON[lang] = order[150:n]  # без самых служебных слов в начале
+        ana = folder / f"{lang}_ana.txt"  # загадки «Анаграмм»: только существительные и прилагательные (ru, en)
+        ANAGRAM[lang] = [w for w in ana.read_text(encoding="utf-8").split() if w] if ana.exists() else []
 
 
 def chain_letter(word, lang):
@@ -390,7 +393,7 @@ class Hub:
             room.prompt, room.options, room.correct = q["q"], opts, opts.index(q["a"][0])
             room.answer = q["a"][0]
         elif room.mode == "anagram":
-            cands = [w for w in pool if 5 <= len(w) <= 7 and len(set(w)) > 2]
+            cands = ANAGRAM.get(room.lang) or [w for w in pool if 5 <= len(w) <= 7 and len(set(w)) > 2]
             word = random.choice(cands)
             letters = list(word)
             for _ in range(10):
