@@ -783,13 +783,19 @@ function drawOpenRooms() {
 }
 
 // ---------- Общий экран результата ----------
-function resultScreen({ emoji, score, title, bar, earned, good, shareText, actions, card }) {
+function resultScreen({ emoji, score, title, bar, earned, good, shareText, actions, card, tiles }) {
+  // tiles — сетка «Слова»: показываем как карточку (в стиле картинки, которой делятся)
+  const top = tiles ? `<section class="rcard ${good ? 'won' : 'lost'}">
+      <div class="rc-head"><span class="rc-logo"><img src="icon.svg" alt=""> Briz</span><span class="rc-game">🔤 ${esc(card.game)}</span></div>
+      <div class="rc-body"><div class="rc-text"><b class="rc-score">${esc(score)}</b><span class="rc-rank">${title}</span></div>
+      <div class="wres">${tiles.map(r => `<div class="wrow">${[...r].map(c => `<i class="wt ${c}"></i>`).join('')}</div>`).join('')}</div></div>
+    </section>` : '';
   $app.innerHTML = `${gameBar()}
-    <div class="result">
-      <div class="result-emoji">${emoji}</div>
+    <div class="result">${top}
+      ${tiles ? '' : `<div class="result-emoji">${emoji}</div>
       <h2>${score}</h2>
       <div class="rank">${title}</div>
-      ${bar ? `<div class="bar">${bar}</div>` : ''}
+      ${bar ? `<div class="bar">${bar}</div>` : ''}`}
       ${earned != null ? `<div class="earned">+${earned} 🪙 Briz</div>` : ''}
       <button class="primary" id="share">${t('share')}</button>
       ${actions || nextButton()}
@@ -1008,19 +1014,20 @@ function renderWord(free) {
     const rows = st.guesses.map(g => scoreGuess(g, answer).map(s => ({ correct: 'g', present: 'y', absent: 'x' })[s]).join(''));
     const card = { icon: 'abc', game: free ? 'Слово без лимита' : `Слово дня №${issueNo()}`, score: st.won ? `${st.guesses.length} из 6` : 'X из 6',
       rank: st.won ? wordTitle(st).replace(/[^\p{L}\p{N} !?.,-]/gu, '').trim() : 'Не сдаюсь!', rows, accent: '#5FE0B0' };
+    if (free) card.words = st.guesses.map(g => g.toUpperCase()); // в «Слове без лимита» — с буквами (в «Слове дня» не раскрываем ответ)
     if (free) return resultScreen({
       emoji: st.won ? '🎉' : '🤔',
-      score: st.won ? `${st.guesses.length} из 6` : answer.toUpperCase(),
-      title: st.won ? wordTitle(st) : 'Слово было: ' + answer.toUpperCase(),
-      bar: pic.replace(/\n/g, '<br>'), earned: st.earned || null, good: st.won,
+      score: st.won ? `${st.guesses.length} из 6` : 'X из 6',
+      title: st.won ? wordTitle(st) : 'Слово было: <b>' + esc(answer.toUpperCase()) + '</b>',
+      tiles: rows, earned: st.earned || null, good: st.won,
       shareText: `Briz · Слово без лимита: ${st.won ? st.guesses.length : 'X'}/6\n${pic}`, card,
       actions: `<button class="secondary" data-go="wordfree">🔤 ${t('again')}</button><button class="secondary" data-go="home">${t('to_games')}</button>`,
     });
     resultScreen({
       emoji: st.won ? '🎉' : '🤔',
-      score: st.won ? `${st.guesses.length} из 6` : answer.toUpperCase(),
-      title: st.won ? wordTitle(st) : 'Слово было: ' + answer.toUpperCase() + '. ' + wordTitle(st),
-      bar: pic.replace(/\n/g, '<br>'), earned: st.won ? 9 - st.guesses.length : 0, good: st.won,
+      score: st.won ? `${st.guesses.length} из 6` : 'X из 6',
+      title: st.won ? wordTitle(st) : 'Слово было: <b>' + esc(answer.toUpperCase()) + '</b>',
+      tiles: rows, earned: st.won ? 9 - st.guesses.length : 0, good: st.won,
       shareText: `Briz · Слово дня №${issueNo()}: ${st.won ? st.guesses.length : 'X'}/6\n${pic}`, card,
     });
   }
@@ -1054,7 +1061,7 @@ function renderWord(free) {
     if (won || st.guesses.length >= 6) {
       st.done = true; st.won = won;
       S.wordTutorial = true;
-      if (free) { if (won) { S.arcade.wordWins = (S.arcade.wordWins || 0) + 1; st.earned = soloAward(1, true); } }
+      if (free) { if (won) { S.arcade.wordWins = (S.arcade.wordWins || 0) + 1; st.earned = soloAward(7 - st.guesses.length, true); } } // с 1-й попытки +6 … с 6-й +1
       else { if (won) S.balance += 9 - st.guesses.length; markPlayed(); }
     }
     save();
@@ -1287,11 +1294,11 @@ const FRAMES = [
 
 // Рамки из магазина (покупаются за Briz)
 const SHOP_FRAMES = [
-  { id: 'ice', price: 200, ring: 'conic-gradient(#e0f7ff, #7fd8ff, #ffffff, #4fb3ff, #e0f7ff)' },
-  { id: 'sakura', price: 250, ring: 'conic-gradient(#ffd1e8, #ff8fc7, #fff0f6, #ff6fae, #ffd1e8)' },
-  { id: 'toxic', price: 300, ring: 'conic-gradient(#aaff00, #33cc33, #eaff66, #00aa55, #aaff00)' },
-  { id: 'space', price: 450, ring: 'conic-gradient(#1a1a6e, #7b2ff7, #00d4ff, #ff4fd8, #1a1a6e)' },
-  { id: 'rainbow', price: 600, ring: 'conic-gradient(#ff3b3b, #ff9f1c, #ffe066, #3ddc84, #3aa0ff, #9166ff, #ff3b3b)' },
+  { id: 'ice', price: 300, ring: 'conic-gradient(#e0f7ff, #7fd8ff, #ffffff, #4fb3ff, #e0f7ff)' },
+  { id: 'sakura', price: 380, ring: 'conic-gradient(#ffd1e8, #ff8fc7, #fff0f6, #ff6fae, #ffd1e8)' },
+  { id: 'toxic', price: 450, ring: 'conic-gradient(#aaff00, #33cc33, #eaff66, #00aa55, #aaff00)' },
+  { id: 'space', price: 680, ring: 'conic-gradient(#1a1a6e, #7b2ff7, #00d4ff, #ff4fd8, #1a1a6e)' },
+  { id: 'rainbow', price: 900, ring: 'conic-gradient(#ff3b3b, #ff9f1c, #ffe066, #3ddc84, #3aa0ff, #9166ff, #ff3b3b)' },
 ];
 SHOP_FRAMES.forEach(f => FRAMES.push(Object.assign({ test: () => owns('frame:' + f.id) }, f)));
 // «Туман» — особая рамка организатора (не продаётся, остальным не видна в списках)
@@ -2259,9 +2266,9 @@ function showInvite(m) {
 
 // ---------- Магазин: украшения за Briz ----------
 const SHOP = {
-  hearts: [['red', '❤️', 0], ['orange', '🧡', 50], ['yellow', '💛', 50], ['green', '💚', 50], ['blue', '💙', 50], ['purple', '💜', 50],
-    ['star', '⭐', 120], ['bolt', '⚡', 120], ['pizza', '🍕', 120], ['flower', '🌸', 120], ['cat', '🐱', 180], ['gem', '💎', 180], ['fire', '🔥', 240], ['crown', '👑', 300]],
-  tiles: [['base', 'AB', 0], ['candy', 'AB', 120], ['ice', 'AB', 120], ['neon', 'AB', 120], ['pixel', 'AB', 180], ['gold', 'AB', 240], ['lava', 'AB', 240], ['matrix', 'AB', 300]],
+  hearts: [['red', '❤️', 0], ['orange', '🧡', 80], ['yellow', '💛', 80], ['green', '💚', 80], ['blue', '💙', 80], ['purple', '💜', 80],
+    ['star', '⭐', 180], ['bolt', '⚡', 180], ['pizza', '🍕', 180], ['flower', '🌸', 180], ['cat', '🐱', 270], ['gem', '💎', 270], ['fire', '🔥', 360], ['crown', '👑', 450]],
+  tiles: [['base', 'AB', 0], ['candy', 'AB', 180], ['ice', 'AB', 180], ['neon', 'AB', 180], ['pixel', 'AB', 270], ['gold', 'AB', 360], ['lava', 'AB', 360], ['matrix', 'AB', 450]],
 };
 const SLOT = { hearts: 'heart', tiles: 'tile' };
 const cosIcon = (cat, id) => (SHOP[cat].find(x => x[0] === id) || SHOP[cat][0])[1];

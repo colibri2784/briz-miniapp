@@ -255,7 +255,7 @@ def _grad_text(img, xy, text, fnt, c1, c2, anchor="la"):
     img.paste(grad, (0, 0), mask)
 
 
-def draw_card(game, score, rank, rows, accent, icon=None, cta="Сыграй и побей!"):
+def draw_card(game, score, rank, rows, accent, icon=None, cta="Сыграй и побей!", words=None):
     """Карточка результата в стиле приложения: тёмно-фиолетовый фон с неоновым свечением, стеклянная панель,
     глянцевый логотип, 3D-иконка игры, светящаяся кнопка."""
     from PIL import Image as _I, ImageFilter
@@ -309,6 +309,10 @@ def draw_card(game, score, rank, rows, accent, icon=None, cta="Сыграй и �
                 d.rounded_rectangle([x, y + 3, x + size, y + size + 3], 12, fill=tuple(int(v * .6) for v in c))
                 d.rounded_rectangle([x, y, x + size, y + size], 12, fill=c)
                 d.rounded_rectangle([x + 5, y + 4, x + size - 5, y + size // 2 - 2], 8, fill=tuple(min(255, v + 45) for v in c))
+                if words and ri < len(words) and ci < len(words[ri]):  # буквы на плитках — видно, как решал
+                    dark = ch in "gy"
+                    d.text((x + size // 2, y + size // 2 + 2), words[ri][ci], font=font(FONT_BOLD, int(size * .58)),
+                           fill=(20, 32, 60) if dark else "white", anchor="mm")
     # светящаяся кнопка с градиентом
     bx0, by0, bx1, by1 = 56, 384, 470, 458
     gl = _I.new("RGBA", (W, H), (0, 0, 0, 0))
@@ -356,6 +360,10 @@ async def api_share(request):
     if not (isinstance(rows, list) and len(rows) <= 10 and all(
             isinstance(r, str) and 0 < len(r) <= 10 and set(r) <= set(COLORS) for r in rows)):
         return reply(request, {"error": "bad rows"}, 400)
+    words = body.get("words")
+    if not (isinstance(words, list) and len(words) == len(rows) and all(
+            isinstance(w, str) and len(w) == len(r) and re.fullmatch(r"[A-ZА-ЯЁ]+", w) for w, r in zip(words, rows))):
+        words = None
     accent = body.get("accent")
     accent = accent if isinstance(accent, str) else ""
     try:
@@ -367,7 +375,7 @@ async def api_share(request):
 
     icon = body.get("icon") if body.get("icon") in CARD_ICONS else None
     async with render_slots:
-        name = await asyncio.to_thread(draw_card, game, score, rank, rows, accent, icon, tx(user.get("language_code"), "cta"))
+        name = await asyncio.to_thread(draw_card, game, score, rank, rows, accent, icon, tx(user.get("language_code"), "cta"), words)
     photo = f"{PUBLIC_URL}/cards/{name}"
     result = await tg("savePreparedInlineMessage", {
         "user_id": user["id"],

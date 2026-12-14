@@ -364,7 +364,7 @@ const I18N_SOCIAL = {
     fr_inroom: 'играет', invited: '{n} зовёт тебя играть: «{g}»!', accept: 'Принять', later: 'Не сейчас', inv_app: 'Приглашение отправлено 🎮', inv_bot: 'Бот отправил приглашение 📨',
     inv_none: 'Друг сейчас не в приложении — отправь ссылку в чат', by_link: '📨 Ссылкой в чат', choose_friend: 'Кого позвать?', fr_remove: 'Удалить из друзей', is_friend: '✓ Уже в друзьях',
     e_nouser: 'Этот игрок ещё не заходил в Briz', e_toomany: 'Слишком много друзей', e_notfriend: 'Сначала добавь в друзья', no_rooms: 'Открытых комнат пока нет — создай свою, к тебе присоединятся',
-    create_public: '🌍 Создать открытую комнату', solo_cap: 'На сегодня лимит Briz за Блиц, «Правду или ложь» и «Группы» (20) исчерпан', solo_wf: '+1 🪙 за каждое угаданное слово', solo_bz: '+1 🪙 за 70% верных',
+    create_public: '🌍 Создать открытую комнату', solo_cap: 'На сегодня лимит Briz за Блиц, «Правду или ложь» и «Группы» (20) исчерпан', solo_wf: 'до +6 🪙 за слово: чем быстрее, тем больше', solo_bz: '+1 🪙 за 70% верных',
     fr_link_text: 'Добавь меня в друзья в Briz 👇', fr_confirm: 'Добавить {n} в друзья?', mp_create: '🏠 Создать комнату', room_public: '🌍 Открытая — видна всем в списке', room_private: '🔒 Закрытая — только по приглашению', waiting_players: '⏳ Ждём игроков — комната видна всем в «Открытых комнатах». Начнёшь, когда соберётесь.', e_slow: 'Не так часто — подожди немного', lang_pick: '🌐 Выбери язык', close: 'Закрыть' },
   en: { tab_friends: 'Friends', friends: '👥 Friends', fr_invite_app: '📨 Invite a friend to Briz', fr_requests: 'Friend requests', fr_list: 'Friends', fr_out: 'Sent requests',
     fr_empty: 'No friends yet. Invite someone with a link or add a player right in a room — tap their avatar.', fr_accept: 'Accept', fr_decline: 'Decline', fr_cancel: 'Cancel',
@@ -372,7 +372,7 @@ const I18N_SOCIAL = {
     fr_inroom: 'playing', invited: '{n} invites you to “{g}”!', accept: 'Accept', later: 'Not now', inv_app: 'Invite sent 🎮', inv_bot: 'The bot sent an invite 📨',
     inv_none: "Your friend isn't in the app — send a link in chat", by_link: '📨 Send a link', choose_friend: 'Who to invite?', fr_remove: 'Remove friend', is_friend: '✓ Already friends',
     e_nouser: "This player hasn't opened Briz yet", e_toomany: 'Too many friends', e_notfriend: 'Add them as a friend first', no_rooms: 'No open rooms yet — create one and others will join',
-    create_public: '🌍 Create an open room', solo_cap: "Today's solo Briz limit (20) is reached", solo_wf: '+1 🪙 for every word you guess', solo_bz: '+1 🪙 for 70% correct',
+    create_public: '🌍 Create an open room', solo_cap: "Today's solo Briz limit (20) is reached", solo_wf: 'up to +6 🪙 per word: faster = more', solo_bz: '+1 🪙 for 70% correct',
     fr_link_text: 'Add me as a friend in Briz 👇', fr_confirm: 'Add {n} as a friend?', mp_create: '🏠 Create a room', room_public: '🌍 Open — listed for everyone', room_private: '🔒 Private — invite only', waiting_players: '⏳ Waiting for players — your room is listed under “Open rooms”. Start when you are ready.', e_slow: 'Not so fast — wait a moment', lang_pick: '🌐 Choose a language', close: 'Close' },
 };
 Object.keys(I18N_SOCIAL).forEach(l => Object.assign(I18N[l], I18N_SOCIAL[l]));
