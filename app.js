@@ -15,6 +15,7 @@ const inTelegram = !!(tg && tg.initData);
 const nativeBack = inTelegram && !!tg.isVersionAtLeast && tg.isVersionAtLeast('6.1');
 if (tg) {
   try { tg.ready(); tg.expand(); } catch (e) {}
+  try { if (tg.disableVerticalSwipes) tg.disableVerticalSwipes(); } catch (e) {} // свайп вниз не сворачивает игру (мешал попадать в поле ввода)
   try { tg.setHeaderColor('#11203a'); tg.setBackgroundColor('#11203a'); tg.setBottomBarColor && tg.setBottomBarColor('#11203a'); } catch (e) {} // шапка Telegram — в цвет Briz
 }
 
@@ -1483,6 +1484,7 @@ const promptText = r => r.mode === 'chain' ? t('on_letter', { p: r.prompt.toUppe
 
 function renderRoom() {
   if (!R) net();
+  document.body.classList.add('inroom');
   $app.innerHTML = `<div class="gamebar">
       ${nativeBack ? '<span></span>' : `<button class="back" data-go="home">${t('exit')}</button>`}
       <span class="pill" id="rcode">${R ? t('room', { c: R.code }) : '…'}</span></div>
@@ -1494,9 +1496,18 @@ function renderRoom() {
     drawFuse();
     drawBoardClock();
   }, 100);
+  // нажатие в любое место игрового поля ставит курсор в поле ввода (легче попасть пальцем)
+  const tapFocus = e => {
+    const inp = document.getElementById('winput'), form = document.getElementById('wform');
+    if (!inp || !form || form.hidden || e.target.closest('button, input, a, [data-uid], #wform, .sheet-wrap')) return;
+    inp.focus();
+  };
+  $app.addEventListener('click', tapFocus);
   cleanup = next => {
     clearInterval(iv);
+    $app.removeEventListener('click', tapFocus);
     if (next === 'room') return; // перерисовка той же комнаты — не выходим
+    document.body.classList.remove('inroom');
     wsQueue = []; send({ t: 'leave' }); R = null; wantRoom = false; autoInvite = false; callFriend = null;
   };
 }

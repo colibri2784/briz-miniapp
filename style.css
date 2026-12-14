@@ -855,3 +855,12 @@ body { background-image:
 
 .ccard.soon { text-align: center; align-items: center; border-color: rgb(255 209 102 / .45); box-shadow: 0 0 22px rgb(255 209 102 / .12); }
 .ccard.soon b { font-size: 19px; } .soon-ic { font-size: 56px; line-height: 1; animation: wobble 2.6s ease-in-out infinite; }
+
+/* поле ввода в словесных играх — закреплено внизу, крупное, выше системной полоски */
+body.inroom .wform:not([hidden]) { position: fixed; left: 0; right: 0; bottom: 0; z-index: 25; margin: 0 auto; max-width: 480px;
+  padding: 10px 12px calc(14px + env(safe-area-inset-bottom, 0px)); background: rgb(15 28 52 / .97);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-top: 1px solid rgb(120 180 255 / .18); box-shadow: 0 -6px 20px rgb(0 0 0 / .3); }
+body.inroom .wform input { min-height: 58px; font-size: 20px; }
+body.inroom .wform .primary { width: 68px; min-height: 58px; }
+body.inroom #app { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
+body.inroom .bombzone, body.inroom .scored { cursor: text; }
