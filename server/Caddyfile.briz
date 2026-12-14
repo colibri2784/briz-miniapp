@@ -1,0 +1,6 @@
+briz.5-129-233-156.sslip.io {
+    request_body {
+        max_size 300KB
+    }
+    reverse_proxy 127.0.0.1:8090
+}

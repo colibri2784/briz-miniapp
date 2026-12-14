@@ -1,0 +1,21 @@
+# Служба Briz. Лимиты, чтобы Briz не мешал соседям по серверу (VPN-боту): 30% процессора, 500 МБ памяти.
+[Unit]
+Description=Briz bot + Mini App API
+After=network-online.target
+
+[Service]
+User=briz
+WorkingDirectory=/opt/briz
+ExecStart=/opt/briz/.venv/bin/python /opt/briz/briz_server.py
+Restart=always
+RestartSec=5
+CPUQuota=30%
+MemoryMax=500M
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ReadWritePaths=/opt/briz/data
+
+[Install]
+WantedBy=multi-user.target

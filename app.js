@@ -2,6 +2,8 @@
 
 // Ссылка на бота — впиши после создания бота в @BotFather, например 'https://t.me/briz_game_bot'
 const BOT_LINK = 'https://t.me/brizgames_bot/Briz';
+// Сервер Briz: сохранение прогресса и «Поделиться» картинкой (код — в папке server/)
+const API_URL = 'https://briz.5-129-233-156.sslip.io';
 
 // ---------- Telegram ----------
 const tg = window.Telegram ? window.Telegram.WebApp : null;
@@ -114,10 +116,40 @@ const uid = inTelegram && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initD
 const KEY = 'briz-state-v1:' + uid; // у каждого аккаунта Telegram свой прогресс
 let S;
 try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; }
-if (!S || typeof S !== 'object' || typeof S.balance !== 'number' || typeof S.days !== 'object')
+S = migrate(S);
+
+// Проверка и починка сохранения (оно может прийти с сервера или с другого устройства):
+// только ожидаемые поля, только конечные числа — так в интерфейс не попадёт ничего лишнего
+function migrate(S) {
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+const int = v => (typeof v === 'number' && isFinite(v) ? Math.max(0, Math.min(1e9, Math.floor(v))) : 0);
+const ms = v => (typeof v === 'number' && isFinite(v) ? Math.max(0, Math.min(1e14, Math.floor(v))) : 0); // время в мс
+const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
+if (!isObj(S) || typeof S.balance !== 'number' || !isObj(S.days))
   S = { balance: 0, days: {}, streak: 0, lastPlayed: null };
+S.balance = int(S.balance); S.streak = int(S.streak);
+if (typeof S.lastPlayed !== 'string' || !DAY.test(S.lastPlayed)) S.lastPlayed = null;
+if (typeof S.frame !== 'string' || !/^[a-z]{1,16}$/.test(S.frame)) delete S.frame;
+for (const k of Object.keys(S.days)) {
+  const d = S.days[k];
+  if (!DAY.test(k) || !isObj(d)) { delete S.days[k]; continue; }
+  for (const g of ['quiz', 'emoji']) {
+    if (!isObj(d[g])) { delete d[g]; continue; }
+    const marks = Array.isArray(d[g].marks) ? d[g].marks.slice(0, 10).map(m => (m ? 1 : 0)) : [];
+    d[g] = { i: Math.min(int(d[g].i), 10), correct: Math.min(int(d[g].correct), 10), marks, done: d[g].done === true,
+             deadline: ms(d[g].deadline), deadlineFor: int(d[g].deadlineFor) };
+  }
+  if (isObj(d.word)) {
+    const guesses = Array.isArray(d.word.guesses) ? d.word.guesses.filter(w => typeof w === 'string' && /^[а-яё]{5}$/.test(w)).slice(0, 6) : [];
+    d.word = { guesses, done: d.word.done === true, won: d.word.won === true };
+  } else delete d.word;
+  if (d.bonus !== undefined) d.bonus = int(d.bonus);
+  for (const x of Object.keys(d)) if (!['quiz', 'emoji', 'word', 'bonus'].includes(x)) delete d[x];
+}
+S.arcade = isObj(S.arcade) ? { blitz: int(S.arcade.blitz), wordWins: int(S.arcade.wordWins) } : { blitz: 0, wordWins: 0 };
+S.bestStreak = int(S.bestStreak);
+S.updatedAt = ms(S.updatedAt);
 // Поля, появившиеся позже: аркада, лучшая серия, достижения для рамок профиля
-if (!S.arcade || typeof S.arcade !== 'object') S.arcade = { blitz: 0, wordWins: 0 };
 if (!S.bestStreakFixed) { // один раз восстанавливаем лучшую серию по истории дней
   const played = Object.keys(S.days).filter(k => S.days[k] && Object.values(S.days[k]).some(g => g && g.done)).sort();
   let best = 0, run = 0, prev = null;
@@ -129,13 +161,89 @@ if (!S.bestStreakFixed) { // один раз восстанавливаем лу
   S.bestStreak = Math.max(S.bestStreak || 0, S.streak || 0, best);
   S.bestStreakFixed = true;
 }
+return S;
+}
 if (S.perfectQuiz === undefined) S.perfectQuiz = Object.values(S.days).some(d => d && d.quiz && d.quiz.correct === 10);
 
 let saveWarned = false;
 function save() {
+  S.updatedAt = Date.now();
   try { localStorage.setItem(KEY, JSON.stringify(S)); }
   catch (e) { if (!saveWarned) { saveWarned = true; toast('⚠️ Не получается сохранить прогресс'); } }
+  schedulePush();
 }
+
+// ---------- Сервер: прогресс хранится и на сервере (вход — подпись Telegram) ----------
+// У прогресса на сервере есть номер версии (rev). Если с другого телефона успели сохранить раньше,
+// сервер отвечает 409 и присылает свою версию — объединяем её со своей и отправляем снова.
+let synced = false, syncing = false, pushing = false, pushAgain = false, pushTimer = null, serverRev = 0;
+function api(path, body, keepalive) {
+  return fetch(API_URL + path, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: !!keepalive,
+    body: JSON.stringify(Object.assign({ initData: tg.initData }, body)),
+  }).then(r => (r.ok || r.status === 409 ? r.json().then(data => ({ status: r.status, data })) : Promise.reject(r.status)));
+}
+function schedulePush() {
+  if (!inTelegram || !synced) return; // пока не получили данные с сервера — не перезаписываем их
+  clearTimeout(pushTimer);
+  pushTimer = setTimeout(pushNow, 1500);
+}
+function pushNow(keepalive) {
+  if (!inTelegram || !synced) return;
+  if (pushing) { pushAgain = true; return; }
+  clearTimeout(pushTimer); pushTimer = null; pushing = true;
+  api('/api/state', { state: S, rev: serverRev }, keepalive).then(({ status, data }) => {
+    pushing = false;
+    if (status === 409) { applyRemote(data.state); serverRev = data.rev; pushAgain = true; }
+    else serverRev = data.rev;
+    if (pushAgain) { pushAgain = false; pushNow(); }
+  }).catch(() => { pushing = false; pushTimer = setTimeout(pushNow, 20000); }); // нет сети — повторим позже
+}
+
+// Объединение: берём лучшее из двух версий (больше прогресса в игре, больше рекорд и т.д.)
+const progressOf = g => (g.done ? 100 : 0) + (g.i || (g.guesses ? g.guesses.length : 0));
+function mergeState(a, b) {
+  a.balance = Math.max(a.balance, b.balance);
+  for (const k of Object.keys(b.days)) {
+    const da = a.days[k] || (a.days[k] = {}), db = b.days[k];
+    for (const g of ['quiz', 'word', 'emoji']) if (db[g] && (!da[g] || progressOf(db[g]) > progressOf(da[g]))) da[g] = db[g];
+    if (db.bonus) da.bonus = Math.max(da.bonus || 0, db.bonus);
+  }
+  if ((b.lastPlayed || '') > (a.lastPlayed || '') || (b.lastPlayed === a.lastPlayed && b.streak > a.streak)) {
+    a.lastPlayed = b.lastPlayed; a.streak = b.streak;
+  }
+  a.bestStreak = Math.max(a.bestStreak, b.bestStreak);
+  a.arcade.blitz = Math.max(a.arcade.blitz, b.arcade.blitz);
+  a.arcade.wordWins = Math.max(a.arcade.wordWins, b.arcade.wordWins);
+  for (const f of ['perfectQuiz', 'onboarded', 'wordTutorial', 'bestStreakFixed']) a[f] = !!(a[f] || b[f]);
+  if (b.frame && (b.updatedAt > a.updatedAt || !a.frame)) a.frame = b.frame;
+}
+function applyRemote(remote) {
+  if (!remote || typeof remote !== 'object') return;
+  const before = JSON.stringify(S);
+  mergeState(S, migrate(remote));
+  if (JSON.stringify(S) === before) return;
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+  shownBalance = null;
+  // перерисовать экран с новыми данными (аркадный раунд не трогаем — он не зависит от сохранения)
+  if (TABS.some(t => t[0] === screen) || PARENT[screen] === 'home') go(screen);
+}
+function syncFromServer() {
+  if (!inTelegram || synced || syncing) return;
+  syncing = true;
+  api('/api/state', {}).then(({ data }) => {
+    syncing = false;
+    applyRemote(data.state);
+    serverRev = data.rev; synced = true;
+    pushNow(); // отправляем объединённую версию
+  }).catch(() => { syncing = false; setTimeout(syncFromServer, 20000); });
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { if (pushTimer) pushNow(true); }
+  else syncFromServer();
+});
+window.addEventListener('online', () => { if (synced) pushNow(); else syncFromServer(); });
+
 function today() { const k = dayKey(); if (!S.days[k]) S.days[k] = {}; return S.days[k]; }
 function award(n, el) { S.balance += n; save(); floatReward(n, el); }
 
@@ -221,7 +329,27 @@ function nextButton() {
     : '<button class="secondary" data-go="home">На сегодня всё 😎 К играм</button>';
 }
 
-function share(text) {
+// card — данные для картинки: { game, score, rank, rows: ['ggr…'], accent: '#rrggbb' }
+function share(text, card) {
+  if (card && inTelegram && tg.shareMessage && tg.isVersionAtLeast && tg.isVersionAtLeast('8.0')) {
+    const btn = document.getElementById('share');
+    if (btn) { btn.disabled = true; btn.textContent = '⏳ Готовлю картинку…'; }
+    const done = () => { if (btn) { btn.disabled = false; btn.textContent = '📤 Поделиться в чат'; } };
+    api('/api/share', Object.assign({ caption: text.split('\n')[0] + '\nСыграй тоже 👇' }, card))
+      .then(({ data }) => {
+        done();
+        // если Telegram не смог отправить картинку — отправим текстом
+        const onFail = () => { tg.offEvent('shareMessageFailed', onFail); shareText(text); };
+        tg.onEvent('shareMessageFailed', onFail);
+        setTimeout(() => tg.offEvent('shareMessageFailed', onFail), 60000);
+        tg.shareMessage(data.id, ok => { if (ok) { tg.offEvent('shareMessageFailed', onFail); haptic('success'); } });
+      })
+      .catch(() => { done(); shareText(text); });
+    return;
+  }
+  shareText(text);
+}
+function shareText(text) {
   const url = BOT_LINK || location.origin + location.pathname; // без #tgWebAppData — там личные данные запуска
   if (inTelegram) {
     try { tg.openTelegramLink('https://t.me/share/url?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(text)); return; } catch (e) {}
@@ -364,7 +492,7 @@ function renderHome() {
 }
 
 // ---------- Общий экран результата ----------
-function resultScreen({ emoji, score, title, bar, earned, good, shareText, actions }) {
+function resultScreen({ emoji, score, title, bar, earned, good, shareText, actions, card }) {
   $app.innerHTML = `${gameBar()}
     <div class="result">
       <div class="result-emoji">${emoji}</div>
@@ -375,7 +503,7 @@ function resultScreen({ emoji, score, title, bar, earned, good, shareText, actio
       <button class="primary" id="share">📤 Поделиться в чат</button>
       ${actions || nextButton()}
     </div>`;
-  document.getElementById('share').onclick = () => share(shareText);
+  document.getElementById('share').onclick = () => share(shareText, card);
   if (good) confetti();
 }
 
@@ -465,6 +593,7 @@ function renderQuiz() {
     return resultScreen({
       emoji: st.correct >= 8 ? '🏆' : st.correct >= 5 ? '👏' : '💪', score: `${st.correct} из 10`,
       title: quizTitle(st.correct), bar, earned: st.correct + 2, good: st.correct >= 7,
+      card: { game: `Викторина №${issueNo()}`, score: `${st.correct} из 10`, rank: quizTitle(st.correct), rows: [st.marks.map(m => (m ? 'g' : 'r')).join('')], accent: '#B49AFF' },
       shareText: `Briz · Викторина №${issueNo()}: ${st.correct}/10 — ${quizTitle(st.correct)}\n${bar}`,
     });
   }
@@ -581,12 +710,15 @@ function renderWord(free) {
   function finish() {
     const icons = { correct: '🟩', present: '🟨', absent: '⬛' };
     const pic = st.guesses.map(g => scoreGuess(g, answer).map(s => icons[s]).join('')).join('\n');
+    const rows = st.guesses.map(g => scoreGuess(g, answer).map(s => ({ correct: 'g', present: 'y', absent: 'x' })[s]).join(''));
+    const card = { game: free ? 'Слово без лимита' : `Слово дня №${issueNo()}`, score: st.won ? `${st.guesses.length} из 6` : 'X из 6',
+      rank: st.won ? wordTitle(st).replace(/[^\p{L}\p{N} !?.,-]/gu, '').trim() : 'Не сдаюсь!', rows, accent: '#5FE0B0' };
     if (free) return resultScreen({
       emoji: st.won ? '🎉' : '🤔',
       score: st.won ? `${st.guesses.length} из 6` : answer.toUpperCase(),
       title: st.won ? wordTitle(st) : 'Слово было: ' + answer.toUpperCase(),
       bar: pic.replace(/\n/g, '<br>'), earned: null, good: st.won,
-      shareText: `Briz · Слово без лимита: ${st.won ? st.guesses.length : 'X'}/6\n${pic}`,
+      shareText: `Briz · Слово без лимита: ${st.won ? st.guesses.length : 'X'}/6\n${pic}`, card,
       actions: '<button class="secondary" data-go="wordfree">🔤 Ещё слово</button><button class="secondary" data-go="arcade">🕹️ В аркаду</button>',
     });
     resultScreen({
@@ -594,7 +726,7 @@ function renderWord(free) {
       score: st.won ? `${st.guesses.length} из 6` : answer.toUpperCase(),
       title: st.won ? wordTitle(st) : 'Слово было: ' + answer.toUpperCase() + '. ' + wordTitle(st),
       bar: pic.replace(/\n/g, '<br>'), earned: st.won ? 9 - st.guesses.length : 0, good: st.won,
-      shareText: `Briz · Слово дня №${issueNo()}: ${st.won ? st.guesses.length : 'X'}/6\n${pic}`,
+      shareText: `Briz · Слово дня №${issueNo()}: ${st.won ? st.guesses.length : 'X'}/6\n${pic}`, card,
     });
   }
 
@@ -667,6 +799,7 @@ function renderEmoji() {
     return resultScreen({
       emoji: '🎬', score: `${st.correct} из 5`, title: emojiTitle(st.correct), bar,
       earned: st.correct, good: st.correct >= 4,
+      card: { game: `Эмодзи-кино №${issueNo()}`, score: `${st.correct} из 5`, rank: emojiTitle(st.correct), rows: [st.marks.map(m => (m ? 'g' : 'r')).join('')], accent: '#FFB36B' },
       shareText: `Briz · Эмодзи-кино №${issueNo()}: ${st.correct}/5 — ${emojiTitle(st.correct)}\n${bar}`,
     });
   }
@@ -759,6 +892,7 @@ function renderBlitz() {
       title: isRec && score ? 'Новый рекорд!' : `Рекорд: ${rec}`,
       bar: `<span class="small">${miss ? `Ошибок: ${miss}` : 'Без ошибок!'}</span>`, earned: null, good: isRec && score > 0,
       shareText: `Briz · Блиц ⚡ ${score} ${plural(score, 'очко', 'очка', 'очков')} за 60 секунд. Побьёшь?`,
+      card: { game: 'Блиц · 60 секунд', score: `${score} ${plural(score, 'очко', 'очка', 'очков')}`, rank: isRec && score ? 'Новый рекорд!' : 'Побьёшь?', rows: [], accent: '#FFD166' },
       actions: '<button class="secondary" data-go="blitz">⚡ Ещё раз</button><button class="secondary" data-go="arcade">🕹️ В аркаду</button>',
     });
   }
@@ -825,7 +959,7 @@ function renderProfile() {
         <i style="--ring:${f.ring}"></i><b>${f.name}</b>
         <small>${f.open ? (f.id === cur.id ? '✓ Надета' : 'Надеть') : '🔒 ' + f.need}</small></button>`).join('')}
     </div>
-    <p class="note">Профиль пока хранится на этом телефоне. Скоро он переедет на сервер — и друзья смогут его увидеть.</p>`;
+    <p class="note">${inTelegram ? 'Прогресс сохраняется на сервере Briz — он не пропадёт при смене телефона.' : 'Вне Telegram прогресс хранится только в этом браузере.'}</p>`;
 
   $app.querySelectorAll('[data-frame]').forEach(b => b.onclick = () => {
     if (S.frame === b.dataset.frame) return;
@@ -837,3 +971,4 @@ function renderProfile() {
 // Можно открыть экран сразу по ссылке: index.html#word, #arcade, #profile
 const START = [...GAMES.map(g => g.id), 'arcade', 'profile'];
 go(START.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'home');
+syncFromServer();
