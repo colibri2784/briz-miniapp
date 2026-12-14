@@ -157,6 +157,17 @@ async def api_state(request):
         return reply(request, {"error": "bad state"}, 400)
     if rev != cur_rev:
         return reply(request, {"state": cur_state, "rev": cur_rev}, 409)
+    if isinstance(cur_state, dict) and isinstance(cur_state.get("owned"), list):
+        # покупки не теряются, даже если пишет старая версия приложения без магазина
+        new_owned = state.get("owned") if isinstance(state.get("owned"), list) else []
+        state["owned"] = list(dict.fromkeys([x for x in cur_state["owned"] + new_owned if isinstance(x, str)]))[:300]
+        if not isinstance(state.get("eq"), dict) and isinstance(cur_state.get("eq"), dict):
+            state["eq"] = cur_state["eq"]
+        raw = json.dumps(state, ensure_ascii=False, allow_nan=False)
+    # 4: общий потолок размера базы — чтобы не занять диск соседей по серверу
+    if (DATA / "briz.db").stat().st_size > 300 * 1024 * 1024:
+        log.warning("db size limit reached")
+        return reply(request, {"error": "busy"}, 503)
     now = int(time.time())
     name, uname = str(user.get("first_name", ""))[:64], str(user.get("username", ""))[:64]
     if row:
@@ -284,6 +295,8 @@ async def health(request):
 
 # ---------- Мультиплеер ----------
 FRAME_RE = re.compile(r"^[a-z]{1,16}$")
+FREE_COS = {"heart": "red", "bomb": "classic", "boom": "boom", "tile": "base"}
+SHOP_FRAMES = {"ice", "sakura", "toxic", "space", "rainbow"}
 
 
 def record_win(winner, mode, participants):
@@ -327,15 +340,23 @@ async def ws_handler(request):
         name = clean_name(user)
         frame = hello.get("frame") if isinstance(hello.get("frame"), str) and FRAME_RE.match(hello["frame"]) else "breeze"
         raw_cos = hello.get("cos") if isinstance(hello.get("cos"), dict) else {}
+        row = db.execute("SELECT state FROM users WHERE id = ?", (uid,)).fetchone()
+        try:
+            owned = set(json.loads(row[0]).get("owned") or []) if row and row[0] else set()
+        except (ValueError, AttributeError):
+            owned = set()
+        # показываем другим только то, что куплено (бесплатные варианты есть у всех)
         cos = {k: v for k, v in raw_cos.items() if k in ("heart", "bomb", "boom", "tile")
-               and isinstance(v, str) and FRAME_RE.match(v)}
+               and isinstance(v, str) and FRAME_RE.match(v) and (v in FREE_COS.values() or f"{k}:{v}" in owned)}
+        if frame in SHOP_FRAMES and f"frame:{frame}" not in owned:
+            frame = "breeze"
         pending_ws -= 1
         authed = True
         old = hub.conns.get(uid)
         hub.conns[uid] = ws
         hub.cos[uid] = cos
         if old is not None and old is not ws:
-            await old.close()
+            await old.close(code=4000, message=b"replaced")  # открыли на другом устройстве
         code = hub.user_room.get(uid)
         in_room = code in hub.rooms
         await ws.send_str(json.dumps({"t": "hello", "me": uid, "room": code if in_room else None}))

@@ -135,6 +135,7 @@ class Hub:
         self.on_win = on_win  # колбэк: запись результата в базу (обычная функция)
         self.cos = {}         # uid -> украшения (присылает клиент при подключении)
         self.sending = set()
+        self.queues = {}
 
     # ----- отправка -----
     # Отправка не ждёт сеть: игровая логика никогда не стоит из-за медленного игрока.
@@ -142,18 +143,29 @@ class Hub:
     def send(self, ws, msg):
         if ws is None or ws.closed:
             return
-        task = asyncio.ensure_future(self._send(ws, json.dumps(msg, ensure_ascii=False)))
-        self.sending.add(task)
-        task.add_done_callback(self.sending.discard)
-
-    async def _send(self, ws, data):
+        q = self.queues.get(id(ws))
+        if q is None:  # одна очередь и один отправитель на сокет
+            q = self.queues[id(ws)] = asyncio.Queue(maxsize=60)
+            task = asyncio.ensure_future(self._sender(ws, q))
+            self.sending.add(task)
+            task.add_done_callback(self.sending.discard)
         try:
-            await asyncio.wait_for(ws.send_str(data), 3)
+            q.put_nowait(json.dumps(msg, ensure_ascii=False))
+        except asyncio.QueueFull:  # не успевает принимать — отключаем, он переподключится
+            asyncio.ensure_future(ws.close())
+
+    async def _sender(self, ws, q):
+        try:
+            while not ws.closed:
+                data = await q.get()
+                await asyncio.wait_for(ws.send_str(data), 3)
         except Exception:
             try:
                 await ws.close()
             except Exception:
                 pass
+        finally:
+            self.queues.pop(id(ws), None)
 
     def broadcast(self, room, msg):
         for p in room.players:
@@ -220,6 +232,9 @@ class Hub:
         if p:
             if room.state == "play" and p.alive and room.turn == uid:
                 await self.pass_bomb(room)  # бомба уходит следующему
+            if room.state == "play" and room.mode in SCORED:
+                room.scores.pop(uid, None)  # вышел — техническое поражение
+                room.progress.pop(uid, None)
             room.players.remove(p)
         await self.after_change(room)
 
@@ -332,8 +347,8 @@ class Hub:
         best = ranked[0] if ranked else None
         tie = len(ranked) > 1 and ranked[1][1] == best[1]
         room.winner = best[0] if best and best[1] > 0 and not tie else None
-        if room.started_with >= 2 and room.participants:
-            self.on_win(room.winner, room.mode, room.participants)
+        if room.started_with >= 2 and room.participants and room.mode != "type":
+            self.on_win(room.winner, room.mode, room.participants)  # «Гонку» легко пройти скриптом — в рейтинг не идёт
         free = MAX_PLAYERS
         for p in room.players:
             p.spectator = free <= 0
@@ -542,9 +557,12 @@ class Hub:
             for p in room.players:
                 if p.ws is not None and p.id != uid:
                     self.send(p.ws, {"t": "typing", "text": room.typing})
-        elif t == "word" and room.mode in SCORED:
-            await self.submit_scored(room, uid, msg.get("word"))
         elif t == "word":
             tn = msg.get("turn")
-            await self.submit(room, uid, msg.get("word"), tn if isinstance(tn, int) else None)
+            if not isinstance(tn, int) or tn != room.turn_no:
+                return None  # ответ на прошлый ход/раунд — не засчитываем
+            if room.mode in SCORED:
+                await self.submit_scored(room, uid, msg.get("word"))
+            else:
+                await self.submit(room, uid, msg.get("word"), tn)
         return {"t": "error", "code": err} if err else None

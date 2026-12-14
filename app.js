@@ -136,8 +136,8 @@ S.balance = int(S.balance); S.streak = int(S.streak);
 if (typeof S.lastPlayed !== 'string' || !DAY.test(S.lastPlayed)) S.lastPlayed = null;
 if (typeof S.frame !== 'string' || !/^[a-z]{1,16}$/.test(S.frame)) delete S.frame;
 if (typeof S.lang !== 'string' || !/^[a-z]{2}$/.test(S.lang)) delete S.lang;
-// Магазин: потрачено (только растёт), купленное, надетое
-S.spent = int(S.spent);
+// Магазин: купленное и надетое (сколько потрачено — считаем по цене купленного)
+delete S.spent;
 S.owned = Array.isArray(S.owned) ? [...new Set(S.owned.filter(x => typeof x === 'string' && /^[a-z]{1,8}:[a-z]{1,16}$/.test(x)))].slice(0, 300) : [];
 const eq = isObj(S.eq) ? S.eq : {};
 S.eq = {};
@@ -217,7 +217,6 @@ function pushNow(keepalive) {
 const progressOf = g => (g.done ? 100 : 0) + (g.i || (g.guesses ? g.guesses.length : 0));
 function mergeState(a, b) {
   a.balance = Math.max(a.balance, b.balance);
-  a.spent = Math.max(a.spent, b.spent);
   a.owned = [...new Set([...a.owned, ...b.owned])];
   if (b.updatedAt > a.updatedAt) a.eq = Object.assign({}, a.eq, b.eq);
   for (const k of Object.keys(b.days)) {
@@ -239,6 +238,7 @@ function applyRemote(remote) {
   const before = JSON.stringify(S);
   mergeState(S, migrate(remote));
   if (JSON.stringify(S) === before) return;
+  if (S.lang && S.lang !== LANG) setLang(S.lang);
   try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
   shownBalance = null;
   // перерисовать экран с новыми данными (аркадный раунд не трогаем — он не зависит от сохранения)
@@ -262,7 +262,18 @@ window.addEventListener('online', () => { if (synced) pushNow(); else syncFromSe
 
 function today() { const k = dayKey(); if (!S.days[k]) S.days[k] = {}; return S.days[k]; }
 // Сколько Briz можно потратить: заработано минус потрачено в магазине
-const coins = () => Math.max(0, S.balance - S.spent);
+const coins = () => Math.max(0, S.balance - spentOn());
+function spentOn() { // сумма цен купленных предметов — одинакова на всех устройствах
+  let sum = 0;
+  for (const key of S.owned) {
+    const [slot, id] = key.split(':');
+    if (slot === 'frame') { const f = SHOP_FRAMES.find(x => x.id === id); if (f) sum += f.price; continue; }
+    const cat = Object.keys(SLOT).find(c => SLOT[c] === slot);
+    const it = cat && SHOP[cat].find(x => x[0] === id);
+    if (it) sum += it[2];
+  }
+  return sum;
+}
 function award(n, el) { S.balance += n; save(); floatReward(n, el); }
 
 function streakNow() {
@@ -1060,6 +1071,7 @@ const WS_URL = API_URL.replace(/^http/, 'ws') + '/ws';
 let ws = null, wsOpen = false, wsQueue = [], myId = null, wsRetry = 0;
 let R = null;              // текущая комната (как её видит сервер)
 let wantRoom = false;      // ждём комнату после «создать/войти»
+let wantCode = null;       // если входим по коду — ждём именно эту комнату
 let autoInvite = false;    // после создания сразу открыть «позвать друзей»
 let roomAt = 0;            // когда пришло состояние (для обратного отсчёта)
 
@@ -1069,8 +1081,9 @@ function net() {
   ws = new WebSocket(WS_URL);
   ws.onopen = () => ws.send(JSON.stringify({ initData: tg.initData, frame: S.frame || 'breeze', cos: myCos() }));
   ws.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch (x) { return; } onNet(m); };
-  ws.onclose = () => {
+  ws.onclose = e => {
     wsOpen = false; ws = null;
+    if (e && e.code === 4000) { if (screen === 'room') { toast('📱 ' + t('room_closed')); R = null; go('home'); } return; }
     if (screen === 'room') setTimeout(() => { if (screen === 'room') net(); }, Math.min(5000, 700 * ++wsRetry));
   };
   return true;
@@ -1087,19 +1100,19 @@ function needTelegram() {
 }
 function playWithFriend() {
   if (needTelegram()) return;
-  wantRoom = true; autoInvite = true; R = null;
+  wantRoom = true; autoInvite = true; R = null; wantCode = null;
   send({ t: 'create', mode: mpMode, public: false, lang: wordLang() });
   go('room');
 }
 function quickPlay() {
   if (needTelegram()) return;
-  wantRoom = true; autoInvite = false; R = null;
+  wantRoom = true; autoInvite = false; R = null; wantCode = null;
   send({ t: 'quick', mode: mpMode, lang: wordLang() });
   go('room');
 }
 function joinRoom(code) {
   if (needTelegram()) return;
-  wantRoom = true; autoInvite = false; R = null;
+  wantRoom = true; autoInvite = false; R = null; wantCode = code;
   send({ t: 'join', code });
   go('room');
 }
@@ -1114,11 +1127,12 @@ function onNet(m) {
     q.forEach(x => ws.send(JSON.stringify(x)));
     if (screen === 'home') ws.send(JSON.stringify({ t: 'rooms' }));
   } else if (m.t === 'room') {
+    if (wantRoom && wantCode && m.room.code !== wantCode) return; // это старая комната, ждём нужную
     const prev = R;
     R = m.room; roomAt = Date.now();
     if (screen === 'room') updateRoom(prev);
     if (wantRoom) {
-      wantRoom = false;
+      wantRoom = false; wantCode = null;
       if (autoInvite && R.host === myId) { autoInvite = false; inviteFriends(); }
     }
   } else if (m.t === 'rooms') {
@@ -1132,7 +1146,7 @@ function onNet(m) {
   else if (m.t === 'boom') onBoom(m);
   else if (m.t === 'error') {
     toast(t('e_' + m.code));
-    if (screen === 'room' && !R) { wantRoom = false; go('home'); }
+    if (screen === 'room' && (!R || wantCode)) { wantRoom = false; wantCode = null; R = null; go('home'); }
   }
 }
 
@@ -1296,7 +1310,10 @@ function ensurePlayForm(body) {
       document.getElementById('wform').onsubmit = e => {
         e.preventDefault();
         const w = inp.value.trim();
-        if (w && R && (SCORED.includes(R.mode) || R.turn === myId)) send({ t: 'word', word: w, turn: R.turnNo });
+        if (w && R && (SCORED.includes(R.mode) || R.turn === myId)) {
+          send({ t: 'word', word: w, turn: R.turnNo });
+          if (R.mode === 'type') inp.value = ''; // в «Гонке» сразу печатаем следующее слово
+        }
       };
     }
 }
@@ -1345,7 +1362,7 @@ function updateScored(prev, body, meP) {
 function onWord(m) {
   if (m.id === myId) {
     const inp = document.getElementById('winput');
-    if (m.ok) { if (inp) inp.value = ''; haptic('success'); }
+    if (m.ok) { if (inp && !(R && R.mode === 'type')) inp.value = ''; haptic('success'); }
     else {
       toast(t('r_' + m.reason, { p: (m.p || '').toUpperCase() })); haptic('error');
       const f = document.getElementById('wform');
@@ -1436,7 +1453,6 @@ function drawShop() {
   btn.onclick = () => {
     if (!pick.owned) {
       if (pick.earn || coins() < pick.price) return;
-      S.spent += pick.price;
       S.owned.push((shopCat === 'frames' ? 'frame' : SLOT[shopCat]) + ':' + pick.id);
       toast(t('bought')); confetti(); shownBalance = null;
     } else tap();
