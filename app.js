@@ -226,7 +226,7 @@ function applyRemote(remote) {
   try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
   shownBalance = null;
   // перерисовать экран с новыми данными (аркадный раунд не трогаем — он не зависит от сохранения)
-  if (TABS.some(t => t[0] === screen) || PARENT[screen] === 'home') go(screen);
+  if (TABS.some(t => t[0] === screen) || DAILY.includes(screen)) go(screen); // комнату и одиночные раунды не трогаем
 }
 function syncFromServer() {
   if (!inTelegram || synced || syncing) return;
@@ -275,7 +275,7 @@ let cleanup = null;
 let currentDay = dayKey();
 // Если за время игры наступила полночь — начинаем новый день с главного экрана
 // Аркаду и профиль смена дня не прерывает — только ежедневные игры
-const DAILY = ['home', 'quiz', 'word', 'emoji'];
+const DAILY = ['quiz', 'word', 'emoji'];
 function dayChanged() {
   if (dayKey() === currentDay) return false;
   currentDay = dayKey();
@@ -286,8 +286,8 @@ function dayChanged() {
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) dayChanged(); });
 // Вкладки внизу и куда ведёт «Назад» из каждой игры
-const TABS = [['home', '🏠', 'Сегодня'], ['arcade', '🎮', 'Игры'], ['profile', '👤', 'Профиль']];
-const PARENT = { quiz: 'home', word: 'home', emoji: 'home', blitz: 'arcade', wordfree: 'arcade' };
+const TABS = [['home', '🎮', 'Играть'], ['top', '🏆', 'Рейтинг'], ['profile', '👤', 'Профиль']];
+const PARENT = { quiz: 'home', word: 'home', emoji: 'home', blitz: 'home', wordfree: 'home', room: 'home' };
 const $tabs = document.getElementById('tabs');
 function renderTabs(name) {
   const show = TABS.some(t => t[0] === name);
@@ -302,12 +302,13 @@ $tabs.addEventListener('click', e => {
 });
 
 function go(name) {
-  if (cleanup) { cleanup(); cleanup = null; }
+  if (cleanup) { const c = cleanup; cleanup = null; c(name); } // cleanup знает, куда уходим
   screen = name;
   window.scrollTo(0, 0);
   setBack(!!PARENT[name]);
   $app.classList.remove('enter'); void $app.offsetWidth; $app.classList.add('enter');
-  ({ home: renderHome, arcade: renderArcade, profile: renderProfile, quiz: renderQuiz, emoji: renderEmoji, blitz: renderBlitz,
+  if (name === 'arcade') name = screen = 'home'; // старое имя вкладки
+  ({ home: renderHome, top: renderTop, room: renderRoom, profile: renderProfile, quiz: renderQuiz, emoji: renderEmoji, blitz: renderBlitz,
      word: () => renderWord(false), wordfree: () => renderWord(true) })[name]();
   renderTabs(name);
 }
@@ -410,7 +411,16 @@ function afterTop() {
 const WAVE = `<svg class="wave" viewBox="0 0 400 40" preserveAspectRatio="none" aria-hidden="true">
   <path d="M0 22c50-18 100-18 150 0s100 18 150 0 70-12 100-6v24H0z" fill="currentColor"/></svg>`;
 
-// ---------- Вкладка «Сегодня» ----------
+// ---------- Вкладка «Играть» (главный экран) ----------
+const MODES = {
+  bomb: { icon: '💣', title: 'Бомба', rule: 'Назови слово, в котором есть слог. Не успел — бомба взрывается, минус жизнь.' },
+  chain: { icon: '🔗', title: 'Цепочка', rule: 'Слово на последнюю букву предыдущего. Как «в слова», только с бомбой!' },
+};
+let mpMode = 'bomb';
+let openRooms = [];
+const modeChips = (cur, attr, disabled) => `<div class="modes" role="radiogroup">${Object.entries(MODES).map(([id, m]) =>
+  `<button class="mchip ${id === cur ? 'on' : ''}" ${attr}="${id}" role="radio" aria-checked="${id === cur}" ${disabled ? 'disabled' : ''}>${m.icon} ${m.title}</button>`).join('')}</div>`;
+
 function renderHome() {
   currentDay = dayKey(); // главный экран и так рисует новый день — без повторного перехода
   const d = today();
@@ -420,75 +430,84 @@ function renderHome() {
     emoji: d.emoji && d.emoji.done ? `${d.emoji.correct}/5` : d.emoji && d.emoji.i ? `${d.emoji.i}/5` : null,
   };
   const doneCount = GAMES.filter(g => isDone(g.id)).length;
-  const next = GAMES.find(g => !isDone(g.id));
-  const earnedToday = (isDone('quiz') ? d.quiz.correct + 2 : 0) + (d.word && d.word.won ? 9 - d.word.guesses.length : 0) + (isDone('emoji') ? d.emoji.correct : 0) + (d.bonus || 0);
   const firstVisit = !S.onboarded;
-
-  const hero = next
-    ? `<button class="hero g-${next.id} press" data-go="${next.id}">
-        <span class="hero-icon" aria-hidden="true">${next.icon}</span>
-        <small>${status[next.id] ? 'Продолжить' : doneCount ? 'Следующая игра' : 'Начни день'}</small>
-        <b>${next.title}</b>
-        <span class="hero-sub">${next.sub}</span>
-        <span class="cta">${status[next.id] ? '▶ Продолжить · ' + status[next.id] : '▶ Играть · до +' + next.max + ' 🪙'}</span>
-        ${WAVE}
-      </button>`
-    : `<section class="hero g-done">
-        <span class="hero-icon" aria-hidden="true">🏆</span>
-        <small>Выпуск №${issueNo()} пройден</small>
-        <b>Красиво! На сегодня всё 😎</b>
-        <span class="hero-sub">Сегодня заработано: +${earnedToday} 🪙</span>
-        <button class="cta" data-go="arcade">🎮 Ещё поиграть</button>
-        ${WAVE}
-      </section>`;
-  const rest = next ? GAMES.filter(g => g !== next) : GAMES;
+  const m = MODES[mpMode];
 
   $app.innerHTML = `${topBar()}
     ${firstVisit ? `<section class="onboard">
       <b>👋 Привет! Это Briz</b>
-      <div>🎮 Каждый день — 3 новые мини-игры</div>
-      <div>🪙 За победы получаешь Briz</div>
+      <div>💣 Играй с друзьями в «Бомбу» — позови их одной кнопкой</div>
+      <div>📅 Каждый день — 3 новые игры и 🪙 Briz за победы</div>
       <div>🔥 Играй каждый день — за 7 дней подряд бонус</div>
-      <div>🎮 Во вкладке «Игры» — играй сколько хочешь</div>
       <button class="primary" id="gotit">Погнали!</button>
     </section>` : ''}
 
-    <section class="mission">
-      <div class="mission-head"><b>Выпуск №${issueNo()}</b><span class="small">Сегодня: ${doneCount} из 3</span></div>
-      <div class="segs">${GAMES.map(g => `<i class="${isDone(g.id) ? 'on' : ''}"></i>`).join('')}</div>
+    <section class="mp">
+      <div class="mp-head"><span class="mp-icon" aria-hidden="true">${m.icon}</span>
+        <div><b>${m.title}</b><small>Слова на скорость · 2–8 игроков</small></div></div>
+      ${modeChips(mpMode, 'data-mode')}
+      <p class="mp-rule">${m.rule}</p>
+      <button class="primary big" id="mpfriend">👥 Играть с другом</button>
+      <button class="secondary" id="mpquick">⚡ Быстрая игра</button>
     </section>
+    <div id="openrooms"></div>
 
-    ${hero}
-
-    <div class="tiles" style="--n:${rest.length}">
-      ${rest.map(g => `
+    <div class="sec-head"><h3 class="h">📅 Игры дня</h3><span class="small">Выпуск №${issueNo()} · ${doneCount} из 3</span></div>
+    <div class="tiles" style="--n:3">
+      ${GAMES.map(g => `
         <button class="tile g-${g.id} press ${isDone(g.id) ? 'done' : ''}" data-go="${g.id}">
           <span class="ticon" aria-hidden="true">${g.icon}</span>
           <b>${g.title}</b>
           <span class="tstatus">${isDone(g.id) ? '✓ ' + status[g.id] : status[g.id] ? '▶ ' + status[g.id] : '+' + g.max + ' 🪙'}</span>
         </button>`).join('')}
     </div>
+    <div class="nextline">${doneCount === 3 ? 'Все игры дня пройдены 😎 · ' : ''}Новые через <b id="cd">--:--:--</b></div>
 
-    ${next ? `<button class="arcade-link press" data-go="arcade"><span aria-hidden="true">🎮</span>
-      <span><b>Ещё игры</b><small>Блиц и слова без лимита — играй сколько хочешь</small></span><span aria-hidden="true">→</span></button>` : ''}
-
-    <div class="nextline">Новые игры через <b id="cd">--:--:--</b></div>
+    <h3 class="h">🎯 Одному</h3>
+    <div class="games">
+      <button class="game g-blitz press" data-go="blitz"><span class="gicon">⚡</span>
+        <span class="gtext"><b>Блиц</b><small>60 секунд: вопросы и эмодзи подряд</small></span>
+        <span class="gstatus">${S.arcade.blitz ? '🏆 ' + S.arcade.blitz : 'Новое'}</span></button>
+      <button class="game g-wordfree press" data-go="wordfree"><span class="gicon">🔤</span>
+        <span class="gtext"><b>Слово без лимита</b><small>Новое слово каждый раз</small></span>
+        <span class="gstatus">${S.arcade.wordWins ? '✓ ' + S.arcade.wordWins : 'Новое'}</span></button>
+    </div>
     <p class="note">Briz — игровые очки, денежной ценности не имеют.</p>`;
 
   const gotit = document.getElementById('gotit');
   if (gotit) gotit.onclick = () => { S.onboarded = true; save(); go('home'); };
+  $app.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { mpMode = b.dataset.mode; tap(); go('home'); });
+  document.getElementById('mpfriend').onclick = () => { tap(); playWithFriend(); };
+  document.getElementById('mpquick').onclick = () => { tap(); quickPlay(); };
   afterTop();
+  drawOpenRooms();
 
   const cd = document.getElementById('cd');
   const tick = () => {
     const now = new Date(), nx = new Date(now); nx.setHours(24, 0, 0, 0);
-    if (dayChanged()) return;
+    if (dayKey() !== currentDay) return go('home');
     const s = Math.floor((nx - now) / 1000);
     cd.textContent = [s / 3600, (s % 3600) / 60, s % 60].map(x => String(Math.floor(x)).padStart(2, '0')).join(':');
   };
   tick();
   const timer = setInterval(tick, 1000);
-  cleanup = () => clearInterval(timer);
+  // список открытых комнат обновляем каждые 5 секунд, пока открыт этот экран
+  const askRooms = () => { if (inTelegram && !document.hidden) send({ t: 'rooms' }); };
+  askRooms();
+  const roomsTimer = setInterval(askRooms, 5000);
+  cleanup = () => { clearInterval(timer); clearInterval(roomsTimer); };
+}
+
+function drawOpenRooms() {
+  const el = document.getElementById('openrooms');
+  if (!el) return;
+  const list = openRooms.slice(0, 5);
+  el.innerHTML = list.length ? `<div class="sec-head"><h3 class="h">🟢 Открытые комнаты</h3></div>
+    <div class="orooms">${list.map(r => `<div class="oroom">
+      <span class="oicon" aria-hidden="true">${(MODES[r.mode] || MODES.bomb).icon}</span>
+      <span class="otext"><b>${esc(r.host)}</b><small>${(MODES[r.mode] || MODES.bomb).title} · ${r.players}/8 · ${r.state === 'lobby' ? 'ждут игроков' : 'идёт игра'}</small></span>
+      <button class="ojoin" data-join="${esc(r.code)}">${r.state === 'lobby' ? 'Войти' : 'Смотреть'}</button></div>`).join('')}</div>` : '';
+  el.querySelectorAll('[data-join]').forEach(b => b.onclick = () => { tap(); joinRoom(b.dataset.join); });
 }
 
 // ---------- Общий экран результата ----------
@@ -719,7 +738,7 @@ function renderWord(free) {
       title: st.won ? wordTitle(st) : 'Слово было: ' + answer.toUpperCase(),
       bar: pic.replace(/\n/g, '<br>'), earned: null, good: st.won,
       shareText: `Briz · Слово без лимита: ${st.won ? st.guesses.length : 'X'}/6\n${pic}`, card,
-      actions: '<button class="secondary" data-go="wordfree">🔤 Ещё слово</button><button class="secondary" data-go="arcade">🎮 К играм</button>',
+      actions: '<button class="secondary" data-go="wordfree">🔤 Ещё слово</button><button class="secondary" data-go="home">🎮 К играм</button>',
     });
     resultScreen({
       emoji: st.won ? '🎉' : '🤔',
@@ -740,6 +759,13 @@ function renderWord(free) {
   function submit() {
     if (cur.length < 5) {
       toast('Нужно 5 букв');
+      haptic('warning');
+      const row = document.getElementById('currow');
+      if (row) { row.classList.remove('shake'); void row.offsetWidth; row.classList.add('shake'); }
+      return;
+    }
+    if (cur !== answer && typeof WORDS5 !== 'undefined' && !WORDS5.has(cur)) {
+      toast('Такого слова нет в словаре');
       haptic('warning');
       const row = document.getElementById('currow');
       if (row) { row.classList.remove('shake'); void row.offsetWidth; row.classList.add('shake'); }
@@ -824,27 +850,6 @@ function renderEmoji() {
   });
 }
 
-// ---------- Вкладка «Игры» (свободные режимы, внутреннее имя arcade) ----------
-function renderArcade() {
-  const a = S.arcade;
-  $app.innerHTML = `${topBar()}
-    <h2 class="h">🎮 Игры</h2>
-    <p class="small sub">Играй сколько хочешь. Здесь нет Briz — только рекорды.</p>
-    <div class="games">
-      <button class="game g-blitz press" data-go="blitz"><span class="gicon">⚡</span>
-        <span class="gtext"><b>Блиц</b><small>60 секунд: вопросы и эмодзи-загадки подряд</small></span>
-        <span class="gstatus">${a.blitz ? '🏆 ' + a.blitz : 'Новое'}</span></button>
-      <button class="game g-wordfree press" data-go="wordfree"><span class="gicon">🔤</span>
-        <span class="gtext"><b>Слово без лимита</b><small>Новое слово каждый раз</small></span>
-        <span class="gstatus">${a.wordWins ? '✓ ' + a.wordWins : 'Новое'}</span></button>
-      <div class="game soon"><span class="gicon">💣</span>
-        <span class="gtext"><b>Бомба</b><small>Слова на скорость с друзьями</small></span><span class="gstatus">Скоро</span></div>
-      <div class="game soon"><span class="gicon">⚔️</span>
-        <span class="gtext"><b>Дуэль</b><small>1 на 1 с другом</small></span><span class="gstatus">Скоро</span></div>
-    </div>`;
-  afterTop();
-}
-
 // ---------- Блиц: 60 секунд, вопросы и эмодзи вперемешку ----------
 const BLITZ_MS = 60000;
 function renderBlitz() {
@@ -893,7 +898,7 @@ function renderBlitz() {
       bar: `<span class="small">${miss ? `Ошибок: ${miss}` : 'Без ошибок!'}</span>`, earned: null, good: isRec && score > 0,
       shareText: `Briz · Блиц ⚡ ${score} ${plural(score, 'очко', 'очка', 'очков')} за 60 секунд. Побьёшь?`,
       card: { game: 'Блиц · 60 секунд', score: `${score} ${plural(score, 'очко', 'очка', 'очков')}`, rank: isRec && score ? 'Новый рекорд!' : 'Побьёшь?', rows: [], accent: '#FFD166' },
-      actions: '<button class="secondary" data-go="blitz">⚡ Ещё раз</button><button class="secondary" data-go="arcade">🎮 К играм</button>',
+      actions: '<button class="secondary" data-go="blitz">⚡ Ещё раз</button><button class="secondary" data-go="home">🎮 К играм</button>',
     });
   }
   const iv = setInterval(tick, 100);
@@ -979,6 +984,285 @@ function renderProfile() {
 }
 
 // Можно открыть экран сразу по ссылке: index.html#word, #arcade, #profile
-const START = [...GAMES.map(g => g.id), 'arcade', 'profile'];
-go(START.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'home');
+// ---------- Мультиплеер: соединение с сервером ----------
+const WS_URL = API_URL.replace(/^http/, 'ws') + '/ws';
+let ws = null, wsOpen = false, wsQueue = [], myId = null, wsRetry = 0;
+let R = null;              // текущая комната (как её видит сервер)
+let wantRoom = false;      // ждём комнату после «создать/войти»
+let autoInvite = false;    // после создания сразу открыть «позвать друзей»
+let roomAt = 0;            // когда пришло состояние (для обратного отсчёта)
+
+function net() {
+  if (!inTelegram) return false;
+  if (ws && ws.readyState <= 1) return true;
+  ws = new WebSocket(WS_URL);
+  ws.onopen = () => ws.send(JSON.stringify({ initData: tg.initData, frame: S.frame || 'breeze' }));
+  ws.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch (x) { return; } onNet(m); };
+  ws.onclose = () => {
+    wsOpen = false; ws = null;
+    if (screen === 'room') setTimeout(() => { if (screen === 'room') net(); }, Math.min(5000, 700 * ++wsRetry));
+  };
+  return true;
+}
+function send(m) {
+  if (!inTelegram) return;
+  if (wsOpen) ws.send(JSON.stringify(m));
+  else { if (['create', 'join', 'quick'].includes(m.t)) wsQueue = [m]; net(); } // игровые команды без связи не копим
+}
+function needTelegram() {
+  if (inTelegram) return false;
+  toast('Игра с друзьями работает внутри Telegram');
+  return true;
+}
+function playWithFriend() {
+  if (needTelegram()) return;
+  wantRoom = true; autoInvite = true; R = null;
+  send({ t: 'create', mode: mpMode, public: false });
+  go('room');
+}
+function quickPlay() {
+  if (needTelegram()) return;
+  wantRoom = true; autoInvite = false; R = null;
+  send({ t: 'quick', mode: mpMode });
+  go('room');
+}
+function joinRoom(code) {
+  if (needTelegram()) return;
+  wantRoom = true; autoInvite = false; R = null;
+  send({ t: 'join', code });
+  go('room');
+}
+
+function onNet(m) {
+  if (m.t === 'hello') {
+    wsOpen = true; wsRetry = 0; myId = m.me;
+    if (screen === 'room' && !wantRoom && !m.room) { // пока нас не было, комната закрылась
+      toast('Комната закрылась'); R = null; go('home');
+    }
+    const q = wsQueue; wsQueue = [];
+    q.forEach(x => ws.send(JSON.stringify(x)));
+    if (screen === 'home') ws.send(JSON.stringify({ t: 'rooms' }));
+  } else if (m.t === 'room') {
+    const prev = R;
+    R = m.room; roomAt = Date.now();
+    if (screen === 'room') updateRoom(prev);
+    if (wantRoom) {
+      wantRoom = false;
+      if (autoInvite && R.host === myId) { autoInvite = false; inviteFriends(); }
+    }
+  } else if (m.t === 'rooms') {
+    openRooms = Array.isArray(m.list) ? m.list : [];
+    if (screen === 'home') drawOpenRooms();
+  } else if (m.t === 'typing') {
+    if (R) R.typing = m.text;
+    const el = document.getElementById('rtyping');
+    if (el) el.textContent = m.text;
+  } else if (m.t === 'word') onWord(m);
+  else if (m.t === 'boom') onBoom(m);
+  else if (m.t === 'error') {
+    toast(m.text);
+    if (screen === 'room' && !R) { wantRoom = false; go('home'); }
+  }
+}
+
+let inviting = false;
+function inviteFriends() {
+  if (!R || inviting) return;
+  const link = `${BOT_LINK}?startapp=r_${R.code}`;
+  const plain = () => tg.openTelegramLink('https://t.me/share/url?url=' + encodeURIComponent(link) +
+    '&text=' + encodeURIComponent(`Го в «${MODES[R.mode].title}»! ${MODES[R.mode].icon} Жми — и ты сразу в моей комнате`));
+  if (tg.shareMessage && tg.isVersionAtLeast && tg.isVersionAtLeast('8.0')) {
+    inviting = true;
+    const code = R.code;
+    api('/api/invite', { code })
+      .then(({ data }) => { if (R && R.code === code && screen === 'room') tg.shareMessage(data.id); })
+      .catch(() => { if (R && R.code === code) plain(); })
+      .finally(() => { inviting = false; });
+  } else plain();
+}
+
+// ---------- Экран комнаты ----------
+const frameRing = id => (FRAMES.find(f => f.id === id) || FRAMES[0]).ring;
+const ava = (p, cls) => `<span class="mava ${cls || ''}" style="--ring:${frameRing(p.frame)}"><span>${esc((p.name || '?')[0].toUpperCase())}</span></span>`;
+const hearts = p => '❤️'.repeat(Math.max(0, p.lives)) + '🖤'.repeat(Math.max(0, 3 - p.lives));
+const promptText = r => r.mode === 'chain' ? `на «${r.prompt.toUpperCase()}»` : r.prompt.toUpperCase();
+
+function renderRoom() {
+  if (!R) net();
+  $app.innerHTML = `<div class="gamebar">
+      ${nativeBack ? '<span></span>' : '<button class="back" data-go="home">← Выйти</button>'}
+      <span class="pill" id="rcode">${R ? 'Комната ' + R.code : '…'}</span></div>
+    <div id="rbody">${R ? '' : '<div class="rwait">⏳ Подключаемся…</div>'}</div>`;
+  if (R) updateRoom(null);
+  const iv = setInterval(() => {
+    const el = document.getElementById('rauto');
+    if (el && R && R.autostartIn != null) el.textContent = Math.max(0, R.autostartIn - Math.floor((Date.now() - roomAt) / 1000));
+  }, 500);
+  cleanup = next => {
+    clearInterval(iv);
+    if (next === 'room') return; // перерисовка той же комнаты — не выходим
+    wsQueue = []; send({ t: 'leave' }); R = null; wantRoom = false; autoInvite = false;
+  };
+}
+
+function updateRoom(prev) {
+  const body = document.getElementById('rbody');
+  if (!body || !R) return;
+  document.getElementById('rcode').textContent = 'Комната ' + R.code;
+  const meP = R.players.find(p => p.id === myId);
+  const isHost = R.host === myId;
+  const myTurn = R.state === 'play' && R.turn === myId;
+  const sameTurn = prev && prev.state === R.state && prev.turnNo === R.turnNo && prev.code === R.code;
+
+  if (R.state === 'play') {
+    const turnP = R.players.find(p => p.id === R.turn) || {};
+    const queue = `<div class="pqueue">${R.players.filter(p => !p.spectator).map(p => `
+      <div class="pq ${p.id === R.turn ? 'turn' : ''} ${p.alive ? '' : 'dead'} ${p.online ? '' : 'off'}">
+        ${ava(p)}<b>${esc(p.name)}${p.id === myId ? ' (ты)' : ''}</b><small>${p.alive ? hearts(p) : '💀'}</small></div>`).join('')}</div>`;
+    const zone = `<div class="bombzone ${myTurn ? 'mine' : ''}">
+        <div class="bomb" id="rbomb" aria-hidden="true">💣</div>
+        <div class="prompt">${promptText(R)}</div>
+        <div class="typing" id="rtyping">${esc(R.typing || '')}</div>
+        <div class="turnlabel">${myTurn ? '🔥 Твой ход!' : esc(turnP.name || '') + ' думает…'}</div>
+      </div>`;
+    // поле ввода создаём один раз на всю партию: так на телефоне не пропадает клавиатура
+    if (!document.getElementById('winput')) {
+      body.innerHTML = `<div id="rq"></div><div id="rz"></div><div id="rnote"></div>
+        <form class="wform" id="wform">
+          <input id="winput" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="send"
+            maxlength="30" aria-label="Твоё слово">
+          <button class="primary" aria-label="Отправить">➤</button></form>`;
+      const inp = document.getElementById('winput');
+      let last = 0;
+      inp.oninput = () => {
+        if (!R || R.turn !== myId) return;
+        const t = Date.now();
+        if (t - last > 120) { last = t; send({ t: 'type', text: inp.value }); }
+      };
+      document.getElementById('wform').onsubmit = e => {
+        e.preventDefault();
+        const w = inp.value.trim();
+        if (w && R && R.turn === myId) send({ t: 'word', word: w, turn: R.turnNo });
+      };
+    }
+    document.getElementById('rq').innerHTML = queue;
+    document.getElementById('rz').innerHTML = zone;
+    const inp = document.getElementById('winput'), form = document.getElementById('wform');
+    const canPlay = meP && meP.alive && !meP.spectator;
+    form.hidden = !canPlay;
+    inp.readOnly = !myTurn;
+    inp.placeholder = myTurn ? (R.mode === 'chain' ? 'Слово на «' + R.prompt.toUpperCase() + '»' : 'Слово с «' + R.prompt.toUpperCase() + '»') : 'Ждём свой ход…';
+    form.classList.toggle('wait', !myTurn);
+    document.getElementById('rnote').innerHTML = meP && meP.spectator ? '<p class="small center">👀 Ты смотришь — сыграешь со следующей партии</p>'
+      : meP && !meP.alive ? '<p class="small center">💀 Ты выбыл — болей за остальных</p>' : '';
+    if (!sameTurn) {
+      if (!myTurn) inp.value = '';
+      if (myTurn) { haptic('warning'); inp.focus(); }
+    }
+    return;
+  }
+
+  if (R.state === 'over') {
+    const w = R.players.find(p => p.id === R.winner);
+    const iWon = R.winner === myId;
+    if (prev && prev.state === 'play') { iWon ? (haptic('success'), confetti()) : haptic('error'); }
+    body.innerHTML = `<div class="result">
+      <div class="result-emoji">${iWon ? '🏆' : '💥'}</div>
+      <h2>${iWon ? 'Победа!' : w ? esc(w.name) + ' победил' : 'Ничья'}</h2>
+      <div class="rank">Слов в партии: ${R.used}</div>
+      ${isHost ? '<button class="primary" id="again">🔁 Ещё раз</button>' : '<p class="small">Ждём, когда ведущий начнёт новую партию…</p>'}
+      <button class="secondary" id="invite">📨 Позвать ещё друзей</button>
+      <button class="secondary" data-go="home">Выйти</button></div>`;
+    const ag = document.getElementById('again');
+    if (ag) ag.onclick = () => { tap(); send({ t: 'again' }); };
+    document.getElementById('invite').onclick = () => { tap(); inviteFriends(); };
+    return;
+  }
+
+  // лобби
+  const online = R.players.filter(p => p.online).length;
+  body.innerHTML = `<section class="lobby">
+      ${modeChips(R.mode, 'data-rmode', !isHost)}
+      <p class="mp-rule">${MODES[R.mode].rule}</p>
+      <div class="plist">${R.players.map(p => `<div class="pl ${p.online ? '' : 'off'}">${ava(p, 'big')}
+        <b>${esc(p.name)}${p.id === R.host ? ' 👑' : ''}</b><small>${p.id === myId ? 'это ты' : p.online ? 'в комнате' : 'переподключается…'}</small></div>`).join('')}
+        ${R.players.length < 8 ? '<button class="pl add" id="invite2"><span class="mava big"><span>＋</span></span><b>Позвать</b><small>друга</small></button>' : ''}</div>
+      ${R.public ? (R.autostartIn != null ? `<p class="center">⏱ Игра начнётся через <b id="rauto">${R.autostartIn}</b> сек</p>`
+        : '<p class="small center">🔎 Ищем соперников… Можно позвать друга — так быстрее</p>') : ''}
+      <button class="primary big" id="invite">📨 Позвать друзей</button>
+      ${isHost ? `<button class="secondary" id="start" ${online < 2 ? 'disabled' : ''}>${online < 2 ? 'Начать можно вдвоём' : '▶ Начать игру'}</button>`
+        : '<p class="small center">Ждём, когда ведущий 👑 начнёт игру</p>'}
+    </section>`;
+  body.querySelectorAll('[data-rmode]').forEach(b => b.onclick = () => { tap(); send({ t: 'mode', mode: b.dataset.rmode }); });
+  document.getElementById('invite').onclick = () => { tap(); inviteFriends(); };
+  const inv2 = document.getElementById('invite2');
+  if (inv2) inv2.onclick = () => { tap(); inviteFriends(); };
+  const st = document.getElementById('start');
+  if (st) st.onclick = () => { tap(); send({ t: 'start' }); };
+  if (prev && prev.players.length < R.players.length) haptic('success'); // кто-то зашёл
+}
+
+function onWord(m) {
+  if (m.id === myId) {
+    const inp = document.getElementById('winput');
+    if (m.ok) { if (inp) inp.value = ''; haptic('success'); }
+    else {
+      toast(m.reason); haptic('error');
+      const f = document.getElementById('wform');
+      if (f) { f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake'); }
+    }
+  } else if (m.ok) {
+    const el = document.getElementById('rtyping');
+    if (el) { el.textContent = '✓ ' + m.word; el.classList.add('okword'); }
+  }
+}
+
+function onBoom(m) {
+  const z = document.getElementById('rz');
+  if (z && !calm) {
+    const b = document.createElement('div');
+    b.className = 'boom'; b.textContent = '💥';
+    z.appendChild(b);
+    setTimeout(() => b.remove(), 900);
+  }
+  if (m.id === myId) { haptic('error'); toast('💥 Бомба взорвалась у тебя!'); }
+  else try { tg.HapticFeedback.impactOccurred('heavy'); } catch (e) {}
+}
+
+// ---------- Вкладка «Рейтинг» ----------
+let topMode = 'bomb';
+function renderTop() {
+  $app.innerHTML = `${topBar()}
+    <h2 class="h">🏆 Рейтинг</h2>
+    <p class="small sub">Победы в игре с людьми. Их считает сервер — подделать нельзя.</p>
+    ${modeChips(topMode, 'data-tmode')}
+    <div id="toplist" class="toplist"><p class="small center">${inTelegram ? 'Загружаем…' : 'Рейтинг доступен в Telegram'}</p></div>`;
+  afterTop();
+  $app.querySelectorAll('[data-tmode]').forEach(b => b.onclick = () => { topMode = b.dataset.tmode; tap(); renderTop(); });
+  if (!inTelegram) return;
+  const mode = topMode;
+  api('/api/top', { game: mode }).then(({ data }) => {
+    const el = document.getElementById('toplist');
+    if (!el || screen !== 'top' || mode !== topMode) return;
+    const rows = data.top.map((r, i) => `<div class="trow ${r.me ? 'me' : ''}">
+        <span class="tplace">${['🥇', '🥈', '🥉'][i] || i + 1}</span>${ava(r)}
+        <b>${esc(r.name)}${r.me ? ' (ты)' : ''}</b><span class="twins">${r.wins} 🏆</span></div>`).join('');
+    el.innerHTML = `<div class="tme">Ты: <b>${data.me.wins}</b> ${plural(data.me.wins, 'победа', 'победы', 'побед')} из ${data.me.games} ${plural(data.me.games, 'игры', 'игр', 'игр')}${data.me.place ? ` · место <b>${data.me.place}</b>` : ''}
+      <span class="small"> · сейчас онлайн: ${data.online}</span></div>
+      ${rows || '<p class="small center">Пока никто не побеждал — стань первым! 💣</p>'}
+      <button class="primary" id="topplay">💣 Сыграть</button>`;
+    document.getElementById('topplay').onclick = () => go('home');
+  }).catch(() => {
+    const el = document.getElementById('toplist');
+    if (el) el.innerHTML = '<p class="small center">Не удалось загрузить — проверь интернет</p>';
+  });
+}
+
+// Открыть экран по ссылке (#word, #profile…) или комнату по приглашению (?startapp=r_КОД)
+const START = [...GAMES.map(g => g.id), 'top', 'profile', 'blitz', 'wordfree'];
+const startParam = inTelegram && tg.initDataUnsafe && tg.initDataUnsafe.start_param || '';
+if (/^r_[A-Z0-9]{5}$/.test(startParam)) {
+  S.onboarded = true; // по приглашению — сразу в комнату, без приветствия
+  joinRoom(startParam.slice(2));
+} else go(START.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'home');
 syncFromServer();

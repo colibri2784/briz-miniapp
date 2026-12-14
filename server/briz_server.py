@@ -25,8 +25,10 @@ import uuid
 from pathlib import Path
 from urllib.parse import parse_qsl
 
-from aiohttp import ClientSession, ClientTimeout, web
+from aiohttp import ClientSession, ClientTimeout, WSMsgType, web
 from PIL import Image, ImageDraw, ImageFont
+
+import rooms
 
 BASE = Path(__file__).resolve().parent
 DATA = Path(os.environ.get("BRIZ_DATA", BASE / "data"))
@@ -91,6 +93,10 @@ db.execute("""CREATE TABLE IF NOT EXISTS users (
   state TEXT, updated_at INTEGER, created_at INTEGER)""")
 if "rev" not in [c[1] for c in db.execute("PRAGMA table_info(users)")]:
     db.execute("ALTER TABLE users ADD COLUMN rev INTEGER NOT NULL DEFAULT 0")  # номер версии прогресса
+# Статистика мультиплеера — её считает только сервер, поэтому ей можно доверять (рейтинг)
+db.execute("""CREATE TABLE IF NOT EXISTS stats (
+  user_id INTEGER, game TEXT, wins INTEGER DEFAULT 0, games INTEGER DEFAULT 0, name TEXT, frame TEXT,
+  PRIMARY KEY (user_id, game))""")
 db.commit()
 
 
@@ -269,13 +275,162 @@ async def health(request):
     return web.Response(text="ok")
 
 
+# ---------- Мультиплеер ----------
+FRAME_RE = re.compile(r"^[a-z]{1,16}$")
+
+
+def record_win(winner, mode, participants):
+    for uid, name, frame in participants:
+        db.execute("""INSERT INTO stats (user_id, game, wins, games, name, frame) VALUES (?, ?, ?, 1, ?, ?)
+                      ON CONFLICT(user_id, game) DO UPDATE SET wins = wins + excluded.wins, games = games + 1,
+                      name = excluded.name, frame = excluded.frame""",
+                   (uid, mode, 1 if uid == winner else 0, name, frame))
+    db.commit()
+
+
+hub = rooms.Hub(record_win)
+
+
+def clean_name(user):
+    name = rooms.NAME_RE.sub("", str(user.get("first_name") or "Игрок")).strip()[:20]
+    return name or "Игрок"
+
+
+pending_ws = 0  # соединения, которые ещё не прислали подпись
+
+
+async def ws_handler(request):
+    global pending_ws
+    if len(hub.conns) + pending_ws >= rooms.MAX_CONNECTIONS or pending_ws >= 100:
+        return web.Response(status=503)
+    pending_ws += 1
+    authed = False
+    ws = web.WebSocketResponse(heartbeat=25, max_msg_size=2048)
+    uid = None
+    try:
+        await ws.prepare(request)
+        # первое сообщение — «hello» с подписью Telegram
+        first = await ws.receive(timeout=10)
+        hello = json.loads(first.data) if first.type == WSMsgType.TEXT else {}
+        user = check_init_data(hello.get("initData")) if isinstance(hello, dict) else None
+        if not user:
+            await ws.send_str(json.dumps({"t": "error", "text": "auth"}))
+            return ws
+        uid = user["id"]
+        name = clean_name(user)
+        frame = hello.get("frame") if isinstance(hello.get("frame"), str) and FRAME_RE.match(hello["frame"]) else "breeze"
+        pending_ws -= 1
+        authed = True
+        old = hub.conns.get(uid)
+        hub.conns[uid] = ws
+        if old is not None and old is not ws:
+            await old.close()
+        code = hub.user_room.get(uid)
+        in_room = code in hub.rooms
+        await ws.send_str(json.dumps({"t": "hello", "me": uid, "room": code if in_room else None}))
+        if in_room:  # вернулся после обрыва — снова в свою комнату
+            await hub.join(uid, name, frame, code)
+        bucket, window, last_word = 0, time.time(), 0.0
+        async for m in ws:
+            if m.type != WSMsgType.TEXT:
+                continue
+            now = time.time()
+            if now - window > 1:
+                bucket, window = 0, now
+            bucket += 1
+            if bucket > 15:  # не больше 15 сообщений в секунду
+                continue
+            try:
+                msg = json.loads(m.data)
+            except ValueError:
+                continue
+            if not isinstance(msg, dict):
+                continue
+            if msg.get("t") == "word":
+                if now - last_word < 0.3:  # не чаще ~3 слов в секунду
+                    continue
+                last_word = now
+            out = await hub.handle(uid, name, frame, msg)
+            if out:
+                await ws.send_str(json.dumps(out, ensure_ascii=False))
+    except (asyncio.TimeoutError, ValueError, TypeError):
+        pass
+    finally:
+        if not authed:
+            pending_ws -= 1
+        if uid is not None:
+            await hub.disconnected(uid, ws)
+    return ws
+
+
+invite_hits = {}
+invite_slots = asyncio.Semaphore(4)
+
+
+async def api_invite(request):
+    """Готовит сообщение-приглашение в комнату с кнопкой «Присоединиться» (для shareMessage)."""
+    body = await read_json(request)
+    user = check_init_data(body.get("initData")) if body else None
+    if not user:
+        return reply(request, {"error": "auth"}, 401)
+    now = time.time()
+    hits = [t for t in invite_hits.get(user["id"], []) if now - t < 60]
+    if len(hits) >= 10 or invite_slots.locked():  # не больше 10 приглашений в минуту
+        return reply(request, {"error": "limit"}, 429)
+    invite_hits[user["id"]] = hits + [now]
+    code = str(body.get("code") or "").upper()
+    room = hub.rooms.get(code)
+    if not room or not room.get(user["id"]):
+        return reply(request, {"error": "room"}, 404)
+    title = "Бомба" if room.mode == "bomb" else "Цепочка"
+    text = (f"💣 {clean_name(user)} зовёт тебя в «{title}» — словесную игру на скорость!\n"
+            f"Жми кнопку — и ты сразу в комнате {code}.")
+    async with invite_slots:
+        result = await tg_invite(user, code, title, text)
+    if not result:
+        return reply(request, {"error": "telegram"}, 502)
+    return reply(request, {"id": result["id"]})
+
+
+async def tg_invite(user, code, title, text):
+    return await tg("savePreparedInlineMessage", {
+        "user_id": user["id"],
+        "result": {
+            "type": "article", "id": f"inv{code}{int(time.time())}", "title": f"Приглашение в «{title}»",
+            "input_message_content": {"message_text": text},
+            "reply_markup": {"inline_keyboard": [[{"text": "🎮 Присоединиться", "url": f"{APP_LINK}?startapp=r_{code}"}]]},
+        },
+        "allow_user_chats": True, "allow_bot_chats": False, "allow_group_chats": True, "allow_channel_chats": False,
+    }, timeout=10)
+
+
+async def api_top(request):
+    """Рейтинг по победам (по умолчанию «Бомба») и место игрока."""
+    body = await read_json(request)
+    user = check_init_data(body.get("initData")) if body else None
+    if not user:
+        return reply(request, {"error": "auth"}, 401)
+    game = body.get("game") if body.get("game") in ("bomb", "chain") else "bomb"
+    top = db.execute("SELECT user_id, name, frame, wins, games FROM stats WHERE game = ? AND wins > 0 "
+                     "ORDER BY wins DESC, games ASC LIMIT 30", (game,)).fetchall()
+    me = db.execute("SELECT wins, games FROM stats WHERE game = ? AND user_id = ?", (game, user["id"])).fetchone()
+    place = None
+    if me and me[0] > 0:
+        place = db.execute("SELECT COUNT(*) FROM stats WHERE game = ? AND wins > ?", (game, me[0])).fetchone()[0] + 1
+    return reply(request, {
+        "top": [{"me": r[0] == user["id"], "name": r[1], "frame": r[2], "wins": r[3], "games": r[4]} for r in top],
+        "me": {"wins": me[0] if me else 0, "games": me[1] if me else 0, "place": place},
+        "online": len(hub.conns),
+    })
+
+
 # ---------- Бот ----------
 session = None
 
 
-async def tg(method, payload):
+async def tg(method, payload, timeout=None):
     try:
-        async with session.post(API + method, json=payload) as r:
+        async with session.post(API + method, json=payload, timeout=ClientTimeout(total=timeout) if timeout else None) as r:
             data = await r.json(content_type=None)
             if not data.get("ok"):
                 log.warning("%s: %s", method, data.get("description"))
@@ -319,13 +474,17 @@ async def cleanup_cards():
         now = time.time()
         for uid in [u for u, hits in share_hits.items() if all(now - t > 3600 for t in hits)]:
             del share_hits[uid]
+        for uid in [u for u, hits in invite_hits.items() if all(now - t > 60 for t in hits)]:
+            del invite_hits[uid]
         await asyncio.sleep(3600)
 
 
 async def on_start(app):
     global session
     session = ClientSession(timeout=ClientTimeout(total=70))
-    app["tasks"] = [asyncio.create_task(bot_loop()), asyncio.create_task(cleanup_cards())]
+    rooms.load_words(BASE / "words_ru.txt")
+    log.info("dictionary: %d words", len(rooms.WORDS))
+    app["tasks"] = [asyncio.create_task(bot_loop()), asyncio.create_task(cleanup_cards()), asyncio.create_task(hub.tick())]
 
 
 async def on_stop(app):
@@ -339,6 +498,9 @@ def main():
     app = web.Application(client_max_size=256 * 1024)
     app.router.add_post("/api/state", api_state)
     app.router.add_post("/api/share", api_share)
+    app.router.add_post("/api/invite", api_invite)
+    app.router.add_post("/api/top", api_top)
+    app.router.add_get("/ws", ws_handler)
     app.router.add_route("OPTIONS", "/api/{tail:.*}", options)
     app.router.add_static("/cards", CARDS)
     app.router.add_get("/health", health)
