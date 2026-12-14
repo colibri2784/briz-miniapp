@@ -333,7 +333,7 @@ function dayChanged() {
 document.addEventListener('visibilitychange', () => { if (!document.hidden) dayChanged(); });
 // Вкладки внизу и куда ведёт «Назад» из каждой игры
 const TABS = [['home', '🎮', 'tab_play'], ['friends', '👥', 'tab_friends'], ['shop', '🛒', 'tab_shop'], ['top', '🏆', 'tab_top'], ['profile', '👤', 'tab_profile']];
-const PARENT = { quiz: 'home', word: 'home', emoji: 'home', blitz: 'home', wordfree: 'home', room: 'home', lies: 'home', groups: 'home' };
+const PARENT = { contests: 'home', quiz: 'home', word: 'home', emoji: 'home', blitz: 'home', wordfree: 'home', room: 'home', lies: 'home', groups: 'home' };
 const $tabs = document.getElementById('tabs');
 function renderTabs(name) {
   const show = TABS.some(t => t[0] === name);
@@ -355,7 +355,7 @@ function go(name) {
   setBack(!!PARENT[name]);
   $app.classList.remove('enter'); void $app.offsetWidth; $app.classList.add('enter');
   if (name === 'arcade') name = screen = 'home'; // старое имя вкладки
-  ({ home: renderHome, lies: renderLies, groups: renderGroups, friends: renderFriends, shop: renderShop, top: renderTop, room: renderRoom, profile: renderProfile, quiz: renderQuiz, emoji: renderEmoji, blitz: renderBlitz,
+  ({ home: renderHome, contests: renderContests, lies: renderLies, groups: renderGroups, friends: renderFriends, shop: renderShop, top: renderTop, room: renderRoom, profile: renderProfile, quiz: renderQuiz, emoji: renderEmoji, blitz: renderBlitz,
      word: () => renderWord(false), wordfree: () => renderWord(true) })[name]();
   renderTabs(name);
 }
@@ -553,6 +553,7 @@ function renderHome() {
       <button class="primary" id="gotit">${t('on_go')}</button>
     </section>` : ''}
 
+    <div id="cbanner"></div>
     <section class="mp rankcard">
       <div class="mp-head"><span class="mp-icon" aria-hidden="true">🏆</span>
         <div><b>${t('ranked')}</b><small>${t('ranked_sub')}</small></div></div>
@@ -646,6 +647,7 @@ function renderHome() {
   };
   afterTop();
   drawOpenRooms();
+  drawContestBanner();
 
   const cd = document.getElementById('cd');
   const tick = () => {
@@ -1369,6 +1371,7 @@ function onNet(m) {
     q.forEach(x => ws.send(JSON.stringify(x)));
     if (screen === 'home') ws.send(JSON.stringify({ t: 'rooms' }));
     ws.send(JSON.stringify({ t: 'friends' }));
+    ws.send(JSON.stringify({ t: 'contests' }));
     if (pendingFriendAdd) { ws.send(JSON.stringify({ t: 'friend_peek', id: pendingFriendAdd })); pendingFriendAdd = null; }
   } else if (m.t === 'room') {
     if (rankedWait && m.room.ranked) { // нашёлся соперник — сразу в партию
@@ -1399,6 +1402,8 @@ function onNet(m) {
   } else if (m.t === 'friend_req') { toast(t('fr_wants', { n: esc(m.from.name) })); haptic('success'); }
   else if (m.t === 'friend_ok') { toast(t('fr_now')); haptic('success'); }
   else if (m.t === 'invited') showInvite(m);
+  else if (m.t === 'contests') { CT = m; CT.at = Date.now(); if (screen === 'contests') drawContests(); if (screen === 'home') drawContestBanner(); }
+  else if (m.t === 'c_won') { confetti(); haptic('success'); openSheet(t('contests'), `<p class="center big-msg">${esc(t('c_won_t', { t: m.title, p: m.prize }))}</p><button class="primary" id="cwok">OK</button>`, el => { el.querySelector('#cwok').onclick = closeSheet; }); }
   else if (m.t === 'nick_ok') {
     myNick = m.name; try { localStorage.setItem('briz-nick', myNick); } catch (e) {}
     closeSheet(); toast(t('nick_ok')); haptic('success'); if (screen === 'profile') go('profile');
@@ -1859,6 +1864,62 @@ function onBoom(m) {
   else try { tg.HapticFeedback.impactOccurred('heavy'); } catch (e) {}
 }
 
+// ---------- Конкурсы ----------
+let CT = { list: [], admin: false, me: { briz: 0, streak: 0 }, channel: '@brizgames', at: 0 };
+const fmtLeft = sec => sec >= 3600 ? `${Math.floor(sec / 3600)} ${t('c_h')} ${Math.floor(sec % 3600 / 60)} ${t('c_m')}` : `${Math.max(1, Math.ceil(sec / 60))} ${t('c_m')}`;
+function drawContestBanner() {
+  const el = document.getElementById('cbanner');
+  if (!el) return;
+  const open = CT.list.filter(c => c.status === 'open');
+  el.innerHTML = open.length ? `<button class="cbanner press" data-go="contests"><span class="cb-ic">🎁</span>
+    <span><b>${esc(open[0].prize)}</b><small>${t('c_banner', { n: open.length })}</small></span><span>→</span></button>` : '';
+}
+function renderContests() {
+  $app.innerHTML = `${gameBar()}<h2 class="h">${t('contests')}</h2><p class="small sub">${t('c_sub')}</p><div id="cbody"><p class="small center">${inTelegram ? t('loading') : t('need_tg')}</p></div>`;
+  send({ t: 'contests' });
+  drawContests();
+}
+function drawContests() {
+  const el = document.getElementById('cbody');
+  if (!el || !inTelegram) return;
+  const passed = (CT.at ? (Date.now() - CT.at) / 1000 : 0);
+  const card = c => {
+    const okBriz = CT.me.briz >= c.minBriz, okStreak = CT.me.streak >= c.minStreak;
+    const req = [c.needSub ? `📣 ${t('c_need_sub', { ch: esc(CT.channel) })}` : '', c.minBriz ? `${okBriz ? '✅' : '❌'} ${t('c_need_briz', { n: c.minBriz })}` : '',
+      c.minStreak ? `${okStreak ? '✅' : '❌'} ${t('c_need_streak', { n: c.minStreak })}` : ''].filter(Boolean);
+    const open = c.status === 'open';
+    return `<section class="ccard ${open ? 'open' : ''}">
+      <div class="c-prize"><span class="cb-ic">🎁</span><div><small>${t('c_prize')}</small><b>${esc(c.prize)}</b></div></div>
+      <div class="c-title">${esc(c.title)}</div>
+      ${req.length ? `<div class="c-req"><small>${t('c_req')}:</small>${req.map(r => `<span>${r}</span>`).join('')}</div>` : ''}
+      <div class="small">${t('c_entries', { n: c.entries })}${open ? ' · ' + t('c_ends', { t: fmtLeft(Math.max(0, c.endsIn - passed)) }) : ''}</div>
+      ${open ? (c.joined ? `<button class="secondary" disabled>${t('c_joined')}</button>`
+        : `<button class="primary" data-cjoin="${c.id}">${t('c_join')}</button>`) + (c.needSub ? `<button class="secondary" data-chan>${t('c_open_channel')}</button>` : '')
+        : `<p class="c-res">${c.status === 'done' ? (c.winner ? t('c_winner', { n: esc(c.winner.name) }) : t('c_nowin')) : t('c_cancelled')}</p>`}
+      ${CT.admin && open ? `<div class="mp-row"><button class="secondary" data-cdraw="${c.id}">${t('c_draw')}</button><button class="secondary danger" data-ccancel="${c.id}">${t('c_cancel_btn')}</button></div>` : ''}
+      ${c.status === 'done' && c.seed ? `<details class="c-verify"><summary>${t('c_verify')}</summary><p class="small">${t('c_verify_txt', { h: c.seedHash, s: c.seed })}</p></details>` : ''}
+    </section>`;
+  };
+  el.innerHTML = (CT.list.length ? CT.list.map(card).join('') : `<p class="small center fempty">${t('c_none')}</p>`) + `<p class="note">${t('c_rules')}</p>` +
+    (CT.admin ? `<section class="ccard admin"><b>${t('c_admin')}</b>
+      <input id="ct-title" maxlength="60" placeholder="${t('c_title')}"><input id="ct-prize" maxlength="80" placeholder="${t('c_prize_ph')}">
+      <div class="mp-row"><label class="small">${t('c_hours')}<input id="ct-hours" type="number" min="1" max="720" value="24"></label>
+        <label class="small">${t('c_minbriz')}<input id="ct-briz" type="number" min="0" value="0"></label></div>
+      <div class="mp-row"><label class="small">${t('c_minstreak')}<input id="ct-streak" type="number" min="0" value="0"></label>
+        <label class="small ckbox"><input id="ct-sub" type="checkbox" checked> ${t('c_needsub_lbl')}</label></div>
+      <button class="primary" id="ct-create">${t('c_create')}</button></section>` : '');
+  el.querySelectorAll('[data-cjoin]').forEach(b => b.onclick = () => { tap(); send({ t: 'c_join', id: +b.dataset.cjoin }); });
+  el.querySelectorAll('[data-chan]').forEach(b => b.onclick = () => { tap(); tg.openTelegramLink('https://t.me/' + CT.channel.replace('@', '')); });
+  el.querySelectorAll('[data-cdraw]').forEach(b => b.onclick = () => { tap(); send({ t: 'c_draw', id: +b.dataset.cdraw }); });
+  el.querySelectorAll('[data-ccancel]').forEach(b => b.onclick = () => { tap(); send({ t: 'c_cancel', id: +b.dataset.ccancel }); });
+  const cr = document.getElementById('ct-create');
+  if (cr) cr.onclick = () => {
+    const v = id => document.getElementById(id);
+    send({ t: 'c_create', title: v('ct-title').value, prize: v('ct-prize').value, hours: +v('ct-hours').value, minBriz: +v('ct-briz').value, minStreak: +v('ct-streak').value, needSub: v('ct-sub').checked });
+    haptic('success');
+  };
+}
+
 // ---------- Друзья ----------
 let FR = { friends: [], incoming: [], outgoing: [] };
 let callFriend = null;        // кого позвать, как только создастся комната
@@ -2064,7 +2125,7 @@ function renderTop() {
 }
 
 // Открыть экран по ссылке (#word, #profile…) или комнату по приглашению (?startapp=r_КОД)
-const START = [...GAMES.map(g => g.id), 'friends', 'shop', 'top', 'profile', 'blitz', 'wordfree', 'lies', 'groups'];
+const START = [...GAMES.map(g => g.id), 'contests', 'friends', 'shop', 'top', 'profile', 'blitz', 'wordfree', 'lies', 'groups'];
 // комната приходит либо в start_param (прямая ссылка), либо в ?room= (кнопка от бота)
 const startParam = inTelegram && tg.initDataUnsafe && tg.initDataUnsafe.start_param || '';
 const roomParam = (new URLSearchParams(location.search).get('room') || '').toUpperCase();

@@ -789,3 +789,20 @@ body { background-image: radial-gradient(120% 60% at 50% -10%, rgb(31 95 255 / .
 .sq.mv .piece { filter: drop-shadow(0 0 5px rgb(255 214 64 / .9)); }
 .promo .sheet-opt { padding: 6px; } .promo .piece { width: 56px; height: 56px; }
 .chip .inl svg { width: 1.15em; height: 1.15em; }
+
+/* ---------- Конкурсы ---------- */
+.cbanner { --c: #42d392; width: 100%; display: flex; align-items: center; gap: 12px; text-align: left; margin-bottom: 10px; padding: 12px 14px; border-radius: 18px;
+  background: linear-gradient(110deg, rgb(66 211 146 / .3), rgb(255 209 102 / .2)), var(--bg2); border: 1px solid rgb(66 211 146 / .5); }
+.cbanner > span:nth-child(2) { flex: 1; display: flex; flex-direction: column; }
+.cbanner small { color: var(--hint); font-size: 12px; }
+.cb-ic { font-size: 34px; line-height: 1; }
+.ccard { background: var(--bg2); border-radius: 20px; padding: 14px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 8px; border: 1px solid rgb(139 152 165 / .2); }
+.ccard.open { border-color: rgb(66 211 146 / .5); box-shadow: 0 0 18px rgb(66 211 146 / .15); }
+.c-prize { display: flex; align-items: center; gap: 12px; } .c-prize small { color: var(--hint); display: block; } .c-prize b { font-size: 20px; }
+.c-title { font-weight: 800; }
+.c-req { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; } .c-req span { background: rgb(139 152 165 / .15); border-radius: 10px; padding: 4px 8px; font-size: 13px; font-weight: 700; }
+.c-res { font-weight: 800; margin: 0; }
+.c-verify summary { cursor: pointer; color: var(--hint); font-size: 13px; } .c-verify p { overflow-wrap: anywhere; }
+.ccard.admin input:not([type=checkbox]) { font: inherit; padding: 10px 12px; border-radius: 12px; border: 1px solid rgb(139 152 165 / .4); background: var(--bg); color: var(--text); width: 100%; }
+.ccard.admin label { display: flex; flex-direction: column; gap: 4px; } .ckbox { flex-direction: row !important; align-items: center; }
+.big-msg { font-size: 20px; font-weight: 800; }

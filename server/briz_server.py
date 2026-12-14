@@ -19,6 +19,7 @@ import logging
 import math
 import os
 import re
+import secrets
 import sqlite3
 import time
 import uuid
@@ -106,6 +107,12 @@ for col, decl in (("frame", "TEXT"), ("lang", "TEXT"), ("seen_at", "INTEGER"), (
 db.execute("""CREATE TABLE IF NOT EXISTS friends (
   from_id INTEGER, to_id INTEGER, status TEXT, ts INTEGER, PRIMARY KEY (from_id, to_id))""")
 db.execute("CREATE INDEX IF NOT EXISTS friends_to ON friends (to_id, status)")
+# Конкурсы: бесплатное участие при выполнении условий, победитель — проверяемый случайный выбор
+db.execute("""CREATE TABLE IF NOT EXISTS contests (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT, prize TEXT, min_briz INTEGER DEFAULT 0, min_streak INTEGER DEFAULT 0,
+  need_sub INTEGER DEFAULT 1, ends_at INTEGER, status TEXT DEFAULT 'open', winner INTEGER, seed TEXT, seed_hash TEXT,
+  created_by INTEGER, created_at INTEGER)""")
+db.execute("""CREATE TABLE IF NOT EXISTS contest_entries (contest_id INTEGER, user_id INTEGER, ts INTEGER, PRIMARY KEY (contest_id, user_id))""")
 # Рейтинг (Эло): у всех старт 500, отдельно для «Бомбы» и шахмат
 db.execute("""CREATE TABLE IF NOT EXISTS ratings (
   user_id INTEGER, game TEXT, rating INTEGER DEFAULT 500, games INTEGER DEFAULT 0, wins INTEGER DEFAULT 0,
@@ -457,7 +464,9 @@ async def ws_handler(request):
                     if out:
                         await ws.send_str(json.dumps(out, ensure_ascii=False))
                 continue
-            if str(msg.get("t", "")).startswith(("friend", "invite")):
+            if msg.get("t") in ("contests", "c_join", "c_create", "c_draw", "c_cancel"):
+                out = await contests_msg(uid, msg)
+            elif str(msg.get("t", "")).startswith(("friend", "invite")):
                 out = await social(uid, name, frame, msg)
             else:
                 out = await hub.handle(uid, name, frame, msg)
@@ -609,6 +618,133 @@ async def social(uid, name, frame, msg):
 
 def html_escape(s):
     return str(s).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+
+# ---------- Конкурсы ----------
+ADMIN_IDS = {int(x) for x in os.environ.get("ADMIN_IDS", "8906701934,7144494075").split(",") if x.strip().isdigit()}
+CHANNEL = os.environ.get("CHANNEL", "@brizgames")
+sub_cache = {}  # uid -> (подписан?, когда проверяли)
+
+
+async def is_subscribed(uid, fresh=False):
+    hit = sub_cache.get(uid)
+    if hit and not fresh and time.time() - hit[1] < 120:
+        return hit[0]
+    r = await tg("getChatMember", {"chat_id": CHANNEL, "user_id": uid}, timeout=8)
+    ok = None if r is None else r.get("status") in ("member", "administrator", "creator", "restricted")
+    if ok is not None:
+        sub_cache[uid] = (ok, time.time())
+    return ok  # None — бот не может проверить (не админ канала)
+
+
+def contest_view(row, uid):
+    cid, title, prize, min_briz, min_streak, need_sub, ends_at, status, winner, seed, seed_hash = row
+    n = db.execute("SELECT COUNT(*) FROM contest_entries WHERE contest_id = ?", (cid,)).fetchone()[0]
+    joined = bool(db.execute("SELECT 1 FROM contest_entries WHERE contest_id = ? AND user_id = ?", (cid, uid)).fetchone())
+    return {"id": cid, "title": title, "prize": prize, "minBriz": min_briz, "minStreak": min_streak, "needSub": bool(need_sub),
+            "endsIn": max(0, ends_at - int(time.time())), "status": status, "entries": n, "joined": joined,
+            "winner": person(winner) if winner else None, "seedHash": seed_hash, "seed": seed if status == "done" else None}
+
+
+def contests_list(uid):
+    rows = db.execute("""SELECT id, title, prize, min_briz, min_streak, need_sub, ends_at, status, winner, seed, seed_hash FROM contests
+                         WHERE status = 'open' OR created_at > ? ORDER BY status = 'open' DESC, id DESC LIMIT 10""",
+                      (int(time.time()) - 14 * 86400,)).fetchall()
+    me = db.execute("SELECT briz, best_streak FROM users WHERE id = ?", (uid,)).fetchone() or (0, 0)
+    return {"t": "contests", "list": [contest_view(r, uid) for r in rows], "admin": uid in ADMIN_IDS,
+            "me": {"briz": me[0] or 0, "streak": me[1] or 0}, "channel": CHANNEL}
+
+
+async def draw_contest(cid):
+    """Проверяемый розыгрыш: winner = sha256(seed + id участников) mod N. Хэш seed опубликован заранее."""
+    row = db.execute("SELECT status, seed, title, prize, need_sub FROM contests WHERE id = ?", (cid,)).fetchone()
+    if not row or row[0] != "open":
+        return None
+    entries = sorted(r[0] for r in db.execute("SELECT user_id FROM contest_entries WHERE contest_id = ?", (cid,)))
+    if row[4]:  # при розыгрыше ещё раз проверяем подписку
+        checked = []
+        for u in entries:
+            if await is_subscribed(u, fresh=True) is not False:
+                checked.append(u)
+        entries = checked
+    winner = None
+    if entries:
+        h = hashlib.sha256((row[1] + ":" + ",".join(map(str, entries))).encode()).hexdigest()
+        winner = entries[int(h, 16) % len(entries)]
+    db.execute("UPDATE contests SET status = 'done', winner = ? WHERE id = ?", (winner, cid))
+    db.commit()
+    if winner:
+        r = db.execute("SELECT lang, username FROM users WHERE id = ?", (winner,)).fetchone()
+        lc, uname = (r[0], r[1]) if r else ("ru", "")
+        await tg("sendMessage", {"chat_id": winner, "text": tx(lc, "cwin", title=row[2], prize=row[3])}, timeout=8)
+        for a in ADMIN_IDS:  # организатору — кто победил, чтобы отправить приз
+            await tg("sendMessage", {"chat_id": a, "text": f"🎁 Конкурс «{row[2]}»: победитель {person(winner)['name']} "
+                                                            f"(id {winner}{', @' + uname if uname else ''}). Приз: {row[3]}"}, timeout=8)
+        ws = hub.conns.get(winner)
+        if ws:
+            hub.send(ws, {"t": "c_won", "title": row[2], "prize": row[3]})
+    return winner
+
+
+async def contests_msg(uid, msg):
+    t = msg.get("t")
+    if t == "contests":
+        return contests_list(uid)
+    cid = msg.get("id")
+    if t == "c_join":
+        row = db.execute("SELECT status, ends_at, min_briz, min_streak, need_sub FROM contests WHERE id = ?", (cid,)).fetchone()
+        if not row or row[0] != "open" or row[1] <= time.time():
+            return {"t": "error", "code": "c_ended"}
+        me = db.execute("SELECT briz, best_streak FROM users WHERE id = ?", (uid,)).fetchone() or (0, 0)
+        if (me[0] or 0) < row[2]:
+            return {"t": "error", "code": "c_briz"}
+        if (me[1] or 0) < row[3]:
+            return {"t": "error", "code": "c_streak"}
+        if row[4]:
+            sub = await is_subscribed(uid, fresh=True)
+            if sub is None:
+                return {"t": "error", "code": "c_nocheck"}
+            if not sub:
+                return {"t": "error", "code": "c_nosub"}
+        db.execute("INSERT OR IGNORE INTO contest_entries VALUES (?, ?, ?)", (cid, uid, int(time.time())))
+        db.commit()
+        return contests_list(uid)
+    if uid not in ADMIN_IDS:
+        return None
+    if t == "c_create":  # только организатор
+        title, prize = str(msg.get("title") or "")[:60].strip(), str(msg.get("prize") or "")[:80].strip()
+        try:
+            hours = max(1, min(24 * 30, int(msg.get("hours") or 24)))
+            min_briz, min_streak = max(0, int(msg.get("minBriz") or 0)), max(0, int(msg.get("minStreak") or 0))
+        except (TypeError, ValueError):
+            return {"t": "error", "code": "c_bad"}
+        if not title or not prize:
+            return {"t": "error", "code": "c_bad"}
+        seed = secrets.token_hex(16)
+        db.execute("""INSERT INTO contests (title, prize, min_briz, min_streak, need_sub, ends_at, seed, seed_hash, created_by, created_at)
+                      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                   (title, prize, min_briz, min_streak, 1 if msg.get("needSub", True) else 0, int(time.time()) + hours * 3600,
+                    seed, hashlib.sha256(seed.encode()).hexdigest(), uid, int(time.time())))
+        db.commit()
+        return contests_list(uid)
+    if t == "c_draw":
+        await draw_contest(cid)
+        return contests_list(uid)
+    if t == "c_cancel":
+        db.execute("UPDATE contests SET status = 'cancelled' WHERE id = ? AND status = 'open'", (cid,))
+        db.commit()
+        return contests_list(uid)
+    return None
+
+
+async def contests_loop():
+    while True:  # по окончании срока розыгрыш проходит сам
+        await asyncio.sleep(30)
+        try:
+            for (cid,) in db.execute("SELECT id FROM contests WHERE status = 'open' AND ends_at <= ?", (int(time.time()),)).fetchall():
+                await draw_contest(cid)
+        except Exception:
+            log.exception("contests loop failed")
 
 
 # ---------- Аватарки из Telegram (кэш на диске) ----------
@@ -794,8 +930,8 @@ async def tg(method, payload, timeout=None):
 
 # Тексты бота на 10 языках (по языку Telegram игрока / языку комнаты)
 TXT = {
-  "ru": {"chess": "Шахматы", "checkers": "Шашки", "c4": "4 в ряд", "dots": "Точки и квадраты", "frcard": "👋 {name} зовёт тебя в друзья в Briz — играть вместе в «Бомбу», викторину и другие игры!", "frbtn": "➕ Добавить в друзья", "quiz": "Викторина", "addfr": "👋 Тебя зовут в друзья в Briz! Открой игру — заявка добавится сама.", "type": "Гонка", "anagram": "Анаграммы", "welcome": "👋 Привет! Это <b>Briz</b> — игры со словами и друзьями.\n\n💣 Бомба и 🔗 Цепочка — играй с друзьями.\n📅 Каждый день — новые игры.\n\nЖми кнопку и погнали!", "play": "🎮 Играть", "called": "💣 Тебя позвали в комнату <b>{code}</b>!\nЖми кнопку — и ты сразу в игре.", "enter": "🎮 Войти в комнату", "invite": "💣 {name} зовёт тебя играть: «{game}» — словесная игра на скорость!\nЖми кнопку — и ты сразу в комнате {code}.", "join": "🎮 Присоединиться", "bomb": "Бомба", "chain": "Цепочка", "card": "🎮 Играть в Briz"},
-  "en": {"chess": "Chess", "checkers": "Checkers", "c4": "Four in a row", "dots": "Dots and boxes", "frcard": "👋 {name} wants to be your friend in Briz — play Bomb, Quiz and more together!", "frbtn": "➕ Add friend", "quiz": "Quiz", "addfr": "👋 You've got a friend request in Briz! Open the game and it will be added.", "type": "Type race", "anagram": "Anagrams", "welcome": "👋 Hi! This is <b>Briz</b> — word games with friends.\n\n💣 Bomb and 🔗 Chain — play with friends.\n📅 New games every day.\n\nTap the button and let's go!", "play": "🎮 Play", "called": "💣 You're invited to room <b>{code}</b>!\nTap the button to jump right in.", "enter": "🎮 Enter room", "invite": "💣 {name} invites you to “{game}” — a fast word game!\nTap the button to join room {code}.", "join": "🎮 Join", "bomb": "Bomb", "chain": "Chain", "card": "🎮 Play Briz"},
+  "ru": {"cwin": "🎉 Ты победил в конкурсе «{title}»! Приз: {prize}. Организатор скоро свяжется с тобой.", "chess": "Шахматы", "checkers": "Шашки", "c4": "4 в ряд", "dots": "Точки и квадраты", "frcard": "👋 {name} зовёт тебя в друзья в Briz — играть вместе в «Бомбу», викторину и другие игры!", "frbtn": "➕ Добавить в друзья", "quiz": "Викторина", "addfr": "👋 Тебя зовут в друзья в Briz! Открой игру — заявка добавится сама.", "type": "Гонка", "anagram": "Анаграммы", "welcome": "👋 Привет! Это <b>Briz</b> — игры со словами и друзьями.\n\n💣 Бомба и 🔗 Цепочка — играй с друзьями.\n📅 Каждый день — новые игры.\n\nЖми кнопку и погнали!", "play": "🎮 Играть", "called": "💣 Тебя позвали в комнату <b>{code}</b>!\nЖми кнопку — и ты сразу в игре.", "enter": "🎮 Войти в комнату", "invite": "💣 {name} зовёт тебя играть: «{game}» — словесная игра на скорость!\nЖми кнопку — и ты сразу в комнате {code}.", "join": "🎮 Присоединиться", "bomb": "Бомба", "chain": "Цепочка", "card": "🎮 Играть в Briz"},
+  "en": {"cwin": "🎉 You won the contest “{title}”! Prize: {prize}. The organizer will contact you soon.", "chess": "Chess", "checkers": "Checkers", "c4": "Four in a row", "dots": "Dots and boxes", "frcard": "👋 {name} wants to be your friend in Briz — play Bomb, Quiz and more together!", "frbtn": "➕ Add friend", "quiz": "Quiz", "addfr": "👋 You've got a friend request in Briz! Open the game and it will be added.", "type": "Type race", "anagram": "Anagrams", "welcome": "👋 Hi! This is <b>Briz</b> — word games with friends.\n\n💣 Bomb and 🔗 Chain — play with friends.\n📅 New games every day.\n\nTap the button and let's go!", "play": "🎮 Play", "called": "💣 You're invited to room <b>{code}</b>!\nTap the button to jump right in.", "enter": "🎮 Enter room", "invite": "💣 {name} invites you to “{game}” — a fast word game!\nTap the button to join room {code}.", "join": "🎮 Join", "bomb": "Bomb", "chain": "Chain", "card": "🎮 Play Briz"},
   "es": {"quiz": "Quiz", "addfr": "👋 Briz: friend request! Open the game.", "type": "Carrera", "anagram": "Anagramas", "welcome": "👋 ¡Hola! Esto es <b>Briz</b>: juegos de palabras con amigos.\n\n💣 Bomba y 🔗 Cadena: juega con amigos.\n📅 Juegos nuevos cada día.\n\n¡Pulsa el botón y a jugar!", "play": "🎮 Jugar", "called": "💣 ¡Te invitaron a la sala <b>{code}</b>!\nPulsa el botón para entrar.", "enter": "🎮 Entrar a la sala", "invite": "💣 {name} te invita a «{game}», ¡un juego de palabras rápido!\nPulsa el botón para entrar a la sala {code}.", "join": "🎮 Unirse", "bomb": "Bomba", "chain": "Cadena", "card": "🎮 Jugar a Briz"},
   "pt": {"quiz": "Quiz", "addfr": "👋 Briz: friend request! Open the game.", "type": "Corrida", "anagram": "Anagramas", "welcome": "👋 Olá! Este é o <b>Briz</b> — jogos de palavras com amigos.\n\n💣 Bomba e 🔗 Corrente — jogue com amigos.\n📅 Jogos novos todo dia.\n\nToque no botão e bora!", "play": "🎮 Jogar", "called": "💣 Você foi convidado para a sala <b>{code}</b>!\nToque no botão para entrar.", "enter": "🎮 Entrar na sala", "invite": "💣 {name} te chamou para «{game}» — um jogo de palavras rápido!\nToque no botão para entrar na sala {code}.", "join": "🎮 Entrar", "bomb": "Bomba", "chain": "Corrente", "card": "🎮 Jogar Briz"},
   "fr": {"quiz": "Quiz", "addfr": "👋 Briz: friend request! Open the game.", "type": "Course", "anagram": "Anagrammes", "welcome": "👋 Salut ! Voici <b>Briz</b> — des jeux de mots entre amis.\n\n💣 Bombe et 🔗 Chaîne — joue avec tes amis.\n📅 De nouveaux jeux chaque jour.\n\nAppuie sur le bouton et c'est parti !", "play": "🎮 Jouer", "called": "💣 Tu es invité dans le salon <b>{code}</b> !\nAppuie sur le bouton pour entrer.", "enter": "🎮 Entrer dans le salon", "invite": "💣 {name} t'invite à « {game} » — un jeu de mots rapide !\nAppuie sur le bouton pour rejoindre le salon {code}.", "join": "🎮 Rejoindre", "bomb": "Bombe", "chain": "Chaîne", "card": "🎮 Jouer à Briz"},
@@ -889,7 +1025,7 @@ async def on_start(app):
     rooms.load_words(BASE / "words")
     log.info("dictionaries: %s", {k: len(v) for k, v in rooms.WORDS.items()})
     app["tasks"] = [asyncio.create_task(bot_loop()), asyncio.create_task(cleanup_cards()), asyncio.create_task(hub.tick()),
-                   asyncio.create_task(watch_main_app())]
+                   asyncio.create_task(watch_main_app()), asyncio.create_task(contests_loop())]
 
 
 async def on_stop(app):

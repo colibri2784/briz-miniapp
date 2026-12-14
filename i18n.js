@@ -410,3 +410,26 @@ const I18N_BOARD = {
     why_time: 'Time ran out', why_resign: 'Resigned', why_nomoves: 'No moves left', why_four: 'Four in a row!', why_full: 'Board is full', why_left: 'Opponent left', b_cells: 'boxes', b_sec: 's', chess_sub: 'One-on-one — with a friend or a random opponent', tc_label: 'Time:', lvl_label: 'Level:', lvl_easy: '🟢 Easy', lvl_normal: '🟡 Medium', lvl_hard: '🔴 Hard', tc_1_0: '1 min', tc_3_2: '3+2', tc_5_0: '5 min', tc_10_0: '10 min', chess_quick: '⚡ Find opponent', nick_edit: 'Change nickname', nick_title: '✏️ Your in-game nickname', nick_ph: 'Nickname: 2–16 characters', nick_save: 'Save', nick_ok: 'Nickname changed ✓', nick_hint: 'Shown in rooms, to friends and in the leaderboard. Your @username stays hidden.', e_badnick: 'Nickname: 2–16 letters, digits, space, dot, dash', p_wins: 'Game wins', tb_streak: 'Streak', tb_points: 'Points', tb_briz: 'Briz', tb_streak_sub: 'Best streak of days in a row', tb_points_sub: 'Games with people: 3 points per win, 1 per game', tb_briz_sub: 'Total Briz earned', tb_me: 'You: {v}', ranked: 'Ranked game', ranked_sub: 'Random opponents only · start at 500, win +, lose −', rating: 'Rating', rk_search: 'Looking for an opponent with a similar rating…', rk_again: '🏆 Search again', tb_rating_bomb: 'Bomb', tb_rating_chess: 'Chess', tb_rating_bomb_sub: 'Ranked Bomb rating (starts at 500)', tb_rating_chess_sub: 'Ranked chess rating (starts at 500)' },
 };
 Object.keys(I18N_BOARD).forEach(l => Object.assign(I18N[l], I18N_BOARD[l]));
+
+// ---------- Конкурсы ----------
+const I18N_CONTESTS = {
+  ru: { contests: '🎁 Конкурсы', c_sub: 'Участие бесплатное · победителя выбирает честный случайный розыгрыш', c_prize: 'Приз', c_req: 'Условия',
+    c_need_sub: 'подписка на {ch}', c_need_briz: '{n} 🪙 Briz', c_need_streak: 'серия {n} 🔥', c_join: '🎁 Участвовать', c_joined: '✓ Ты участвуешь',
+    c_ends: 'До розыгрыша: {t}', c_entries: 'Участников: {n}', c_done: 'Розыгрыш завершён', c_winner: '🏆 Победитель: {n}', c_nowin: 'Участников не было', c_cancelled: 'Отменён',
+    c_open_channel: '📣 Подписаться на канал', c_verify: 'Проверка честности', c_verify_txt: 'Отпечаток секрета (опубликован заранее): {h}. Секрет после розыгрыша: {s}. Победитель = sha256(секрет:id участников) по модулю их числа.',
+    c_admin: '🛠 Новый конкурс (видно только организатору)', c_title: 'Название', c_prize_ph: 'Приз, например «Telegram-подарок 🧸»', c_hours: 'Сколько часов длится',
+    c_minbriz: 'Минимум Briz', c_minstreak: 'Минимум серия', c_needsub_lbl: 'Нужна подписка на канал', c_create: 'Создать конкурс', c_draw: '🎲 Разыграть сейчас', c_cancel_btn: 'Отменить',
+    c_none: 'Сейчас конкурсов нет — следи за каналом @brizgames', c_rules: 'Участие бесплатное, Briz не списываются. Победитель выбирается случайно среди тех, кто выполнил условия.',
+    c_won_t: '🎉 Ты победил в конкурсе «{t}»! Приз: {p}', c_banner: '{n} активный конкурс — участвуй!', e_c_ended: 'Конкурс уже закончился', e_c_briz: 'Не хватает Briz для участия',
+    e_c_streak: 'Нужна серия побольше', e_c_nosub: 'Сначала подпишись на канал', e_c_nocheck: 'Не получается проверить подписку — попробуй позже', e_c_bad: 'Заполни название и приз', c_h: 'ч', c_m: 'мин' },
+  en: { contests: '🎁 Contests', c_sub: 'Free to enter · the winner is picked by a fair random draw', c_prize: 'Prize', c_req: 'Requirements',
+    c_need_sub: 'subscribed to {ch}', c_need_briz: '{n} 🪙 Briz', c_need_streak: '{n}-day 🔥 streak', c_join: '🎁 Enter', c_joined: "✓ You're in",
+    c_ends: 'Draw in: {t}', c_entries: 'Entries: {n}', c_done: 'Draw finished', c_winner: '🏆 Winner: {n}', c_nowin: 'No entries', c_cancelled: 'Cancelled',
+    c_open_channel: '📣 Join the channel', c_verify: 'Fairness check', c_verify_txt: 'Secret hash (published in advance): {h}. Secret revealed after the draw: {s}. Winner = sha256(secret:entrant ids) mod their count.',
+    c_admin: '🛠 New contest (only the organizer sees this)', c_title: 'Title', c_prize_ph: 'Prize, e.g. “Telegram gift 🧸”', c_hours: 'Duration, hours',
+    c_minbriz: 'Min Briz', c_minstreak: 'Min streak', c_needsub_lbl: 'Channel subscription required', c_create: 'Create contest', c_draw: '🎲 Draw now', c_cancel_btn: 'Cancel',
+    c_none: 'No contests right now — follow @brizgames', c_rules: 'Free to enter, Briz are not spent. The winner is chosen at random among those who meet the requirements.',
+    c_won_t: '🎉 You won “{t}”! Prize: {p}', c_banner: '{n} active contest — join in!', e_c_ended: 'This contest has ended', e_c_briz: 'Not enough Briz to enter',
+    e_c_streak: 'You need a longer streak', e_c_nosub: 'Subscribe to the channel first', e_c_nocheck: "Can't check the subscription right now — try later", e_c_bad: 'Fill in the title and prize', c_h: 'h', c_m: 'min' },
+};
+Object.keys(I18N_CONTESTS).forEach(l => Object.assign(I18N[l], I18N_CONTESTS[l]));
