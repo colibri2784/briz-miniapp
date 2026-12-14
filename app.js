@@ -348,7 +348,7 @@ $tabs.addEventListener('click', e => {
 });
 
 function go(name) {
-  closeSheet();
+  if (name !== screen) closeSheet(); // перерисовка того же экрана шторку не закрывает
   if (cleanup) { const c = cleanup; cleanup = null; c(name); } // cleanup знает, куда уходим
   screen = name;
   window.scrollTo(0, 0);
@@ -1813,7 +1813,7 @@ const startParam = inTelegram && tg.initDataUnsafe && tg.initDataUnsafe.start_pa
 const roomParam = (new URLSearchParams(location.search).get('room') || '').toUpperCase();
 const inviteCode = /^r_[A-Z0-9]{5}$/.test(startParam) ? startParam.slice(2) : /^[A-Z0-9]{5}$/.test(roomParam) ? roomParam : '';
 const friendParam = /^f_\d{1,15}$/.test(startParam) ? startParam.slice(2) : (new URLSearchParams(location.search).get('friend') || '');
-if (/^\d{1,15}$/.test(friendParam) && +friendParam !== myTgId) pendingFriendAdd = +friendParam; // «добавь меня в друзья» по ссылке
+if (/^\d{1,15}$/.test(friendParam) && +friendParam !== myTgId) { pendingFriendAdd = +friendParam; S.onboarded = true; } // «добавь меня в друзья» по ссылке
 if (inviteCode) {
   S.onboarded = true; // по приглашению — сразу в комнату, без приветствия
   joinRoom(inviteCode);
