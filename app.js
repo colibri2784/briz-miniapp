@@ -9,6 +9,14 @@ let botInline = (() => { try { return localStorage.getItem('briz-inline') === '1
 // на компьютере — через инлайн-режим бота: выбираешь чат, уходит карточка с кнопкой
 const inlineShare = q => !['ios', 'android', 'android_x'].includes(tg.platform) && botInline && tg.switchInlineQuery && tg.isVersionAtLeast && tg.isVersionAtLeast('6.7')
   ? (tg.switchInlineQuery(q, ['users', 'groups']), true) : false;
+// Отправить заготовленное сообщение с кнопкой; если Telegram не смог — запасной способ
+function sendPrepared(id, fallback) {
+  const onFail = e => { tg.offEvent('shareMessageFailed', onFail); if (!e || e.error !== 'USER_DECLINED') fallback(); };
+  tg.onEvent('shareMessageFailed', onFail);
+  setTimeout(() => tg.offEvent('shareMessageFailed', onFail), 120000);
+  try { tg.shareMessage(id, ok => { tg.offEvent('shareMessageFailed', onFail); if (ok) { toast(t('shared')); haptic('success'); } }); }
+  catch (e) { tg.offEvent('shareMessageFailed', onFail); fallback(); }
+}
 const BOT_START = payload => `https://t.me/brizgames_bot?${mainApp ? 'startapp' : 'start'}=${payload}`;
 // Сервер Briz: сохранение прогресса и «Поделиться» картинкой (код — в папке server/)
 const API_URL = 'https://briz.5-129-233-156.sslip.io';
@@ -1576,12 +1584,12 @@ function inviteByLink() {
   const plain = () => tg.openTelegramLink('https://t.me/share/url?url=' + encodeURIComponent(link) +
     '&text=' + encodeURIComponent(MODES[R.mode].icon + ' ' + t('inv_text', { g: MODES[R.mode].title })));
   // На компьютере окно «Share Message» не закрывается само — там шлём через обычный выбор чата.
-  const mobile = ['ios', 'android', 'android_x'].includes(tg.platform);
-  if (mobile && tg.shareMessage && tg.isVersionAtLeast && tg.isVersionAtLeast('8.0')) {
+  // готовое сообщение с кнопкой — и на телефоне, и на компьютере (если Telegram это умеет)
+  if (tg.shareMessage && tg.isVersionAtLeast && tg.isVersionAtLeast('8.0')) {
     inviting = true;
     const code = R.code;
     api('/api/invite', { code })
-      .then(({ data }) => { if (R && R.code === code && screen === 'room') tg.shareMessage(data.id, ok => { if (ok) toast(t('shared')); }); })
+      .then(({ data }) => { if (R && R.code === code && screen === 'room') sendPrepared(data.id, () => inlineShare('r_' + code) || plain()); })
       .catch(() => { if (R && R.code === code) plain(); })
       .finally(() => { inviting = false; });
   } else if (!inlineShare('r_' + R.code)) plain();
@@ -2154,9 +2162,9 @@ function drawFriends() {
 // «Добавь меня в друзья»: на телефоне — карточка с кнопкой, на компьютере — ссылка (сразу открывает игру)
 function shareFriendLink() {
   const plain = () => tg.openTelegramLink('https://t.me/share/url?url=' + encodeURIComponent(BOT_START('f_' + myTgId)) + '&text=' + encodeURIComponent(t('fr_link_text')));
-  const mobile = ['ios', 'android', 'android_x'].includes(tg.platform);
-  if (mobile && tg.shareMessage && tg.isVersionAtLeast && tg.isVersionAtLeast('8.0')) {
-    api('/api/friendlink', {}).then(({ data }) => tg.shareMessage(data.id)).catch(plain);
+  // готовое сообщение с кнопкой — и на телефоне, и на компьютере (если Telegram это умеет)
+  if (tg.shareMessage && tg.isVersionAtLeast && tg.isVersionAtLeast('8.0')) {
+    api('/api/friendlink', {}).then(({ data }) => sendPrepared(data.id, () => inlineShare('f') || plain())).catch(plain);
   } else if (!inlineShare('f')) plain();
 }
 
