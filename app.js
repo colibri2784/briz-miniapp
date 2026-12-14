@@ -516,6 +516,7 @@ function closeSheet() {
 // Аватарка из Telegram (сервер берёт её у бота); если фото нет — остаётся буква
 const avaImg = (id, sig) => inTelegram && id && sig ? `<img class="avimg" src="${API_URL}/avatar/${encodeURIComponent(id)}?s=${encodeURIComponent(sig)}" alt="" loading="lazy" onerror="this.remove()">` : '';
 let myAv = (() => { try { return localStorage.getItem('briz-av') || ''; } catch (e) { return ''; } })(); // подпись ссылки на мою аватарку
+const IOS = (tg && tg.platform === 'ios') || /iPhone|iPad|iPod/.test(navigator.userAgent);
 const myTgId = inTelegram && tg.initDataUnsafe.user ? tg.initDataUnsafe.user.id : null;
 let openRooms = [];
 const modeChips = (cur, attr, disabled) => `<div class="modes" role="radiogroup">${Object.entries(MODES).map(([id, m]) =>
@@ -1428,14 +1429,18 @@ function updateRoom(prev) {
     const inp = document.getElementById('winput'), form = document.getElementById('wform');
     const canPlay = meP && meP.alive && !meP.spectator;
     form.hidden = !canPlay;
-    inp.readOnly = !myTurn;
+    // поле не блокируем: на iPhone блокировка прячет клавиатуру, и потом её не открыть. Сервер всё равно примет слово только в твой ход
+    inp.readOnly = false;
     inp.placeholder = myTurn ? t(R.mode === 'chain' ? 'ph_start' : 'ph_syl', { p: R.prompt.toUpperCase() }) : t('wait_turn');
     form.classList.toggle('wait', !myTurn);
     document.getElementById('rnote').innerHTML = meP && meP.spectator ? `<p class="small center">${t('spectating')}</p>`
       : meP && !meP.alive ? `<p class="small center">${t('out')}</p>` : '';
     if (!sameTurn) {
-      if (!myTurn) inp.value = '';
-      if (myTurn) { haptic('warning'); inp.focus(); }
+      if (myTurn) {
+        haptic('warning');
+        if (document.activeElement !== inp && !IOS) inp.focus(); // на iPhone программный фокус не открывает клавиатуру — ждём нажатия
+        if (inp.value) send({ t: 'type', text: inp.value });
+      }
     }
     return;
   }
@@ -1568,7 +1573,7 @@ function updateScored(prev, body, meP) {
   document.getElementById('rnote').innerHTML = meP && meP.spectator ? `<p class="small center">${t('spectating')}</p>` : '';
   const inp = document.getElementById('winput'), form = document.getElementById('wform');
   form.hidden = !(meP && meP.alive && !meP.spectator) || R.mode === 'quiz';
-  inp.readOnly = !!R.between;
+  inp.readOnly = false;
   if (R.mode === 'quiz') {
     document.querySelectorAll('[data-qk]').forEach(b => b.onclick = () => {
       const k = +b.dataset.qk;
@@ -1584,7 +1589,7 @@ function updateScored(prev, body, meP) {
   form.classList.toggle('wait', !!R.between);
   if (!sameRound) {
     inp.value = '';
-    if (!R.between && !form.hidden) inp.focus();
+    if (!R.between && !form.hidden && document.activeElement !== inp && !IOS) inp.focus();
     if (R.between) haptic(R.roundWinner === myId ? 'success' : 'warning');
   }
 }
