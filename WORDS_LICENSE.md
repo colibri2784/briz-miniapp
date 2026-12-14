@@ -35,3 +35,8 @@ hermitdave/FrequencyWords (2018, по субтитрам OpenSubtitles): https:/
 Списки загадок «Анаграмм» `server/words/ru_ana.txt` и `en_ana.txt` (только существительные и прилагательные в начальной форме)
 отобраны из частотных списков FrequencyWords с помощью морфологического анализатора pymorphy3 (MIT) и словаря OpenCorpora
 (https://opencorpora.org, CC BY-SA 3.0) для русского и словаря WordNet (Princeton WordNet License) для английского.
+
+---
+
+Иконки `img/fx/*.png` — Microsoft Fluent Emoji 3D (https://github.com/microsoft/fluentui-emoji), MIT License © Microsoft Corporation.
+Уменьшены до 128 px. Монетка Briz, логотип и шахматные фигуры нарисованы для Briz (SVG в `icons.js` и `app.js`).

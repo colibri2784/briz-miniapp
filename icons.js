@@ -102,14 +102,15 @@ function pieceSvg(code) { // code: 'wK', 'bP'…
 // ---------- Эмодзи → иконки Briz по всему приложению ----------
 // Текст в интерфейсе остаётся с эмодзи (удобно в переводах и сообщениях), а на экране
 // они автоматически заменяются глянцевыми иконками. Сердечки-украшения и поля ввода не трогаем (.noico).
+// Объёмные 3D-иконки: Microsoft Fluent Emoji 3D (MIT), файлы в img/fx. Монетка Briz — своя (coin()).
+const fx = name => () => `<img class="fx" src="img/fx/${name}.png" alt="" draggable="false">`;
 const ICO_MAP = {
-  '🪙': () => coin(), '🟢': () => orb('green'), '🟡': () => orb('yellow'), '🔴': () => orb('red'),
-  '💣': () => ico('bomb', 'orange'), '🔗': () => ico('chain', 'purple'), '🔀': () => ico('anagram', 'teal'), '🧠': () => ico('quiz', 'green'),
-  '♟': () => ico('chess', 'gold'), '🏆': () => ico('trophy', 'gold'), '🔥': () => ico('fire', 'red'), '📅': () => ico('calendar', 'purple'),
-  '🎯': () => ico('target', 'teal'), '🛒': () => ico('shop', 'teal'), '👥': () => ico('friends', 'orange'), '🔑': () => ico('key', 'pink'),
-  '🏠': () => ico('home', 'blue'), '⚡': () => ico('bolt', 'orange'), '🌐': () => ico('globe', 'blue'), '📨': () => ico('invite', 'gold'),
-  '🎁': () => ico('gift', 'green'), '🔤': () => ico('letters', 'teal'), '🎬': () => ico('film', 'orange'), '🕵': () => ico('detective', 'purple'),
-  '🧩': () => ico('puzzle', 'blue'), '⏱': () => ico('timer', 'gray'), '🎮': () => ico('play', 'purple'), '👤': () => ico('profile', 'blue'), '🌍': () => ico('globe', 'green'),
+  '🪙': () => coin(), '🟢': fx('green'), '🟡': fx('yellow'), '🔴': fx('red'),
+  '💣': fx('bomb'), '🔗': fx('link'), '🔀': fx('shuffle'), '🧠': fx('brain'), '♟': fx('pawn'), '🏆': fx('trophy'), '🔥': fx('fire'),
+  '📅': fx('calendar'), '🎯': fx('medal'), '🛒': fx('cart'), '👥': fx('people'), '🔑': fx('key'), '🏠': fx('house'), '⚡': fx('bolt'),
+  '🌐': fx('globe'), '📨': fx('envelope'), '🎁': fx('gift'), '🎮': fx('game'), '👤': fx('user'), '🌍': fx('world'),
+  '🔤': fx('abc'), '🎬': fx('clapper'), '🕵': fx('magnifier'), '🧩': fx('puzzle'), '⏱': fx('stopwatch'), '📣': fx('megaphone'),
+  '🎉': fx('party'), '👑': fx('crown'), '✨': fx('sparkles'),
 };
 const ICO_RE = new RegExp('(' + Object.keys(ICO_MAP).join('|') + ')️?', 'gu');
 function iconize(root) {

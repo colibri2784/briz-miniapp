@@ -806,3 +806,11 @@ body { background-image: radial-gradient(120% 60% at 50% -10%, rgb(31 95 255 / .
 .ccard.admin input:not([type=checkbox]) { font: inherit; padding: 10px 12px; border-radius: 12px; border: 1px solid rgb(139 152 165 / .4); background: var(--bg); color: var(--text); width: 100%; }
 .ccard.admin label { display: flex; flex-direction: column; gap: 4px; } .ckbox { flex-direction: row !important; align-items: center; }
 .big-msg { font-size: 20px; font-weight: 800; }
+
+/* 3D-иконки */
+.inl img.fx { width: 1.3em; height: 1.3em; object-fit: contain; filter: drop-shadow(0 2px 3px rgb(0 0 0 / .35)); }
+.mp-icon .inl img.fx, .cb-ic .inl img.fx { width: 1.15em; height: 1.15em; }
+.rkbtn span .inl img.fx { width: 1.2em; height: 1.2em; }
+.tab span .inl img.fx { width: 28px; height: 28px; }
+.tab:not(.on) span .inl img.fx { filter: saturate(.3) brightness(.8); }
+.gicon .inl img.fx, .ticon .inl img.fx { width: 1.15em; height: 1.15em; }
