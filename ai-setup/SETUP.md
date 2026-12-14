@@ -4,6 +4,8 @@
 Выполняй шаги по порядку. Где нужен браузер или ввод ключа — остановись и попроси пользователя сделать это самому.
 **Никогда не проси вставлять ключи и токены в чат** — пользователь вводит их сам в своём терминале.
 
+Пути вида `~/.claude/...` работают в Bash (Git Bash). В PowerShell вместо `~` писать `$HOME`, например `py "$HOME\.claude\tools\ask_model.py" --list`.
+
 ## 1. Программы
 
 - **Node.js 18+** и **Git** (Windows: `winget install OpenJS.NodeJS.LTS` и `winget install Git.Git`).
@@ -25,8 +27,8 @@ codex login status   # должно быть "Logged in using ChatGPT"
 
 1. Скопировать `ai-setup/ask_model.py` в `~/.claude/tools/ask_model.py`.
 2. Пользователь создаёт токен на https://huggingface.co/settings/tokens (тип **Fine-grained**, право *Make calls to Inference Providers*)
-   и сам сохраняет его в переменную окружения (не в чат!). Windows PowerShell:
-   `[Environment]::SetEnvironmentVariable("HF_TOKEN", "<токен>", "User")` — затем перезапустить терминал.
+   и сам сохраняет его в переменную окружения (не в чат!). Лучше через окно Windows: Пуск → «Изменение переменных среды текущего пользователя» →
+   Создать → имя `HF_TOKEN`, значение — токен (так токен не попадёт в историю команд PowerShell). Затем перезапустить терминал и Claude Code.
 3. Проверка: `py ~/.claude/tools/ask_model.py --list` — должен показать список моделей.
 4. OpenRouter — по желанию: ключ в переменную `OPENROUTER_API_KEY`, вызов с `-p openrouter`.
 
