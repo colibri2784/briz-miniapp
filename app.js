@@ -506,7 +506,7 @@ const myBotLv = () => LEVELS.includes(S.botLevel) ? S.botLevel : 'easy';
 // своё фото — прямо из данных Telegram (быстрее и работает, даже если сервер не смог его взять)
 const myPhoto = (() => { try { const u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user; return u && /^https:\/\/t\.me\/i\/userpic\//.test(u.photo_url || '') ? u.photo_url : ''; } catch (e) { return ''; } })();
 // своё фото из Telegram; если не загрузилось — пробуем фото с сервера, потом буква
-const myPhotoImg = sig => `<img class="avimg" src="${esc(myPhoto)}" alt="" referrerpolicy="no-referrer" data-alt="${sig && myTgId ? esc(`${API_URL}/avatar/${encodeURIComponent(myTgId)}?s=${encodeURIComponent(sig)}`) : ''}" onerror="if(this.dataset.alt){this.src=this.dataset.alt;this.dataset.alt=''}else this.remove()">`;
+const myPhotoImg = sig => `<img class="avimg" src="${esc(myPhoto)}" alt="" referrerpolicy="no-referrer" data-alt="${sig && myTgId ? esc(`${API_URL}/avatar/${encodeURIComponent(myTgId)}?s=${encodeURIComponent(sig)}&v=2`) : ''}" onerror="if(this.dataset.alt){this.src=this.dataset.alt;this.dataset.alt=''}else this.remove()">`;
 const myTc = () => TCS.includes(S.chessTc) ? S.chessTc : '5+0';
 const chips = (list, cur, attr, label, disabled) => `<div class="modes setchips" role="radiogroup">${list.map(v =>
   `<button class="mchip lvlchip ${v === cur ? 'on' : ''}" ${attr}="${v}" role="radio" aria-checked="${v === cur}" ${disabled ? 'disabled' : ''}>${label(v)}</button>`).join('')}</div>`;
@@ -548,7 +548,7 @@ function closeSheet() {
 }
 
 // Аватарка из Telegram (сервер берёт её у бота); если фото нет — остаётся буква
-const avaImg = (id, sig) => inTelegram && id && sig ? `<img class="avimg" src="${API_URL}/avatar/${encodeURIComponent(id)}?s=${encodeURIComponent(sig)}" alt="" loading="lazy" onerror="this.remove()">` : '';
+const avaImg = (id, sig) => inTelegram && id && sig ? `<img class="avimg" src="${API_URL}/avatar/${encodeURIComponent(id)}?s=${encodeURIComponent(sig)}&v=2" alt="" loading="lazy" onerror="this.remove()">` : '';
 let myNick = (() => { try { return localStorage.getItem('briz-nick') || ''; } catch (e) { return ''; } })(); // ник в игре
 let myAv = (() => { try { return localStorage.getItem('briz-av') || ''; } catch (e) { return ''; } })(); // подпись ссылки на мою аватарку
 const IOS = (tg && tg.platform === 'ios') || /iPhone|iPad|iPod/.test(navigator.userAgent);

@@ -868,9 +868,20 @@ AVA_KEY = hmac.new(SECRET, b"briz-avatar", hashlib.sha256).digest()
 PHOTO_RE = re.compile(r"^https://t\.me/i/userpic/\d+/[A-Za-z0-9_\-]+\.(jpg|jpeg|svg)$")
 
 
+CDN_RE = re.compile(r"^https://cdn\d?\.(telesco\.pe|cdn-telegram\.org)/file/[A-Za-z0-9_\-]+\.jpg$")
+
+
 async def fetch_small(url):
     """Скачать картинку не больше AVA_MAX_BYTES (только с t.me/i/userpic — см. PHOTO_RE)."""
     try:
+        async with session.get(url, timeout=ClientTimeout(total=10), allow_redirects=False) as r:
+            if r.status in (301, 302, 303, 307, 308):  # t.me отдаёт фото через свой CDN — разрешаем только его
+                loc = r.headers.get("Location", "")
+                if not CDN_RE.match(loc):
+                    return None
+                url = loc
+            elif r.status != 200:
+                return None
         async with session.get(url, timeout=ClientTimeout(total=10), allow_redirects=False) as r:
             if r.status == 200 and (r.content_type or "").startswith("image/jpeg") and (r.content_length or 0) <= AVA_MAX_BYTES:
                 body = b""
@@ -891,7 +902,7 @@ def ava_sig(uid):
 
 rooms.AVA_SIG = ava_sig
 AVA_MAX_FILES = 5000
-AVA_MAX_BYTES = 64_000
+AVA_MAX_BYTES = 200_000
 AVATARS = DATA / "avatars"
 AVATARS.mkdir(exist_ok=True)
 ava_locks = {}
@@ -911,7 +922,7 @@ async def avatar(request):
     if fresh(f):
         return web.FileResponse(f, headers={"Cache-Control": "private, max-age=3600"})
     if fresh(none) or not db.execute("SELECT 1 FROM users WHERE id = ?", (uid,)).fetchone():
-        return web.Response(status=404, headers={"Cache-Control": "private, max-age=3600"})
+        return web.Response(status=404, headers={"Cache-Control": "private, max-age=300"})
     if ava_slots.locked() and len(ava_locks) > 50:  # очередь переполнена — не копим ожидающих
         return web.Response(status=503)
     if ava_count[0] >= AVA_MAX_FILES:
