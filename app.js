@@ -789,7 +789,7 @@ function renderQuiz() {
     return resultScreen({
       emoji: st.correct >= 8 ? '🏆' : st.correct >= 5 ? '👏' : '💪', score: `${st.correct} из 10`,
       title: quizTitle(st.correct), bar, earned: st.correct + 2, good: st.correct >= 7,
-      card: { game: `Викторина №${issueNo()}`, score: `${st.correct} из 10`, rank: quizTitle(st.correct), rows: [st.marks.map(m => (m ? 'g' : 'r')).join('')], accent: '#B49AFF' },
+      card: { game: `Викторина №${issueNo()}`, icon: 'brain', score: `${st.correct} из 10`, rank: quizTitle(st.correct), rows: [st.marks.map(m => (m ? 'g' : 'r')).join('')], accent: '#B49AFF' },
       shareText: `Briz · Викторина №${issueNo()}: ${st.correct}/10 — ${quizTitle(st.correct)}\n${bar}`,
     });
   }
@@ -907,7 +907,7 @@ function renderWord(free) {
     const icons = { correct: '🟩', present: '🟨', absent: '⬛' };
     const pic = st.guesses.map(g => scoreGuess(g, answer).map(s => icons[s]).join('')).join('\n');
     const rows = st.guesses.map(g => scoreGuess(g, answer).map(s => ({ correct: 'g', present: 'y', absent: 'x' })[s]).join(''));
-    const card = { game: free ? 'Слово без лимита' : `Слово дня №${issueNo()}`, score: st.won ? `${st.guesses.length} из 6` : 'X из 6',
+    const card = { icon: 'abc', game: free ? 'Слово без лимита' : `Слово дня №${issueNo()}`, score: st.won ? `${st.guesses.length} из 6` : 'X из 6',
       rank: st.won ? wordTitle(st).replace(/[^\p{L}\p{N} !?.,-]/gu, '').trim() : 'Не сдаюсь!', rows, accent: '#5FE0B0' };
     if (free) return resultScreen({
       emoji: st.won ? '🎉' : '🤔',
@@ -1002,7 +1002,7 @@ function renderEmoji() {
     return resultScreen({
       emoji: '🎬', score: `${st.correct} из 5`, title: emojiTitle(st.correct), bar,
       earned: st.correct, good: st.correct >= 4,
-      card: { game: `Эмодзи-кино №${issueNo()}`, score: `${st.correct} из 5`, rank: emojiTitle(st.correct), rows: [st.marks.map(m => (m ? 'g' : 'r')).join('')], accent: '#FFB36B' },
+      card: { game: `Эмодзи-кино №${issueNo()}`, icon: 'clapper', score: `${st.correct} из 5`, rank: emojiTitle(st.correct), rows: [st.marks.map(m => (m ? 'g' : 'r')).join('')], accent: '#FFB36B' },
       shareText: `Briz · Эмодзи-кино №${issueNo()}: ${st.correct}/5 — ${emojiTitle(st.correct)}\n${bar}`,
     });
   }
@@ -1077,7 +1077,7 @@ function renderBlitz() {
       title: isRec && score ? 'Новый рекорд!' : `Рекорд: ${rec}`,
       bar: `<span class="small">${miss ? '✗ ' + miss : '✓'}</span>`, earned: earned || null, good: isRec && score > 0,
       shareText: `Briz · Блиц ⚡ ${score} ${plural(score, 'очко', 'очка', 'очков')} за 60 секунд. Побьёшь?`,
-      card: { game: 'Блиц · 60 секунд', score: `${score} ${plural(score, 'очко', 'очка', 'очков')}`, rank: isRec && score ? 'Новый рекорд!' : 'Побьёшь?', rows: [], accent: '#FFD166' },
+      card: { game: 'Блиц · 60 секунд', icon: 'bolt', score: `${score} ${plural(score, 'очко', 'очка', 'очков')}`, rank: isRec && score ? 'Новый рекорд!' : 'Побьёшь?', rows: [], accent: '#FFD166' },
       actions: `<button class="secondary" data-go="blitz">${t('again')}</button><button class="secondary" data-go="home">${t('to_games')}</button>`,
     });
   }

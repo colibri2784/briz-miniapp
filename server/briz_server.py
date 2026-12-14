@@ -229,43 +229,106 @@ def clip(s, n):
     return s if len(s) <= n else s[: n - 1] + "…"
 
 
-def draw_card(game, score, rank, rows, accent):
+ASSETS = BASE / "assets"
+CARD_ICONS = {"abc", "brain", "clapper", "bolt", "magnifier", "puzzle", "trophy", "bomb", "pawn"}
+
+
+def _asset(name, size):
+    from PIL import Image as _I
+    return _I.open(ASSETS / name).convert("RGBA").resize((size, size), _I.LANCZOS)
+
+
+def _grad_text(img, xy, text, fnt, c1, c2, anchor="la"):
+    """Текст с горизонтальным градиентом (как надпись Briz в приложении)."""
+    from PIL import Image as _I
+    mask = _I.new("L", img.size, 0)
+    ImageDraw.Draw(mask).text(xy, text, font=fnt, fill=255, anchor=anchor)
+    box = mask.getbbox()
+    if not box:
+        return
+    grad = _I.new("RGBA", img.size)
+    gd = ImageDraw.Draw(grad)
+    for x in range(box[0], box[2] + 1):
+        k = (x - box[0]) / max(1, box[2] - box[0])
+        gd.line([(x, box[1]), (x, box[3])], fill=tuple(int(a + (b - a) * k) for a, b in zip(c1, c2)) + (255,))
+    img.paste(grad, (0, 0), mask)
+
+
+def draw_card(game, score, rank, rows, accent, icon=None, cta="Сыграй и побей!"):
+    """Карточка результата в стиле приложения: тёмно-фиолетовый фон с неоновым свечением, стеклянная панель,
+    глянцевый логотип, 3D-иконка игры, светящаяся кнопка."""
+    from PIL import Image as _I, ImageFilter
     W, H = 1000, 560
-    img = Image.new("RGB", (W, H), (14, 22, 33))
+    img = _I.new("RGBA", (W, H))
     d = ImageDraw.Draw(img)
-    # фон: мягкий градиент в цвет игры
-    for y in range(H):
+    for y in range(H):  # фон: фиолетовый → тёмно-синий
         k = y / H
-        d.line([(0, y), (W, y)], fill=tuple(int(c * (0.30 - 0.22 * k) + b * (0.70 + 0.22 * k))
-                                             for c, b in zip(accent, (14, 22, 33))))
-    # волна внизу
-    for x in range(W):
-        yy = int(H - 46 + 14 * math.sin(x / 70))
-        d.line([(x, yy), (x, H)], fill=tuple(int(c * 0.35 + 14 * 0.65) for c in accent))
-    # логотип
-    d.rounded_rectangle([48, 40, 108, 100], 16, fill=(57, 139, 255))
-    for yc, amp, w in ((64, 5, 5), (80, 6, 7)):  # две волны, как в логотипе
-        pts = [(56 + i, yc + amp * math.sin((i / 44) * 2 * math.pi)) for i in range(0, 45, 3)]
-        d.line(pts, fill="white", width=w, joint="curve")
-    d.text((124, 44), "Briz", font=font(FONT_BOLD, 48), fill="white")
-    d.text((W - 48, 58), clip(game, 34), font=font(FONT, 30), fill=(200, 210, 220), anchor="ra")
-    # счёт и звание
-    d.text((48, 150), clip(score, 18), font=font(FONT_BOLD, 96), fill="white")
-    d.text((52, 268), clip(rank, 34), font=font(FONT_BOLD, 38), fill=accent)
-    # сетка квадратиков справа
+        d.line([(0, y), (W, y)], fill=(int(40 - 26 * k), int(20 - 2 * k), int(78 - 40 * k), 255))
+    glow = _I.new("RGBA", (W, H), (0, 0, 0, 0))
+    gd = ImageDraw.Draw(glow)
+    gd.ellipse([560, -220, 1180, 330], fill=accent + (120,))
+    gd.ellipse([-260, 280, 380, 820], fill=(31, 95, 255, 110))
+    gd.ellipse([380, 420, 760, 760], fill=(22, 242, 226, 60))
+    img = _I.alpha_composite(img, glow.filter(ImageFilter.GaussianBlur(90)))
+    panel = _I.new("RGBA", (W, H), (0, 0, 0, 0))  # стеклянная панель
+    pd = ImageDraw.Draw(panel)
+    pd.rounded_rectangle([26, 26, W - 26, H - 26], 40, fill=(255, 255, 255, 16), outline=(255, 255, 255, 46), width=2)
+    img = _I.alpha_composite(img, panel)
+    d = ImageDraw.Draw(img)
+    # логотип и надпись Briz
+    img.alpha_composite(_asset("logo.png", 76), (54, 46))
+    _grad_text(img, (142, 52), "Briz", font(FONT_BOLD, 54), (61, 139, 255), (22, 230, 242))
+    # плашка с игрой и 3D-иконкой
+    gname = clip(game, 30)
+    gw = int(d.textlength(gname, font=font(FONT_BOLD, 26))) + 92
+    ov = _I.new("RGBA", (W, H), (0, 0, 0, 0))  # полупрозрачные элементы рисуем на отдельном слое и накладываем
+    ImageDraw.Draw(ov).rounded_rectangle([W - 54 - gw, 50, W - 54, 112], 31, fill=(255, 255, 255, 34), outline=(255, 255, 255, 70), width=2)
+    img = _I.alpha_composite(img, ov)
+    d = ImageDraw.Draw(img)
+    if icon in CARD_ICONS:
+        img.alpha_composite(_asset(f"fx_{icon}.png", 46), (W - 54 - gw + 12, 58))
+    d.text((W - 54 - 22, 81), gname, font=font(FONT_BOLD, 26), fill=(235, 240, 255), anchor="rm")
+    # счёт со свечением
+    sc = clip(score, 18)
+    gl = _I.new("RGBA", (W, H), (0, 0, 0, 0))
+    ImageDraw.Draw(gl).text((56, 158), sc, font=font(FONT_BOLD, 100), fill=accent + (200,))
+    img = _I.alpha_composite(img, gl.filter(ImageFilter.GaussianBlur(14)))
+    d = ImageDraw.Draw(img)
+    d.text((56, 158), sc, font=font(FONT_BOLD, 100), fill="white")
+    d.text((60, 282), clip(rank, 34), font=font(FONT_BOLD, 38), fill=accent)
+    # квадратики результата: глянцевые
     if rows:
         n = max(len(r) for r in rows)
-        size = min(52, int(380 / max(n, 1)) - 8, int(300 / len(rows)) - 8)
-        x0, y0 = W - 48 - n * (size + 8) + 8, 140
+        size = min(54, int(380 / max(n, 1)) - 9, int(290 / len(rows)) - 9)
+        x0, y0 = W - 60 - n * (size + 9) + 9, 150
         for ri, row in enumerate(rows):
             for ci, ch in enumerate(row):
-                x, y = x0 + ci * (size + 8), y0 + ri * (size + 8)
-                d.rounded_rectangle([x, y, x + size, y + size], 9, fill=COLORS[ch])
-    # призыв
-    d.rounded_rectangle([48, 380, 420, 448], 18, fill=accent)
-    d.text((234, 414), "Сыграй и побей!", font=font(FONT_BOLD, 32), fill=(20, 33, 43), anchor="mm")
+                x, y = x0 + ci * (size + 9), y0 + ri * (size + 9)
+                c = COLORS[ch]
+                d.rounded_rectangle([x, y + 3, x + size, y + size + 3], 12, fill=tuple(int(v * .6) for v in c))
+                d.rounded_rectangle([x, y, x + size, y + size], 12, fill=c)
+                d.rounded_rectangle([x + 5, y + 4, x + size - 5, y + size // 2 - 2], 8, fill=tuple(min(255, v + 45) for v in c))
+    # светящаяся кнопка с градиентом
+    bx0, by0, bx1, by1 = 56, 384, 470, 458
+    gl = _I.new("RGBA", (W, H), (0, 0, 0, 0))
+    ImageDraw.Draw(gl).rounded_rectangle([bx0, by0 + 8, bx1, by1 + 8], 37, fill=(22, 200, 255, 150))
+    img = _I.alpha_composite(img, gl.filter(ImageFilter.GaussianBlur(16)))
+    btn = _I.new("RGBA", (bx1 - bx0, by1 - by0))
+    bd = ImageDraw.Draw(btn)
+    for x in range(bx1 - bx0):
+        k = x / (bx1 - bx0)
+        bd.line([(x, 0), (x, by1 - by0)], fill=(int(31 - 9 * k), int(95 + 147 * k), int(255 - 29 * k), 255))
+    m = _I.new("L", btn.size, 0)
+    ImageDraw.Draw(m).rounded_rectangle([0, 0, btn.size[0] - 1, btn.size[1] - 1], 37, fill=255)
+    img.paste(btn, (bx0, by0), m)
+    ov = _I.new("RGBA", (W, H), (0, 0, 0, 0))
+    ImageDraw.Draw(ov).rounded_rectangle([bx0 + 14, by0 + 5, bx1 - 14, by0 + 26], 12, fill=(255, 255, 255, 46))  # блик
+    img = _I.alpha_composite(img, ov)
+    d = ImageDraw.Draw(img)
+    d.text(((bx0 + bx1) // 2, (by0 + by1) // 2 + 1), clip(cta, 22), font=font(FONT_BOLD, 32), fill="white", anchor="mm")
+    d.text((W - 60, H - 64), "@brizgames_bot", font=font(FONT, 24), fill=(200, 210, 240), anchor="rm")
     name = f"{uuid.uuid4().hex}.jpg"  # Telegram принимает фото в таком сообщении только в JPEG
-    img.save(CARDS / name, "JPEG", quality=88)
+    img.convert("RGB").save(CARDS / name, "JPEG", quality=90)
     return name
 
 
@@ -301,8 +364,9 @@ async def api_share(request):
     game, score, rank = clip(body.get("game"), 40), clip(body.get("score"), 20), clip(body.get("rank"), 40)
     caption = clip(body.get("caption"), 300)
 
+    icon = body.get("icon") if body.get("icon") in CARD_ICONS else None
     async with render_slots:
-        name = await asyncio.to_thread(draw_card, game, score, rank, rows, accent)
+        name = await asyncio.to_thread(draw_card, game, score, rank, rows, accent, icon, tx(user.get("language_code"), "cta"))
     photo = f"{PUBLIC_URL}/cards/{name}"
     result = await tg("savePreparedInlineMessage", {
         "user_id": user["id"],
@@ -968,8 +1032,8 @@ async def tg(method, payload, timeout=None):
 
 # Тексты бота на 10 языках (по языку Telegram игрока / языку комнаты)
 TXT = {
-  "ru": {"cwin": "🎉 Ты победил в конкурсе «{title}»! Приз: {prize}. Организатор скоро свяжется с тобой.", "chess": "Шахматы", "checkers": "Шашки", "c4": "4 в ряд", "dots": "Точки и квадраты", "frcard": "👋 {name} зовёт тебя в друзья в Briz — играть вместе в «Бомбу», викторину и другие игры!", "frbtn": "➕ Добавить в друзья", "quiz": "Викторина", "addfr": "👋 Тебя зовут в друзья в Briz! Открой игру — заявка добавится сама.", "type": "Гонка", "anagram": "Анаграммы", "welcome": "👋 Привет! Это <b>Briz</b> — игры со словами и друзьями.\n\n💣 Бомба и 🔗 Цепочка — играй с друзьями.\n📅 Каждый день — новые игры.\n\nЖми кнопку и погнали!", "play": "🎮 Играть", "called": "💣 Тебя позвали в комнату <b>{code}</b>!\nЖми кнопку — и ты сразу в игре.", "enter": "🎮 Войти в комнату", "invite": "💣 {name} зовёт тебя играть: «{game}» — словесная игра на скорость!\nЖми кнопку — и ты сразу в комнате {code}.", "join": "🎮 Присоединиться", "bomb": "Бомба", "chain": "Цепочка", "card": "🎮 Играть в Briz"},
-  "en": {"cwin": "🎉 You won the contest “{title}”! Prize: {prize}. The organizer will contact you soon.", "chess": "Chess", "checkers": "Checkers", "c4": "Four in a row", "dots": "Dots and boxes", "frcard": "👋 {name} wants to be your friend in Briz — play Bomb, Quiz and more together!", "frbtn": "➕ Add friend", "quiz": "Quiz", "addfr": "👋 You've got a friend request in Briz! Open the game and it will be added.", "type": "Type race", "anagram": "Anagrams", "welcome": "👋 Hi! This is <b>Briz</b> — word games with friends.\n\n💣 Bomb and 🔗 Chain — play with friends.\n📅 New games every day.\n\nTap the button and let's go!", "play": "🎮 Play", "called": "💣 You're invited to room <b>{code}</b>!\nTap the button to jump right in.", "enter": "🎮 Enter room", "invite": "💣 {name} invites you to “{game}” — a fast word game!\nTap the button to join room {code}.", "join": "🎮 Join", "bomb": "Bomb", "chain": "Chain", "card": "🎮 Play Briz"},
+  "ru": {"cta": "Сыграй и побей!", "cwin": "🎉 Ты победил в конкурсе «{title}»! Приз: {prize}. Организатор скоро свяжется с тобой.", "chess": "Шахматы", "checkers": "Шашки", "c4": "4 в ряд", "dots": "Точки и квадраты", "frcard": "👋 {name} зовёт тебя в друзья в Briz — играть вместе в «Бомбу», викторину и другие игры!", "frbtn": "➕ Добавить в друзья", "quiz": "Викторина", "addfr": "👋 Тебя зовут в друзья в Briz! Открой игру — заявка добавится сама.", "type": "Гонка", "anagram": "Анаграммы", "welcome": "👋 Привет! Это <b>Briz</b> — игры со словами и друзьями.\n\n💣 Бомба и 🔗 Цепочка — играй с друзьями.\n📅 Каждый день — новые игры.\n\nЖми кнопку и погнали!", "play": "🎮 Играть", "called": "💣 Тебя позвали в комнату <b>{code}</b>!\nЖми кнопку — и ты сразу в игре.", "enter": "🎮 Войти в комнату", "invite": "💣 {name} зовёт тебя играть: «{game}» — словесная игра на скорость!\nЖми кнопку — и ты сразу в комнате {code}.", "join": "🎮 Присоединиться", "bomb": "Бомба", "chain": "Цепочка", "card": "🎮 Играть в Briz"},
+  "en": {"cta": "Beat my score!", "cwin": "🎉 You won the contest “{title}”! Prize: {prize}. The organizer will contact you soon.", "chess": "Chess", "checkers": "Checkers", "c4": "Four in a row", "dots": "Dots and boxes", "frcard": "👋 {name} wants to be your friend in Briz — play Bomb, Quiz and more together!", "frbtn": "➕ Add friend", "quiz": "Quiz", "addfr": "👋 You've got a friend request in Briz! Open the game and it will be added.", "type": "Type race", "anagram": "Anagrams", "welcome": "👋 Hi! This is <b>Briz</b> — word games with friends.\n\n💣 Bomb and 🔗 Chain — play with friends.\n📅 New games every day.\n\nTap the button and let's go!", "play": "🎮 Play", "called": "💣 You're invited to room <b>{code}</b>!\nTap the button to jump right in.", "enter": "🎮 Enter room", "invite": "💣 {name} invites you to “{game}” — a fast word game!\nTap the button to join room {code}.", "join": "🎮 Join", "bomb": "Bomb", "chain": "Chain", "card": "🎮 Play Briz"},
   "es": {"quiz": "Quiz", "addfr": "👋 Briz: friend request! Open the game.", "type": "Carrera", "anagram": "Anagramas", "welcome": "👋 ¡Hola! Esto es <b>Briz</b>: juegos de palabras con amigos.\n\n💣 Bomba y 🔗 Cadena: juega con amigos.\n📅 Juegos nuevos cada día.\n\n¡Pulsa el botón y a jugar!", "play": "🎮 Jugar", "called": "💣 ¡Te invitaron a la sala <b>{code}</b>!\nPulsa el botón para entrar.", "enter": "🎮 Entrar a la sala", "invite": "💣 {name} te invita a «{game}», ¡un juego de palabras rápido!\nPulsa el botón para entrar a la sala {code}.", "join": "🎮 Unirse", "bomb": "Bomba", "chain": "Cadena", "card": "🎮 Jugar a Briz"},
   "pt": {"quiz": "Quiz", "addfr": "👋 Briz: friend request! Open the game.", "type": "Corrida", "anagram": "Anagramas", "welcome": "👋 Olá! Este é o <b>Briz</b> — jogos de palavras com amigos.\n\n💣 Bomba e 🔗 Corrente — jogue com amigos.\n📅 Jogos novos todo dia.\n\nToque no botão e bora!", "play": "🎮 Jogar", "called": "💣 Você foi convidado para a sala <b>{code}</b>!\nToque no botão para entrar.", "enter": "🎮 Entrar na sala", "invite": "💣 {name} te chamou para «{game}» — um jogo de palavras rápido!\nToque no botão para entrar na sala {code}.", "join": "🎮 Entrar", "bomb": "Bomba", "chain": "Corrente", "card": "🎮 Jogar Briz"},
   "fr": {"quiz": "Quiz", "addfr": "👋 Briz: friend request! Open the game.", "type": "Course", "anagram": "Anagrammes", "welcome": "👋 Salut ! Voici <b>Briz</b> — des jeux de mots entre amis.\n\n💣 Bombe et 🔗 Chaîne — joue avec tes amis.\n📅 De nouveaux jeux chaque jour.\n\nAppuie sur le bouton et c'est parti !", "play": "🎮 Jouer", "called": "💣 Tu es invité dans le salon <b>{code}</b> !\nAppuie sur le bouton pour entrer.", "enter": "🎮 Entrer dans le salon", "invite": "💣 {name} t'invite à « {game} » — un jeu de mots rapide !\nAppuie sur le bouton pour rejoindre le salon {code}.", "join": "🎮 Rejoindre", "bomb": "Bombe", "chain": "Chaîne", "card": "🎮 Jouer à Briz"},
