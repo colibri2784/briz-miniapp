@@ -28,6 +28,7 @@ MAX_CONNECTIONS = 1000
 LIVES = 3
 FUSE = (12.0, 25.0)       # начальный фитиль бомбы, сек
 MIN_TURN = 4.0            # минимум времени на ход
+LEVELS = {"easy": ((16.0, 30.0), 6.0), "normal": (FUSE, MIN_TURN), "hard": ((8.0, 16.0), 3.0)}  # фитиль и минимум на ход
 RECONNECT_GRACE = 20.0    # сколько ждём отключившегося
 PUBLIC_AUTOSTART = 15     # открытая комната стартует сама через N сек, если есть двое
 CODE_ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"  # без похожих O/0, I/1
@@ -90,6 +91,8 @@ class Player:
 class Room:
     def __init__(self, code, host, mode, public, lang):
         self.code, self.host, self.mode, self.public, self.lang = code, host, mode, public, lang
+        self.level = "normal"      # уровень «Бомбы»/«Цепочки»: easy, normal, hard
+        self.tc = "5+0"            # контроль времени в шахматах
         self.auto = False          # автостарт — только у комнат «быстрой игры»; свою комнату ведущий запускает сам
         self.players = []          # порядок = очередь хода
         self.state = "lobby"       # lobby | play | over
@@ -124,7 +127,7 @@ class Room:
     def snapshot(self):
         return {
             "code": self.code, "host": self.host, "mode": self.mode, "public": self.public, "auto": self.auto, "state": self.state,
-            "lang": self.lang, "left": round(max(0.0, self.deadline - time.time()), 1) if self.state == "play" else None,
+            "lang": self.lang, "level": self.level, "tc": self.tc, "left": round(max(0.0, self.deadline - time.time()), 1) if self.state == "play" else None,
             "players": [p.view() for p in self.players], "turn": self.turn, "prompt": self.prompt,
             "typing": self.typing, "winner": self.winner, "bombNo": self.bomb_no, "lastWord": self.last_word,
             "autostartIn": max(0, round(self.autostart_at - time.time())) if self.autostart_at else None,
@@ -207,7 +210,7 @@ class Hub:
         out = []
         for r in self.rooms.values():
             if r.public and len(r.active()) < MAX_PLAYERS:
-                out.append({"code": r.code, "mode": r.mode, "lang": r.lang, "state": r.state, "players": len(r.active()),
+                out.append({"code": r.code, "mode": r.mode, "lang": r.lang, "level": r.level, "tc": r.tc, "state": r.state, "players": len(r.active()),
                             "host": (r.get(r.host).name if r.get(r.host) else "")})
         out.sort(key=lambda x: (x["state"] != "lobby", -x["players"]))
         return out[:20]
@@ -219,11 +222,12 @@ class Hub:
             if code not in self.rooms:
                 return code
 
-    async def create(self, uid, name, frame, mode, public, lang):
+    async def create(self, uid, name, frame, mode, public, lang, level="normal", tc="5+0"):
         await self.leave(uid)
         if len(self.rooms) >= MAX_ROOMS:
             return "busy"
         room = Room(self.new_code(), uid, mode, public, lang)
+        room.level, room.tc = level, tc
         self.rooms[room.code] = room
         return await self.join(uid, name, frame, room.code)
 
@@ -316,8 +320,13 @@ class Hub:
         if room.mode == "chain":
             return chain_letter(room.last_word, room.lang) if room.last_word else random.choice(t["first"])
         n = room.bomb_no
-        pool = t["easy"] if n < 2 else random.choice([t["easy"], t["mid"]]) if n < 4 else \
-            random.choice([t["easy"], t["mid"], t["mid"], t["hard"]])
+        if room.level == "easy":  # только частые слоги
+            pool = t["easy"]
+        elif room.level == "hard":  # сразу редкие слоги
+            pool = random.choice([t["mid"], t["hard"], t["hard"]])
+        else:
+            pool = t["easy"] if n < 2 else random.choice([t["easy"], t["mid"]]) if n < 4 else \
+                random.choice([t["easy"], t["mid"], t["mid"], t["hard"]])
         return random.choice(pool)
 
     async def start(self, room, uid=None):
@@ -339,7 +348,7 @@ class Hub:
         room.state, room.used, room.winner, room.last_word = "play", set(), None, None
         room.bomb_no, room.autostart_at, room.started_with = 0, None, len(room.alive())
         if room.mode in BOARD:
-            room.game = BOARD[room.mode][0]([p.id for p in playing])
+            room.game = BOARD[room.mode][0]([p.id for p in playing], room.tc)
             room.turn, room.round = room.game.turn, 0
         elif room.mode in SCORED:
             room.game = None
@@ -465,7 +474,7 @@ class Hub:
                 self.push_room(room)
 
     def new_bomb(self, room):
-        room.deadline = time.time() + random.uniform(*FUSE)
+        room.deadline = time.time() + random.uniform(*LEVELS[room.level][0])
         room.prompt = self.pick_prompt(room)
         room.typing = ""
         room.turn_no += 1
@@ -481,7 +490,7 @@ class Hub:
 
     async def pass_bomb(self, room):
         room.turn = self.next_alive(room, room.turn)
-        room.deadline = max(room.deadline, time.time() + MIN_TURN)
+        room.deadline = max(room.deadline, time.time() + LEVELS[room.level][1])
         room.typing = ""
         room.turn_no += 1
 
@@ -620,11 +629,13 @@ class Hub:
                     import logging
                     logging.getLogger("briz").exception("room tick failed")
 
-    async def quick(self, uid, name, frame, mode, lang):
+    async def quick(self, uid, name, frame, mode, lang, level="normal", tc="5+0"):
+        cap = BOARD[mode][2] if mode in BOARD else MAX_PLAYERS
         for r in sorted(self.rooms.values(), key=lambda r: -len(r.active())):
-            if r.public and r.mode == mode and r.lang == lang and r.state == "lobby" and len(r.active()) < MAX_PLAYERS:
+            same = (r.tc == tc) if mode in BOARD else (r.lang == lang and r.level == level)
+            if r.public and r.auto and r.mode == mode and same and r.state == "lobby" and len(r.active()) < cap:
                 return await self.join(uid, name, frame, r.code)
-        err = await self.create(uid, name, frame, mode, True, lang)
+        err = await self.create(uid, name, frame, mode, True, lang, level, tc)
         room = self.rooms.get(self.user_room.get(uid))
         if room and not err:
             room.auto = True  # комната быстрой игры стартует сама
@@ -639,13 +650,15 @@ class Hub:
         room = self.rooms.get(code)
         mode = msg.get("mode") if msg.get("mode") in MODES else "bomb"
         lang = msg.get("lang") if msg.get("lang") in langs.LANGS else "ru"
+        level = msg.get("level") if msg.get("level") in LEVELS else "normal"
+        tc = msg.get("tc") if msg.get("tc") in board.Chess.TC else "5+0"
         err = None
         if t == "create":
-            err = await self.create(uid, name, frame, mode, bool(msg.get("public")), lang)
+            err = await self.create(uid, name, frame, mode, bool(msg.get("public")), lang, level, tc)
         elif t == "join":
             err = await self.join(uid, name, frame, msg.get("code"))
         elif t == "quick":
-            err = await self.quick(uid, name, frame, mode, lang)
+            err = await self.quick(uid, name, frame, mode, lang, level, tc)
         elif t == "leave":
             await self.leave(uid)
             return {"t": "left"}
@@ -664,7 +677,14 @@ class Hub:
             if err:
                 self.push_room(room)
         elif t == "mode" and uid == room.host and room.state != "play":
-            room.mode = mode
+            if (mode in BOARD) == (room.mode in BOARD):  # словесные режимы и шахматы не смешиваем
+                room.mode = mode
+            self.push_room(room)
+        elif t == "set" and uid == room.host and room.state != "play":  # уровень или время партии
+            if "level" in msg:
+                room.level = level
+            if "tc" in msg:
+                room.tc = tc
             self.push_room(room)
         elif t == "public" and uid == room.host and room.state != "play":  # открыть/закрыть комнату
             room.public = bool(msg.get("on"))

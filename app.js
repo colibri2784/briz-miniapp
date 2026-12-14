@@ -476,11 +476,15 @@ const MODES = {
   anagram: { icon: '🔀', get title() { return t('mode_anagram'); }, get rule() { return t('rule_anagram'); } },
   quiz: { icon: '🧠', get title() { return t('mode_quiz'); }, get rule() { return t('rule_quiz'); } },
   chess: { icon: '♟️', get title() { return t('mode_chess'); }, get rule() { return t('rule_chess'); } },
-  checkers: { icon: '⛀', get title() { return t('mode_checkers'); }, get rule() { return t('rule_checkers'); } },
-  c4: { icon: '🔴', get title() { return t('mode_c4'); }, get rule() { return t('rule_c4'); } },
-  dots: { icon: '⬜', get title() { return t('mode_dots'); }, get rule() { return t('rule_dots'); } },
 };
 let mpMode = 'bomb';
+const WORD_MODES = ['bomb', 'chain', 'anagram', 'quiz'];   // словесные режимы (карточка «Бомба»)
+const LEVELS = ['easy', 'normal', 'hard'];                // уровень «Бомбы» и «Цепочки»
+const TCS = ['1+0', '3+2', '5+0', '10+0'];                // время шахматной партии
+const myLevel = () => LEVELS.includes(S.level) ? S.level : 'normal';
+const myTc = () => TCS.includes(S.chessTc) ? S.chessTc : '5+0';
+const chips = (list, cur, attr, label, disabled) => `<div class="modes setchips" role="radiogroup">${list.map(v =>
+  `<button class="mchip ${v === cur ? 'on' : ''}" ${attr}="${v}" role="radio" aria-checked="${v === cur}" ${disabled ? 'disabled' : ''}>${label(v)}</button>`).join('')}</div>`;
 const langFlag = l => (LANGS.find(x => x[0] === l) || ['', '🌐'])[1];
 // Кнопка выбора языка (в стиле приложения) — открывает нижнюю шторку со списком
 const langSelect = (cur, id, disabled) => {
@@ -523,7 +527,7 @@ let myAv = (() => { try { return localStorage.getItem('briz-av') || ''; } catch 
 const IOS = (tg && tg.platform === 'ios') || /iPhone|iPad|iPod/.test(navigator.userAgent);
 const myTgId = inTelegram && tg.initDataUnsafe.user ? tg.initDataUnsafe.user.id : null;
 let openRooms = [];
-const modeChips = (cur, attr, disabled) => `<div class="modes" role="radiogroup">${Object.entries(MODES).map(([id, m]) =>
+const modeChips = (cur, attr, disabled) => `<div class="modes" role="radiogroup">${Object.entries(MODES).filter(([id]) => WORD_MODES.includes(id)).map(([id, m]) =>
   `<button class="mchip ${id === cur ? 'on' : ''}" ${attr}="${id}" role="radio" aria-checked="${id === cur}" ${disabled ? 'disabled' : ''}>${m.icon} ${m.title}</button>`).join('')}</div>`;
 
 function renderHome() {
@@ -536,6 +540,7 @@ function renderHome() {
   };
   const doneCount = GAMES.filter(g => isDone(g.id)).length;
   const firstVisit = !S.onboarded;
+  if (!WORD_MODES.includes(mpMode)) mpMode = 'bomb';
   const m = MODES[mpMode];
 
   $app.innerHTML = `${topBar()}
@@ -552,6 +557,7 @@ function renderHome() {
         <div><b>${m.title}</b><small>${t('mp_sub')}</small></div></div>
       ${modeChips(mpMode, 'data-mode')}
       <label class="wlang">🌐 ${t('words_lang')}: ${langSelect(wordLang(), 'wlangsel')}</label>
+      ${['bomb', 'chain'].includes(mpMode) ? `<div class="setrow"><span class="small">${t('lvl_label')}</span>${chips(LEVELS, myLevel(), 'data-lvl', v => t('lvl_' + v))}</div>` : ''}
       <p class="mp-rule">${m.rule}</p>
       <button class="primary big" id="mpfriend">${t('mp_friend')}</button>
       <div class="mp-row">
@@ -563,6 +569,17 @@ function renderHome() {
         <input id="codein" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${t('code_ph')}" aria-label="${t('code_ph')}">
         <button class="primary">${t('code_go')}</button>
       </form>
+    </section>
+
+    <section class="mp chesscard">
+      <div class="mp-head"><span class="mp-icon" aria-hidden="true">♟️</span>
+        <div><b>${t('mode_chess')}</b><small>${t('chess_sub')}</small></div></div>
+      <div class="setrow"><span class="small">${t('tc_label')}</span>${chips(TCS, myTc(), 'data-tc', v => '⏱ ' + t('tc_' + v.replace('+', '_')))}</div>
+      <button class="primary big" id="chfriend">${t('mp_friend')}</button>
+      <div class="mp-row">
+        <button class="secondary" id="chcreate">${t('mp_create')}</button>
+        <button class="secondary" id="chquick">${t('chess_quick')}</button>
+      </div>
     </section>
     <div id="openrooms"></div>
 
@@ -601,6 +618,11 @@ function renderHome() {
   document.getElementById('mpfriend').onclick = () => { tap(); playWithFriend(); };
   document.getElementById('mpquick').onclick = () => { tap(); quickPlay(); };
   document.getElementById('mpcreate').onclick = () => { tap(); createOpenRoom(); };
+  $app.querySelectorAll('[data-lvl]').forEach(b => b.onclick = () => { S.level = b.dataset.lvl; save(); tap(); go('home'); });
+  $app.querySelectorAll('[data-tc]').forEach(b => b.onclick = () => { S.chessTc = b.dataset.tc; save(); tap(); go('home'); });
+  document.getElementById('chfriend').onclick = () => { tap(); playWithFriend('chess'); };
+  document.getElementById('chcreate').onclick = () => { tap(); createOpenRoom('chess'); };
+  document.getElementById('chquick').onclick = () => { tap(); quickPlay('chess'); };
   bindLang('wlangsel', v => { S.wlang = v; save(); go('home'); });
   const cf = document.getElementById('codeform'), ci = document.getElementById('codein');
   document.getElementById('mpcode').onclick = () => { tap(); cf.hidden = !cf.hidden; if (!cf.hidden) ci.focus(); };
@@ -637,7 +659,7 @@ function drawOpenRooms() {
   el.innerHTML = `<div class="sec-head"><h3 class="h">${t('open_rooms')}</h3></div>` + (list.length ? `
     <div class="orooms">${list.map(r => `<div class="oroom">
       <span class="oicon" aria-hidden="true">${(MODES[r.mode] || MODES.bomb).icon}</span>
-      <span class="otext"><b>${esc(r.host)}</b><small>${langFlag(r.lang)} ${(MODES[r.mode] || MODES.bomb).title} · ${r.players}/8 · ${r.state === 'lobby' ? t('r_wait') : t('r_play')}</small></span>
+      <span class="otext"><b>${esc(r.host)}</b><small>${r.mode === 'chess' ? '⏱ ' + esc(r.tc) : langFlag(r.lang)} ${(MODES[r.mode] || MODES.bomb).title}${['bomb', 'chain'].includes(r.mode) && r.level ? ' · ' + t('lvl_' + r.level) : ''} · ${r.players}/${r.mode === 'chess' ? 2 : 8} · ${r.state === 'lobby' ? t('r_wait') : t('r_play')}</small></span>
       <button class="ojoin" data-join="${esc(r.code)}">${r.state === 'lobby' ? t('enter') : t('watch')}</button></div>`).join('')}</div>`
     : `<div class="oempty"><span class="small">${t('no_rooms')}</span><button class="secondary" id="mkpublic">${t('create_public')}</button></div>`);
   el.querySelectorAll('[data-join]').forEach(b => b.onclick = () => { tap(); joinRoom(b.dataset.join); });
@@ -1262,23 +1284,24 @@ function needTelegram() {
   toast(t('need_tg'));
   return true;
 }
-function playWithFriend() {
+const roomOpts = mode => ({ mode, lang: wordLang(), level: myLevel(), tc: myTc() });
+function playWithFriend(mode) {
   if (needTelegram()) return;
   wantRoom = true; autoInvite = true; R = null; wantCode = null;
-  send({ t: 'create', mode: mpMode, public: false, lang: wordLang() });
+  send(Object.assign({ t: 'create', public: false }, roomOpts(mode || mpMode)));
   go('room');
 }
 // Своя открытая комната: видна всем в списке, ведущий сам решает, когда начать
-function createOpenRoom() {
+function createOpenRoom(mode) {
   if (needTelegram()) return;
   wantRoom = true; autoInvite = false; R = null; wantCode = null;
-  send({ t: 'create', mode: mpMode, public: true, lang: wordLang() });
+  send(Object.assign({ t: 'create', public: true }, roomOpts(mode || mpMode)));
   go('room');
 }
-function quickPlay() {
+function quickPlay(mode) {
   if (needTelegram()) return;
   wantRoom = true; autoInvite = false; R = null; wantCode = null;
-  send({ t: 'quick', mode: mpMode, lang: wordLang() });
+  send(Object.assign({ t: 'quick' }, roomOpts(mode || mpMode)));
   go('room');
 }
 function joinRoom(code) {
@@ -1473,7 +1496,10 @@ function updateRoom(prev) {
   // лобби
   const online = R.players.filter(p => p.online).length;
   body.innerHTML = `<section class="lobby">
-      ${modeChips(R.mode, 'data-rmode', !isHost)}
+      ${R.mode === 'chess' ? `<div class="mp-head"><span class="mp-icon">♟️</span><div><b>${t('mode_chess')}</b></div></div>
+        <div class="setrow"><span class="small">${t('tc_label')}</span>${chips(TCS, R.tc, 'data-rtc', v => '⏱ ' + t('tc_' + v.replace('+', '_')), !isHost)}</div>`
+      : modeChips(R.mode, 'data-rmode', !isHost) + (['bomb', 'chain'].includes(R.mode)
+        ? `<div class="setrow"><span class="small">${t('lvl_label')}</span>${chips(LEVELS, R.level, 'data-rlvl', v => t('lvl_' + v), !isHost)}</div>` : '')}
       ${BOARD_MODES.includes(R.mode) ? '' : `<label class="wlang">🌐 ${t('words_lang')}: ${langSelect(R.lang, 'rlangsel', !isHost)}</label>`}
       ${R.auto ? '' : `<button class="pubtoggle ${R.public ? 'on' : ''}" id="rpub" ${isHost ? '' : 'disabled'}>${R.public ? t('room_public') : t('room_private')}</button>`}
       <p class="mp-rule">${MODES[R.mode].rule}</p>
@@ -1487,6 +1513,10 @@ function updateRoom(prev) {
         : `<p class="small center">${t('wait_host')}</p>`}
     </section>`;
   body.querySelectorAll('[data-rmode]').forEach(b => b.onclick = () => { tap(); send({ t: 'mode', mode: b.dataset.rmode }); });
+  if (isHost) {
+    body.querySelectorAll('[data-rlvl]').forEach(b => b.onclick = () => { tap(); send({ t: 'set', level: b.dataset.rlvl }); });
+    body.querySelectorAll('[data-rtc]').forEach(b => b.onclick = () => { tap(); send({ t: 'set', tc: b.dataset.rtc }); });
+  }
   const rp = document.getElementById('rpub');
   if (rp && isHost) rp.onclick = () => { tap(); send({ t: 'public', on: !R.public }); };
   const rl = document.getElementById('rlangsel');
@@ -1539,8 +1569,9 @@ function ensurePlayForm(body) {
 
 // ---------- Настольные игры: шахматы, шашки, 4 в ряд, точки и квадраты ----------
 // Правила знает сервер: он присылает список разрешённых ходов, приложение только подсвечивает их.
-const BOARD_MODES = ['chess', 'checkers', 'c4', 'dots'];
-const GLYPH = { K: '♚', Q: '♛', R: '♜', B: '♝', N: '♞', P: '♟' };
+const BOARD_MODES = ['chess'];
+// \uFE0E — «показывать как текст»: иначе iPhone рисует пешку эмодзи и всегда чёрной
+const GLYPH = { K: '♚\uFE0E', Q: '♛\uFE0E', R: '♜\uFE0E', B: '♝\uFE0E', N: '♞\uFE0E', P: '♟\uFE0E' };
 const DOT_COLORS = ['#3aa0ff', '#ff7a59', '#42d392', '#c3a6ff'];
 let bsel = null; // выбранное поле (шахматы, шашки)
 const sqName = i => 'abcdefgh'[i % 8] + (Math.floor(i / 8) + 1);
@@ -1805,7 +1836,7 @@ function callFriendToPlay(id) {
   if (R && screen === 'room') { send({ t: 'invite', id }); return; }
   callFriend = id;
   wantRoom = true; autoInvite = false; R = null; wantCode = null;
-  send({ t: 'create', mode: mpMode, public: false, lang: wordLang() });
+  send(Object.assign({ t: 'create', public: false }, roomOpts(mpMode)));
   go('room');
 }
 

@@ -396,17 +396,17 @@ Object.keys(I18N_GAMES2).forEach(l => Object.assign(I18N[l], I18N_GAMES2[l]));
 
 // ---------- Настольные игры ----------
 const I18N_BOARD = {
-  ru: { mode_chess: 'Шахматы', mode_checkers: 'Шашки', mode_c4: '4 в ряд', mode_dots: 'Точки', rule_chess: 'Классические правила, по 5 минут на партию. Играют двое — остальные смотрят.',
+  ru: { mode_chess: 'Шахматы', mode_checkers: 'Шашки', mode_c4: '4 в ряд', mode_dots: 'Точки', rule_chess: 'Классические правила. Играют двое — остальные смотрят.',
     rule_checkers: 'Русские шашки: бить обязательно, дамка ходит далеко. 45 секунд на ход. Играют двое.', rule_c4: 'Бросай фишки в столбцы и собери 4 в ряд. 30 секунд на ход. Играют двое.',
     rule_dots: 'Ставь линии между точками. Закрыл клетку — ходишь ещё. Больше клеток — победа. 2–4 игрока.',
     b_your: '🔥 Твой ход', b_wait: '{n} ходит…', b_resign: '🏳️ Сдаться', b_promo: 'Во что превратить пешку?', b_check: 'Шах!', b_watch: '👀 Ты смотришь партию',
     why_mate: 'Мат!', why_stalemate: 'Пат — ничья', why_material: 'Ничья: не хватает фигур для мата', why_repetition: 'Ничья: позиция повторилась 3 раза', why_fifty: 'Ничья: долго без взятий',
-    why_time: 'Время вышло', why_resign: 'Сдался', why_nomoves: 'Нечем ходить', why_four: '4 в ряд!', why_full: 'Поле заполнено', why_left: 'Соперник вышел', b_cells: 'клеток', b_sec: 'с' },
-  en: { mode_chess: 'Chess', mode_checkers: 'Checkers', mode_c4: 'Four in a row', mode_dots: 'Dots', rule_chess: 'Classic rules, 5 minutes per player. Two play, others watch.',
+    why_time: 'Время вышло', why_resign: 'Сдался', why_nomoves: 'Нечем ходить', why_four: '4 в ряд!', why_full: 'Поле заполнено', why_left: 'Соперник вышел', b_cells: 'клеток', b_sec: 'с', chess_sub: 'Партия 1 на 1 — с другом или со случайным соперником', tc_label: 'Время:', lvl_label: 'Уровень:', lvl_easy: '🟢 Лёгкий', lvl_normal: '🟡 Средний', lvl_hard: '🔴 Сложный', tc_1_0: '1 мин', tc_3_2: '3+2', tc_5_0: '5 мин', tc_10_0: '10 мин', chess_quick: '⚡ Найти соперника' },
+  en: { mode_chess: 'Chess', mode_checkers: 'Checkers', mode_c4: 'Four in a row', mode_dots: 'Dots', rule_chess: 'Classic rules. Two play, others watch.',
     rule_checkers: 'Russian checkers: captures are mandatory, kings move far. 45 seconds per move. Two players.', rule_c4: 'Drop discs into columns and get 4 in a row. 30 seconds per move. Two players.',
     rule_dots: 'Draw lines between dots. Close a box — go again. Most boxes wins. 2–4 players.',
     b_your: '🔥 Your move', b_wait: '{n} is moving…', b_resign: '🏳️ Resign', b_promo: 'Promote the pawn to…', b_check: 'Check!', b_watch: "👀 You're watching",
     why_mate: 'Checkmate!', why_stalemate: 'Stalemate — draw', why_material: 'Draw: not enough pieces to mate', why_repetition: 'Draw: position repeated 3 times', why_fifty: 'Draw: too long without captures',
-    why_time: 'Time ran out', why_resign: 'Resigned', why_nomoves: 'No moves left', why_four: 'Four in a row!', why_full: 'Board is full', why_left: 'Opponent left', b_cells: 'boxes', b_sec: 's' },
+    why_time: 'Time ran out', why_resign: 'Resigned', why_nomoves: 'No moves left', why_four: 'Four in a row!', why_full: 'Board is full', why_left: 'Opponent left', b_cells: 'boxes', b_sec: 's', chess_sub: 'One-on-one — with a friend or a random opponent', tc_label: 'Time:', lvl_label: 'Level:', lvl_easy: '🟢 Easy', lvl_normal: '🟡 Medium', lvl_hard: '🔴 Hard', tc_1_0: '1 min', tc_3_2: '3+2', tc_5_0: '5 min', tc_10_0: '10 min', chess_quick: '⚡ Find opponent' },
 };
 Object.keys(I18N_BOARD).forEach(l => Object.assign(I18N[l], I18N_BOARD[l]));

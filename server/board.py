@@ -206,14 +206,18 @@ class Chess:
     kind = "chess"
     CLOCK = 300.0  # 5 минут на партию каждому
 
-    def __init__(self, players):
+    TC = {"1+0": (60, 0), "3+2": (180, 2), "5+0": (300, 0), "10+0": (600, 0)}  # контроль времени: минуты + добавка за ход
+
+    def __init__(self, players, tc="5+0"):
         a, b = random.sample(players, 2)
         self.white, self.black = a, b
         self.players = [a, b]
+        self.tc = tc if tc in self.TC else "5+0"
+        base, self.inc = self.TC[self.tc]
         self.pos = ChessPos()
         self.legal = self.pos.legal()
         self.history = {self.pos.key(): 1}
-        self.clock = {a: self.CLOCK, b: self.CLOCK}
+        self.clock = {a: float(base), b: float(base)}
         self.turn_started = time.time()
         self.over, self.winner, self.reason = False, None, ""
         self.last = None
@@ -237,6 +241,7 @@ class Chess:
         self.clock[uid] -= now - self.turn_started
         if self.clock[uid] <= 0:
             return self._flag(uid)
+        self.clock[uid] += self.inc  # добавка за ход (например, 3+2)
         self.turn_started = now
         self.pos = self.pos.play(mv)
         self.last = mv_str(mv)
@@ -279,7 +284,7 @@ class Chess:
         now = time.time()
         clocks = {str(u): max(0.0, round(self.clock[u] - (now - self.turn_started if u == self.turn and not self.over else 0), 1))
                   for u in self.players}
-        return {"kind": "chess", "board": self.pos.board, "white": self.white, "black": self.black, "turn": self.turn,
+        return {"kind": "chess", "tc": self.tc, "board": self.pos.board, "white": self.white, "black": self.black, "turn": self.turn,
                 "legal": [mv_str(x) for x in self.legal] if not self.over else [], "last": self.last, "check": self.check,
                 "clocks": clocks, "over": self.over, "winner": self.winner, "reason": self.reason}
 
@@ -589,4 +594,5 @@ class Dots:
                 "left": round(max(0.0, self.deadline - time.time()), 1), "over": self.over, "winner": self.winner, "reason": self.reason}
 
 
-GAMES = {"chess": (Chess, 2, 2), "checkers": (Checkers, 2, 2), "c4": (Connect4, 2, 2), "dots": (Dots, 2, 4)}
+# В приложении пока только шахматы (шашки, 4 в ряд и точки убраны по решению владельца, код оставлен)
+GAMES = {"chess": (Chess, 2, 2)}
