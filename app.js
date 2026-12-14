@@ -548,9 +548,10 @@ function renderHome() {
       <p class="mp-rule">${m.rule}</p>
       <button class="primary big" id="mpfriend">${t('mp_friend')}</button>
       <div class="mp-row">
+        <button class="secondary" id="mpcreate">${t('mp_create')}</button>
         <button class="secondary" id="mpquick">${t('mp_quick')}</button>
-        <button class="secondary" id="mpcode">${t('mp_code')}</button>
       </div>
+      <button class="secondary" id="mpcode">${t('mp_code')}</button>
       <form class="codeform" id="codeform" hidden>
         <input id="codein" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${t('code_ph')}" aria-label="${t('code_ph')}">
         <button class="primary">${t('code_go')}</button>
@@ -592,6 +593,7 @@ function renderHome() {
   $app.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { mpMode = b.dataset.mode; tap(); go('home'); });
   document.getElementById('mpfriend').onclick = () => { tap(); playWithFriend(); };
   document.getElementById('mpquick').onclick = () => { tap(); quickPlay(); };
+  document.getElementById('mpcreate').onclick = () => { tap(); createOpenRoom(); };
   bindLang('wlangsel', v => { S.wlang = v; save(); go('home'); });
   const cf = document.getElementById('codeform'), ci = document.getElementById('codein');
   document.getElementById('mpcode').onclick = () => { tap(); cf.hidden = !cf.hidden; if (!cf.hidden) ci.focus(); };
@@ -633,7 +635,7 @@ function drawOpenRooms() {
     : `<div class="oempty"><span class="small">${t('no_rooms')}</span><button class="secondary" id="mkpublic">${t('create_public')}</button></div>`);
   el.querySelectorAll('[data-join]').forEach(b => b.onclick = () => { tap(); joinRoom(b.dataset.join); });
   const mk = document.getElementById('mkpublic');
-  if (mk) mk.onclick = () => { tap(); wantRoom = true; autoInvite = false; R = null; wantCode = null; send({ t: 'create', mode: mpMode, public: true, lang: wordLang() }); go('room'); };
+  if (mk) mk.onclick = () => { tap(); createOpenRoom(); };
 }
 
 // ---------- Общий экран результата ----------
@@ -1259,6 +1261,13 @@ function playWithFriend() {
   send({ t: 'create', mode: mpMode, public: false, lang: wordLang() });
   go('room');
 }
+// Своя открытая комната: видна всем в списке, ведущий сам решает, когда начать
+function createOpenRoom() {
+  if (needTelegram()) return;
+  wantRoom = true; autoInvite = false; R = null; wantCode = null;
+  send({ t: 'create', mode: mpMode, public: true, lang: wordLang() });
+  go('room');
+}
 function quickPlay() {
   if (needTelegram()) return;
   wantRoom = true; autoInvite = false; R = null; wantCode = null;
@@ -1452,17 +1461,20 @@ function updateRoom(prev) {
   body.innerHTML = `<section class="lobby">
       ${modeChips(R.mode, 'data-rmode', !isHost)}
       <label class="wlang">🌐 ${t('words_lang')}: ${langSelect(R.lang, 'rlangsel', !isHost)}</label>
+      ${R.auto ? '' : `<button class="pubtoggle ${R.public ? 'on' : ''}" id="rpub" ${isHost ? '' : 'disabled'}>${R.public ? t('room_public') : t('room_private')}</button>`}
       <p class="mp-rule">${MODES[R.mode].rule}</p>
       <div class="plist">${R.players.map(p => `<div class="pl ${p.online ? '' : 'off'}" data-uid="${p.id}">${ava(p, 'big')}
         <b>${esc(p.name)}${p.id === R.host ? ' 👑' : ''}</b><small>${p.id === myId ? t('it_you') : p.online ? t('in_room') : t('reconnecting')}</small></div>`).join('')}
         ${R.players.length < 8 ? `<button class="pl add" id="invite2"><span class="mava big"><span>＋</span></span><b>${t('add')}</b><small>${t('friend')}</small></button>` : ''}</div>
-      ${R.public ? (R.autostartIn != null ? `<p class="center">${t('autostart')} <b id="rauto">${R.autostartIn}</b> ${t('sec')}</p>`
-        : `<p class="small center">${t('searching')}</p>`) : ''}
+      ${R.public && R.auto ? (R.autostartIn != null ? `<p class="center">${t('autostart')} <b id="rauto">${R.autostartIn}</b> ${t('sec')}</p>`
+        : `<p class="small center">${t('searching')}</p>`) : R.public && online < 2 ? `<p class="small center">${t('waiting_players')}</p>` : ''}
       <button class="primary big" id="invite">${t('invite')}</button>
       ${isHost ? `<button class="secondary" id="start" ${online < 2 ? 'disabled' : ''}>${online < 2 ? t('need2') : t('start')}</button>`
         : `<p class="small center">${t('wait_host')}</p>`}
     </section>`;
   body.querySelectorAll('[data-rmode]').forEach(b => b.onclick = () => { tap(); send({ t: 'mode', mode: b.dataset.rmode }); });
+  const rp = document.getElementById('rpub');
+  if (rp && isHost) rp.onclick = () => { tap(); send({ t: 'public', on: !R.public }); };
   const rl = document.getElementById('rlangsel');
   if (rl && isHost) bindLang('rlangsel', v => send({ t: 'lang', lang: v }));
   document.getElementById('invite').onclick = () => { tap(); inviteFriends(); };

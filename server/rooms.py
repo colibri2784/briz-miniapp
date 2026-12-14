@@ -88,6 +88,7 @@ class Player:
 class Room:
     def __init__(self, code, host, mode, public, lang):
         self.code, self.host, self.mode, self.public, self.lang = code, host, mode, public, lang
+        self.auto = False          # автостарт — только у комнат «быстрой игры»; свою комнату ведущий запускает сам
         self.players = []          # порядок = очередь хода
         self.state = "lobby"       # lobby | play | over
         self.used = set()
@@ -119,7 +120,7 @@ class Room:
 
     def snapshot(self):
         return {
-            "code": self.code, "host": self.host, "mode": self.mode, "public": self.public, "state": self.state,
+            "code": self.code, "host": self.host, "mode": self.mode, "public": self.public, "auto": self.auto, "state": self.state,
             "lang": self.lang, "left": round(max(0.0, self.deadline - time.time()), 1) if self.state == "play" else None,
             "players": [p.view() for p in self.players], "turn": self.turn, "prompt": self.prompt,
             "typing": self.typing, "winner": self.winner, "bombNo": self.bomb_no, "lastWord": self.last_word,
@@ -297,7 +298,7 @@ class Hub:
 
     # ----- игра -----
     def update_autostart(self, room):
-        ready = room.state == "lobby" and room.public and len([p for p in room.active() if p.ws]) >= 2
+        ready = room.state == "lobby" and room.public and room.auto and len([p for p in room.active() if p.ws]) >= 2
         if ready and not room.autostart_at:
             room.autostart_at = time.time() + PUBLIC_AUTOSTART
         elif not ready:
@@ -589,7 +590,13 @@ class Hub:
         for r in sorted(self.rooms.values(), key=lambda r: -len(r.active())):
             if r.public and r.mode == mode and r.lang == lang and r.state == "lobby" and len(r.active()) < MAX_PLAYERS:
                 return await self.join(uid, name, frame, r.code)
-        return await self.create(uid, name, frame, mode, True, lang)
+        err = await self.create(uid, name, frame, mode, True, lang)
+        room = self.rooms.get(self.user_room.get(uid))
+        if room and not err:
+            room.auto = True  # комната быстрой игры стартует сама
+            self.update_autostart(room)
+            self.push_room(room)
+        return err
 
     # ----- сообщения от клиента -----
     async def handle(self, uid, name, frame, msg):
@@ -624,6 +631,10 @@ class Hub:
                 self.push_room(room)
         elif t == "mode" and uid == room.host and room.state != "play":
             room.mode = mode
+            self.push_room(room)
+        elif t == "public" and uid == room.host and room.state != "play":  # открыть/закрыть комнату
+            room.public = bool(msg.get("on"))
+            self.update_autostart(room)
             self.push_room(room)
         elif t == "lang" and uid == room.host and room.state != "play":
             room.lang = lang
