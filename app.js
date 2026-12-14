@@ -3,7 +3,9 @@
 // Ссылка на бота — впиши после создания бота в @BotFather, например 'https://t.me/briz_game_bot'
 // Ссылка на бота: /start play — бот ответит кнопкой «Играть» (работает и без «главного приложения»)
 const BOT_LINK = 'https://t.me/brizgames_bot?start=play';
-const BOT_START = payload => 'https://t.me/brizgames_bot?start=' + payload;
+// Если у бота включено главное приложение — ссылка сразу открывает игру (startapp), иначе — чат с ботом (start)
+let mainApp = (() => { try { return localStorage.getItem('briz-main') === '1'; } catch (e) { return false; } })();
+const BOT_START = payload => `https://t.me/brizgames_bot?${mainApp ? 'startapp' : 'start'}=${payload}`;
 // Сервер Briz: сохранение прогресса и «Поделиться» картинкой (код — в папке server/)
 const API_URL = 'https://briz.5-129-233-156.sslip.io';
 
@@ -1284,6 +1286,7 @@ function joinRoom(code) {
 function onNet(m) {
   if (m.t === 'hello') {
     wsOpen = true; wsRetry = 0; myId = m.me;
+    if (typeof m.main === 'boolean') { mainApp = m.main; try { localStorage.setItem('briz-main', m.main ? '1' : '0'); } catch (e) {} }
     if (m.av && m.av !== myAv) { myAv = m.av; try { localStorage.setItem('briz-av', myAv); } catch (e) {} if (['profile', 'shop'].includes(screen)) go(screen); }
     if (document.hidden) ws.send(JSON.stringify({ t: 'friend_vis', hidden: true }));
     if (screen === 'room' && !wantRoom && !m.room) { // пока нас не было, комната закрылась
@@ -1624,11 +1627,7 @@ function renderFriends() {
     <button class="primary" id="frlink">${t('fr_invite_app')}</button>
     <div id="frbody"><p class="small center">${inTelegram ? t('loading') : t('need_tg')}</p></div>`;
   afterTop();
-  document.getElementById('frlink').onclick = () => {
-    if (needTelegram()) return;
-    tap();
-    tg.openTelegramLink('https://t.me/share/url?url=' + encodeURIComponent(BOT_START('f_' + myTgId)) + '&text=' + encodeURIComponent(t('fr_link_text')));
-  };
+  document.getElementById('frlink').onclick = () => { if (!needTelegram()) { tap(); shareFriendLink(); } };
   send({ t: 'friends' });
   drawFriends();
 }
@@ -1651,6 +1650,15 @@ function drawFriends() {
   el.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { tap(); send({ t: 'friend_remove', id: +b.dataset.del }); });
   el.querySelectorAll('[data-call]').forEach(b => b.onclick = () => { tap(); callFriendToPlay(+b.dataset.call); });
   el.querySelectorAll('.frow .mava').forEach(a => a.onclick = () => playerSheet(+a.closest('.frow').dataset.fid));
+}
+
+// «Добавь меня в друзья»: на телефоне — карточка с кнопкой, на компьютере — ссылка (сразу открывает игру)
+function shareFriendLink() {
+  const plain = () => tg.openTelegramLink('https://t.me/share/url?url=' + encodeURIComponent(BOT_START('f_' + myTgId)) + '&text=' + encodeURIComponent(t('fr_link_text')));
+  const mobile = ['ios', 'android', 'android_x'].includes(tg.platform);
+  if (mobile && tg.shareMessage && tg.isVersionAtLeast && tg.isVersionAtLeast('8.0')) {
+    api('/api/friendlink', {}).then(({ data }) => tg.shareMessage(data.id)).catch(plain);
+  } else plain();
 }
 
 // Позвать друга: создаём свою комнату (если её нет) и сразу шлём ему приглашение

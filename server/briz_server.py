@@ -373,7 +373,7 @@ async def ws_handler(request):
             await old.close(code=4000, message=b"replaced")  # открыли на другом устройстве
         code = hub.user_room.get(uid)
         in_room = code in hub.rooms
-        await ws.send_str(json.dumps({"t": "hello", "me": uid, "av": ava_sig(uid), "room": code if in_room else None}))
+        await ws.send_str(json.dumps({"t": "hello", "me": uid, "av": ava_sig(uid), "room": code if in_room else None, "main": has_main_app}))
         if in_room:  # вернулся после обрыва — снова в свою комнату
             await hub.join(uid, name, frame, code)
         bucket, window, last_word = 0, time.time(), 0.0
@@ -598,6 +598,33 @@ async def avatar(request):
     return web.Response(status=404)
 
 
+async def api_friendlink(request):
+    """Карточка «Добавь меня в друзья» с кнопкой (для shareMessage на телефоне)."""
+    body = await read_json(request)
+    user = check_init_data(body.get("initData")) if body else None
+    if not user:
+        return reply(request, {"error": "auth"}, 401)
+    now = time.time()
+    hits = [t for t in invite_hits.get(user["id"], []) if now - t < 60]
+    if len(hits) >= 10 or invite_slots.locked():
+        return reply(request, {"error": "limit"}, 429)
+    invite_hits[user["id"]] = hits + [now]
+    lc = user.get("language_code")
+    async with invite_slots:
+        result = await tg("savePreparedInlineMessage", {
+            "user_id": user["id"],
+            "result": {
+                "type": "article", "id": f"fr{user['id']}{int(now)}", "title": "Briz",
+                "input_message_content": {"message_text": tx(lc, "frcard", name=clean_name(user))},
+                "reply_markup": {"inline_keyboard": [[{"text": tx(lc, "frbtn"), "url": app_link(f"f_{user['id']}")}]]},
+            },
+            "allow_user_chats": True, "allow_bot_chats": False, "allow_group_chats": True, "allow_channel_chats": False,
+        }, timeout=10)
+    if not result:
+        return reply(request, {"error": "telegram"}, 502)
+    return reply(request, {"id": result["id"]})
+
+
 async def api_invite(request):
     """Готовит сообщение-приглашение в комнату с кнопкой «Присоединиться» (для shareMessage)."""
     body = await read_json(request)
@@ -673,8 +700,8 @@ async def tg(method, payload, timeout=None):
 
 # Тексты бота на 10 языках (по языку Telegram игрока / языку комнаты)
 TXT = {
-  "ru": {"quiz": "Викторина", "addfr": "👋 Тебя зовут в друзья в Briz! Открой игру — заявка добавится сама.", "type": "Гонка", "anagram": "Анаграммы", "welcome": "👋 Привет! Это <b>Briz</b> — игры со словами и друзьями.\n\n💣 Бомба и 🔗 Цепочка — играй с друзьями.\n📅 Каждый день — новые игры.\n\nЖми кнопку и погнали!", "play": "🎮 Играть", "called": "💣 Тебя позвали в комнату <b>{code}</b>!\nЖми кнопку — и ты сразу в игре.", "enter": "🎮 Войти в комнату", "invite": "💣 {name} зовёт тебя играть: «{game}» — словесная игра на скорость!\nЖми кнопку — и ты сразу в комнате {code}.", "join": "🎮 Присоединиться", "bomb": "Бомба", "chain": "Цепочка", "card": "🎮 Играть в Briz"},
-  "en": {"quiz": "Quiz", "addfr": "👋 You've got a friend request in Briz! Open the game and it will be added.", "type": "Type race", "anagram": "Anagrams", "welcome": "👋 Hi! This is <b>Briz</b> — word games with friends.\n\n💣 Bomb and 🔗 Chain — play with friends.\n📅 New games every day.\n\nTap the button and let's go!", "play": "🎮 Play", "called": "💣 You're invited to room <b>{code}</b>!\nTap the button to jump right in.", "enter": "🎮 Enter room", "invite": "💣 {name} invites you to “{game}” — a fast word game!\nTap the button to join room {code}.", "join": "🎮 Join", "bomb": "Bomb", "chain": "Chain", "card": "🎮 Play Briz"},
+  "ru": {"frcard": "👋 {name} зовёт тебя в друзья в Briz — играть вместе в «Бомбу», викторину и другие игры!", "frbtn": "➕ Добавить в друзья", "quiz": "Викторина", "addfr": "👋 Тебя зовут в друзья в Briz! Открой игру — заявка добавится сама.", "type": "Гонка", "anagram": "Анаграммы", "welcome": "👋 Привет! Это <b>Briz</b> — игры со словами и друзьями.\n\n💣 Бомба и 🔗 Цепочка — играй с друзьями.\n📅 Каждый день — новые игры.\n\nЖми кнопку и погнали!", "play": "🎮 Играть", "called": "💣 Тебя позвали в комнату <b>{code}</b>!\nЖми кнопку — и ты сразу в игре.", "enter": "🎮 Войти в комнату", "invite": "💣 {name} зовёт тебя играть: «{game}» — словесная игра на скорость!\nЖми кнопку — и ты сразу в комнате {code}.", "join": "🎮 Присоединиться", "bomb": "Бомба", "chain": "Цепочка", "card": "🎮 Играть в Briz"},
+  "en": {"frcard": "👋 {name} wants to be your friend in Briz — play Bomb, Quiz and more together!", "frbtn": "➕ Add friend", "quiz": "Quiz", "addfr": "👋 You've got a friend request in Briz! Open the game and it will be added.", "type": "Type race", "anagram": "Anagrams", "welcome": "👋 Hi! This is <b>Briz</b> — word games with friends.\n\n💣 Bomb and 🔗 Chain — play with friends.\n📅 New games every day.\n\nTap the button and let's go!", "play": "🎮 Play", "called": "💣 You're invited to room <b>{code}</b>!\nTap the button to jump right in.", "enter": "🎮 Enter room", "invite": "💣 {name} invites you to “{game}” — a fast word game!\nTap the button to join room {code}.", "join": "🎮 Join", "bomb": "Bomb", "chain": "Chain", "card": "🎮 Play Briz"},
   "es": {"quiz": "Quiz", "addfr": "👋 Briz: friend request! Open the game.", "type": "Carrera", "anagram": "Anagramas", "welcome": "👋 ¡Hola! Esto es <b>Briz</b>: juegos de palabras con amigos.\n\n💣 Bomba y 🔗 Cadena: juega con amigos.\n📅 Juegos nuevos cada día.\n\n¡Pulsa el botón y a jugar!", "play": "🎮 Jugar", "called": "💣 ¡Te invitaron a la sala <b>{code}</b>!\nPulsa el botón para entrar.", "enter": "🎮 Entrar a la sala", "invite": "💣 {name} te invita a «{game}», ¡un juego de palabras rápido!\nPulsa el botón para entrar a la sala {code}.", "join": "🎮 Unirse", "bomb": "Bomba", "chain": "Cadena", "card": "🎮 Jugar a Briz"},
   "pt": {"quiz": "Quiz", "addfr": "👋 Briz: friend request! Open the game.", "type": "Corrida", "anagram": "Anagramas", "welcome": "👋 Olá! Este é o <b>Briz</b> — jogos de palavras com amigos.\n\n💣 Bomba e 🔗 Corrente — jogue com amigos.\n📅 Jogos novos todo dia.\n\nToque no botão e bora!", "play": "🎮 Jogar", "called": "💣 Você foi convidado para a sala <b>{code}</b>!\nToque no botão para entrar.", "enter": "🎮 Entrar na sala", "invite": "💣 {name} te chamou para «{game}» — um jogo de palavras rápido!\nToque no botão para entrar na sala {code}.", "join": "🎮 Entrar", "bomb": "Bomba", "chain": "Corrente", "card": "🎮 Jogar Briz"},
   "fr": {"quiz": "Quiz", "addfr": "👋 Briz: friend request! Open the game.", "type": "Course", "anagram": "Anagrammes", "welcome": "👋 Salut ! Voici <b>Briz</b> — des jeux de mots entre amis.\n\n💣 Bombe et 🔗 Chaîne — joue avec tes amis.\n📅 De nouveaux jeux chaque jour.\n\nAppuie sur le bouton et c'est parti !", "play": "🎮 Jouer", "called": "💣 Tu es invité dans le salon <b>{code}</b> !\nAppuie sur le bouton pour entrer.", "enter": "🎮 Entrer dans le salon", "invite": "💣 {name} t'invite à « {game} » — un jeu de mots rapide !\nAppuie sur le bouton pour rejoindre le salon {code}.", "join": "🎮 Rejoindre", "bomb": "Bombe", "chain": "Chaîne", "card": "🎮 Jouer à Briz"},
@@ -783,6 +810,7 @@ def main():
     app.router.add_post("/api/state", api_state)
     app.router.add_post("/api/share", api_share)
     app.router.add_post("/api/invite", api_invite)
+    app.router.add_post("/api/friendlink", api_friendlink)
     app.router.add_post("/api/top", api_top)
     app.router.add_get("/ws", ws_handler)
     app.router.add_get("/avatar/{uid:[0-9]{1,15}}", avatar)
