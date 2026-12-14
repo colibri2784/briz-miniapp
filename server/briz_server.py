@@ -526,7 +526,7 @@ async def ws_handler(request):
             if not isinstance(msg, dict):
                 continue
             if msg.get("t") == "word":
-                if now - last_word < 0.3:  # не чаще ~3 слов в секунду
+                if now - last_word < 0.12:  # защита от спама; обычные быстрые попытки не теряются
                     continue
                 last_word = now
             if msg.get("t") == "nick":  # сменить ник в игре

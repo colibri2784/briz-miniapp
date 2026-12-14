@@ -274,8 +274,9 @@ window.addEventListener('online', () => { if (synced) pushNow(); else syncFromSe
 function today() { const k = dayKey(); if (!S.days[k]) S.days[k] = {}; return S.days[k]; }
 // Briz за одиночные игры: не больше 20 в день (чтобы нельзя было бесконечно «фармить»)
 const SOLO_CAP = 20;
-function soloAward(n) {
+function soloAward(n, unlimited) {
   const d = today();
+  if (unlimited) { S.balance += n; save(); return n; } // «Слово без лимита» — без дневного ограничения
   const k = Math.max(0, Math.min(n, SOLO_CAP - (d.solo || 0)));
   if (!k) return 0;
   d.solo = (d.solo || 0) + k; S.balance += k; save();
@@ -969,7 +970,7 @@ function renderWord(free) {
     if (won || st.guesses.length >= 6) {
       st.done = true; st.won = won;
       S.wordTutorial = true;
-      if (free) { if (won) { S.arcade.wordWins = (S.arcade.wordWins || 0) + 1; st.earned = soloAward(1); if (!st.earned) setTimeout(() => toast(t('solo_cap')), 1600); } }
+      if (free) { if (won) { S.arcade.wordWins = (S.arcade.wordWins || 0) + 1; st.earned = soloAward(1, true); } }
       else { if (won) S.balance += 9 - st.guesses.length; markPlayed(); }
     }
     save();
@@ -1299,7 +1300,8 @@ const WS_URL = API_URL.replace(/^http/, 'ws') + '/ws';
 let ws = null, wsOpen = false, wsQueue = [], myId = null, wsRetry = 0;
 let R = null;              // текущая комната (как её видит сервер)
 let wantRoom = false;      // ждём комнату после «создать/войти»
-let wantCode = null;       // если входим по коду — ждём именно эту комнату
+let wantCode = null;
+let pendingWord = null;    // слово, отправленное без связи — уйдёт после переподключения (если ход ещё тот же)       // если входим по коду — ждём именно эту комнату
 let autoInvite = false;    // после создания сразу открыть «позвать друзей»
 let roomAt = 0;            // когда пришло состояние (для обратного отсчёта)
 
@@ -1319,7 +1321,7 @@ function net() {
 }
 function send(m) {
   if (!inTelegram) return;
-  if (wsOpen) ws.send(JSON.stringify(m));
+  if (wsOpen && ws && ws.readyState === 1) ws.send(JSON.stringify(m));
   else { if (['create', 'join', 'quick'].includes(m.t)) wsQueue = [m]; net(); } // игровые команды без связи не копим
 }
 function needTelegram() {
@@ -1384,6 +1386,8 @@ function onNet(m) {
     }
     const q = wsQueue; wsQueue = [];
     q.forEach(x => ws.send(JSON.stringify(x)));
+    if (pendingWord && Date.now() - pendingWord.at < 6000) ws.send(JSON.stringify(pendingWord.msg)); // сервер сам проверит, что ход тот же
+    pendingWord = null;
     if (screen === 'home') ws.send(JSON.stringify({ t: 'rooms' }));
     ws.send(JSON.stringify({ t: 'friends' }));
     ws.send(JSON.stringify({ t: 'contests' }));
@@ -1656,10 +1660,17 @@ function ensurePlayForm(body) {
       document.getElementById('wform').onsubmit = e => {
         e.preventDefault();
         const w = inp.value.trim();
-        if (w && R && (SCORED.includes(R.mode) || R.turn === myId)) {
-          send({ t: 'word', word: w, turn: R.turnNo });
-          if (R.mode === 'type') inp.value = ''; // в «Гонке» сразу печатаем следующее слово
+        if (!w || !R) return;
+        if (!SCORED.includes(R.mode) && R.turn !== myId) { // печатать заранее можно, отправлять — только в свой ход
+          toast(t('e_notyours')); haptic('warning'); return;
         }
+        const msg = { t: 'word', word: w, turn: R.turnNo };
+        if (!wsOpen || !ws || ws.readyState !== 1) { // связь пропала (или как раз рвётся) — отправим сразу после переподключения
+          pendingWord = { msg, at: Date.now() };
+          toast(t('send_offline')); net(); return;
+        }
+        send(msg);
+        if (R.mode === 'type') inp.value = ''; // в «Гонке» сразу печатаем следующее слово
       };
     }
 }

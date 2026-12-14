@@ -521,10 +521,16 @@ class Hub:
 
     async def submit(self, room, uid, raw, turn_no=None):
         if room.state != "play" or room.turn != uid or (turn_no is not None and turn_no != room.turn_no):
+            p = room.get(uid)
+            if p:
+                self.send(p.ws, {"t": "error", "code": "notyours" if room.turn != uid else "late"})
             return
         word = norm(raw, room.lang)
         reason = None
         if time.time() >= room.deadline:
+            p = room.get(uid)
+            if p:
+                self.send(p.ws, {"t": "error", "code": "late"})
             return  # опоздал — бомбу обработает таймер
         # причины — кодами: приложение покажет их на языке игрока
         if not langs.word_re(room.lang).fullmatch(word):
@@ -820,7 +826,7 @@ class Hub:
         elif t == "word":
             tn = msg.get("turn")
             if not isinstance(tn, int) or tn != room.turn_no:
-                return None  # ответ на прошлый ход/раунд — не засчитываем
+                return {"t": "error", "code": "late"}  # ответ на прошлый ход/раунд — не засчитываем, но сообщаем
             if room.mode in SCORED:
                 await self.submit_scored(room, uid, msg.get("word"))
             else:
