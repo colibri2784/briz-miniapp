@@ -15,7 +15,7 @@ function setBack(show) {
   if (!nativeBack) return;
   try { show ? tg.BackButton.show() : tg.BackButton.hide(); } catch (e) {}
 }
-if (nativeBack) { try { tg.BackButton.onClick(() => go('home')); } catch (e) {} }
+if (nativeBack) { try { tg.BackButton.onClick(() => go(PARENT[screen] || 'home')); } catch (e) {} }
 
 // ---------- Утилиты ----------
 const $app = document.getElementById('app');
@@ -116,6 +116,20 @@ let S;
 try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; }
 if (!S || typeof S !== 'object' || typeof S.balance !== 'number' || typeof S.days !== 'object')
   S = { balance: 0, days: {}, streak: 0, lastPlayed: null };
+// Поля, появившиеся позже: аркада, лучшая серия, достижения для рамок профиля
+if (!S.arcade || typeof S.arcade !== 'object') S.arcade = { blitz: 0, wordWins: 0 };
+if (!S.bestStreakFixed) { // один раз восстанавливаем лучшую серию по истории дней
+  const played = Object.keys(S.days).filter(k => S.days[k] && Object.values(S.days[k]).some(g => g && g.done)).sort();
+  let best = 0, run = 0, prev = null;
+  for (const k of played) {
+    const t = Date.parse(k + 'T12:00:00');
+    run = prev !== null && Math.round((t - prev) / 86400000) === 1 ? run + 1 : 1;
+    best = Math.max(best, run); prev = t;
+  }
+  S.bestStreak = Math.max(S.bestStreak || 0, S.streak || 0, best);
+  S.bestStreakFixed = true;
+}
+if (S.perfectQuiz === undefined) S.perfectQuiz = Object.values(S.days).some(d => d && d.quiz && d.quiz.correct === 10);
 
 let saveWarned = false;
 function save() {
@@ -135,7 +149,8 @@ function markPlayed() { // вызывается, когда доиграна л�
   const y = new Date(); y.setDate(y.getDate() - 1);
   S.streak = S.lastPlayed === dayKey(y) ? S.streak + 1 : 1;
   S.lastPlayed = k;
-  if (S.streak % 7 === 0) { S.balance += 15; setTimeout(() => toast(`🔥 ${S.streak} дней подряд! +15 Briz`, 'gold'), 600); }
+  S.bestStreak = Math.max(S.bestStreak || 0, S.streak);
+  if (S.streak % 7 === 0) { S.balance += 15; today().bonus = 15; setTimeout(() => toast(`🔥 ${S.streak} дней подряд! +15 Briz`, 'gold'), 600); }
   save();
 }
 
@@ -151,21 +166,42 @@ let screen = 'home';
 let cleanup = null;
 let currentDay = dayKey();
 // Если за время игры наступила полночь — начинаем новый день с главного экрана
+// Аркаду и профиль смена дня не прерывает — только ежедневные игры
+const DAILY = ['home', 'quiz', 'word', 'emoji'];
 function dayChanged() {
   if (dayKey() === currentDay) return false;
   currentDay = dayKey();
+  if (!DAILY.includes(screen)) return false;
   toast('🌅 Наступил новый день — новые игры!');
   go('home');
   return true;
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) dayChanged(); });
+// Вкладки внизу и куда ведёт «Назад» из каждой игры
+const TABS = [['home', '🏠', 'Сегодня'], ['arcade', '🕹️', 'Аркада'], ['profile', '👤', 'Профиль']];
+const PARENT = { quiz: 'home', word: 'home', emoji: 'home', blitz: 'arcade', wordfree: 'arcade' };
+const $tabs = document.getElementById('tabs');
+function renderTabs(name) {
+  const show = TABS.some(t => t[0] === name);
+  $tabs.hidden = !show;
+  document.body.classList.toggle('has-tabs', show);
+  if (show) $tabs.innerHTML = TABS.map(([id, ic, t]) =>
+    `<button class="tab ${id === name ? 'on' : ''}" data-go="${id}" ${id === name ? 'aria-current="page"' : ''}><span>${ic}</span>${t}</button>`).join('');
+}
+$tabs.addEventListener('click', e => {
+  const b = e.target.closest('[data-go]');
+  if (b && b.dataset.go !== screen) { tap(); go(b.dataset.go); }
+});
+
 function go(name) {
   if (cleanup) { cleanup(); cleanup = null; }
   screen = name;
   window.scrollTo(0, 0);
-  setBack(name !== 'home');
+  setBack(!!PARENT[name]);
   $app.classList.remove('enter'); void $app.offsetWidth; $app.classList.add('enter');
-  ({ home: renderHome, quiz: renderQuiz, word: renderWord, emoji: renderEmoji })[name]();
+  ({ home: renderHome, arcade: renderArcade, profile: renderProfile, quiz: renderQuiz, emoji: renderEmoji, blitz: renderBlitz,
+     word: () => renderWord(false), wordfree: () => renderWord(true) })[name]();
+  renderTabs(name);
 }
 $app.addEventListener('click', e => {
   const b = e.target.closest('[data-go]');
@@ -174,7 +210,7 @@ $app.addEventListener('click', e => {
 
 // Верхняя полоска на экранах игр: «Назад» (вне Telegram) и баланс
 const gameBar = () => `<div class="gamebar">
-  ${nativeBack ? '<span></span>' : '<button class="back" data-go="home">← Назад</button>'}
+  ${nativeBack ? '<span></span>' : `<button class="back" data-go="${PARENT[screen] || 'home'}">← Назад</button>`}
   <span class="pill" id="bal">🪙 ${S.balance}</span></div>`;
 
 // Кнопка «Дальше» на экране результата — к следующей несыгранной игре
@@ -202,74 +238,32 @@ const LOGO = `<svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
   <path d="M6 13c3-3 6-3 9 0s6 3 9 0" stroke="#fff" stroke-opacity=".6" stroke-width="2.4" fill="none" stroke-linecap="round"/>
   <path d="M6 20c3-4 6-4 9 0s6 4 9 0" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`;
 
-// ---------- Главный экран ----------
+// ---------- Шапка вкладок: логотип, баланс, серия ----------
 let shownBalance = null; // какой баланс видели в прошлый раз — чтобы анимировать рост
+let weekOpen = false;    // раскрыта ли неделя серии (по нажатию на 🔥)
 
-function renderHome() {
-  const d = today();
-  const status = {
-    quiz: d.quiz && d.quiz.done ? `${d.quiz.correct}/10` : d.quiz && d.quiz.i ? `${d.quiz.i}/10` : null,
-    word: d.word && d.word.done ? (d.word.won ? `${d.word.guesses.length}/6` : 'мимо') : null,
-    emoji: d.emoji && d.emoji.done ? `${d.emoji.correct}/5` : d.emoji && d.emoji.i ? `${d.emoji.i}/5` : null,
-  };
-  const doneCount = GAMES.filter(g => isDone(g.id)).length;
+function topBar() {
   const st = streakNow();
   const inWeek = st === 0 ? 0 : (st % 7 || 7);
   const playedToday = S.lastPlayed === dayKey();
-  const firstVisit = !S.onboarded;
-
-  $app.innerHTML = `
-    <header class="top">
+  return `<header class="top">
       <div class="logo">${LOGO}<span class="logo-text">Briz</span></div>
-      <div class="issue">Выпуск №${issueNo()}</div>
-    </header>
-
-    ${firstVisit ? `<section class="onboard">
-      <b>👋 Привет! Это Briz</b>
-      <div>🎮 Каждый день — 3 новые мини-игры</div>
-      <div>🪙 За победы получаешь Briz</div>
-      <div>🔥 Играй каждый день — за 7 дней подряд бонус</div>
-      <button class="primary" id="gotit">Погнали!</button>
-    </section>` : ''}
-
-    <section class="stats">
-      <div class="stat"><div class="big" id="homebal">🪙 ${shownBalance ?? S.balance}</div><div class="small">Briz</div></div>
-      <div class="stat">
-        <div class="big"><span class="${playedToday ? 'fire' : 'fire off'}">🔥</span> ${st}</div>
-        <div class="small">${plural(st, 'день', 'дня', 'дней')} подряд</div>
+      <div class="chips">
+        <span class="chip" id="homebal">🪙 ${shownBalance ?? S.balance}</span>
+        <button class="chip" id="streakchip" aria-expanded="${weekOpen}" aria-label="Серия: ${st} ${plural(st, 'день', 'дня', 'дней')} подряд">
+          <span class="${playedToday ? 'fire' : 'fire off'}">🔥</span> ${st}</button>
       </div>
-    </section>
-
-    <section class="week">
+    </header>
+    <section class="week" id="week" ${weekOpen ? '' : 'hidden'}>
       <div class="dots">${Array.from({ length: 7 }, (_, i) =>
         `<span class="dot ${i < inWeek ? 'on' : ''}">${i === 6 ? '🎁' : ''}</span>`).join('')}</div>
-      <div class="small">${inWeek === 7 ? 'Бонус +15 Briz получен! 🎉' : `Ещё ${7 - inWeek} ${plural(7 - inWeek, 'день', 'дня', 'дней')} до +15 Briz`}</div>
-    </section>
+      <div class="small">🔥 ${st} ${plural(st, 'день', 'дня', 'дней')} подряд · ${inWeek === 7 ? 'бонус +15 Briz получен! 🎉' : `ещё ${7 - inWeek} ${plural(7 - inWeek, 'день', 'дня', 'дней')} до +15 Briz`}</div>
+    </section>`;
+}
 
-    <section class="mission">
-      <div class="mission-head"><b>Сегодня: ${doneCount}/3</b>
-        <span class="small">${doneCount === 3 ? 'Красиво! На сегодня всё 😎' : 'Пройди все игры дня'}</span></div>
-      <div class="segs">${GAMES.map(g => `<i class="${isDone(g.id) ? 'on' : ''}"></i>`).join('')}</div>
-    </section>
-
-    <div class="games">
-      ${GAMES.map(g => `
-        <button class="game g-${g.id} ${isDone(g.id) ? 'done' : ''}" data-go="${g.id}">
-          <span class="gicon">${g.icon}</span>
-          <span class="gtext"><b>${g.title}</b><small>${g.sub}</small></span>
-          <span class="gstatus">${isDone(g.id) ? '✓ ' + status[g.id] : status[g.id] ? '▶ ' + status[g.id] : '+' + g.max + ' 🪙'}</span>
-        </button>`).join('')}
-    </div>
-
-    <section class="timer-card">
-      <div class="small">Новые игры через</div>
-      <div id="cd">--:--:--</div>
-    </section>
-    <p class="note">Briz — игровые очки, денежной ценности не имеют.</p>`;
-
-  const gotit = document.getElementById('gotit');
-  if (gotit) gotit.onclick = () => { S.onboarded = true; save(); go('home'); };
-
+function afterTop() {
+  const chip = document.getElementById('streakchip'), wk = document.getElementById('week');
+  chip.onclick = () => { weekOpen = !weekOpen; wk.hidden = !weekOpen; chip.setAttribute('aria-expanded', weekOpen); tap(); };
   // Баланс «докручивается» до нового значения
   const from = shownBalance ?? S.balance, to = S.balance, hb = document.getElementById('homebal');
   shownBalance = to;
@@ -282,12 +276,86 @@ function renderHome() {
     };
     requestAnimationFrame(step);
   } else hb.textContent = `🪙 ${to}`;
+}
+
+// Волна внизу большой карточки — как в логотипе
+const WAVE = `<svg class="wave" viewBox="0 0 400 40" preserveAspectRatio="none" aria-hidden="true">
+  <path d="M0 22c50-18 100-18 150 0s100 18 150 0 70-12 100-6v24H0z" fill="currentColor"/></svg>`;
+
+// ---------- Вкладка «Сегодня» ----------
+function renderHome() {
+  currentDay = dayKey(); // главный экран и так рисует новый день — без повторного перехода
+  const d = today();
+  const status = {
+    quiz: d.quiz && d.quiz.done ? `${d.quiz.correct}/10` : d.quiz && d.quiz.i ? `${d.quiz.i}/10` : null,
+    word: d.word && d.word.done ? (d.word.won ? `${d.word.guesses.length}/6` : 'мимо') : d.word && d.word.guesses.length ? `${d.word.guesses.length}/6` : null,
+    emoji: d.emoji && d.emoji.done ? `${d.emoji.correct}/5` : d.emoji && d.emoji.i ? `${d.emoji.i}/5` : null,
+  };
+  const doneCount = GAMES.filter(g => isDone(g.id)).length;
+  const next = GAMES.find(g => !isDone(g.id));
+  const earnedToday = (isDone('quiz') ? d.quiz.correct + 2 : 0) + (d.word && d.word.won ? 9 - d.word.guesses.length : 0) + (isDone('emoji') ? d.emoji.correct : 0) + (d.bonus || 0);
+  const firstVisit = !S.onboarded;
+
+  const hero = next
+    ? `<button class="hero g-${next.id} press" data-go="${next.id}">
+        <span class="hero-icon" aria-hidden="true">${next.icon}</span>
+        <small>${status[next.id] ? 'Продолжить' : doneCount ? 'Следующая игра' : 'Начни день'}</small>
+        <b>${next.title}</b>
+        <span class="hero-sub">${next.sub}</span>
+        <span class="cta">${status[next.id] ? '▶ Продолжить · ' + status[next.id] : '▶ Играть · до +' + next.max + ' 🪙'}</span>
+        ${WAVE}
+      </button>`
+    : `<section class="hero g-done">
+        <span class="hero-icon" aria-hidden="true">🏆</span>
+        <small>Выпуск №${issueNo()} пройден</small>
+        <b>Красиво! На сегодня всё 😎</b>
+        <span class="hero-sub">Сегодня заработано: +${earnedToday} 🪙</span>
+        <button class="cta" data-go="arcade">🕹️ Ещё поиграть в аркаде</button>
+        ${WAVE}
+      </section>`;
+  const rest = next ? GAMES.filter(g => g !== next) : GAMES;
+
+  $app.innerHTML = `${topBar()}
+    ${firstVisit ? `<section class="onboard">
+      <b>👋 Привет! Это Briz</b>
+      <div>🎮 Каждый день — 3 новые мини-игры</div>
+      <div>🪙 За победы получаешь Briz</div>
+      <div>🔥 Играй каждый день — за 7 дней подряд бонус</div>
+      <div>🕹️ А в аркаде — играй сколько хочешь</div>
+      <button class="primary" id="gotit">Погнали!</button>
+    </section>` : ''}
+
+    <section class="mission">
+      <div class="mission-head"><b>Выпуск №${issueNo()}</b><span class="small">Сегодня: ${doneCount} из 3</span></div>
+      <div class="segs">${GAMES.map(g => `<i class="${isDone(g.id) ? 'on' : ''}"></i>`).join('')}</div>
+    </section>
+
+    ${hero}
+
+    <div class="tiles" style="--n:${rest.length}">
+      ${rest.map(g => `
+        <button class="tile g-${g.id} press ${isDone(g.id) ? 'done' : ''}" data-go="${g.id}">
+          <span class="ticon" aria-hidden="true">${g.icon}</span>
+          <b>${g.title}</b>
+          <span class="tstatus">${isDone(g.id) ? '✓ ' + status[g.id] : status[g.id] ? '▶ ' + status[g.id] : '+' + g.max + ' 🪙'}</span>
+        </button>`).join('')}
+    </div>
+
+    ${next ? `<button class="arcade-link press" data-go="arcade"><span aria-hidden="true">🕹️</span>
+      <span><b>Аркада</b><small>Блиц и слова без лимита — играй сколько хочешь</small></span><span aria-hidden="true">→</span></button>` : ''}
+
+    <div class="nextline">Новые игры через <b id="cd">--:--:--</b></div>
+    <p class="note">Briz — игровые очки, денежной ценности не имеют.</p>`;
+
+  const gotit = document.getElementById('gotit');
+  if (gotit) gotit.onclick = () => { S.onboarded = true; save(); go('home'); };
+  afterTop();
 
   const cd = document.getElementById('cd');
   const tick = () => {
-    const now = new Date(), next = new Date(now); next.setHours(24, 0, 0, 0);
+    const now = new Date(), nx = new Date(now); nx.setHours(24, 0, 0, 0);
     if (dayChanged()) return;
-    const s = Math.floor((next - now) / 1000);
+    const s = Math.floor((nx - now) / 1000);
     cd.textContent = [s / 3600, (s % 3600) / 60, s % 60].map(x => String(Math.floor(x)).padStart(2, '0')).join(':');
   };
   tick();
@@ -296,29 +364,31 @@ function renderHome() {
 }
 
 // ---------- Общий экран результата ----------
-function resultScreen({ emoji, score, title, bar, earned, good, shareText }) {
+function resultScreen({ emoji, score, title, bar, earned, good, shareText, actions }) {
   $app.innerHTML = `${gameBar()}
     <div class="result">
       <div class="result-emoji">${emoji}</div>
       <h2>${score}</h2>
       <div class="rank">${title}</div>
       ${bar ? `<div class="bar">${bar}</div>` : ''}
-      <div class="earned">+${earned} 🪙 Briz</div>
+      ${earned != null ? `<div class="earned">+${earned} 🪙 Briz</div>` : ''}
       <button class="primary" id="share">📤 Поделиться в чат</button>
-      ${nextButton()}
+      ${actions || nextButton()}
     </div>`;
   document.getElementById('share').onclick = () => share(shareText);
   if (good) confetti();
 }
 
 // Кнопки-ответы для викторины и эмодзи-кино
-function answerButtons(opts, correct, onAnswer) {
+// allow() — проверка перед приёмом ответа (например, не вышло ли время); false — клик не засчитан
+function answerButtons(opts, correct, onAnswer, allow) {
   const buttons = [...$app.querySelectorAll('.opt')];
   let answered = false;
-  buttons.forEach(b => b.addEventListener('click', () => {
-    if (answered || dayChanged()) return;
+  // b = null — время вышло: просто показываем правильный ответ
+  const reveal = b => {
+    if (answered) return;
     answered = true;
-    const ok = opts[+b.dataset.k] === correct;
+    const ok = !!b && opts[+b.dataset.k] === correct;
     buttons.forEach(x => {
       if (opts[+x.dataset.k] === correct) x.classList.add('right');
       else if (x === b) x.classList.add('wrong');
@@ -327,7 +397,58 @@ function answerButtons(opts, correct, onAnswer) {
     });
     if (ok) haptic('success'); else haptic('error');
     onAnswer(ok, b);
+  };
+  buttons.forEach(b => b.addEventListener('click', () => {
+    if (answered || dayChanged() || (allow && !allow())) return;
+    reveal(b);
   }));
+  return reveal;
+}
+
+// ---------- Таймер на вопрос ----------
+// Срок ответа сохраняется: если выйти и зайти снова, время не начнётся заново
+const Q_TIME = 15;
+const timerBar = (label) => `<div class="qtimer" id="qtw"><div class="track"><div class="fill" id="qt"></div></div><span class="num" id="qtn">${label}</span></div>`;
+function drawTimer(leftMs, totalMs, lowMs) {
+  const f = document.getElementById('qt'), n = document.getElementById('qtn'), w = document.getElementById('qtw');
+  if (!f) return;
+  f.style.transform = `scaleX(${leftMs / totalMs})`;
+  const sec = Math.ceil(leftMs / 1000);
+  w.classList.toggle('low', leftMs <= lowMs);
+  n.textContent = (leftMs <= lowMs ? '⏳ ' : '') + sec + ' с';
+}
+function questionTimer(st, onTimeout) {
+  if (!st.deadline || st.deadlineFor !== st.i) { st.deadline = Date.now() + Q_TIME * 1000; st.deadlineFor = st.i; save(); }
+  let stopped = false;
+  const tick = () => {
+    if (stopped) return;
+    if (dayChanged()) return stop(); // вопрос вчерашнего дня не засчитываем
+    const left = Math.max(0, st.deadline - Date.now());
+    drawTimer(left, Q_TIME * 1000, 5000);
+    if (left <= 0) { stop(); onTimeout(); }
+  };
+  const iv = setInterval(tick, 100);
+  const stop = () => { stopped = true; clearInterval(iv); };
+  tick();
+  return stop;
+}
+
+// Общая логика вопроса с таймером для викторины и эмодзи-кино
+// next(fn) — показать следующий вопрос через секунду; отменяется при уходе с экрана
+function timedAnswers(st, opts, correct, onAnswer) {
+  let stop = () => {}, pending = null;
+  const next = fn => { pending = setTimeout(() => { if (!dayChanged()) fn(); }, 1100); };
+  const reveal = answerButtons(opts, correct, (ok, btn) => {
+    stop();
+    if (!btn) toast('⏰ Время вышло');
+    onAnswer(ok, btn, next);
+  }, () => {
+    if (Date.now() < st.deadline) return true;
+    reveal(null); // время уже вышло, просто интервал не успел заметить
+    return false;
+  });
+  stop = questionTimer(st, () => reveal(null));
+  cleanup = () => { stop(); clearTimeout(pending); };
 }
 
 // ---------- Викторина ----------
@@ -353,17 +474,18 @@ function renderQuiz() {
   $app.innerHTML = `${gameBar()}
     <div class="progress"><div style="width:${st.i * 10}%"></div></div>
     <div class="meta"><span class="tag">${esc(q.c)}</span><span>Вопрос ${st.i + 1} из 10</span></div>
+    ${timerBar(Q_TIME + ' с')}
     <h2 class="question">${esc(q.q)}</h2>
     <div class="options">${opts.map((o, k) => `<button class="opt" data-k="${k}">${esc(o)}</button>`).join('')}</div>
     <div class="score">Правильных: ${st.correct}</div>`;
 
-  answerButtons(opts, q.a[0], (ok, btn) => {
+  timedAnswers(st, opts, q.a[0], (ok, btn, next) => {
     st.marks.push(ok ? 1 : 0);
     st.i++;
     if (ok) { st.correct++; award(1, btn); }
-    if (st.i >= 10) { st.done = true; S.balance += 2; markPlayed(); }
+    if (st.i >= 10) { st.done = true; S.balance += 2; if (st.correct === 10) S.perfectQuiz = true; markPlayed(); }
     save();
-    setTimeout(() => { if (screen === 'quiz') renderQuiz(); }, 1100);
+    next(renderQuiz);
   });
 }
 
@@ -388,11 +510,21 @@ function wordTitle(st) {
   return ['', 'Читер? 👀', 'Гений', 'Мастер слов', 'Уверенно', 'На грани', 'Фух! 😮‍💨'][st.guesses.length];
 }
 
-function renderWord() {
-  const d = today();
-  if (!d.word) { d.word = { guesses: [], done: false, won: false }; save(); }
-  const st = d.word;
-  const answer = dailyWord();
+let lastFreeWord = null;
+// free = «Слово без лимита» из аркады: случайное слово, без Briz, не сохраняется
+function renderWord(free) {
+  const myScreen = free ? 'wordfree' : 'word';
+  let st, answer;
+  if (free) {
+    const pool = WORDS.filter(w => w !== dailyWord() && w !== lastFreeWord); // без слова дня и без повтора
+    st = { guesses: [], done: false, won: false };
+    answer = lastFreeWord = pool[Math.floor(Math.random() * pool.length)];
+  } else {
+    const d = today();
+    if (!d.word) { d.word = { guesses: [], done: false, won: false }; save(); }
+    st = d.word;
+    answer = dailyWord();
+  }
   let cur = '';
   let revealRow = -1; // строка, которую сейчас переворачиваем
   let busy = false;   // во время переворота ввод заблокирован
@@ -431,7 +563,7 @@ function renderWord() {
       : '';
 
     $app.innerHTML = `${gameBar()}
-      <h2 class="title">Слово дня №${issueNo()}</h2>
+      <h2 class="title">${free ? 'Слово без лимита' : 'Слово дня №' + issueNo()}</h2>
       ${legend}
       <div class="grid">${rows}</div>
       ${st.done ? '' : `<div class="kb">${kb}</div>`}`;
@@ -449,6 +581,14 @@ function renderWord() {
   function finish() {
     const icons = { correct: '🟩', present: '🟨', absent: '⬛' };
     const pic = st.guesses.map(g => scoreGuess(g, answer).map(s => icons[s]).join('')).join('\n');
+    if (free) return resultScreen({
+      emoji: st.won ? '🎉' : '🤔',
+      score: st.won ? `${st.guesses.length} из 6` : answer.toUpperCase(),
+      title: st.won ? wordTitle(st) : 'Слово было: ' + answer.toUpperCase(),
+      bar: pic.replace(/\n/g, '<br>'), earned: null, good: st.won,
+      shareText: `Briz · Слово без лимита: ${st.won ? st.guesses.length : 'X'}/6\n${pic}`,
+      actions: '<button class="secondary" data-go="wordfree">🔤 Ещё слово</button><button class="secondary" data-go="arcade">🕹️ В аркаду</button>',
+    });
     resultScreen({
       emoji: st.won ? '🎉' : '🤔',
       score: st.won ? `${st.guesses.length} из 6` : answer.toUpperCase(),
@@ -479,16 +619,16 @@ function renderWord() {
     revealRow = st.guesses.length - 1;
     if (won || st.guesses.length >= 6) {
       st.done = true; st.won = won;
-      if (won) S.balance += 9 - st.guesses.length;
       S.wordTutorial = true;
-      markPlayed();
+      if (free) { if (won) S.arcade.wordWins = (S.arcade.wordWins || 0) + 1; }
+      else { if (won) S.balance += 9 - st.guesses.length; markPlayed(); }
     }
     save();
     busy = true;
     draw();
     timers.push(setTimeout(() => {
       busy = false; revealRow = -1;
-      if (screen !== 'word') return;
+      if (screen !== myScreen) return;
       if (st.done) { haptic(st.won ? 'success' : 'error'); timers.push(setTimeout(finish, st.won ? 700 : 300)); }
       else draw();
     }, calm ? 0 : REVEAL_MS));
@@ -510,6 +650,12 @@ function renderWord() {
 }
 
 // ---------- Эмодзи-кино ----------
+function emojiOptions(p, r) { // правильный ответ + 3 неправильных, лучше из той же категории
+  let wrong = shuffled(EMOJI.filter(x => x.c === p.c && x.a !== p.a).map(x => x.a), r).slice(0, 3);
+  if (wrong.length < 3) wrong = wrong.concat(shuffled(EMOJI.filter(x => x.c !== p.c).map(x => x.a), r).slice(0, 3 - wrong.length));
+  return shuffled([p.a, ...wrong], r);
+}
+
 function emojiTitle(n) { return n === 5 ? 'Киноман 🍿' : n >= 3 ? 'Насмотренный' : 'Пора в кино 🎟️'; }
 
 function renderEmoji() {
@@ -526,27 +672,168 @@ function renderEmoji() {
   }
 
   const p = dailyEmoji()[st.i];
-  const r = rng(hashStr(dayKey() + '|e|' + st.i));
-  let wrong = shuffled(EMOJI.filter(x => x.c === p.c && x.a !== p.a).map(x => x.a), r).slice(0, 3);
-  if (wrong.length < 3) // если в категории мало загадок — добираем из других
-    wrong = wrong.concat(shuffled(EMOJI.filter(x => x.c !== p.c).map(x => x.a), r).slice(0, 3 - wrong.length));
-  const opts = shuffled([p.a, ...wrong], r);
+  const opts = emojiOptions(p, rng(hashStr(dayKey() + '|e|' + st.i)));
 
   $app.innerHTML = `${gameBar()}
     <div class="progress"><div style="width:${st.i * 20}%"></div></div>
     <div class="meta"><span class="tag">${esc(p.c)}</span><span>${st.i + 1} из 5</span></div>
+    ${timerBar(Q_TIME + ' с')}
     <div class="emoji-big">${p.e}</div>
     <div class="options">${opts.map((o, k) => `<button class="opt" data-k="${k}">${esc(o)}</button>`).join('')}</div>`;
 
-  answerButtons(opts, p.a, (ok, btn) => {
+  timedAnswers(st, opts, p.a, (ok, btn, next) => {
     st.marks.push(ok ? 1 : 0);
     st.i++;
     if (ok) { st.correct++; award(1, btn); }
     if (st.i >= 5) { st.done = true; markPlayed(); }
     save();
-    setTimeout(() => { if (screen === 'emoji') renderEmoji(); }, 1100);
+    next(renderEmoji);
   });
 }
 
-// Можно открыть игру сразу по ссылке: index.html#word
-go(GAMES.some(g => '#' + g.id === location.hash) ? location.hash.slice(1) : 'home');
+// ---------- Вкладка «Аркада» ----------
+function renderArcade() {
+  const a = S.arcade;
+  $app.innerHTML = `${topBar()}
+    <h2 class="h">🕹️ Аркада</h2>
+    <p class="small sub">Играй сколько хочешь. Здесь нет Briz — только рекорды.</p>
+    <div class="games">
+      <button class="game g-blitz press" data-go="blitz"><span class="gicon">⚡</span>
+        <span class="gtext"><b>Блиц</b><small>60 секунд: вопросы и эмодзи-загадки подряд</small></span>
+        <span class="gstatus">${a.blitz ? '🏆 ' + a.blitz : 'Новое'}</span></button>
+      <button class="game g-wordfree press" data-go="wordfree"><span class="gicon">🔤</span>
+        <span class="gtext"><b>Слово без лимита</b><small>Новое слово каждый раз</small></span>
+        <span class="gstatus">${a.wordWins ? '✓ ' + a.wordWins : 'Новое'}</span></button>
+      <div class="game soon"><span class="gicon">💣</span>
+        <span class="gtext"><b>Бомба</b><small>Слова на скорость с друзьями</small></span><span class="gstatus">Скоро</span></div>
+      <div class="game soon"><span class="gicon">⚔️</span>
+        <span class="gtext"><b>Дуэль</b><small>1 на 1 с другом</small></span><span class="gstatus">Скоро</span></div>
+    </div>`;
+  afterTop();
+}
+
+// ---------- Блиц: 60 секунд, вопросы и эмодзи вперемешку ----------
+const BLITZ_MS = 60000;
+function renderBlitz() {
+  const pool = [
+    ...QUIZ.map(q => ({ c: q.c, q: q.q, a: q.a[0], opts: () => shuffled(q.a, Math.random) })),
+    ...EMOJI.map(p => ({ c: p.c, e: p.e, a: p.a, opts: () => emojiOptions(p, Math.random) })),
+  ];
+  const order = shuffled(pool, Math.random);
+  const end = Date.now() + BLITZ_MS;
+  const timers = [];
+  let i = 0, score = 0, miss = 0, over = false;
+
+  function draw() {
+    const it = order[i % order.length], opts = it.opts();
+    $app.innerHTML = `${gameBar()}
+      ${timerBar('60 с')}
+      <div class="meta"><span class="tag">${esc(it.c)}</span><span>⚡ Очки: <b>${score}</b></span></div>
+      ${it.e ? `<div class="emoji-big">${it.e}</div>` : `<h2 class="question">${esc(it.q)}</h2>`}
+      <div class="options">${opts.map((o, k) => `<button class="opt" data-k="${k}">${esc(o)}</button>`).join('')}</div>`;
+    tick();
+    answerButtons(opts, it.a, ok => {
+      if (over) return;
+      if (ok) score++; else miss++;
+      i++;
+      timers.push(setTimeout(() => { if (!over && screen === 'blitz') draw(); }, ok ? 350 : 800));
+    }, () => {
+      if (Date.now() < end) return true;
+      finish(); // клик после 60 секунд не засчитываем
+      return false;
+    });
+  }
+  function tick() {
+    const left = Math.max(0, end - Date.now());
+    drawTimer(left, BLITZ_MS, 10000);
+    if (left <= 0 && !over) finish();
+  }
+  function stop() { over = true; clearInterval(iv); timers.forEach(clearTimeout); }
+  function finish() {
+    stop();
+    const rec = S.arcade.blitz || 0, isRec = score > rec;
+    if (isRec) { S.arcade.blitz = score; save(); }
+    haptic(isRec ? 'success' : 'warning');
+    resultScreen({
+      emoji: isRec && score ? '🏆' : '⚡', score: `${score} ${plural(score, 'очко', 'очка', 'очков')}`,
+      title: isRec && score ? 'Новый рекорд!' : `Рекорд: ${rec}`,
+      bar: `<span class="small">${miss ? `Ошибок: ${miss}` : 'Без ошибок!'}</span>`, earned: null, good: isRec && score > 0,
+      shareText: `Briz · Блиц ⚡ ${score} ${plural(score, 'очко', 'очка', 'очков')} за 60 секунд. Побьёшь?`,
+      actions: '<button class="secondary" data-go="blitz">⚡ Ещё раз</button><button class="secondary" data-go="arcade">🕹️ В аркаду</button>',
+    });
+  }
+  const iv = setInterval(tick, 100);
+  cleanup = stop;
+  draw();
+}
+
+// ---------- Вкладка «Профиль» ----------
+// Рамки аватара открываются достижениями (не покупаются)
+const FRAMES = [
+  { id: 'breeze', name: 'Бриз', ring: 'conic-gradient(#398BFF, #22D3B6, #398BFF)', need: 'есть у всех', test: () => true },
+  { id: 'fire', name: 'Огонь', ring: 'conic-gradient(#ff6b6b, #ffb443, #ff6b6b)', need: 'серия 3 дня', test: s => s.best >= 3 },
+  { id: 'brain', name: 'Эрудит', ring: 'conic-gradient(#9166ff, #ff7ad9, #9166ff)', need: '10 из 10 в викторине', test: () => S.perfectQuiz },
+  { id: 'bolt', name: 'Молния', ring: 'conic-gradient(#ffe066, #ff914d, #ffe066)', need: '15 очков в блице', test: s => s.blitz >= 15 },
+  { id: 'gold', name: 'Золото', ring: 'conic-gradient(#f7d774, #b8860b, #fff3b0, #b8860b, #f7d774)', need: '100 Briz', test: () => S.balance >= 100 },
+  { id: 'neon', name: 'Неон', ring: 'conic-gradient(#00f5d4, #9b5de5, #f15bb5, #00f5d4)', need: 'серия 7 дней', test: s => s.best >= 7 },
+];
+
+function profileStats() {
+  const days = Object.values(S.days);
+  return {
+    best: Math.max(S.bestStreak || 0, streakNow()),
+    daysPlayed: days.filter(d => d && Object.values(d).some(g => g && g.done)).length,
+    wordsWon: days.filter(d => d && d.word && d.word.won).length + (S.arcade.wordWins || 0),
+    blitz: S.arcade.blitz || 0,
+  };
+}
+
+function renderProfile() {
+  const u = inTelegram && tg.initDataUnsafe && tg.initDataUnsafe.user || null;
+  const name = u ? [u.first_name, u.last_name].filter(Boolean).join(' ') : 'Гость';
+  const s = profileStats();
+  const frames = FRAMES.map(f => Object.assign({}, f, { open: !!f.test(s) }));
+  const cur = frames.find(f => f.id === S.frame && f.open) || frames[0];
+  const lvl = Math.floor(Math.sqrt(S.balance / 5)) + 1, from = 5 * (lvl - 1) ** 2, to = 5 * lvl ** 2;
+  const stat = (ic, v, t) => `<div class="pstat"><b>${ic} ${v}</b><span class="small">${t}</span></div>`;
+
+  $app.innerHTML = `${topBar()}
+    <section class="pcard">
+      <div class="avatar" style="--ring:${cur.ring}"><div>${esc((name[0] || '?').toUpperCase())}
+        ${u && u.photo_url ? `<img src="${esc(u.photo_url)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}</div></div>
+      <div class="pname">${esc(name)}</div>
+      ${u && u.username ? `<div class="small">@${esc(u.username)}</div>` : ''}
+      <div class="lvl">
+        <div class="lvl-head"><b>Уровень ${lvl}</b><span class="small">${S.balance} / ${to} 🪙</span></div>
+        <div class="progress"><div style="width:${Math.round((S.balance - from) / (to - from) * 100)}%"></div></div>
+      </div>
+      ${WAVE}
+    </section>
+
+    <div class="pstats">
+      ${stat('🪙', S.balance, 'Briz')}
+      ${stat('🔥', s.best, 'лучшая серия')}
+      ${stat('📅', s.daysPlayed, plural(s.daysPlayed, 'день в игре', 'дня в игре', 'дней в игре'))}
+      ${stat('🔤', s.wordsWon, 'слов угадано')}
+      ${stat('⚡', s.blitz, 'рекорд блица')}
+      ${stat('🖼️', frames.filter(f => f.open).length + '/' + frames.length, 'рамок')}
+    </div>
+
+    <h3 class="h">Рамки</h3>
+    <div class="frames">${frames.map(f => `
+      <button class="frame ${f.open ? '' : 'locked'} ${f.id === cur.id ? 'sel' : ''}" data-frame="${f.id}" ${f.open ? '' : 'disabled'}>
+        <i style="--ring:${f.ring}"></i><b>${f.name}</b>
+        <small>${f.open ? (f.id === cur.id ? '✓ Надета' : 'Надеть') : '🔒 ' + f.need}</small></button>`).join('')}
+    </div>
+    <p class="note">Профиль пока хранится на этом телефоне. Скоро он переедет на сервер — и друзья смогут его увидеть.</p>`;
+
+  $app.querySelectorAll('[data-frame]').forEach(b => b.onclick = () => {
+    if (S.frame === b.dataset.frame) return;
+    S.frame = b.dataset.frame; save(); haptic('success'); renderProfile();
+  });
+  afterTop();
+}
+
+// Можно открыть экран сразу по ссылке: index.html#word, #arcade, #profile
+const START = [...GAMES.map(g => g.id), 'arcade', 'profile'];
+go(START.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'home');
