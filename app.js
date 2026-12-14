@@ -553,6 +553,15 @@ function renderHome() {
       <button class="primary" id="gotit">${t('on_go')}</button>
     </section>` : ''}
 
+    <section class="mp rankcard">
+      <div class="mp-head"><span class="mp-icon" aria-hidden="true">🏆</span>
+        <div><b>${t('ranked')}</b><small>${t('ranked_sub')}</small></div></div>
+      <div class="rkrow">
+        <button class="rkbtn" id="rkbomb"><span>💣</span><b>${t('mode_bomb')}</b><small>${t('rating')}: ${myRatings.bomb}</small></button>
+        <button class="rkbtn" id="rkchess"><span>♟️</span><b>${t('mode_chess')}</b><small>${t('rating')}: ${myRatings.chess}</small></button>
+      </div>
+    </section>
+
     <section class="mp">
       <div class="mp-head"><span class="mp-icon" aria-hidden="true">${m.icon}</span>
         <div><b>${m.title}</b><small>${t('mp_sub')}</small></div></div>
@@ -624,6 +633,8 @@ function renderHome() {
   document.getElementById('chfriend').onclick = () => { tap(); playWithFriend('chess'); };
   document.getElementById('chcreate').onclick = () => { tap(); createOpenRoom('chess'); };
   document.getElementById('chquick').onclick = () => { tap(); quickPlay('chess'); };
+  document.getElementById('rkbomb').onclick = () => { tap(); rankedSearch('bomb'); };
+  document.getElementById('rkchess').onclick = () => { tap(); rankedSearch('chess'); };
   bindLang('wlangsel', v => { S.wlang = v; save(); go('home'); });
   const cf = document.getElementById('codeform'), ci = document.getElementById('codein');
   document.getElementById('mpcode').onclick = () => { tap(); cf.hidden = !cf.hidden; if (!cf.hidden) ci.focus(); };
@@ -652,6 +663,11 @@ function renderHome() {
   cleanup = () => { clearInterval(timer); clearInterval(roomsTimer); };
 }
 
+function drawRanks() {
+  const b = document.querySelector('#rkbomb small'), c = document.querySelector('#rkchess small');
+  if (b) b.textContent = `${t('rating')}: ${myRatings.bomb}`;
+  if (c) c.textContent = `${t('rating')}: ${myRatings.chess}`;
+}
 function drawOpenRooms() {
   const el = document.getElementById('openrooms');
   if (!el) return;
@@ -1294,6 +1310,22 @@ function needTelegram() {
   toast(t('need_tg'));
   return true;
 }
+// ---------- Рейтинговая игра: поиск случайного соперника ----------
+let myRatings = { bomb: 500, chess: 500 };
+let rankedWait = null; // игра, для которой ищем соперника
+function rankedSearch(game) {
+  if (needTelegram()) return;
+  if (R && screen === 'room') { send({ t: 'leave' }); R = null; }
+  rankedWait = game;
+  send({ t: 'rq_join', game, lang: wordLang() });
+  const t0 = Date.now();
+  openSheet(`🏆 ${t('ranked')} · ${MODES[game].icon} ${MODES[game].title}`, `<div class="rksearch"><div class="rkspin">🔎</div>
+      <p><b>${t('rk_search')}</b></p><p class="small">${t('rating')}: <b>${myRatings[game]}</b> · <span id="rkt">0</span> ${t('b_sec')}</p></div>
+    <button class="secondary" id="rkcancel">${t('fr_cancel')}</button>`, el => {
+    el.querySelector('#rkcancel').onclick = () => { send({ t: 'rq_leave' }); rankedWait = null; closeSheet(); };
+    const iv = setInterval(() => { const x = document.getElementById('rkt'); if (!x || !rankedWait) return clearInterval(iv); x.textContent = Math.floor((Date.now() - t0) / 1000); }, 1000);
+  });
+}
 const roomOpts = mode => ({ mode, lang: wordLang(), level: myLevel(), tc: myTc() });
 function playWithFriend(mode) {
   if (needTelegram()) return;
@@ -1324,6 +1356,8 @@ function joinRoom(code) {
 function onNet(m) {
   if (m.t === 'hello') {
     wsOpen = true; wsRetry = 0; myId = m.me;
+    if (m.ratings) { myRatings = Object.assign(myRatings, m.ratings); if (screen === 'home') drawRanks(); }
+    if (rankedWait) ws.send(JSON.stringify({ t: 'rq_join', game: rankedWait, lang: wordLang() })); // после переподключения — снова в очередь
     if (m.nick && m.nick !== myNick) { myNick = m.nick; try { localStorage.setItem('briz-nick', myNick); } catch (e) {} if (screen === 'profile') go('profile'); }
     if (typeof m.main === 'boolean') { mainApp = m.main; try { localStorage.setItem('briz-main', m.main ? '1' : '0'); } catch (e) {} }
     if (m.av && m.av !== myAv) { myAv = m.av; try { localStorage.setItem('briz-av', myAv); } catch (e) {} if (['profile', 'shop'].includes(screen)) go(screen); }
@@ -1337,6 +1371,11 @@ function onNet(m) {
     ws.send(JSON.stringify({ t: 'friends' }));
     if (pendingFriendAdd) { ws.send(JSON.stringify({ t: 'friend_peek', id: pendingFriendAdd })); pendingFriendAdd = null; }
   } else if (m.t === 'room') {
+    if (rankedWait && m.room.ranked) { // нашёлся соперник — сразу в партию
+      rankedWait = null; closeSheet(); haptic('success');
+      R = m.room; roomAt = Date.now();
+      if (screen !== 'room') { go('room'); return; }
+    }
     if (wantRoom && wantCode && m.room.code !== wantCode) return; // это старая комната, ждём нужную
     const prev = R;
     R = m.room; roomAt = Date.now();
@@ -1499,16 +1538,28 @@ function updateRoom(prev) {
       <div class="rank">${BOARD_MODES.includes(R.mode) && R.game ? t('why_' + R.game.reason) : SCORED.includes(R.mode)
         ? R.players.filter(p => R.scores && p.id in R.scores).sort((a, b) => R.scores[b.id] - R.scores[a.id]).map(p => `${esc(p.name)}: ${R.scores[p.id]}`).join(' · ')
         : t('words_used', { n: R.used })}</div>
-      ${isHost ? `<button class="primary" id="again">${t('again')}</button>` : `<p class="small">${t('wait_again')}</p>`}
-      <button class="secondary" id="invite">${t('invite_more')}</button>
+      ${R.ranked ? rankDeltaHtml() + `<button class="primary" id="rkagain">${t('rk_again')}</button>`
+        : `${isHost ? `<button class="primary" id="again">${t('again')}</button>` : `<p class="small">${t('wait_again')}</p>`}
+      ${R.players.length < roomCap() ? `<button class="secondary" id="invite">${t('invite_more')}</button>` : ''}`}
       <button class="secondary" data-go="home">${t('exit')}</button></div>`;
     const ag = document.getElementById('again');
     if (ag) ag.onclick = () => { tap(); send({ t: 'again' }); };
-    document.getElementById('invite').onclick = () => { tap(); inviteFriends(); };
+    const inv = document.getElementById('invite');
+    if (inv) inv.onclick = () => { tap(); inviteFriends(); };
+    const rk = document.getElementById('rkagain');
+    if (rk) rk.onclick = () => { tap(); const g = R.mode; go('home'); rankedSearch(g); };
+    if (R.ranked && R.ratingDelta && R.ratingDelta[myId]) myRatings[R.mode] = R.ratingDelta[myId].new;
     return;
   }
 
   // лобби
+  if (R.ranked) { // рейтинговая: без настроек, отсчёт до старта
+    body.innerHTML = `<section class="lobby rklobby">
+      <div class="mp-head"><span class="mp-icon">🏆</span><div><b>${t('ranked')} · ${MODES[R.mode].icon} ${MODES[R.mode].title}</b></div></div>
+      <div class="plist vs">${R.players.map(p => `<div class="pl" data-uid="${p.id}">${ava(p, 'big')}<b>${esc(p.name)}</b></div>`).join('<div class="vsx">VS</div>')}</div>
+      <p class="center">${t('autostart')} <b id="rauto">${R.autostartIn != null ? R.autostartIn : 0}</b> ${t('sec')}</p></section>`;
+    return;
+  }
   const online = R.players.filter(p => p.online).length;
   body.innerHTML = `<section class="lobby">
       ${R.mode === 'chess' ? `<div class="mp-head"><span class="mp-icon">♟️</span><div><b>${t('mode_chess')}</b></div></div>
@@ -1520,10 +1571,10 @@ function updateRoom(prev) {
       <p class="mp-rule">${MODES[R.mode].rule}</p>
       <div class="plist">${R.players.map(p => `<div class="pl ${p.online ? '' : 'off'}" data-uid="${p.id}">${ava(p, 'big')}
         <b>${esc(p.name)}${p.id === R.host ? ' 👑' : ''}</b><small>${p.id === myId ? t('it_you') : p.online ? t('in_room') : t('reconnecting')}</small></div>`).join('')}
-        ${R.players.length < 8 ? `<button class="pl add" id="invite2"><span class="mava big"><span>＋</span></span><b>${t('add')}</b><small>${t('friend')}</small></button>` : ''}</div>
+        ${R.players.length < roomCap() ? `<button class="pl add" id="invite2"><span class="mava big"><span>＋</span></span><b>${t('add')}</b><small>${t('friend')}</small></button>` : ''}</div>
       ${R.public && R.auto ? (R.autostartIn != null ? `<p class="center">${t('autostart')} <b id="rauto">${R.autostartIn}</b> ${t('sec')}</p>`
         : `<p class="small center">${t('searching')}</p>`) : R.public && online < 2 ? `<p class="small center">${t('waiting_players')}</p>` : ''}
-      <button class="primary big" id="invite">${t('invite')}</button>
+      ${R.players.length < roomCap() ? `<button class="primary big" id="invite">${t('invite')}</button>` : ''}
       ${isHost ? `<button class="secondary" id="start" ${online < 2 ? 'disabled' : ''}>${online < 2 ? t('need2') : t('start')}</button>`
         : `<p class="small center">${t('wait_host')}</p>`}
     </section>`;
@@ -1536,7 +1587,8 @@ function updateRoom(prev) {
   if (rp && isHost) rp.onclick = () => { tap(); send({ t: 'public', on: !R.public }); };
   const rl = document.getElementById('rlangsel');
   if (rl && isHost) bindLang('rlangsel', v => send({ t: 'lang', lang: v }));
-  document.getElementById('invite').onclick = () => { tap(); inviteFriends(); };
+  const invb = document.getElementById('invite');
+  if (invb) invb.onclick = () => { tap(); inviteFriends(); };
   const inv2 = document.getElementById('invite2');
   if (inv2) inv2.onclick = () => { tap(); inviteFriends(); };
   const st = document.getElementById('start');
@@ -1593,6 +1645,13 @@ const sqName = i => 'abcdefgh'[i % 8] + (Math.floor(i / 8) + 1);
 const gPlayers = g => g.players || [g.white, g.black];
 const fmtClock = sec => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, '0')}`;
 
+const roomCap = () => (R && BOARD_MODES.includes(R.mode) ? 2 : 8); // в шахматах — двое
+function rankDeltaHtml() {
+  const d = R.ratingDelta && R.ratingDelta[myId];
+  if (!d) return '';
+  const diff = d.new - d.old;
+  return `<div class="rkdelta ${diff >= 0 ? 'up' : 'down'}">🏆 ${d.old} → <b>${d.new}</b> <span>${diff >= 0 ? '+' : ''}${diff}</span></div>`;
+}
 function drawBoardClock() {
   if (!R || R.state !== 'play' || !R.game) return;
   const g = R.game, el = (Date.now() - roomAt) / 1000;
@@ -1975,8 +2034,8 @@ function drawShop() {
 }
 
 // ---------- Вкладка «Рейтинг»: три таблицы ----------
-const BOARDS = [['streak', '🔥'], ['points', '⭐'], ['briz', '🪙']];
-let topBoard = 'points';
+const BOARDS = [['rating_bomb', '💣'], ['rating_chess', '♟️'], ['streak', '🔥'], ['briz', '🪙']];
+let topBoard = 'rating_bomb';
 function renderTop() {
   $app.innerHTML = `${topBar()}
     <h2 class="h">${t('top')}</h2>

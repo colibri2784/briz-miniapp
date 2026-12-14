@@ -106,6 +106,10 @@ for col, decl in (("frame", "TEXT"), ("lang", "TEXT"), ("seen_at", "INTEGER"), (
 db.execute("""CREATE TABLE IF NOT EXISTS friends (
   from_id INTEGER, to_id INTEGER, status TEXT, ts INTEGER, PRIMARY KEY (from_id, to_id))""")
 db.execute("CREATE INDEX IF NOT EXISTS friends_to ON friends (to_id, status)")
+# Рейтинг (Эло): у всех старт 500, отдельно для «Бомбы» и шахмат
+db.execute("""CREATE TABLE IF NOT EXISTS ratings (
+  user_id INTEGER, game TEXT, rating INTEGER DEFAULT 500, games INTEGER DEFAULT 0, wins INTEGER DEFAULT 0,
+  PRIMARY KEY (user_id, game))""")
 if "rev" not in [c[1] for c in db.execute("PRAGMA table_info(users)")]:
     db.execute("ALTER TABLE users ADD COLUMN rev INTEGER NOT NULL DEFAULT 0")  # номер версии прогресса
 # Статистика мультиплеера — её считает только сервер, поэтому ей можно доверять (рейтинг)
@@ -321,7 +325,34 @@ def record_win(winner, mode, participants):
     db.commit()
 
 
-hub = rooms.Hub(record_win)
+START_RATING = 500
+
+
+def get_rating(uid, game):
+    r = db.execute("SELECT rating FROM ratings WHERE user_id = ? AND game = ?", (uid, game)).fetchone()
+    return r[0] if r else START_RATING
+
+
+def on_ranked(game, players, winner):
+    """Эло для двоих: победитель +, проигравший −; ничья — по 0.5. Первые 10 партий меняют рейтинг сильнее."""
+    a, b = players
+    ra, rb = get_rating(a, game), get_rating(b, game)
+    ea = 1 / (1 + 10 ** ((rb - ra) / 400))
+    sa = 0.5 if winner is None else (1.0 if winner == a else 0.0)
+    out = {}
+    for uid, r, e, sc in ((a, ra, ea, sa), (b, rb, 1 - ea, 1 - sa)):
+        n = db.execute("SELECT games FROM ratings WHERE user_id = ? AND game = ?", (uid, game)).fetchone()
+        k = 40 if not n or n[0] < 10 else 24
+        new = max(100, round(r + k * (sc - e)))
+        db.execute("""INSERT INTO ratings (user_id, game, rating, games, wins) VALUES (?, ?, ?, 1, ?)
+                      ON CONFLICT(user_id, game) DO UPDATE SET rating = excluded.rating, games = games + 1, wins = wins + excluded.wins""",
+                   (uid, game, new, 1 if winner == uid else 0))
+        out[uid] = {"old": r, "new": new}
+    db.commit()
+    return out
+
+
+hub = rooms.Hub(record_win, on_ranked, get_rating)
 
 
 def clean_name(user):
@@ -380,7 +411,8 @@ async def ws_handler(request):
             await old.close(code=4000, message=b"replaced")  # открыли на другом устройстве
         code = hub.user_room.get(uid)
         in_room = code in hub.rooms
-        await ws.send_str(json.dumps({"t": "hello", "me": uid, "av": ava_sig(uid), "nick": name, "room": code if in_room else None, "main": has_main_app}))
+        await ws.send_str(json.dumps({"t": "hello", "me": uid, "av": ava_sig(uid), "nick": name,
+                                      "ratings": {g: get_rating(uid, g) for g in ("bomb", "chess")}, "room": code if in_room else None, "main": has_main_app}))
         if in_room:  # вернулся после обрыва — снова в свою комнату
             await hub.join(uid, name, frame, code)
         bucket, window, last_word = 0, time.time(), 0.0
@@ -475,6 +507,7 @@ def public_profile(uid):
     games = {g: {"wins": w, "games": n} for g, w, n in db.execute("SELECT game, wins, games FROM stats WHERE user_id = ?", (uid,))}
     p = person(uid)
     p.update({"level": int((max(balance, 0) / 5) ** 0.5) + 1, "best": best, "stats": games,
+              "ratings": {g: get_rating(uid, g) for g in ("bomb", "chess")},
               "friends": len(friend_ids(uid))})
     return {"t": "profile", "p": p}
 
@@ -721,11 +754,12 @@ async def api_top(request):
     user = check_init_data(body.get("initData")) if body else None
     if not user:
         return reply(request, {"error": "auth"}, 401)
-    board = body.get("board") if body.get("board") in ("streak", "points", "briz") else "points"
+    board = body.get("board") if body.get("board") in ("streak", "briz", "rating_bomb", "rating_chess") else "rating_bomb"
     uid = user["id"]
-    if board == "points":
-        q = """SELECT u.id, COALESCE(u.nick, u.first_name), u.frame, SUM(s.wins) * 3 + SUM(s.games) AS v
-               FROM stats s JOIN users u ON u.id = s.user_id GROUP BY u.id HAVING v > 0"""
+    if board.startswith("rating_"):
+        game = board.split("_")[1]
+        q = f"""SELECT u.id, COALESCE(u.nick, u.first_name), u.frame, r.rating AS v
+                FROM ratings r JOIN users u ON u.id = r.user_id WHERE r.game = '{game}' AND r.games > 0"""
     else:
         col = "best_streak" if board == "streak" else "briz"
         q = f"SELECT id, COALESCE(nick, first_name), frame, {col} AS v FROM users WHERE {col} > 0"

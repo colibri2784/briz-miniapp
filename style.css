@@ -759,3 +759,20 @@ body { background-image: radial-gradient(120% 60% at 50% -10%, rgb(31 95 255 / .
 .pubprof { margin-bottom: 8px; }
 .pubprof .pstats { margin: 6px 0; }
 .trow { cursor: pointer; }
+
+/* ---------- Рейтинговая игра ---------- */
+.rankcard { --c: #ffd166; background: var(--bg2);
+  background: radial-gradient(110% 90% at 100% 0%, rgb(255 209 102 / .35), transparent 60%), linear-gradient(160deg, rgb(255 209 102 / .14), var(--bg2));
+  border-color: rgb(255 209 102 / .45); }
+.rkrow { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.rkbtn { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px 8px; border-radius: 18px;
+  background: linear-gradient(180deg, rgb(255 255 255 / .14), rgb(255 255 255 / .03)); border: 1px solid rgb(255 209 102 / .45);
+  box-shadow: 0 4px 0 rgb(160 120 20 / .5), inset 0 1px 0 rgb(255 255 255 / .25); }
+.rkbtn:active { transform: translateY(3px); box-shadow: 0 1px 0 rgb(160 120 20 / .5); }
+.rkbtn span { font-size: 30px; line-height: 1.1; } .rkbtn b { font-size: 16px; } .rkbtn small { color: var(--hint); font-size: 12px; font-weight: 700; }
+.rksearch { text-align: center; }
+.rkspin { font-size: 52px; animation: wobble 1s ease-in-out infinite; }
+.rklobby .vs { display: flex; justify-content: center; align-items: center; gap: 18px; }
+.vsx { font-size: 26px; font-weight: 900; color: #ffd166; text-shadow: 0 0 12px rgb(255 209 102 / .6); }
+.rkdelta { font-size: 20px; font-weight: 800; padding: 8px 16px; border-radius: 999px; background: var(--bg2); }
+.rkdelta.up span { color: var(--green); } .rkdelta.down span { color: var(--red); }

@@ -93,6 +93,8 @@ class Room:
         self.code, self.host, self.mode, self.public, self.lang = code, host, mode, public, lang
         self.level = "normal"      # уровень «Бомбы»/«Цепочки»: easy, normal, hard
         self.tc = "5+0"            # контроль времени в шахматах
+        self.ranked = False        # рейтинговая партия (только случайные соперники, 1 на 1)
+        self.rating_delta = {}     # uid -> {"old": ..., "new": ...} после рейтинговой партии
         self.auto = False          # автостарт — только у комнат «быстрой игры»; свою комнату ведущий запускает сам
         self.players = []          # порядок = очередь хода
         self.state = "lobby"       # lobby | play | over
@@ -127,6 +129,7 @@ class Room:
     def snapshot(self):
         return {
             "code": self.code, "host": self.host, "mode": self.mode, "public": self.public, "auto": self.auto, "state": self.state,
+            "ranked": self.ranked, "ratingDelta": {str(k): v for k, v in self.rating_delta.items()},
             "lang": self.lang, "level": self.level, "tc": self.tc, "left": round(max(0.0, self.deadline - time.time()), 1) if self.state == "play" else None,
             "players": [p.view() for p in self.players], "turn": self.turn, "prompt": self.prompt,
             "typing": self.typing, "winner": self.winner, "bombNo": self.bomb_no, "lastWord": self.last_word,
@@ -148,11 +151,14 @@ class Room:
 class Hub:
     """Все комнаты и подключения. Живёт в памяти процесса (после перезапуска комнаты пропадают)."""
 
-    def __init__(self, on_win):
+    def __init__(self, on_win, on_ranked=None, get_rating=None):
         self.rooms = {}
         self.user_room = {}   # uid -> code
         self.conns = {}       # uid -> ws
         self.on_win = on_win  # колбэк: запись результата в базу (обычная функция)
+        self.on_ranked = on_ranked    # колбэк: пересчёт рейтинга после рейтинговой партии
+        self.get_rating = get_rating  # колбэк: текущий рейтинг игрока
+        self.queue = {}               # (игра, язык) -> [(uid, имя, рамка, рейтинг, когда встал)] — очередь рейтинговой игры
         self.cos = {}         # uid -> украшения (присылает клиент при подключении)
         self.sending = set()
         self.queues = {}
@@ -242,7 +248,8 @@ class Hub:
             playing = room.state == "play"
             if playing and len([x for x in room.players if x.spectator]) >= MAX_SPECTATORS:
                 return "full"
-            if not playing and len(room.active()) >= MAX_PLAYERS:
+            cap = BOARD[room.mode][2] if room.mode in BOARD else MAX_PLAYERS  # в шахматах — двое
+            if not playing and len(room.active()) >= cap:
                 return "full"
             p = Player(uid, name, frame, self.cos.get(uid))
             p.spectator = playing  # во время партии — смотрим, со следующей играем
@@ -301,6 +308,7 @@ class Hub:
             self.conns.pop(uid, None)
             self.cos.pop(uid, None)
             self.hidden.discard(uid)
+            self.rq_leave(uid)
         room = self.rooms.get(self.user_room.get(uid))
         p = room.get(uid) if room else None
         if p and p.ws is ws:
@@ -309,6 +317,10 @@ class Hub:
 
     # ----- игра -----
     def update_autostart(self, room):
+        if room.ranked:  # рейтинговая стартует сама; после партии — без реванша
+            if room.state != "lobby":
+                room.autostart_at = None
+            return
         ready = room.state == "lobby" and room.public and room.auto and len([p for p in room.active() if p.ws]) >= 2
         if ready and not room.autostart_at:
             room.autostart_at = time.time() + PUBLIC_AUTOSTART
@@ -426,6 +438,7 @@ class Hub:
         room.winner = best[0] if best and best[1] > 0 and not tie else None
         if room.started_with >= 2 and room.participants and room.mode != "type":
             self.on_win(room.winner, room.mode, room.participants)  # «Гонку» легко пройти скриптом — в рейтинг не идёт
+            self.rate(room, room.winner)
         free = MAX_PLAYERS
         for p in room.players:
             p.spectator = free <= 0
@@ -538,11 +551,65 @@ class Hub:
         self.new_bomb(room)
         self.push_room(room)
 
+    def rate(self, room, winner):
+        if room.ranked and self.on_ranked and len(room.participants) == 2 and not room.rating_delta:
+            room.rating_delta = self.on_ranked(room.mode, [p[0] for p in room.participants], winner)
+
+    # ----- рейтинговая игра: очередь и подбор соперника -----
+    def rq_join(self, uid, name, frame, game, lang):
+        self.rq_leave(uid)
+        key = (game, lang if game == "bomb" else "")
+        rating = self.get_rating(uid, game) if self.get_rating else 500
+        self.queue.setdefault(key, []).append((uid, name, frame, rating, time.time()))
+        return {"t": "rq", "state": "wait", "game": game, "rating": rating, "n": len(self.queue[key])}
+
+    def rq_leave(self, uid):
+        for key in list(self.queue):
+            self.queue[key] = [x for x in self.queue[key] if x[0] != uid]
+            if not self.queue[key]:
+                del self.queue[key]
+
+    async def match(self):
+        """Пары с близким рейтингом; чем дольше ждёшь, тем шире разрешённая разница."""
+        now = time.time()
+        for (game, lang), q in list(self.queue.items()):
+            q = [x for x in q if x[0] in self.conns]
+            q.sort(key=lambda x: x[3])
+            used = set()
+            for i in range(len(q) - 1):
+                a, b = q[i], q[i + 1]
+                if a[0] in used or b[0] in used:
+                    continue
+                wait = now - min(a[4], b[4])
+                if abs(a[3] - b[3]) <= 100 + 20 * wait:
+                    used |= {a[0], b[0]}
+                    await self.start_ranked(game, lang or "ru", a, b)
+            self.queue[(game, lang)] = [x for x in q if x[0] not in used]
+            if not self.queue[(game, lang)]:
+                del self.queue[(game, lang)]
+
+    async def start_ranked(self, game, lang, a, b):
+        for x in (a, b):
+            await self.leave(x[0])
+        if len(self.rooms) >= MAX_ROOMS:
+            return
+        room = Room(self.new_code(), a[0], game, False, lang)
+        room.ranked, room.level, room.tc = True, "normal", "5+0"
+        self.rooms[room.code] = room
+        for uid, name, frame, _, _ in (a, b):
+            p = Player(uid, name, frame, self.cos.get(uid))
+            p.ws = self.conns.get(uid)
+            room.players.append(p)
+            self.user_room[uid] = room.code
+        room.autostart_at = time.time() + 5  # короткий отсчёт и старт
+        self.push_room(room)
+
     async def finish_board(self, room):
         g = room.game
         room.state, room.turn, room.winner = "over", None, g.winner
         if room.participants:
             self.on_win(g.winner, room.mode, room.participants)
+            self.rate(room, g.winner)
         for p in room.players:
             p.spectator = False
         self.push_room(room)
@@ -572,6 +639,7 @@ class Hub:
         if room.started_with >= 2 and room.participants:
             winner = alive[0].id if alive and alive[0].words >= 1 else None
             self.on_win(winner, room.mode, room.participants)  # все участники, включая вышедших
+            self.rate(room, winner)
         free = MAX_PLAYERS
         for p in room.players:  # в следующую партию — не больше 8 игроков, остальные смотрят
             p.spectator = free <= 0
@@ -580,10 +648,15 @@ class Hub:
         return True
 
     async def tick(self):
-        """Раз в 0.2 сек: взрывы, автостарт, выбывание отключившихся, уборка пустых комнат."""
+        """Раз в 0.2 сек: взрывы, автостарт, выбывание отключившихся, уборка пустых комнат, подбор соперников."""
         while True:
             await asyncio.sleep(0.2)
             now = time.time()
+            try:
+                await self.match()
+            except Exception:
+                import logging
+                logging.getLogger("briz").exception("matchmaking failed")
             for room in list(self.rooms.values()):
                 try:
                     for p in list(room.players):
@@ -664,6 +737,14 @@ class Hub:
             return {"t": "left"}
         elif t == "rooms":
             return {"t": "rooms", "list": self.public_list()}
+        elif t == "rq_join":
+            game = msg.get("game") if msg.get("game") in ("bomb", "chess") else "bomb"
+            return self.rq_join(uid, name, frame, game, lang)
+        elif t == "rq_leave":
+            self.rq_leave(uid)
+            return {"t": "rq", "state": "off"}
+        elif room is not None and room.ranked and t in ("again", "mode", "set", "public", "lang", "start"):
+            return None  # в рейтинговой партии всё решает сервер
         elif room is None:
             return None
         elif t == "start":
