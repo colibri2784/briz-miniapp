@@ -13,7 +13,10 @@ const API_URL = 'https://briz.5-129-233-156.sslip.io';
 const tg = window.Telegram ? window.Telegram.WebApp : null;
 const inTelegram = !!(tg && tg.initData);
 const nativeBack = inTelegram && !!tg.isVersionAtLeast && tg.isVersionAtLeast('6.1');
-if (tg) { try { tg.ready(); tg.expand(); } catch (e) {} }
+if (tg) {
+  try { tg.ready(); tg.expand(); } catch (e) {}
+  try { tg.setHeaderColor('#11203a'); tg.setBackgroundColor('#11203a'); tg.setBottomBarColor && tg.setBottomBarColor('#11203a'); } catch (e) {} // шапка Telegram — в цвет Briz
+}
 
 function haptic(kind) { try { tg.HapticFeedback.notificationOccurred(kind); } catch (e) {} }
 function tap() { try { tg.HapticFeedback.impactOccurred('light'); } catch (e) {} }
@@ -335,12 +338,22 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) dayC
 const TABS = [['home', '🎮', 'tab_play'], ['friends', '👥', 'tab_friends'], ['contests', '🎁', 'tab_contests'], ['shop', '🛒', 'tab_shop'], ['top', '🏆', 'tab_top'], ['profile', '👤', 'tab_profile']];
 const PARENT = { quiz: 'home', word: 'home', emoji: 'home', blitz: 'home', wordfree: 'home', room: 'home', lies: 'home', groups: 'home' };
 const $tabs = document.getElementById('tabs');
+// Значки вкладок: «Друзья» — цветная плитка, «Профиль» — твоя аватарка в рамке
+function tabIcon(id, ic) {
+  if (id === 'friends') return `<i class="noico tabico">${ico('friends', 'orange', 26)}</i>`;
+  if (id === 'profile') {
+    const u = inTelegram && tg.initDataUnsafe.user;
+    const nm = myNick || (u && u.first_name) || '?';
+    return `<i class="noico tabico">${ava({ id: myTgId, av: myAv, name: nm, frame: S.frame || 'breeze' }, 'tabava')}</i>`;
+  }
+  return ic;
+}
 function renderTabs(name) {
   const show = TABS.some(t => t[0] === name);
   $tabs.hidden = !show;
   document.body.classList.toggle('has-tabs', show);
   if (show) $tabs.innerHTML = TABS.map(([id, ic, key]) =>
-    `<button class="tab ${id === name ? 'on' : ''}" data-go="${id}" ${id === name ? 'aria-current="page"' : ''}><span>${ic}</span>${t(key)}${id === 'friends' && FR.incoming.length ? `<em class="badge">${FR.incoming.length}</em>` : ''}</button>`).join('');
+    `<button class="tab ${id === name ? 'on' : ''}" data-go="${id}" ${id === name ? 'aria-current="page"' : ''}><span>${tabIcon(id, ic)}</span>${t(key)}${id === 'friends' && FR.incoming.length ? `<em class="badge">${FR.incoming.length}</em>` : ''}</button>`).join('');
 }
 $tabs.addEventListener('click', e => {
   const b = e.target.closest('[data-go]');

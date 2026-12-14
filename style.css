@@ -829,3 +829,26 @@ img.fx-bomb { filter: saturate(0) brightness(.8) contrast(1.1) drop-shadow(0 1px
 /* эмодзи как значки: чуть объёма */
 .mp-icon, .rkbtn span, .gicon, .ticon, .cb-ic, .tab span { text-shadow: 0 2px 4px rgb(0 0 0 / .3); }
 .inl svg.orb { filter: none; }
+
+/* ---------- Палитра Briz (своя, не из темы Telegram): синий с бирюзовым отсветом, чуть светлее ---------- */
+:root {
+  --bg: #11203a; --bg2: #1b2e50; --text: #f2f6ff; --hint: #9db2d6; --accent: #3aa0ff; --accent-text: #fff;
+}
+html, body { background: #11203a; }
+body { background-image:
+  radial-gradient(90% 50% at 15% -5%, rgb(31 95 255 / .35), transparent 65%),
+  radial-gradient(70% 45% at 100% 15%, rgb(22 242 226 / .14), transparent 70%),
+  radial-gradient(80% 50% at 50% 110%, rgb(58 160 255 / .18), transparent 70%),
+  linear-gradient(180deg, #14264a 0%, #11203a 55%, #0f1c33 100%) !important; background-attachment: fixed; }
+/* нижнее меню — почти непрозрачное */
+#tabs { background: rgb(15 28 52 / .97) !important; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  border-top: 1px solid rgb(120 180 255 / .18) !important; box-shadow: 0 -6px 24px rgb(0 0 0 / .35); }
+.tab:not(.on) span { opacity: .75 !important; filter: none !important; }
+.tab:not(.on) span .inl img.fx3d { filter: none !important; }
+.tab.on { background: rgb(58 160 255 / .2) !important; }
+.tabico { display: inline-flex; font-style: normal; line-height: 0; }
+.tabico .ico { width: 26px; height: 26px; }
+.mava.tabava { width: 27px; height: 27px; padding: 2px; }
+.mava.tabava > span { font-size: 12px; border-width: 1.5px; }
+.mava.tabava::after { display: none; }
+#tabs .tab > span { height: 28px; display: flex; align-items: center; justify-content: center; }
