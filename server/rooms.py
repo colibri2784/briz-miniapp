@@ -111,6 +111,19 @@ def norm(word, lang="ru"):
 
 
 # ---------- Модель ----------
+BOT_ID = -1  # шахматный бот — особый «игрок» без соединения
+BOT_NAMES = {"easy": "🤖 Бот · легко", "normal": "🤖 Бот · средне", "hard": "🤖 Бот · сложно"}
+BOT_NAMES_EN = {"easy": "🤖 Bot · easy", "normal": "🤖 Bot · medium", "hard": "🤖 Bot · hard"}
+BOT_POOL = None          # поток для расчёта ходов бота (один на сервер, чтобы не нагружать)
+BOT_SEM = None
+
+
+class BotWS:
+    """Заглушка соединения для бота: «в сети», но сообщения ему не отправляются."""
+    closed = False
+    bot = True
+
+
 class Player:
     def __init__(self, uid, name, frame, cos=None):
         self.id, self.name, self.frame = uid, name, frame
@@ -125,12 +138,14 @@ class Player:
     def view(self):
         return {"id": self.id, "name": self.name, "frame": self.frame, "lives": self.lives,
                 "alive": self.alive, "online": self.ws is not None, "spectator": self.spectator, "cos": self.cos,
-                "av": AVA_SIG(self.id)}
+                "av": AVA_SIG(self.id) if self.id > 0 else None, "bot": self.id == BOT_ID}
 
 
 class Room:
     def __init__(self, code, host, mode, public, lang):
         self.code, self.host, self.mode, self.public, self.lang = code, host, mode, public, lang
+        self.bot = None            # уровень шахматного бота, если играем против него
+        self.bot_busy = False
         self.round_len = 0.0       # длина текущего раунда (для полоски времени)
         self.level = "normal"      # уровень «Бомбы»/«Цепочки»: easy, normal, hard
         self.tc = "5+0"            # контроль времени в шахматах
@@ -210,7 +225,7 @@ class Hub:
     # Отправка не ждёт сеть: игровая логика никогда не стоит из-за медленного игрока.
     # Кто не принимает сообщение 3 секунды — того отключаем (он переподключится).
     def send(self, ws, msg):
-        if ws is None or ws.closed:
+        if ws is None or ws.closed or getattr(ws, "bot", False):
             return
         q = self.queues.get(id(ws))
         if q is None:  # одна очередь и один отправитель на сокет
@@ -335,7 +350,7 @@ class Hub:
             room.answers.pop(uid, None)
 
     async def after_change(self, room):
-        if not [p for p in room.players if p.ws is not None or p.offline_since]:
+        if not [p for p in room.players if p.id != BOT_ID and (p.ws is not None or p.offline_since)]:
             self.close_room(room)
             return
         if room.ranked and room.state == "lobby" and len(room.players) < 2:  # соперник пропал до старта
@@ -683,10 +698,53 @@ class Hub:
         room.autostart_at = time.time() + 5  # короткий отсчёт и старт
         self.push_room(room)
 
+    async def bot_game(self, uid, name, frame, level, tc, lang):
+        """Шахматы против бота: закрытая комната, партия начинается сразу."""
+        self.rq_leave(uid)
+        err = await self.create(uid, name, frame, "chess", False, lang, level, tc)
+        room = self.rooms.get(self.user_room.get(uid))
+        if err or not room:
+            return {"t": "error", "code": err or "busy"}
+        room.bot = level
+        bot = Player(BOT_ID, (BOT_NAMES if lang in ("ru", "uk") else BOT_NAMES_EN)[level], "breeze")
+        bot.ws = BotWS()
+        room.players.append(bot)
+        err = await self.start(room, uid)
+        self.push_room(room)
+        return {"t": "error", "code": err} if err else None
+
+    async def bot_move(self, room, game):
+        """Ход бота считается в отдельном потоке (по одному на сервер) с лимитом времени."""
+        global BOT_POOL, BOT_SEM
+        import chessbot
+        from concurrent.futures import ThreadPoolExecutor
+        try:
+            if BOT_POOL is None:
+                BOT_POOL, BOT_SEM = ThreadPoolExecutor(max_workers=1), asyncio.Semaphore(1)
+            started = time.time()
+            left = game.clock.get(BOT_ID, 60) - (started - game.turn_started)
+            budget = max(0.1, min(left / 40, 2.0))  # не тратить больше 1/40 оставшегося времени
+            pos = game.pos.copy()
+            async with BOT_SEM:
+                mv = await asyncio.get_running_loop().run_in_executor(BOT_POOL, chessbot.best_move, pos, room.bot, budget)
+            await asyncio.sleep(max(0.0, 0.6 - (time.time() - started)))  # пауза, чтобы ход бота было видно
+            if mv and room.game is game and not game.over and game.turn == BOT_ID and self.rooms.get(room.code) is room:
+                game.move(BOT_ID, mv)
+                room.turn = game.turn
+                if game.over:
+                    await self.finish_board(room)
+                else:
+                    self.push_room(room)
+        except Exception:
+            import logging
+            logging.getLogger("briz").exception("bot move failed")
+        finally:
+            room.bot_busy = False
+
     async def finish_board(self, room):
         g = room.game
         room.state, room.turn, room.winner = "over", None, g.winner
-        if room.participants:
+        if room.participants and not room.bot:  # партии с ботом не идут в статистику
             self.on_win(g.winner, room.mode, room.participants)
             self.rate(room, g.winner)
         for p in room.players:
@@ -753,6 +811,10 @@ class Hub:
                             await self.after_change(room)
                     if room.code not in self.rooms:
                         continue
+                    if room.state == "play" and room.bot and room.game and not room.game.over \
+                            and room.game.turn == BOT_ID and not room.bot_busy:
+                        room.bot_busy = True
+                        asyncio.ensure_future(self.bot_move(room, room.game))
                     if room.state == "play" and room.mode in BOARD and room.game:
                         if room.game.tick(now):  # закончилось время на ход
                             room.turn = room.game.turn
@@ -824,6 +886,10 @@ class Hub:
         elif t == "rq_leave":
             self.rq_leave(uid)
             return {"t": "rq", "state": "off"}
+        elif t == "botchess":
+            return await self.bot_game(uid, name, frame, level, tc, lang)
+        elif room is not None and room.bot and t in ("mode", "public", "lang"):
+            return None  # комната с ботом — только шахматы, закрытая
         elif room is not None and room.ranked and t in ("again", "mode", "set", "public", "lang", "start"):
             return None  # в рейтинговой партии всё решает сервер
         elif room is None:

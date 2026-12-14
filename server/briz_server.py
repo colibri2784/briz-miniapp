@@ -101,7 +101,7 @@ db.execute("""CREATE TABLE IF NOT EXISTS users (
   id INTEGER PRIMARY KEY, first_name TEXT, username TEXT,
   state TEXT, updated_at INTEGER, created_at INTEGER)""")
 for col, decl in (("frame", "TEXT"), ("lang", "TEXT"), ("seen_at", "INTEGER"), ("nick", "TEXT"),
-                  ("briz", "INTEGER DEFAULT 0"), ("best_streak", "INTEGER DEFAULT 0")):
+                  ("briz", "INTEGER DEFAULT 0"), ("best_streak", "INTEGER DEFAULT 0"), ("photo", "TEXT")):
     if col not in [c[1] for c in db.execute("PRAGMA table_info(users)")]:
         db.execute(f"ALTER TABLE users ADD COLUMN {col} {decl}")
 # Друзья: строка (from_id, to_id). status: pending — заявка, ok — дружба (хранится в обе стороны)
@@ -501,6 +501,11 @@ async def ws_handler(request):
                       ON CONFLICT(id) DO UPDATE SET first_name = excluded.first_name, username = excluded.username,
                       frame = excluded.frame, lang = excluded.lang, seen_at = excluded.seen_at""",
                    (uid, name, str(user.get("username") or "")[:64], frame, lc, int(time.time()), int(time.time())))
+        photo = str(user.get("photo_url") or "")
+        if PHOTO_RE.match(photo):  # ссылку на фото присылает сам Telegram (нужна, если человек не писал боту)
+            if (db.execute("SELECT photo FROM users WHERE id = ?", (uid,)).fetchone() or [None])[0] != photo[:300]:
+                db.execute("UPDATE users SET photo = ? WHERE id = ?", (photo[:300], uid))
+                (AVATARS / f"{uid}.none").unlink(missing_ok=True)  # фото появилось — сбросить «нет фото»
         db.commit()
         old = hub.conns.get(uid)
         hub.conns[uid] = ws
@@ -860,6 +865,22 @@ async def contests_loop():
 AVA_KEY = hmac.new(SECRET, b"briz-avatar", hashlib.sha256).digest()
 
 
+PHOTO_RE = re.compile(r"^https://t\.me/i/userpic/\d+/[A-Za-z0-9_\-]+\.(jpg|jpeg|svg)$")
+
+
+async def fetch_small(url):
+    """Скачать картинку не больше AVA_MAX_BYTES (только с t.me/i/userpic — см. PHOTO_RE)."""
+    try:
+        async with session.get(url, timeout=ClientTimeout(total=10), allow_redirects=False) as r:
+            if r.status == 200 and (r.content_type or "").startswith("image/jpeg"):
+                body = await r.content.read(AVA_MAX_BYTES + 1)
+                if 0 < len(body) <= AVA_MAX_BYTES:
+                    return body
+    except Exception as e:
+        log.warning("photo_url download failed: %s", type(e).__name__)
+    return None
+
+
 def ava_sig(uid):
     return hmac.new(AVA_KEY, str(uid).encode(), hashlib.sha256).hexdigest()[:20]
 
@@ -912,6 +933,13 @@ async def avatar(request):
                                     data = body
                     except Exception as e:
                         log.warning("avatar download failed: %s", type(e).__name__)
+            if not data:  # бот не видит профиль (человек не писал боту) — берём фото из данных Telegram
+                row = db.execute("SELECT photo FROM users WHERE id = ?", (uid,)).fetchone()
+                if row and row[0] and PHOTO_RE.match(row[0]) and not row[0].endswith(".svg"):
+                    data = await fetch_small(row[0])
+                    empty = empty or data is None
+                elif photos is None:
+                    empty = True
             if data:
                 tmp = f.with_suffix(".tmp")
                 tmp.write_bytes(data)

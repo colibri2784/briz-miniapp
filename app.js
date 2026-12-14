@@ -502,6 +502,9 @@ const WORD_MODES = ['bomb', 'chain', 'anagram', 'quiz', 'math'];   // слове
 const LEVELS = ['easy', 'normal', 'hard'];                // уровень «Бомбы» и «Цепочки»
 const TCS = ['1+0', '3+2', '5+0', '10+0'];                // время шахматной партии
 const myLevel = () => LEVELS.includes(S.level) ? S.level : 'normal';
+const myBotLv = () => LEVELS.includes(S.botLevel) ? S.botLevel : 'easy';
+// своё фото — прямо из данных Telegram (быстрее и работает, даже если сервер не смог его взять)
+const myPhoto = (() => { try { const u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user; return u && /^https:\/\/t\.me\/i\/userpic\//.test(u.photo_url || '') ? u.photo_url : ''; } catch (e) { return ''; } })();
 const myTc = () => TCS.includes(S.chessTc) ? S.chessTc : '5+0';
 const chips = (list, cur, attr, label, disabled) => `<div class="modes setchips" role="radiogroup">${list.map(v =>
   `<button class="mchip lvlchip ${v === cur ? 'on' : ''}" ${attr}="${v}" role="radio" aria-checked="${v === cur}" ${disabled ? 'disabled' : ''}>${label(v)}</button>`).join('')}</div>`;
@@ -612,6 +615,10 @@ function renderHome() {
         <button class="secondary" id="chcreate">${t('mp_create')}</button>
         <button class="secondary" id="chquick">${t('chess_quick')}</button>
       </div>
+      <div class="botrow">
+        <div class="setrow"><span class="small">🤖 ${t('bot_lvl')}</span>${chips(LEVELS, myBotLv(), 'data-botlv', v => t('lvl_' + v))}</div>
+        <button class="secondary big" id="chbot">🤖 ${t('vs_bot')}</button>
+      </div>
     </section>
     <div id="openrooms"></div>
 
@@ -652,6 +659,8 @@ function renderHome() {
   document.getElementById('chfriend').onclick = () => { tap(); playWithFriend('chess'); };
   document.getElementById('chcreate').onclick = () => { tap(); createOpenRoom('chess'); };
   document.getElementById('chquick').onclick = () => { tap(); quickPlay('chess'); };
+  $app.querySelectorAll('[data-botlv]').forEach(b => b.onclick = () => { S.botLevel = b.dataset.botlv; save(); tap(); go('home'); });
+  document.getElementById('chbot').onclick = () => { tap(); botGame(); };
   document.getElementById('rkbomb').onclick = () => { tap(); rankedSearch('bomb'); };
   document.getElementById('rkchess').onclick = () => { tap(); rankedSearch('chess'); };
   bindLang('wlangsel', v => { S.wlang = v; save(); go('home'); });
@@ -1364,6 +1373,12 @@ function createOpenRoom(mode) {
   send(Object.assign({ t: 'create', public: true }, roomOpts(mode || mpMode)));
   go('room');
 }
+function botGame() { // шахматы против бота
+  if (needTelegram()) return;
+  wantRoom = true; autoInvite = false; R = null; wantCode = null;
+  send({ t: 'botchess', level: myBotLv(), tc: myTc(), lang: LANG });
+  go('room');
+}
 function quickPlay(mode) {
   if (needTelegram()) return;
   wantRoom = true; autoInvite = false; R = null; wantCode = null;
@@ -1494,7 +1509,7 @@ function inviteByLink() {
 
 // ---------- Экран комнаты ----------
 const frameRing = id => (FRAMES.find(f => f.id === id) || FRAMES[0]).ring;
-const ava = (p, cls) => `<span class="mava fr-${esc(p.frame || 'breeze')} ${cls || ''}" style="--ring:${frameRing(p.frame)}"><span>${esc((p.name || '?')[0].toUpperCase())}${avaImg(p.id, p.av)}</span></span>`;
+const ava = (p, cls) => `<span class="mava fr-${esc(p.frame || 'breeze')} ${cls || ''}" style="--ring:${frameRing(p.frame)}"><span>${esc(([...(p.name || '?')][0] || '?').toUpperCase())}${p.id === myTgId && myPhoto ? `<img class="avimg" src="${esc(myPhoto)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : avaImg(p.id, p.av)}</span></span>`;
 const pcos = p => (p && p.cos) || {};
 const hearts = p => cosIcon('hearts', pcos(p).heart).repeat(Math.max(0, p.lives)) + '🖤'.repeat(Math.max(0, 3 - p.lives));
 const promptText = r => r.mode === 'chain' ? t('on_letter', { p: r.prompt.toUpperCase() }) : r.prompt.toUpperCase();
@@ -1728,7 +1743,7 @@ function drawBoardClock() {
       const sec = Math.max(0, g.left - el);
       txt = Math.ceil(sec) + ' ' + t('b_sec'); low = sec < 10;
     }
-    if (!x.firstChild) x.innerHTML = `<span class="inl">${ICO_MAP['⏱']()}</span><b></b>`; // иконка — один раз
+    if (!x.firstChild) x.innerHTML = `<span class="inl">${ICO_MAP['⏱'] ? ICO_MAP['⏱']() : '⏱️'}</span><b></b>`; // иконка — один раз
     const b = x.querySelector('b');
     if (b.textContent !== txt) b.textContent = txt; // обновляем только цифры и только когда меняются
     x.classList.toggle('low', low); x.classList.toggle('empty', !txt);
@@ -2049,7 +2064,7 @@ function callFriendToPlay(id) {
 
 // Нажали на игрока (в комнате или в списке друзей) — добавить в друзья / удалить
 function playerSheet(id) {
-  if (!inTelegram || !id || id === myId || id === myTgId) return;
+  if (!inTelegram || !id || id < 0 || id === myId || id === myTgId) return;
   const p = (R && R.players.find(x => x.id === id)) || FR.friends.find(x => x.id === id) || FR.incoming.find(x => x.id === id) || { id, name: '?' };
   const isFr = FR.friends.some(x => x.id === id), sent = FR.outgoing.some(x => x.id === id);
   send({ t: 'profile', id }); // подгружаем публичный профиль: ник, уровень, победы
