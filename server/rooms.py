@@ -16,6 +16,8 @@ import re
 import secrets
 import time
 
+import math
+
 import langs
 
 MAX_PLAYERS = 8
@@ -34,14 +36,16 @@ NAME_RE = re.compile(r"[^\w .\-]", re.U)
 WORDS = {}   # язык -> множество слов
 TIERS = {}   # язык -> {"easy": [...], "mid": [...], "hard": [...], "first": [...]}
 COMMON = {}  # язык -> частые слова (для «Гонки» и «Анаграмм» — чтобы слова были знакомыми)
-MODES = ("bomb", "chain", "anagram")       # «Гонку» (type) убрали по решению владельца
-SCORED = ("type", "anagram")              # режимы с раундами и очками (без бомбы)
-ROUNDS = {"type": 3, "anagram": 7}
-ROUND_TIME = {"type": 45.0, "anagram": 30.0}
+MODES = ("bomb", "chain", "anagram", "quiz")  # «Гонку» (type) убрали по решению владельца
+SCORED = ("type", "anagram", "quiz")          # режимы с раундами и очками (без бомбы)
+ROUNDS = {"type": 3, "anagram": 7, "quiz": 8}
+ROUND_TIME = {"type": 45.0, "anagram": 30.0, "quiz": 15.0}
+QUIZ = {}  # язык -> вопросы викторины-битвы (content/quiz.json; первый вариант — верный)
 BETWEEN = 3.0                              # пауза между раундами — показать ответ
 
 
 def load_words(folder):
+    QUIZ.update(json.loads((folder.parent / "content" / "quiz.json").read_text(encoding="utf-8")))
     for lang in langs.LANGS:
         order = (folder / f"{lang}.txt").read_text(encoding="utf-8").split()
         WORDS[lang] = set(order)
@@ -98,6 +102,7 @@ class Room:
         self.participants = []     # (id, имя, рамка) — кто начал партию, для рейтинга
         self.scores, self.progress = {}, {}  # очки и прогресс в режимах с раундами
         self.round, self.answer, self.round_winner = 0, "", None
+        self.options, self.correct, self.answers, self.gains, self.asked = [], -1, {}, {}, set()
         self.between_until = 0.0
         self.touched = time.time()
 
@@ -122,6 +127,11 @@ class Room:
             "round": self.round, "rounds": ROUNDS.get(self.mode, 0), "between": self.between_until > time.time(),
             "answer": self.answer if self.between_until > time.time() or self.state == "over" else "",
             "roundWinner": self.round_winner,
+            "options": self.options if self.mode == "quiz" else [],
+            "answered": [str(k) for k in self.answers] if self.mode == "quiz" else [],
+            "correct": self.correct if self.mode == "quiz" and (self.between_until > time.time() or self.state == "over") else None,
+            "picks": {str(k): v[0] for k, v in self.answers.items()} if self.mode == "quiz" and self.between_until > time.time() else {},
+            "gains": {str(k): v for k, v in self.gains.items()} if self.between_until > time.time() else {},
         }
 
 
@@ -312,8 +322,19 @@ class Hub:
     def start_round(self, room):
         room.round += 1
         room.round_winner, room.answer, room.between_until, room.typing = None, "", 0.0, ""
+        room.answers, room.gains = {}, {}
         pool = COMMON[room.lang]
-        if room.mode == "anagram":
+        if room.mode == "quiz":  # вопросы есть на русском и английском
+            qs = QUIZ.get(room.lang) or QUIZ["en"]
+            free = [i for i in range(len(qs)) if i not in room.asked] or list(range(len(qs)))
+            i = random.choice(free)
+            room.asked.add(i)
+            q = qs[i]
+            opts = list(q["a"])
+            random.shuffle(opts)
+            room.prompt, room.options, room.correct = q["q"], opts, opts.index(q["a"][0])
+            room.answer = q["a"][0]
+        elif room.mode == "anagram":
             cands = [w for w in pool if 5 <= len(w) <= 7 and len(set(w)) > 2]
             word = random.choice(cands)
             letters = list(word)
@@ -331,6 +352,17 @@ class Hub:
         room.turn_no += 1
 
     async def end_round(self, room, winner):
+        if room.mode == "quiz":  # очки за раунд начисляем только после показа ответа
+            for uid, pts in room.gains.items():
+                room.scores[uid] = room.scores.get(uid, 0) + pts
+                if pts and room.get(uid):
+                    room.get(uid).words += 1
+            best = max(room.gains.items(), key=lambda kv: kv[1], default=(None, 0))
+            winner = best[0] if best[1] > 0 else None
+            room.round_winner, room.deadline = winner, 0.0
+            room.between_until = time.time() + BETWEEN + 1
+            self.push_room(room)
+            return
         if winner is not None:
             room.scores[winner] = room.scores.get(winner, 0) + 1
             p = room.get(winner)
@@ -354,6 +386,22 @@ class Hub:
             p.spectator = free <= 0
             free -= 0 if p.spectator else 1
         self.push_room(room)
+
+    async def submit_answer(self, room, uid, k):
+        """Викторина-битва: один ответ за раунд; верно — 10 очков + бонус за скорость (до 15)."""
+        p = room.get(uid)
+        if not p or not p.alive or room.mode != "quiz" or room.between_until or uid in room.answers:
+            return
+        left = room.deadline - time.time()
+        if left <= 0 or not isinstance(k, int) or not 0 <= k < len(room.options):
+            return
+        ok = k == room.correct
+        room.answers[uid] = (k, ok)
+        room.gains[uid] = 10 + math.ceil(left) if ok else 0
+        if all(q.id in room.answers for q in room.alive()):
+            await self.end_round(room, None)  # ответили все — показываем ответ сразу
+        else:
+            self.push_room(room)
 
     async def submit_scored(self, room, uid, raw):
         p = room.get(uid)
@@ -491,7 +539,7 @@ class Hub:
                     if room.state == "play" and room.mode in SCORED:
                         if room.between_until and now >= room.between_until:
                             top = max(room.scores.values(), default=0)
-                            if room.round >= ROUNDS[room.mode] or top > ROUNDS[room.mode] // 2:
+                            if room.round >= ROUNDS[room.mode] or (room.mode == "anagram" and top > ROUNDS[room.mode] // 2):
                                 await self.finish_scored(room)
                             else:
                                 self.start_round(room)
@@ -557,6 +605,10 @@ class Hub:
             for p in room.players:
                 if p.ws is not None and p.id != uid:
                     self.send(p.ws, {"t": "typing", "text": room.typing})
+        elif t == "answer":
+            tn = msg.get("turn")
+            if isinstance(tn, int) and tn == room.turn_no:
+                await self.submit_answer(room, uid, msg.get("k"))
         elif t == "word":
             tn = msg.get("turn")
             if not isinstance(tn, int) or tn != room.turn_no:

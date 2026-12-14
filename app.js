@@ -327,7 +327,7 @@ function dayChanged() {
 document.addEventListener('visibilitychange', () => { if (!document.hidden) dayChanged(); });
 // Вкладки внизу и куда ведёт «Назад» из каждой игры
 const TABS = [['home', '🎮', 'tab_play'], ['friends', '👥', 'tab_friends'], ['shop', '🛒', 'tab_shop'], ['top', '🏆', 'tab_top'], ['profile', '👤', 'tab_profile']];
-const PARENT = { quiz: 'home', word: 'home', emoji: 'home', blitz: 'home', wordfree: 'home', room: 'home' };
+const PARENT = { quiz: 'home', word: 'home', emoji: 'home', blitz: 'home', wordfree: 'home', room: 'home', lies: 'home', groups: 'home' };
 const $tabs = document.getElementById('tabs');
 function renderTabs(name) {
   const show = TABS.some(t => t[0] === name);
@@ -348,7 +348,7 @@ function go(name) {
   setBack(!!PARENT[name]);
   $app.classList.remove('enter'); void $app.offsetWidth; $app.classList.add('enter');
   if (name === 'arcade') name = screen = 'home'; // старое имя вкладки
-  ({ home: renderHome, friends: renderFriends, shop: renderShop, top: renderTop, room: renderRoom, profile: renderProfile, quiz: renderQuiz, emoji: renderEmoji, blitz: renderBlitz,
+  ({ home: renderHome, lies: renderLies, groups: renderGroups, friends: renderFriends, shop: renderShop, top: renderTop, room: renderRoom, profile: renderProfile, quiz: renderQuiz, emoji: renderEmoji, blitz: renderBlitz,
      word: () => renderWord(false), wordfree: () => renderWord(true) })[name]();
   renderTabs(name);
 }
@@ -467,6 +467,7 @@ const MODES = {
   bomb: { icon: '💣', get title() { return t('mode_bomb'); }, get rule() { return t('rule_bomb'); } },
   chain: { icon: '🔗', get title() { return t('mode_chain'); }, get rule() { return t('rule_chain'); } },
   anagram: { icon: '🔀', get title() { return t('mode_anagram'); }, get rule() { return t('rule_anagram'); } },
+  quiz: { icon: '🧠', get title() { return t('mode_quiz'); }, get rule() { return t('rule_quiz'); } },
 };
 let mpMode = 'bomb';
 const langFlag = l => (LANGS.find(x => x[0] === l) || ['', '🌐'])[1];
@@ -565,6 +566,12 @@ function renderHome() {
       <button class="game g-wordfree press" data-go="wordfree"><span class="gicon">🔤</span>
         <span class="gtext"><b>${t('wordfree')}</b><small>${t('solo_wf')}</small></span>
         <span class="gstatus">${S.arcade.wordWins ? '✓ ' + S.arcade.wordWins : t('new_badge')}</span></button>
+      <button class="game g-lies press" data-go="lies"><span class="gicon">🕵️</span>
+        <span class="gtext"><b>${t('lies')}</b><small>${t('lies_sub')} · ${t('solo_45')}</small></span>
+        <span class="gstatus">${t('new_badge')}</span></button>
+      <button class="game g-groups press" data-go="groups"><span class="gicon">🧩</span>
+        <span class="gtext"><b>${t('groups')}</b><small>${t('groups_sub')} · ${t('solo_win')}</small></span>
+        <span class="gstatus">${t('new_badge')}</span></button>
     </div>
     <p class="note">${t('money')}</p>`;
 
@@ -1016,6 +1023,95 @@ function renderBlitz() {
   draw();
 }
 
+// ---------- Правда или ложь (одному): из трёх фактов найди ложный ----------
+function renderLies() {
+  const sets = shuffled(LIES[LANG === 'en' ? 'en' : 'ru'], Math.random).slice(0, 5);
+  let i = 0, correct = 0;
+  const marks = [];
+  function draw() {
+    const set = sets[i];
+    const opts = shuffled([set.f, ...set.t], Math.random);
+    $app.innerHTML = `${gameBar()}
+      <div class="progress"><div style="width:${i * 20}%"></div></div>
+      <div class="meta"><span class="tag">🕵️ ${t('lies')}</span><span>${i + 1} / 5</span></div>
+      <h2 class="question">${t('lies_q')}</h2>
+      <div class="options">${opts.map((o, k) => `<button class="opt" data-k="${k}">${esc(o)}</button>`).join('')}</div>
+      <div id="why"></div>`;
+    answerButtons(opts, set.f, ok => {
+      if (ok) correct++;
+      marks.push(ok ? 1 : 0);
+      document.getElementById('why').innerHTML = `<div class="whybox"><b>${ok ? t('right') : t('wrong')}</b> ${esc(set.why)}</div>
+        <button class="primary" id="nx">${t('next_q')}</button>`;
+      document.getElementById('nx').onclick = () => { i++; if (i < 5) draw(); else finish(); };
+    });
+  }
+  function finish() {
+    const earned = correct >= 4 ? soloAward(1) : 0;
+    if (correct >= 4 && !earned) setTimeout(() => toast(t('solo_cap')), 1600);
+    const bar = marks.map(m => (m ? '🟩' : '🟥')).join('');
+    resultScreen({
+      emoji: correct >= 4 ? '🕵️' : '🤔', score: t('res_of', { n: correct, m: 5 }), title: t('lies'), bar, earned: earned || null, good: correct >= 4,
+      shareText: `Briz · ${t('lies')}: ${correct}/5\n${bar}`,
+      actions: `<button class="secondary" data-go="lies">${t('again')}</button><button class="secondary" data-go="home">${t('to_games')}</button>`,
+    });
+  }
+  draw();
+}
+
+// ---------- Четыре группы (одному): разложи 16 слов на 4 группы ----------
+let lastGroups = -1;
+function renderGroups() {
+  const all = GROUPS[LANG === 'en' ? 'en' : 'ru'];
+  let idx;
+  do idx = Math.floor(Math.random() * all.length); while (all.length > 1 && idx === lastGroups);
+  lastGroups = idx;
+  const puzzle = all[idx];
+  const COLORS = ['#ffd166', '#5fe0b0', '#7cc4ff', '#c3a6ff'];
+  const solved = [], sel = new Set();
+  let words = shuffled(puzzle.flatMap(g => g[1]), Math.random), mistakes = 0;
+  function draw(shake) {
+    const rest = words.filter(w => !solved.some(g => g[1].includes(w)));
+    $app.innerHTML = `${gameBar()}
+      <h2 class="title">🧩 ${t('groups')}</h2>
+      <p class="small center">${t('groups_pick')} · ${t('mistakes', { n: mistakes })}</p>
+      <div class="gsolved">${solved.map(g => `<div class="gs" style="--gc:${COLORS[puzzle.indexOf(g)]}"><b>${esc(g[0])}</b><small>${g[1].map(esc).join(', ')}</small></div>`).join('')}</div>
+      <div class="ggrid ${shake ? 'shake' : ''}">${rest.map((w, k) => `<button class="gw ${sel.has(w) ? 'on' : ''}" data-gi="${k}">${esc(w)}</button>`).join('')}</div>
+      <div class="grow"><button class="secondary" id="gsh">${t('shuffle')}</button><button class="primary" id="gck" ${sel.size === 4 ? '' : 'disabled'}>${t('check')}</button></div>`;
+    $app.querySelectorAll('[data-gi]').forEach(b => b.onclick = () => {
+      const w = rest[+b.dataset.gi];
+      if (sel.has(w)) sel.delete(w); else if (sel.size < 4) sel.add(w);
+      tap(); draw();
+    });
+    document.getElementById('gsh').onclick = () => { words = shuffled(words, Math.random); tap(); draw(); };
+    document.getElementById('gck').onclick = check;
+  }
+  function check() {
+    const g = puzzle.find(gr => [...sel].every(w => gr[1].includes(w)));
+    if (g) {
+      solved.push(g); sel.clear(); haptic('success');
+      if (solved.length === 4) return finish(true);
+      return draw();
+    }
+    mistakes++; haptic('error');
+    toast(puzzle.some(gr => [...sel].filter(w => gr[1].includes(w)).length === 3) ? t('one_away') : t('wrong'));
+    sel.clear();
+    if (mistakes >= 4) return finish(false);
+    draw(true);
+  }
+  function finish(won) {
+    const earned = won ? soloAward(1) : 0;
+    if (won && !earned) setTimeout(() => toast(t('solo_cap')), 1600);
+    resultScreen({
+      emoji: won ? '🧩' : '😅', score: won ? t('groups_win') : t('groups_lose'), title: t('mistakes', { n: mistakes }),
+      bar: `<div class="gsolved">${puzzle.map((g, k) => `<div class="gs" style="--gc:${COLORS[k]}"><b>${esc(g[0])}</b><small>${g[1].map(esc).join(', ')}</small></div>`).join('')}</div>`,
+      earned: earned || null, good: won,
+      shareText: `Briz · ${t('groups')}: ${won ? '🧩 ' + t('mistakes', { n: mistakes }) : '😅'}`,
+      actions: `<button class="secondary" data-go="groups">${t('again')}</button><button class="secondary" data-go="home">${t('to_games')}</button>`,
+    });
+  }
+  draw();
+}
+
 // ---------- Вкладка «Профиль» ----------
 // Рамки аватара открываются достижениями (не покупаются)
 const FRAMES = [
@@ -1392,8 +1488,9 @@ function ensurePlayForm(body) {
 }
 
 // ---------- «Гонка» и «Анаграммы»: раунды и очки ----------
-const SCORED = ['type', 'anagram'];
-const ROUND_SEC = { type: 45, anagram: 30 };
+const SCORED = ['type', 'anagram', 'quiz'];
+const ROUND_SEC = { type: 45, anagram: 30, quiz: 15 };
+let quizPick = null; // мой ответ в текущем вопросе викторины-битвы: { n: номер хода, k: вариант }
 function updateScored(prev, body, meP) {
   const sameRound = prev && prev.state === 'play' && prev.round === R.round && prev.between === R.between && prev.code === R.code;
   const players = R.players.filter(p => !p.spectator);
@@ -1402,10 +1499,19 @@ function updateScored(prev, body, meP) {
   const board = `<div class="pqueue">${players.map(p => `
     <div class="pq ${R.between && R.roundWinner === p.id ? 'turn' : ''} ${p.online ? '' : 'off'}" data-uid="${p.id}">
       ${ava(p)}<b>${esc(p.name)}${p.id === myId ? ' ' + t('you') : ''}</b>
-      <small>${(R.scores && R.scores[p.id]) || 0} ${t('pts')}${R.mode === 'type' ? ' · ' + ((R.progress && R.progress[p.id]) || 0) + '/5' : ''}</small></div>`).join('')}</div>`;
+      <small>${(R.scores && R.scores[p.id]) || 0} ${t('pts')}${R.mode === 'type' ? ' · ' + ((R.progress && R.progress[p.id]) || 0) + '/5' : ''}${R.between && R.gains && R.gains[p.id] ? ` <em class="gain">+${R.gains[p.id]}</em>` : ''}${!R.between && R.mode === 'quiz' && (R.answered || []).includes(String(p.id)) ? ' ✓' : ''}</small></div>`).join('')}</div>`;
   const head = `<div class="rround">${MODES[R.mode].icon} ${t('round', { n: R.round, m: R.rounds })}</div>`;
   let center;
-  if (R.between) {
+  if (R.mode === 'quiz') {
+    const fuse = `<div class="fusebar"><i id="rfusebar"></i></div><div class="sfuse"><b id="rfusen">${Math.ceil(R.left || 0)}</b> ${t('time_left')}</div>`;
+    const mine = quizPick && quizPick.n === R.turnNo ? quizPick.k : (R.picks && R.picks[myId] !== undefined ? R.picks[myId] : null);
+    const answered = (R.answered || []).includes(String(myId)) || mine !== null;
+    const who = k => R.between ? players.filter(p => R.picks && R.picks[p.id] === k).map(p => ava(p)).join('') : '';
+    center = `${head}${R.between ? '' : fuse}<div class="qq">${esc(R.prompt)}</div>
+      <div class="qopts">${R.options.map((o, k) => `<button class="opt qopt ${R.between && k === R.correct ? 'right' : ''} ${R.between && mine === k && k !== R.correct ? 'wrong' : ''} ${!R.between && mine === k ? 'mine' : ''}"
+        data-qk="${k}" ${answered || R.between ? 'disabled' : ''}>${esc(o)}<span class="qwho">${who(k)}</span></button>`).join('')}</div>
+      ${!R.between && answered ? `<p class="small center">${t('wait_others')}</p>` : ''}`;
+  } else if (R.between) {
     const w = R.players.find(p => p.id === R.roundWinner);
     center = `${head}<div class="rbetween">${w ? (w.id === myId ? '🎉 ' : '') + t('round_win', { n: esc(w.name) }) : '⏰ ' + t('nobody')}</div>
       <div class="ranswer">${t('answer', { w: '<b>' + esc(R.answer.toUpperCase()) + '</b>' })}</div>`;
@@ -1421,8 +1527,18 @@ function updateScored(prev, body, meP) {
   document.getElementById('rz').innerHTML = `<div class="scored">${center}</div>`;
   document.getElementById('rnote').innerHTML = meP && meP.spectator ? `<p class="small center">${t('spectating')}</p>` : '';
   const inp = document.getElementById('winput'), form = document.getElementById('wform');
-  form.hidden = !(meP && meP.alive && !meP.spectator);
+  form.hidden = !(meP && meP.alive && !meP.spectator) || R.mode === 'quiz';
   inp.readOnly = !!R.between;
+  if (R.mode === 'quiz') {
+    document.querySelectorAll('[data-qk]').forEach(b => b.onclick = () => {
+      const k = +b.dataset.qk;
+      quizPick = { n: R.turnNo, k };
+      send({ t: 'answer', k, turn: R.turnNo }); tap();
+      document.querySelectorAll('[data-qk]').forEach(x => { x.disabled = true; x.classList.toggle('mine', x === b); });
+    });
+    if (!sameRound && R.between) haptic(R.picks && R.picks[myId] === R.correct ? 'success' : 'warning');
+    return;
+  }
   inp.placeholder = R.between ? '…' : R.mode === 'type' ? t('ph_next', { w: words[mine] || '' }) : t('ph_any');
   form.classList.toggle('wait', !!R.between);
   if (!sameRound) {
@@ -1644,7 +1760,7 @@ function renderTop() {
 }
 
 // Открыть экран по ссылке (#word, #profile…) или комнату по приглашению (?startapp=r_КОД)
-const START = [...GAMES.map(g => g.id), 'friends', 'shop', 'top', 'profile', 'blitz', 'wordfree'];
+const START = [...GAMES.map(g => g.id), 'friends', 'shop', 'top', 'profile', 'blitz', 'wordfree', 'lies', 'groups'];
 // комната приходит либо в start_param (прямая ссылка), либо в ?room= (кнопка от бота)
 const startParam = inTelegram && tg.initDataUnsafe && tg.initDataUnsafe.start_param || '';
 const roomParam = (new URLSearchParams(location.search).get('room') || '').toUpperCase();

@@ -378,3 +378,18 @@ const I18N_SOCIAL = {
 Object.keys(I18N_SOCIAL).forEach(l => Object.assign(I18N[l], I18N_SOCIAL[l]));
 // Пока включены только русский и английский; остальные языки добавим постепенно
 const LANGS_ON = ['ru', 'en'];
+
+// ---------- Викторина-битва и новые одиночные игры ----------
+const I18N_GAMES2 = {
+  ru: { mode_quiz: 'Викторина', rule_quiz: 'Все отвечают на один вопрос. Верно — 10 очков и бонус за скорость. Вопросы на русском и английском.',
+    wait_others: '✓ Ответ принят — ждём остальных…', lies: 'Правда или ложь', lies_sub: 'Найди ложь среди трёх фактов', lies_q: 'Где ложь?',
+    groups: 'Четыре группы', groups_sub: 'Разложи 16 слов на 4 группы', check: 'Проверить', mistakes: 'Ошибки: {n} из 4', one_away: 'Почти! Одно слово лишнее',
+    next_q: 'Дальше →', right: 'Верно! 🎉', wrong: 'Мимо! 😅', res_of: '{n} из {m}', solo_45: '+1 🪙 за 4 из 5', solo_win: '+1 🪙 за победу',
+    groups_win: 'Все группы найдены! 🧩', groups_lose: 'Ошибки кончились 😅', groups_pick: 'Выбери 4 слова', shuffle: '🔀 Перемешать' },
+  en: { mode_quiz: 'Quiz', rule_quiz: 'Everyone answers the same question. Correct = 10 points plus a speed bonus. Questions in Russian and English.',
+    wait_others: '✓ Answer locked — waiting for others…', lies: 'Truth or lie', lies_sub: 'Spot the lie among three facts', lies_q: "Which one's the lie?",
+    groups: 'Four groups', groups_sub: 'Sort 16 words into 4 groups', check: 'Check', mistakes: 'Mistakes: {n} of 4', one_away: 'So close! One word is off',
+    next_q: 'Next →', right: 'Correct! 🎉', wrong: 'Nope! 😅', res_of: '{n} of {m}', solo_45: '+1 🪙 for 4 of 5', solo_win: '+1 🪙 for a win',
+    groups_win: 'All groups found! 🧩', groups_lose: 'Out of mistakes 😅', groups_pick: 'Pick 4 words', shuffle: '🔀 Shuffle' },
+};
+Object.keys(I18N_GAMES2).forEach(l => Object.assign(I18N[l], I18N_GAMES2[l]));

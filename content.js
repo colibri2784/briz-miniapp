@@ -1,0 +1,76 @@
+'use strict';
+// Контент одиночных игр на русском и английском.
+// «Правда или ложь»: f — ложное утверждение, t — два верных, why — как на самом деле.
+// «Четыре группы»: 4 группы по 4 слова, у каждой — название.
+
+const LIES = {
+  ru: [
+    { f: 'Великая Китайская стена видна с Луны невооружённым глазом', t: ['Осьминог имеет три сердца', 'Мёд может кристаллизоваться при хранении'], why: 'С Луны стену не видно — она слишком узкая' },
+    { f: 'Летучие мыши полностью слепые', t: ['Бананы — это ягоды с точки зрения ботаники', 'У некоторых улиток тысячи крошечных зубчиков'], why: 'Летучие мыши видят, а многие ещё и пользуются эхолокацией' },
+    { f: 'Молния никогда не бьёт в одно место дважды', t: ['Венера вращается в обратную сторону по сравнению с большинством планет', 'Древние родственники акул появились раньше первых деревьев'], why: 'Бьёт: в высокие здания молнии попадают много раз в год' },
+    { f: 'Человек использует только 10% мозга', t: ['Сердце кита может весить сотни килограммов', 'Отпечатки пальцев есть у коал'], why: 'Мозг работает почти целиком, просто разные части в разное время' },
+    { f: 'Золотая рыбка помнит только последние 3 секунды', t: ['Фламинго розовые из-за еды', 'Каланы могут отдыхать, лёжа на спине на воде'], why: 'Золотые рыбки помнят месяцами — их даже дрессируют' },
+    { f: 'Вершина Эвереста — самая удалённая от центра Земли точка', t: ['На Марсе есть вулкан выше Эвереста', 'Байкал — самое глубокое озеро в мире'], why: 'Дальше всех от центра Земли вершина Чимборасо — Земля «толще» у экватора' },
+    { f: 'Быки бросаются на красный цвет', t: ['Коровы различают людей по лицам', 'Кошки спят больше половины суток'], why: 'Быка провоцирует движение плаща, а не его цвет' },
+    { f: 'Наполеон был очень низкого роста', t: ['Клеопатра жила ближе к нашему времени, чем к постройке пирамиды Хеопса', 'Оксфордский университет старше империи ацтеков'], why: 'Он был около 169 см — обычный рост для своего времени' },
+    { f: 'Страусы прячут голову в песок от страха', t: ['Глаз страуса около 5 см в диаметре', 'Страусы бегают быстрее 60 км/ч'], why: 'Страусы так не делают — они опускают голову к гнезду или убегают' },
+    { f: 'Звук взрыва может пройти через вакуум космоса', t: ['Венера делает оборот вокруг оси дольше, чем вокруг Солнца', 'Свет от Солнца идёт до Земли около 8 минут'], why: 'В вакууме звук не распространяется' },
+    { f: 'Хамелеоны меняют цвет только чтобы слиться с фоном', t: ['Язык хамелеона может быть длиннее его тела', 'Глаза хамелеона двигаются независимо'], why: 'Цвет меняется ещё от настроения и температуры — и как сигнал другим хамелеонам' },
+    { f: 'Сахар делает детей гиперактивными', t: ['Шоколад ядовит для собак', 'Некоторые ранние сорта моркови были фиолетовыми'], why: 'Исследования связи сахара с гиперактивностью не нашли' },
+    { f: 'В Minecraft первый мир назывался «Нижний мир»', t: ['В первой Donkey Kong Марио называли Jumpman', 'Форму Pac-Man подсказала пицца без одного кусочка'], why: 'Нижний мир (Nether) появился в Minecraft позже, это не первый мир' },
+    { f: 'Тетрис придумали в Японии', t: ['Sonic the Hedgehog для Mega Drive вышла в 1991 году', 'Sony и Nintendo вместе разрабатывали CD-приставку под названием PlayStation'], why: 'Тетрис придумал Алексей Пажитнов в Москве в 1984 году' },
+    { f: '«Титаник» собрал в кино больше всех фильмов в истории', t: ['«Аватар» собрал в прокате больше «Титаника»', 'Микки Маус впервые появился в 1928 году'], why: 'Без поправки на инфляцию рекорд сборов у «Аватара»' },
+    { f: 'У человека ровно пять чувств', t: ['У человека есть чувство равновесия', 'Мы чувствуем положение тела с закрытыми глазами'], why: 'Чувств больше: равновесие, положение тела, температура, боль' },
+    { f: 'Чистая вода проводит ток лучше меди', t: ['Серебро — один из лучших проводников', 'Солёная вода проводит ток лучше пресной'], why: 'Медь проводит ток в миллионы раз лучше чистой воды' },
+    { f: 'Вне атмосферы солнечный свет насыщенно-жёлтый', t: ['Солнечный свет на самом деле почти белый', 'Солнце примерно в 109 раз шире Земли'], why: 'Свет Солнца почти белый, желтоватым его делает атмосфера' },
+    { f: 'Гиппопотамы потеют кровью', t: ['Под водой гиппопотамы передвигаются, отталкиваясь от дна', 'Гиппопотамы — родственники китов'], why: 'Это не кровь, а красноватая жидкость, защищающая кожу от солнца' },
+    { f: 'Телефон заряжается быстрее в режиме полёта, потому что батарея «отдыхает»', t: ['На холоде телефон может быстрее разряжаться', 'Батарея изнашивается от числа циклов зарядки'], why: 'Режим полёта лишь немного ускоряет зарядку — телефон меньше тратит энергии' },
+  ],
+  en: [
+    { f: 'The Great Wall of China is visible from the Moon with the naked eye', t: ['An octopus has three hearts', 'Honey can crystallize during storage'], why: "It's far too narrow to see from the Moon" },
+    { f: 'Bats are completely blind', t: ['Botanically, bananas are berries', 'Some snails have thousands of tiny teeth'], why: 'Bats can see, and many also use echolocation' },
+    { f: 'Lightning never strikes the same place twice', t: ['Venus spins the opposite way to most planets', 'Ancient relatives of sharks appeared before the first trees'], why: 'It does — tall buildings get hit many times a year' },
+    { f: 'Humans only use 10% of their brain', t: ["A whale's heart can weigh hundreds of kilograms", 'Koalas have fingerprints'], why: 'We use virtually all of it, just different parts at different times' },
+    { f: 'Goldfish only remember the last 3 seconds', t: ['Flamingos are pink because of their food', 'Sea otters can rest floating on their backs'], why: 'Goldfish remember for months and can even be trained' },
+    { f: "Everest's summit is the point farthest from Earth's center", t: ['Mars has a volcano taller than Everest', 'Lake Baikal is the deepest lake in the world'], why: "Chimborazo's summit is farther from the center because Earth bulges at the equator" },
+    { f: 'Bulls charge because they hate the color red', t: ['Cows can recognize human faces', 'Cats sleep more than half the day'], why: "It's the cape's movement, not its color, that triggers the charge" },
+    { f: 'Napoleon was extremely short', t: ['Cleopatra lived closer to our time than to the building of the Great Pyramid', 'Oxford University is older than the Aztec Empire'], why: 'He was about 169 cm — average for his time' },
+    { f: 'Ostriches bury their heads in the sand when scared', t: ["An ostrich's eye is about 5 cm across", 'Ostriches can run faster than 60 km/h'], why: "They don't — they lower their heads to tend nests or run away" },
+    { f: 'The sound of an explosion can travel through the vacuum of space', t: ['Venus takes longer to spin once than to orbit the Sun', 'Sunlight takes about 8 minutes to reach Earth'], why: "Sound can't travel through a vacuum" },
+    { f: 'Chameleons change color only to blend in with the background', t: ["A chameleon's tongue can be longer than its body", "A chameleon's eyes move independently"], why: 'Mood, temperature and signaling to other chameleons matter too' },
+    { f: 'Sugar makes kids hyperactive', t: ['Chocolate is toxic to dogs', 'Some early carrots were purple'], why: "Studies haven't found a link between sugar and hyperactivity" },
+    { f: 'Tetris was invented in Japan', t: ['Sonic the Hedgehog for Mega Drive came out in 1991', 'In the original Donkey Kong, Mario was called Jumpman'], why: 'Tetris was created by Alexey Pajitnov in Moscow in 1984' },
+    { f: 'Titanic earned more at the box office than any other film', t: ['Avatar earned more at the box office than Titanic', 'Mickey Mouse first appeared in 1928'], why: 'Without adjusting for inflation, Avatar holds the record' },
+    { f: 'Humans have exactly five senses', t: ['Humans have a sense of balance', 'You can sense where your limbs are with your eyes closed'], why: 'There are more: balance, body position, temperature, pain' },
+    { f: 'Pure water conducts electricity better than copper', t: ['Silver is one of the best conductors', 'Salt water conducts better than fresh water'], why: 'Copper conducts millions of times better than pure water' },
+    { f: 'Outside the atmosphere, sunlight is deep yellow', t: ["The Sun's light is actually almost white", 'The Sun is about 109 times wider than Earth'], why: 'Sunlight is nearly white; the atmosphere makes it look yellowish' },
+    { f: 'Hippos sweat blood', t: ['Hippos are closely related to whales', 'Hippos can hold their breath for minutes underwater'], why: "It's a reddish fluid that protects their skin from the sun, not blood" },
+  ],
+};
+
+const GROUPS = {
+  ru: [
+    [['Планеты', ['Марс', 'Венера', 'Юпитер', 'Сатурн']], ['Цвета', ['Красный', 'Синий', 'Жёлтый', 'Зелёный']], ['Фрукты', ['Яблоко', 'Груша', 'Помело', 'Айва']], ['Музыкальные инструменты', ['Гитара', 'Скрипка', 'Барабан', 'Флейта']]],
+    [['Столицы', ['Париж', 'Рим', 'Токио', 'Берлин']], ['Шахматные фигуры', ['Ферзь', 'Ладья', 'Слон', 'Конь']], ['Месяцы', ['Март', 'Июнь', 'Август', 'Октябрь']], ['Погода', ['Дождь', 'Снег', 'Туман', 'Град']]],
+    [['Кошачьи', ['Тигр', 'Рысь', 'Лев', 'Леопард']], ['Ягоды (в кулинарии)', ['Малина', 'Клубника', 'Черника', 'Смородина']], ['Обувь', ['Кроссовки', 'Сапоги', 'Тапки', 'Туфли']], ['Посуда', ['Тарелка', 'Чашка', 'Кастрюля', 'Сковорода']]],
+    [['Серии игр Nintendo', ['Марио', 'Зельда', 'Покемон', 'Кирби']], ['Соцсети и мессенджеры', ['Ютуб', 'Тикток', 'Инстаграм', 'Телеграм']], ['Жанры кино', ['Комедия', 'Ужасы', 'Драма', 'Боевик']], ['Супергерои', ['Бэтмен', 'Халк', 'Тор', 'Флэш']]],
+    [['Части тела', ['Локоть', 'Колено', 'Плечо', 'Шея']], ['Овощи', ['Морковь', 'Капуста', 'Свёкла', 'Огурец']], ['Мебель', ['Шкаф', 'Диван', 'Кресло', 'Комод']], ['Транспорт', ['Трамвай', 'Метро', 'Самолёт', 'Велосипед']]],
+    [['Птицы', ['Сова', 'Ворона', 'Голубь', 'Аист']], ['Деревья', ['Дуб', 'Берёза', 'Клён', 'Сосна']], ['Цветы', ['Роза', 'Тюльпан', 'Ромашка', 'Пион']], ['Грибы', ['Лисичка', 'Опёнок', 'Мухомор', 'Груздь']]],
+    [['Виды спорта', ['Футбол', 'Хоккей', 'Теннис', 'Бокс']], ['Профессии', ['Врач', 'Повар', 'Пилот', 'Учитель']], ['Сладости', ['Торт', 'Пончик', 'Зефир', 'Мармелад']], ['Напитки', ['Чай', 'Кофе', 'Компот', 'Морс']]],
+    [['Океаны', ['Тихий', 'Атлантический', 'Индийский', 'Северный Ледовитый']], ['Континенты', ['Африка', 'Евразия', 'Австралия', 'Антарктида']], ['Реки России', ['Волга', 'Лена', 'Обь', 'Амур']], ['Горы', ['Эверест', 'Эльбрус', 'Казбек', 'Монблан']]],
+    [['Интернет-сленг', ['Имба', 'Рофл', 'Вайб', 'Краш']], ['Детали компьютера', ['Процессор', 'Видеокарта', 'Монитор', 'Клавиатура']], ['Эмоции', ['Радость', 'Грусть', 'Страх', 'Злость']], ['Время суток', ['Утро', 'День', 'Вечер', 'Ночь']]],
+    [['Сказочные герои', ['Колобок', 'Буратино', 'Чебурашка', 'Карлсон']], ['Морские животные', ['Дельфин', 'Акула', 'Кит', 'Медуза']], ['Специи', ['Перец', 'Корица', 'Имбирь', 'Ваниль']], ['Ткани', ['Шёлк', 'Хлопок', 'Лён', 'Шерсть']]],
+  ],
+  en: [
+    [['Planets', ['Mars', 'Venus', 'Jupiter', 'Saturn']], ['Colors', ['Red', 'Blue', 'Yellow', 'Green']], ['Fruits', ['Apple', 'Pear', 'Pomelo', 'Quince']], ['Instruments', ['Guitar', 'Violin', 'Drum', 'Flute']]],
+    [['Capitals', ['Paris', 'Rome', 'Tokyo', 'Berlin']], ['Chess pieces', ['Queen', 'Rook', 'Bishop', 'Knight']], ['Months', ['March', 'June', 'August', 'October']], ['Weather', ['Rain', 'Snow', 'Fog', 'Hail']]],
+    [['Big cats', ['Tiger', 'Jaguar', 'Lion', 'Leopard']], ['Culinary berries', ['Raspberry', 'Strawberry', 'Blueberry', 'Cranberry']], ['Footwear', ['Sneakers', 'Boots', 'Slippers', 'Sandals']], ['Kitchenware', ['Plate', 'Cup', 'Pot', 'Pan']]],
+    [['Nintendo game series', ['Mario', 'Zelda', 'Pokémon', 'Kirby']], ['Social apps', ['YouTube', 'TikTok', 'Instagram', 'Telegram']], ['Movie genres', ['Comedy', 'Horror', 'Drama', 'Action']], ['Superheroes', ['Batman', 'Hulk', 'Thor', 'Flash']]],
+    [['Body parts', ['Elbow', 'Knee', 'Shoulder', 'Neck']], ['Vegetables', ['Carrot', 'Cabbage', 'Beet', 'Cucumber']], ['Furniture', ['Wardrobe', 'Sofa', 'Armchair', 'Dresser']], ['Transport', ['Tram', 'Subway', 'Plane', 'Bicycle']]],
+    [['Birds', ['Owl', 'Crow', 'Pigeon', 'Stork']], ['Trees', ['Oak', 'Birch', 'Maple', 'Pine']], ['Flowers', ['Rose', 'Tulip', 'Daisy', 'Peony']], ['Sea animals', ['Dolphin', 'Shark', 'Whale', 'Jellyfish']]],
+    [['Sports', ['Football', 'Hockey', 'Tennis', 'Boxing']], ['Jobs', ['Doctor', 'Chef', 'Pilot', 'Teacher']], ['Sweets', ['Cake', 'Donut', 'Candy', 'Cookie']], ['Drinks', ['Tea', 'Coffee', 'Juice', 'Lemonade']]],
+    [['Oceans', ['Pacific', 'Atlantic', 'Indian', 'Arctic']], ['Continents', ['Africa', 'Asia', 'Europe', 'Antarctica']], ['Rivers', ['Nile', 'Amazon', 'Danube', 'Thames']], ['Mountains', ['Everest', 'Kilimanjaro', 'Elbrus', 'Fuji']]],
+    [['Internet slang', ['Noob', 'GOAT', 'Sus', 'Yeet']], ['PC parts', ['CPU', 'GPU', 'Monitor', 'Keyboard']], ['Emotions', ['Joy', 'Sadness', 'Fear', 'Anger']], ['Times of day', ['Morning', 'Noon', 'Evening', 'Night']]],
+    [['Spices', ['Pepper', 'Cinnamon', 'Ginger', 'Vanilla']], ['Fabrics', ['Silk', 'Cotton', 'Linen', 'Wool']], ['Shapes', ['Circle', 'Square', 'Triangle', 'Oval']], ['Metals', ['Gold', 'Silver', 'Copper', 'Iron']]],
+  ],
+};
