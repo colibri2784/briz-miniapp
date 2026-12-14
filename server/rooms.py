@@ -33,12 +33,21 @@ NAME_RE = re.compile(r"[^\w .\-]", re.U)
 # ---------- Словари и слоги (готовятся заранее: words/<язык>.txt и .json) ----------
 WORDS = {}   # язык -> множество слов
 TIERS = {}   # язык -> {"easy": [...], "mid": [...], "hard": [...], "first": [...]}
+COMMON = {}  # язык -> частые слова (для «Гонки» и «Анаграмм» — чтобы слова были знакомыми)
+MODES = ("bomb", "chain", "type", "anagram")
+SCORED = ("type", "anagram")              # режимы с раундами и очками (без бомбы)
+ROUNDS = {"type": 3, "anagram": 7}
+ROUND_TIME = {"type": 45.0, "anagram": 30.0}
+BETWEEN = 3.0                              # пауза между раундами — показать ответ
 
 
 def load_words(folder):
     for lang in langs.LANGS:
-        WORDS[lang] = set((folder / f"{lang}.txt").read_text(encoding="utf-8").split())
+        order = (folder / f"{lang}.txt").read_text(encoding="utf-8").split()
+        WORDS[lang] = set(order)
         TIERS[lang] = json.loads((folder / f"{lang}.json").read_text(encoding="utf-8"))
+        n = max(2000, min(TIERS[lang].get("common", 6000), 8000))
+        COMMON[lang] = order[150:n]  # без самых служебных слов в начале
 
 
 def chain_letter(word, lang):
@@ -87,6 +96,9 @@ class Room:
         self.started_with = 0
         self.turn_no = 0           # номер хода: слово от прошлого хода не засчитывается
         self.participants = []     # (id, имя, рамка) — кто начал партию, для рейтинга
+        self.scores, self.progress = {}, {}  # очки и прогресс в режимах с раундами
+        self.round, self.answer, self.round_winner = 0, "", None
+        self.between_until = 0.0
         self.touched = time.time()
 
     def get(self, uid):
@@ -106,6 +118,10 @@ class Room:
             "typing": self.typing, "winner": self.winner, "bombNo": self.bomb_no, "lastWord": self.last_word,
             "autostartIn": max(0, round(self.autostart_at - time.time())) if self.autostart_at else None,
             "used": len(self.used), "turnNo": self.turn_no,
+            "scores": {str(k): v for k, v in self.scores.items()}, "progress": {str(k): v for k, v in self.progress.items()},
+            "round": self.round, "rounds": ROUNDS.get(self.mode, 0), "between": self.between_until > time.time(),
+            "answer": self.answer if self.between_until > time.time() or self.state == "over" else "",
+            "roundWinner": self.round_winner,
         }
 
 
@@ -267,10 +283,87 @@ class Hub:
         random.shuffle(room.players)
         room.state, room.used, room.winner, room.last_word = "play", set(), None, None
         room.bomb_no, room.autostart_at, room.started_with = 0, None, len(room.alive())
-        room.turn = room.alive()[0].id
-        self.new_bomb(room)
+        if room.mode in SCORED:
+            room.turn, room.round = None, 0
+            room.scores = {p.id: 0 for p in room.alive()}
+            self.start_round(room)
+        else:
+            room.turn = room.alive()[0].id
+            self.new_bomb(room)
         self.push_room(room)
         return None
+
+    # ----- режимы с раундами: «Гонка» и «Анаграммы» -----
+    def start_round(self, room):
+        room.round += 1
+        room.round_winner, room.answer, room.between_until, room.typing = None, "", 0.0, ""
+        pool = COMMON[room.lang]
+        if room.mode == "anagram":
+            cands = [w for w in pool if 5 <= len(w) <= 7 and len(set(w)) > 2]
+            word = random.choice(cands)
+            letters = list(word)
+            for _ in range(10):
+                random.shuffle(letters)
+                if "".join(letters) != word:
+                    break
+            room.prompt, room.answer = "".join(letters), word
+        else:  # type
+            cands = [w for w in pool if 4 <= len(w) <= 8]
+            room.prompt = " ".join(random.sample(cands, 5))
+            room.answer = room.prompt
+            room.progress = {p.id: 0 for p in room.alive()}
+        room.deadline = time.time() + ROUND_TIME[room.mode]
+        room.turn_no += 1
+
+    async def end_round(self, room, winner):
+        if winner is not None:
+            room.scores[winner] = room.scores.get(winner, 0) + 1
+            p = room.get(winner)
+            if p:
+                p.words += 1
+        room.round_winner = winner
+        room.deadline = 0.0
+        room.between_until = time.time() + BETWEEN
+        self.push_room(room)
+
+    async def finish_scored(self, room):
+        room.state, room.turn, room.between_until = "over", None, 0.0
+        ranked = sorted(room.scores.items(), key=lambda kv: -kv[1])
+        best = ranked[0] if ranked else None
+        tie = len(ranked) > 1 and ranked[1][1] == best[1]
+        room.winner = best[0] if best and best[1] > 0 and not tie else None
+        if room.started_with >= 2 and room.participants:
+            self.on_win(room.winner, room.mode, room.participants)
+        free = MAX_PLAYERS
+        for p in room.players:
+            p.spectator = free <= 0
+            free -= 0 if p.spectator else 1
+        self.push_room(room)
+
+    async def submit_scored(self, room, uid, raw):
+        p = room.get(uid)
+        if not p or not p.alive or room.between_until or time.time() >= room.deadline:
+            return
+        word = norm(raw, room.lang)
+        if room.mode == "anagram":
+            if sorted(word) != sorted(room.prompt):
+                return self.send(p.ws, {"t": "word", "id": uid, "word": word, "ok": False, "reason": "letters"})
+            if word not in WORDS[room.lang]:
+                return self.send(p.ws, {"t": "word", "id": uid, "word": word, "ok": False, "reason": "nodict"})
+            room.answer = word
+            self.broadcast(room, {"t": "word", "id": uid, "word": word, "ok": True})
+            await self.end_round(room, uid)
+        else:
+            words = room.prompt.split()
+            i = room.progress.get(uid, 0)
+            if i >= len(words) or word != words[i]:
+                return self.send(p.ws, {"t": "word", "id": uid, "word": word, "ok": False, "reason": "typo"})
+            room.progress[uid] = i + 1
+            self.send(p.ws, {"t": "word", "id": uid, "word": word, "ok": True})
+            if i + 1 >= len(words):
+                await self.end_round(room, uid)
+            else:
+                self.push_room(room)
 
     def new_bomb(self, room):
         room.deadline = time.time() + random.uniform(*FUSE)
@@ -339,6 +432,11 @@ class Hub:
 
     async def check_winner(self, room):
         alive = room.alive()
+        if room.mode in SCORED and room.state == "play":
+            if len(alive) > 1:
+                return False
+            await self.finish_scored(room)  # остался один — партия заканчивается по очкам
+            return True
         if len(alive) > 1:
             return False
         room.state = "over"
@@ -375,7 +473,17 @@ class Hub:
                             await self.after_change(room)
                     if room.code not in self.rooms:
                         continue
-                    if room.state == "play" and now >= room.deadline:
+                    if room.state == "play" and room.mode in SCORED:
+                        if room.between_until and now >= room.between_until:
+                            top = max(room.scores.values(), default=0)
+                            if room.round >= ROUNDS[room.mode] or top > ROUNDS[room.mode] // 2:
+                                await self.finish_scored(room)
+                            else:
+                                self.start_round(room)
+                                self.push_room(room)
+                        elif room.deadline and now >= room.deadline:
+                            await self.end_round(room, None)  # никто не успел — показываем ответ
+                    elif room.state == "play" and now >= room.deadline:
                         await self.explode(room)
                     elif room.state == "lobby" and room.autostart_at and now >= room.autostart_at:
                         if await self.start(room):
@@ -397,7 +505,7 @@ class Hub:
         t = msg.get("t")
         code = self.user_room.get(uid)
         room = self.rooms.get(code)
-        mode = msg.get("mode") if msg.get("mode") in ("bomb", "chain") else "bomb"
+        mode = msg.get("mode") if msg.get("mode") in MODES else "bomb"
         lang = msg.get("lang") if msg.get("lang") in langs.LANGS else "ru"
         err = None
         if t == "create":
@@ -429,11 +537,13 @@ class Hub:
         elif t == "lang" and uid == room.host and room.state != "play":
             room.lang = lang
             self.push_room(room)
-        elif t == "type" and room.state == "play" and room.turn == uid:
+        elif t == "type" and room.state == "play" and room.turn == uid and room.mode not in SCORED:
             room.typing = norm(msg.get("text"))[:30]
             for p in room.players:
                 if p.ws is not None and p.id != uid:
                     self.send(p.ws, {"t": "typing", "text": room.typing})
+        elif t == "word" and room.mode in SCORED:
+            await self.submit_scored(room, uid, msg.get("word"))
         elif t == "word":
             tn = msg.get("turn")
             await self.submit(room, uid, msg.get("word"), tn if isinstance(tn, int) else None)

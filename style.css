@@ -304,7 +304,7 @@ body.has-tabs #app { padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px
 .pq { flex: none; min-width: 76px; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 6px;
   border-radius: 16px; background: var(--bg2); border: 2px solid transparent; transition: transform .2s; }
 .pq b { font-size: 12px; max-width: 80px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.pq small { font-size: 10px; letter-spacing: -1px; }
+.pq small { font-size: 10px; }
 .pq.turn { border-color: #ff7a59; transform: translateY(-3px); box-shadow: 0 6px 16px rgb(255 122 89 / .3); }
 .pq.dead { opacity: .4; }
 .pq.off b::after { content: ' 📵'; }
@@ -502,6 +502,23 @@ select:disabled { opacity: .7; }
   display: flex; justify-content: center; pointer-events: none; }
 .sbar .primary { max-width: 448px; pointer-events: auto; box-shadow: 0 8px 24px rgb(0 0 0 / .35); }
 .sbar .primary:disabled { background: var(--bg2); color: var(--hint); box-shadow: none; opacity: 1; }
+
+/* ---------- «Гонка» и «Анаграммы» ---------- */
+.scored { text-align: center; padding: 8px 0 4px; }
+.rround { font-weight: 800; color: var(--hint); margin-bottom: 6px; }
+.sfuse { font-size: 13px; color: var(--hint); margin: 4px 0 10px; }
+.sfuse b { font-size: 18px; color: var(--text); font-variant-numeric: tabular-nums; }
+.letters { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 8px 0; }
+.letters .ptile { font-size: 30px; padding: 4px 10px; letter-spacing: 0; min-width: 46px; animation: pop .35s cubic-bezier(.2, 1.4, .4, 1) both; }
+.letters .ptile:nth-child(2) { animation-delay: .04s; } .letters .ptile:nth-child(3) { animation-delay: .08s; } .letters .ptile:nth-child(4) { animation-delay: .12s; }
+.letters .ptile:nth-child(5) { animation-delay: .16s; } .letters .ptile:nth-child(6) { animation-delay: .2s; } .letters .ptile:nth-child(7) { animation-delay: .24s; }
+.twords { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 8px 0; }
+.tw { font-size: 20px; font-weight: 700; padding: 6px 12px; border-radius: 12px; background: var(--bg2); color: var(--hint); }
+.tw.done { color: var(--green); text-decoration: line-through; opacity: .7; }
+.tw.cur { color: var(--text); outline: 2px solid var(--accent); box-shadow: 0 0 14px rgb(22 200 255 / .35); }
+.rbetween { font-size: 24px; font-weight: 900; margin: 10px 0 4px; animation: pop .4s cubic-bezier(.2, 1.4, .4, 1); }
+.ranswer { font-size: 18px; color: var(--hint); }
+.ranswer b { color: var(--text); letter-spacing: 2px; }
 
 /* ---------- Стили слога (плитка с буквами) ---------- */
 .ptile { display: inline-block; padding: 2px 14px; border-radius: 12px; border: 2px solid rgb(139 152 165 / .45);

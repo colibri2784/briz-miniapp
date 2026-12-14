@@ -444,6 +444,8 @@ const WAVE = `<svg class="wave" viewBox="0 0 400 40" preserveAspectRatio="none" 
 const MODES = {
   bomb: { icon: '💣', get title() { return t('mode_bomb'); }, get rule() { return t('rule_bomb'); } },
   chain: { icon: '🔗', get title() { return t('mode_chain'); }, get rule() { return t('rule_chain'); } },
+  type: { icon: '⌨️', get title() { return t('mode_type'); }, get rule() { return t('rule_type'); } },
+  anagram: { icon: '🔀', get title() { return t('mode_anagram'); }, get rule() { return t('rule_anagram'); } },
 };
 let mpMode = 'bomb';
 const langFlag = l => (LANGS.find(x => x[0] === l) || ['', '🌐'])[1];
@@ -1187,6 +1189,7 @@ function updateRoom(prev) {
   const myTurn = R.state === 'play' && R.turn === myId;
   const sameTurn = prev && prev.state === R.state && prev.turnNo === R.turnNo && prev.code === R.code;
 
+  if (R.state === 'play' && SCORED.includes(R.mode)) return updateScored(prev, body, meP);
   if (R.state === 'play') {
     const turnP = R.players.find(p => p.id === R.turn) || {};
     const queue = `<div class="pqueue">${R.players.filter(p => !p.spectator).map(p => `
@@ -1200,26 +1203,7 @@ function updateRoom(prev) {
         <div class="typing" id="rtyping">${esc(R.typing || '')}</div>
         <div class="turnlabel">${myTurn ? t('your_turn') : t('thinks', { n: esc(turnP.name || '') })}</div>
       </div>`;
-    // поле ввода создаём один раз на всю партию: так на телефоне не пропадает клавиатура
-    if (!document.getElementById('winput')) {
-      body.innerHTML = `<div id="rq"></div><div id="rz"></div><div id="rnote"></div>
-        <form class="wform" id="wform">
-          <input id="winput" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="send"
-            maxlength="30" aria-label="${t('word_aria')}">
-          <button class="primary" aria-label="${t('send')}">➤</button></form>`;
-      const inp = document.getElementById('winput');
-      let last = 0;
-      inp.oninput = () => {
-        if (!R || R.turn !== myId) return;
-        const t = Date.now();
-        if (t - last > 120) { last = t; send({ t: 'type', text: inp.value }); }
-      };
-      document.getElementById('wform').onsubmit = e => {
-        e.preventDefault();
-        const w = inp.value.trim();
-        if (w && R && R.turn === myId) send({ t: 'word', word: w, turn: R.turnNo });
-      };
-    }
+    ensurePlayForm(body);
     document.getElementById('rq').innerHTML = queue;
     document.getElementById('rz').innerHTML = zone;
     const inp = document.getElementById('winput'), form = document.getElementById('wform');
@@ -1244,7 +1228,9 @@ function updateRoom(prev) {
     body.innerHTML = `<div class="result">
       <div class="result-emoji">${iWon ? '🏆' : '💥'}</div>
       <h2>${iWon ? t('win') : w ? t('winner', { n: esc(w.name) }) : t('draw')}</h2>
-      <div class="rank">${t('words_used', { n: R.used })}</div>
+      <div class="rank">${SCORED.includes(R.mode)
+        ? R.players.filter(p => R.scores && p.id in R.scores).sort((a, b) => R.scores[b.id] - R.scores[a.id]).map(p => `${esc(p.name)}: ${R.scores[p.id]}`).join(' · ')
+        : t('words_used', { n: R.used })}</div>
       ${isHost ? `<button class="primary" id="again">${t('again')}</button>` : `<p class="small">${t('wait_again')}</p>`}
       <button class="secondary" id="invite">${t('invite_more')}</button>
       <button class="secondary" data-go="home">${t('exit')}</button></div>`;
@@ -1287,8 +1273,73 @@ function drawFuse() {
   const n = document.getElementById('rfusen'), bar = document.getElementById('rfusebar'), z = document.querySelector('.bombzone');
   if (!n) return;
   n.textContent = Math.ceil(left);
-  if (bar) bar.style.transform = `scaleX(${Math.min(1, left / 25)})`;
+  if (bar) bar.style.transform = `scaleX(${Math.min(1, left / (ROUND_SEC[R.mode] || 25))})`;
   if (z) { z.classList.toggle('hot', left <= 5); z.classList.toggle('crit', left <= 2.5); }
+}
+
+// поле ввода для партии (одно на всю игру — чтобы на телефоне не пряталась клавиатура)
+    // поле ввода создаём один раз на всю партию: так на телефоне не пропадает клавиатура
+function ensurePlayForm(body) {
+    if (!document.getElementById('winput')) {
+      body.innerHTML = `<div id="rq"></div><div id="rz"></div><div id="rnote"></div>
+        <form class="wform" id="wform">
+          <input id="winput" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="send"
+            maxlength="30" aria-label="${t('word_aria')}">
+          <button class="primary" aria-label="${t('send')}">➤</button></form>`;
+      const inp = document.getElementById('winput');
+      let last = 0;
+      inp.oninput = () => {
+        if (!R || R.turn !== myId || SCORED.includes(R.mode)) return;
+        const t = Date.now();
+        if (t - last > 120) { last = t; send({ t: 'type', text: inp.value }); }
+      };
+      document.getElementById('wform').onsubmit = e => {
+        e.preventDefault();
+        const w = inp.value.trim();
+        if (w && R && (SCORED.includes(R.mode) || R.turn === myId)) send({ t: 'word', word: w, turn: R.turnNo });
+      };
+    }
+}
+
+// ---------- «Гонка» и «Анаграммы»: раунды и очки ----------
+const SCORED = ['type', 'anagram'];
+const ROUND_SEC = { type: 45, anagram: 30 };
+function updateScored(prev, body, meP) {
+  const sameRound = prev && prev.state === 'play' && prev.round === R.round && prev.between === R.between && prev.code === R.code;
+  const players = R.players.filter(p => !p.spectator);
+  const words = R.mode === 'type' ? R.prompt.split(' ') : [];
+  const mine = (R.progress && R.progress[myId]) || 0;
+  const board = `<div class="pqueue">${players.map(p => `
+    <div class="pq ${R.between && R.roundWinner === p.id ? 'turn' : ''} ${p.online ? '' : 'off'}">
+      ${ava(p)}<b>${esc(p.name)}${p.id === myId ? ' ' + t('you') : ''}</b>
+      <small>${(R.scores && R.scores[p.id]) || 0} ${t('pts')}${R.mode === 'type' ? ' · ' + ((R.progress && R.progress[p.id]) || 0) + '/5' : ''}</small></div>`).join('')}</div>`;
+  const head = `<div class="rround">${MODES[R.mode].icon} ${t('round', { n: R.round, m: R.rounds })}</div>`;
+  let center;
+  if (R.between) {
+    const w = R.players.find(p => p.id === R.roundWinner);
+    center = `${head}<div class="rbetween">${w ? (w.id === myId ? '🎉 ' : '') + t('round_win', { n: esc(w.name) }) : '⏰ ' + t('nobody')}</div>
+      <div class="ranswer">${t('answer', { w: '<b>' + esc(R.answer.toUpperCase()) + '</b>' })}</div>`;
+  } else {
+    const fuse = `<div class="fusebar"><i id="rfusebar"></i></div><div class="sfuse"><b id="rfusen">${Math.ceil(R.left || 0)}</b> ${t('time_left')}</div>`;
+    const tile = esc(pcos(meP).tile || 'base');
+    center = R.mode === 'anagram'
+      ? `${head}${fuse}<div class="letters">${[...R.prompt].map(ch => `<span class="ptile tile-${tile}">${esc(ch.toUpperCase())}</span>`).join('')}</div>`
+      : `${head}${fuse}<div class="twords">${words.map((w, k) => `<span class="tw ${k < mine ? 'done' : k === mine ? 'cur' : ''}">${esc(w)}</span>`).join('')}</div>`;
+  }
+  ensurePlayForm(body);
+  document.getElementById('rq').innerHTML = board;
+  document.getElementById('rz').innerHTML = `<div class="scored">${center}</div>`;
+  document.getElementById('rnote').innerHTML = meP && meP.spectator ? `<p class="small center">${t('spectating')}</p>` : '';
+  const inp = document.getElementById('winput'), form = document.getElementById('wform');
+  form.hidden = !(meP && meP.alive && !meP.spectator);
+  inp.readOnly = !!R.between;
+  inp.placeholder = R.between ? '…' : R.mode === 'type' ? t('ph_next', { w: words[mine] || '' }) : t('ph_any');
+  form.classList.toggle('wait', !!R.between);
+  if (!sameRound) {
+    inp.value = '';
+    if (!R.between && !form.hidden) inp.focus();
+    if (R.between) haptic(R.roundWinner === myId ? 'success' : 'warning');
+  }
 }
 
 function onWord(m) {
