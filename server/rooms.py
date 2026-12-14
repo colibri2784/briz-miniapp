@@ -15,7 +15,8 @@ import random
 import re
 import secrets
 import time
-from collections import Counter
+
+import langs
 
 MAX_PLAYERS = 8
 MAX_SPECTATORS = 8
@@ -29,49 +30,34 @@ PUBLIC_AUTOSTART = 15     # открытая комната стартует с�
 CODE_ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"  # без похожих O/0, I/1
 NAME_RE = re.compile(r"[^\w .\-]", re.U)
 
-# ---------- Словарь и слоги ----------
-WORDS = set()
-TIERS = {"easy": [], "mid": [], "hard": []}
-FIRST_LETTERS = []
+# ---------- Словари и слоги (готовятся заранее: words/<язык>.txt и .json) ----------
+WORDS = {}   # язык -> множество слов
+TIERS = {}   # язык -> {"easy": [...], "mid": [...], "hard": [...], "first": [...]}
 
 
-def load_words(path):
-    WORDS.update(w for w in path.read_text(encoding="utf-8").split() if w)
-    cnt = Counter()
-    for w in WORDS:
-        seen = set()
-        for n in (2, 3):
-            for i in range(len(w) - n + 1):
-                seen.add(w[i:i + n])
-        cnt.update(seen)
-    for s, c in cnt.items():
-        if "ъ" in s or s[0] in "ьы":
-            continue
-        if c >= 600:
-            TIERS["easy"].append(s)
-        elif c >= 150:
-            TIERS["mid"].append(s)
-        elif c >= 40:
-            TIERS["hard"].append(s)
-    starts = Counter(w[0] for w in WORDS)
-    FIRST_LETTERS.extend(ch for ch, c in starts.items() if c >= 300)
+def load_words(folder):
+    for lang in langs.LANGS:
+        WORDS[lang] = set((folder / f"{lang}.txt").read_text(encoding="utf-8").split())
+        TIERS[lang] = json.loads((folder / f"{lang}.json").read_text(encoding="utf-8"))
 
 
-def chain_letter(word):
+def chain_letter(word, lang):
+    skip = langs.CHAIN_SKIP.get(lang, "")
     for ch in reversed(word):
-        if ch not in "ьъы":
+        if ch not in skip:
             return ch
     return word[-1]
 
 
-def norm(word):
-    return str(word or "").strip().lower().replace("ё", "е")[:40]
+def norm(word, lang="ru"):
+    return langs.norm(word, lang)
 
 
 # ---------- Модель ----------
 class Player:
-    def __init__(self, uid, name, frame):
+    def __init__(self, uid, name, frame, cos=None):
         self.id, self.name, self.frame = uid, name, frame
+        self.cos = cos or {}  # украшения из магазина: сердечко, бомба, взрыв, стиль слога
         self.ws = None
         self.lives = LIVES
         self.alive = False
@@ -81,12 +67,12 @@ class Player:
 
     def view(self):
         return {"id": self.id, "name": self.name, "frame": self.frame, "lives": self.lives,
-                "alive": self.alive, "online": self.ws is not None, "spectator": self.spectator}
+                "alive": self.alive, "online": self.ws is not None, "spectator": self.spectator, "cos": self.cos}
 
 
 class Room:
-    def __init__(self, code, host, mode, public):
-        self.code, self.host, self.mode, self.public = code, host, mode, public
+    def __init__(self, code, host, mode, public, lang):
+        self.code, self.host, self.mode, self.public, self.lang = code, host, mode, public, lang
         self.players = []          # порядок = очередь хода
         self.state = "lobby"       # lobby | play | over
         self.used = set()
@@ -115,6 +101,7 @@ class Room:
     def snapshot(self):
         return {
             "code": self.code, "host": self.host, "mode": self.mode, "public": self.public, "state": self.state,
+            "lang": self.lang, "left": round(max(0.0, self.deadline - time.time()), 1) if self.state == "play" else None,
             "players": [p.view() for p in self.players], "turn": self.turn, "prompt": self.prompt,
             "typing": self.typing, "winner": self.winner, "bombNo": self.bomb_no, "lastWord": self.last_word,
             "autostartIn": max(0, round(self.autostart_at - time.time())) if self.autostart_at else None,
@@ -130,6 +117,7 @@ class Hub:
         self.user_room = {}   # uid -> code
         self.conns = {}       # uid -> ws
         self.on_win = on_win  # колбэк: запись результата в базу (обычная функция)
+        self.cos = {}         # uid -> украшения (присылает клиент при подключении)
         self.sending = set()
 
     # ----- отправка -----
@@ -164,7 +152,7 @@ class Hub:
         out = []
         for r in self.rooms.values():
             if r.public and len(r.active()) < MAX_PLAYERS:
-                out.append({"code": r.code, "mode": r.mode, "state": r.state, "players": len(r.active()),
+                out.append({"code": r.code, "mode": r.mode, "lang": r.lang, "state": r.state, "players": len(r.active()),
                             "host": (r.get(r.host).name if r.get(r.host) else "")})
         out.sort(key=lambda x: (x["state"] != "lobby", -x["players"]))
         return out[:20]
@@ -176,31 +164,31 @@ class Hub:
             if code not in self.rooms:
                 return code
 
-    async def create(self, uid, name, frame, mode, public):
+    async def create(self, uid, name, frame, mode, public, lang):
         await self.leave(uid)
         if len(self.rooms) >= MAX_ROOMS:
-            return "Сейчас слишком много комнат, попробуй через минуту"
-        room = Room(self.new_code(), uid, mode, public)
+            return "busy"
+        room = Room(self.new_code(), uid, mode, public, lang)
         self.rooms[room.code] = room
         return await self.join(uid, name, frame, room.code)
 
     async def join(self, uid, name, frame, code):
         room = self.rooms.get(str(code or "").upper())
         if not room:
-            return "Комната не найдена — возможно, игра уже закончилась"
+            return "notfound"
         p = room.get(uid)
         if not p:
             if self.user_room.get(uid) and self.user_room[uid] != room.code:
                 await self.leave(uid)
             playing = room.state == "play"
             if playing and len([x for x in room.players if x.spectator]) >= MAX_SPECTATORS:
-                return "Комната заполнена"
+                return "full"
             if not playing and len(room.active()) >= MAX_PLAYERS:
-                return "Комната заполнена"
-            p = Player(uid, name, frame)
+                return "full"
+            p = Player(uid, name, frame, self.cos.get(uid))
             p.spectator = playing  # во время партии — смотрим, со следующей играем
             room.players.append(p)
-        p.name, p.frame = name, frame
+        p.name, p.frame, p.cos = name, frame, self.cos.get(uid, p.cos)
         p.ws, p.offline_since = self.conns.get(uid), None
         self.user_room[uid] = room.code
         self.update_autostart(room)
@@ -239,6 +227,7 @@ class Hub:
     async def disconnected(self, uid, ws):
         if self.conns.get(uid) is ws:
             self.conns.pop(uid, None)
+            self.cos.pop(uid, None)
         room = self.rooms.get(self.user_room.get(uid))
         p = room.get(uid) if room else None
         if p and p.ws is ws:
@@ -254,21 +243,22 @@ class Hub:
             room.autostart_at = None
 
     def pick_prompt(self, room):
+        t = TIERS[room.lang]
         if room.mode == "chain":
-            return chain_letter(room.last_word) if room.last_word else random.choice(FIRST_LETTERS)
+            return chain_letter(room.last_word, room.lang) if room.last_word else random.choice(t["first"])
         n = room.bomb_no
-        pool = TIERS["easy"] if n < 2 else random.choice([TIERS["easy"], TIERS["mid"]]) if n < 4 else \
-            random.choice([TIERS["easy"], TIERS["mid"], TIERS["mid"], TIERS["hard"]])
+        pool = t["easy"] if n < 2 else random.choice([t["easy"], t["mid"]]) if n < 4 else \
+            random.choice([t["easy"], t["mid"], t["mid"], t["hard"]])
         return random.choice(pool)
 
     async def start(self, room, uid=None):
         if room.state != "lobby":
             return None  # уже идёт (двойное нажатие или автостарт)
         if uid is not None and uid != room.host:
-            return "Начать может только ведущий"
+            return "hostonly"
         online = [p for p in room.players if p.ws is not None]
         if len(online) < 2:
-            return "Нужно хотя бы двое игроков"
+            return "need2"
         playing = online[:MAX_PLAYERS]
         for p in room.players:
             p.spectator = p not in playing
@@ -306,22 +296,23 @@ class Hub:
     async def submit(self, room, uid, raw, turn_no=None):
         if room.state != "play" or room.turn != uid or (turn_no is not None and turn_no != room.turn_no):
             return
-        word = norm(raw)
+        word = norm(raw, room.lang)
         reason = None
         if time.time() >= room.deadline:
             return  # опоздал — бомбу обработает таймер
-        if not re.fullmatch(r"[а-я]{3,}", word):
-            reason = "Нужно русское слово от 3 букв"
+        # причины — кодами: приложение покажет их на языке игрока
+        if not langs.word_re(room.lang).fullmatch(word):
+            reason = "short"
         elif room.mode == "bomb" and room.prompt not in word:
-            reason = f"В слове нет «{room.prompt.upper()}»"
+            reason = "nosyl"
         elif room.mode == "chain" and not word.startswith(room.prompt):
-            reason = f"Нужно слово на «{room.prompt.upper()}»"
+            reason = "nostart"
         elif word in room.used:
-            reason = "Это слово уже было"
-        elif word not in WORDS:
-            reason = "Такого слова нет в словаре"
+            reason = "used"
+        elif word not in WORDS[room.lang]:
+            reason = "nodict"
         if reason:
-            self.broadcast(room, {"t": "word", "id": uid, "word": word, "ok": False, "reason": reason})
+            self.broadcast(room, {"t": "word", "id": uid, "word": word, "ok": False, "reason": reason, "p": room.prompt})
             return
         room.used.add(word)
         room.last_word = word
@@ -395,11 +386,11 @@ class Hub:
                     import logging
                     logging.getLogger("briz").exception("room tick failed")
 
-    async def quick(self, uid, name, frame, mode):
+    async def quick(self, uid, name, frame, mode, lang):
         for r in sorted(self.rooms.values(), key=lambda r: -len(r.active())):
-            if r.public and r.mode == mode and r.state == "lobby" and len(r.active()) < MAX_PLAYERS:
+            if r.public and r.mode == mode and r.lang == lang and r.state == "lobby" and len(r.active()) < MAX_PLAYERS:
                 return await self.join(uid, name, frame, r.code)
-        return await self.create(uid, name, frame, mode, True)
+        return await self.create(uid, name, frame, mode, True, lang)
 
     # ----- сообщения от клиента -----
     async def handle(self, uid, name, frame, msg):
@@ -407,13 +398,14 @@ class Hub:
         code = self.user_room.get(uid)
         room = self.rooms.get(code)
         mode = msg.get("mode") if msg.get("mode") in ("bomb", "chain") else "bomb"
+        lang = msg.get("lang") if msg.get("lang") in langs.LANGS else "ru"
         err = None
         if t == "create":
-            err = await self.create(uid, name, frame, mode, bool(msg.get("public")))
+            err = await self.create(uid, name, frame, mode, bool(msg.get("public")), lang)
         elif t == "join":
             err = await self.join(uid, name, frame, msg.get("code"))
         elif t == "quick":
-            err = await self.quick(uid, name, frame, mode)
+            err = await self.quick(uid, name, frame, mode, lang)
         elif t == "leave":
             await self.leave(uid)
             return {"t": "left"}
@@ -425,7 +417,7 @@ class Hub:
             err = await self.start(room, uid)
         elif t == "again" and room.state == "over":
             if uid != room.host:
-                return {"t": "error", "text": "Новую партию запускает ведущий"}
+                return {"t": "error", "code": "hostonly"}
             room.state, room.winner = "lobby", None
             self.update_autostart(room)
             err = await self.start(room, uid)
@@ -433,6 +425,9 @@ class Hub:
                 self.push_room(room)
         elif t == "mode" and uid == room.host and room.state != "play":
             room.mode = mode
+            self.push_room(room)
+        elif t == "lang" and uid == room.host and room.state != "play":
+            room.lang = lang
             self.push_room(room)
         elif t == "type" and room.state == "play" and room.turn == uid:
             room.typing = norm(msg.get("text"))[:30]
@@ -442,4 +437,4 @@ class Hub:
         elif t == "word":
             tn = msg.get("turn")
             await self.submit(room, uid, msg.get("word"), tn if isinstance(tn, int) else None)
-        return {"t": "error", "text": err} if err else None
+        return {"t": "error", "code": err} if err else None

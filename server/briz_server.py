@@ -268,7 +268,7 @@ async def api_share(request):
         "result": {
             "type": "photo", "id": name[:32], "photo_url": photo, "thumbnail_url": photo,
             "caption": caption,
-            "reply_markup": {"inline_keyboard": [[{"text": "🎮 Играть в Briz", "url": app_link("play")}]]},
+            "reply_markup": {"inline_keyboard": [[{"text": tx(user.get("language_code"), "card"), "url": app_link("play")}]]},
         },
         "allow_user_chats": True, "allow_bot_chats": True, "allow_group_chats": True, "allow_channel_chats": True,
     })
@@ -326,10 +326,14 @@ async def ws_handler(request):
         uid = user["id"]
         name = clean_name(user)
         frame = hello.get("frame") if isinstance(hello.get("frame"), str) and FRAME_RE.match(hello["frame"]) else "breeze"
+        raw_cos = hello.get("cos") if isinstance(hello.get("cos"), dict) else {}
+        cos = {k: v for k, v in raw_cos.items() if k in ("heart", "bomb", "boom", "tile")
+               and isinstance(v, str) and FRAME_RE.match(v)}
         pending_ws -= 1
         authed = True
         old = hub.conns.get(uid)
         hub.conns[uid] = ws
+        hub.cos[uid] = cos
         if old is not None and old is not ws:
             await old.close()
         code = hub.user_room.get(uid)
@@ -389,23 +393,22 @@ async def api_invite(request):
     room = hub.rooms.get(code)
     if not room or not room.get(user["id"]):
         return reply(request, {"error": "room"}, 404)
-    title = "Бомба" if room.mode == "bomb" else "Цепочка"
-    text = (f"💣 {clean_name(user)} зовёт тебя в «{title}» — словесную игру на скорость!\n"
-            f"Жми кнопку — и ты сразу в комнате {code}.")
+    title = tx(room.lang, room.mode)
+    text = tx(room.lang, "invite", name=clean_name(user), game=title, code=code)
     async with invite_slots:
-        result = await tg_invite(user, code, title, text)
+        result = await tg_invite(user, code, tx(room.lang, "join"), text)
     if not result:
         return reply(request, {"error": "telegram"}, 502)
     return reply(request, {"id": result["id"]})
 
 
-async def tg_invite(user, code, title, text):
+async def tg_invite(user, code, join_text, text):
     return await tg("savePreparedInlineMessage", {
         "user_id": user["id"],
         "result": {
-            "type": "article", "id": f"inv{code}{int(time.time())}", "title": f"Приглашение в «{title}»",
+            "type": "article", "id": f"inv{code}{int(time.time())}", "title": f"Briz · {code}",
             "input_message_content": {"message_text": text},
-            "reply_markup": {"inline_keyboard": [[{"text": "🎮 Присоединиться", "url": app_link(f"r_{code}")}]]},
+            "reply_markup": {"inline_keyboard": [[{"text": join_text, "url": app_link(f"r_{code}")}]]},
         },
         "allow_user_chats": True, "allow_bot_chats": False, "allow_group_chats": True, "allow_channel_chats": False,
     }, timeout=10)
@@ -448,10 +451,25 @@ async def tg(method, payload, timeout=None):
         return None
 
 
-WELCOME = ("👋 Привет! Это <b>Briz</b> — ежедневные мини-игры.\n\n"
-           "🧠 Викторина, 🔤 Слово дня и 🎬 Эмодзи-кино — каждый день новые.\n"
-           "🕹️ В аркаде — играй сколько хочешь.\n\n"
-           "Жми кнопку и погнали!")
+# Тексты бота на 10 языках (по языку Telegram игрока / языку комнаты)
+TXT = {
+  "ru": {"welcome": "👋 Привет! Это <b>Briz</b> — игры со словами и друзьями.\n\n💣 Бомба и 🔗 Цепочка — играй с друзьями.\n📅 Каждый день — новые игры.\n\nЖми кнопку и погнали!", "play": "🎮 Играть", "called": "💣 Тебя позвали в комнату <b>{code}</b>!\nЖми кнопку — и ты сразу в игре.", "enter": "🎮 Войти в комнату", "invite": "💣 {name} зовёт тебя в «{game}» — словесную игру на скорость!\nЖми кнопку — и ты сразу в комнате {code}.", "join": "🎮 Присоединиться", "bomb": "Бомба", "chain": "Цепочка", "card": "🎮 Играть в Briz"},
+  "en": {"welcome": "👋 Hi! This is <b>Briz</b> — word games with friends.\n\n💣 Bomb and 🔗 Chain — play with friends.\n📅 New games every day.\n\nTap the button and let's go!", "play": "🎮 Play", "called": "💣 You're invited to room <b>{code}</b>!\nTap the button to jump right in.", "enter": "🎮 Enter room", "invite": "💣 {name} invites you to “{game}” — a fast word game!\nTap the button to join room {code}.", "join": "🎮 Join", "bomb": "Bomb", "chain": "Chain", "card": "🎮 Play Briz"},
+  "es": {"welcome": "👋 ¡Hola! Esto es <b>Briz</b>: juegos de palabras con amigos.\n\n💣 Bomba y 🔗 Cadena: juega con amigos.\n📅 Juegos nuevos cada día.\n\n¡Pulsa el botón y a jugar!", "play": "🎮 Jugar", "called": "💣 ¡Te invitaron a la sala <b>{code}</b>!\nPulsa el botón para entrar.", "enter": "🎮 Entrar a la sala", "invite": "💣 {name} te invita a «{game}», ¡un juego de palabras rápido!\nPulsa el botón para entrar a la sala {code}.", "join": "🎮 Unirse", "bomb": "Bomba", "chain": "Cadena", "card": "🎮 Jugar a Briz"},
+  "pt": {"welcome": "👋 Olá! Este é o <b>Briz</b> — jogos de palavras com amigos.\n\n💣 Bomba e 🔗 Corrente — jogue com amigos.\n📅 Jogos novos todo dia.\n\nToque no botão e bora!", "play": "🎮 Jogar", "called": "💣 Você foi convidado para a sala <b>{code}</b>!\nToque no botão para entrar.", "enter": "🎮 Entrar na sala", "invite": "💣 {name} te chamou para «{game}» — um jogo de palavras rápido!\nToque no botão para entrar na sala {code}.", "join": "🎮 Entrar", "bomb": "Bomba", "chain": "Corrente", "card": "🎮 Jogar Briz"},
+  "fr": {"welcome": "👋 Salut ! Voici <b>Briz</b> — des jeux de mots entre amis.\n\n💣 Bombe et 🔗 Chaîne — joue avec tes amis.\n📅 De nouveaux jeux chaque jour.\n\nAppuie sur le bouton et c'est parti !", "play": "🎮 Jouer", "called": "💣 Tu es invité dans le salon <b>{code}</b> !\nAppuie sur le bouton pour entrer.", "enter": "🎮 Entrer dans le salon", "invite": "💣 {name} t'invite à « {game} » — un jeu de mots rapide !\nAppuie sur le bouton pour rejoindre le salon {code}.", "join": "🎮 Rejoindre", "bomb": "Bombe", "chain": "Chaîne", "card": "🎮 Jouer à Briz"},
+  "de": {"welcome": "👋 Hi! Das ist <b>Briz</b> — Wortspiele mit Freunden.\n\n💣 Bombe und 🔗 Kette — spiel mit Freunden.\n📅 Jeden Tag neue Spiele.\n\nTipp auf den Button und los!", "play": "🎮 Spielen", "called": "💣 Du bist in Raum <b>{code}</b> eingeladen!\nTipp auf den Button, um beizutreten.", "enter": "🎮 Raum betreten", "invite": "💣 {name} lädt dich zu „{game}“ ein — ein schnelles Wortspiel!\nTipp auf den Button, um Raum {code} beizutreten.", "join": "🎮 Beitreten", "bomb": "Bombe", "chain": "Kette", "card": "🎮 Briz spielen"},
+  "it": {"welcome": "👋 Ciao! Questo è <b>Briz</b> — giochi di parole con gli amici.\n\n💣 Bomba e 🔗 Catena — gioca con gli amici.\n📅 Nuovi giochi ogni giorno.\n\nTocca il pulsante e si parte!", "play": "🎮 Gioca", "called": "💣 Sei stato invitato nella stanza <b>{code}</b>!\nTocca il pulsante per entrare.", "enter": "🎮 Entra nella stanza", "invite": "💣 {name} ti invita a «{game}» — un gioco di parole veloce!\nTocca il pulsante per entrare nella stanza {code}.", "join": "🎮 Unisciti", "bomb": "Bomba", "chain": "Catena", "card": "🎮 Gioca a Briz"},
+  "tr": {"welcome": "👋 Merhaba! Bu <b>Briz</b> — arkadaşlarla kelime oyunları.\n\n💣 Bomba ve 🔗 Zincir — arkadaşlarınla oyna.\n📅 Her gün yeni oyunlar.\n\nButona bas ve başla!", "play": "🎮 Oyna", "called": "💣 <b>{code}</b> odasına davet edildin!\nKatılmak için butona bas.", "enter": "🎮 Odaya gir", "invite": "💣 {name} seni «{game}» oyununa çağırıyor — hızlı bir kelime oyunu!\n{code} odasına katılmak için butona bas.", "join": "🎮 Katıl", "bomb": "Bomba", "chain": "Zincir", "card": "🎮 Briz oyna"},
+  "id": {"welcome": "👋 Hai! Ini <b>Briz</b> — permainan kata bersama teman.\n\n💣 Bom dan 🔗 Rantai — main bareng teman.\n📅 Permainan baru setiap hari.\n\nTekan tombolnya dan ayo main!", "play": "🎮 Main", "called": "💣 Kamu diundang ke ruang <b>{code}</b>!\nTekan tombol untuk masuk.", "enter": "🎮 Masuk ruang", "invite": "💣 {name} mengajakmu main «{game}» — permainan kata cepat!\nTekan tombol untuk masuk ke ruang {code}.", "join": "🎮 Gabung", "bomb": "Bom", "chain": "Rantai", "card": "🎮 Main Briz"},
+  "uk": {"welcome": "👋 Привіт! Це <b>Briz</b> — ігри зі словами та друзями.\n\n💣 Бомба і 🔗 Ланцюжок — грай з друзями.\n📅 Щодня нові ігри.\n\nТисни кнопку і погнали!", "play": "🎮 Грати", "called": "💣 Тебе запросили до кімнати <b>{code}</b>!\nТисни кнопку — і ти одразу в грі.", "enter": "🎮 Увійти до кімнати", "invite": "💣 {name} кличе тебе в «{game}» — швидку гру зі словами!\nТисни кнопку — і ти одразу в кімнаті {code}.", "join": "🎮 Приєднатися", "bomb": "Бомба", "chain": "Ланцюжок", "card": "🎮 Грати в Briz"},
+}
+
+
+def tx(lang, key, **kw):
+    lang = (lang or "")[:2].lower()
+    lang = lang if lang in TXT else ("ru" if lang in ("be", "kk", "uz", "ky", "tg") else "en")
+    return TXT[lang][key].format(**kw)
 
 
 async def bot_loop():
@@ -469,18 +487,19 @@ async def bot_loop():
                 continue
             cmd, _, arg = text.partition(" ")
             m = re.fullmatch(r"r_([A-Z0-9]{5})", arg.strip())
+            lc = (msg.get("from") or {}).get("language_code")
             if cmd == "/start" and m:  # пришёл по приглашению в комнату
                 code = m.group(1)
                 await tg("sendMessage", {
                     "chat_id": msg["chat"]["id"], "parse_mode": "HTML",
-                    "text": f"💣 Тебя позвали в комнату <b>{code}</b>!\nЖми кнопку — и ты сразу в игре.",
-                    "reply_markup": {"inline_keyboard": [[{"text": "🎮 Войти в комнату",
+                    "text": tx(lc, "called", code=code),
+                    "reply_markup": {"inline_keyboard": [[{"text": tx(lc, "enter"),
                                                            "web_app": {"url": f"{WEBAPP_URL}?room={code}"}}]]},
                 })
             elif cmd in ("/start", "/play", "/help"):
                 await tg("sendMessage", {
-                    "chat_id": msg["chat"]["id"], "text": WELCOME, "parse_mode": "HTML",
-                    "reply_markup": {"inline_keyboard": [[{"text": "🎮 Играть", "web_app": {"url": WEBAPP_URL}}]]},
+                    "chat_id": msg["chat"]["id"], "text": tx(lc, "welcome"), "parse_mode": "HTML",
+                    "reply_markup": {"inline_keyboard": [[{"text": tx(lc, "play"), "web_app": {"url": WEBAPP_URL}}]]},
                 })
 
 
@@ -513,8 +532,8 @@ async def cleanup_cards():
 async def on_start(app):
     global session
     session = ClientSession(timeout=ClientTimeout(total=70))
-    rooms.load_words(BASE / "words_ru.txt")
-    log.info("dictionary: %d words", len(rooms.WORDS))
+    rooms.load_words(BASE / "words")
+    log.info("dictionaries: %s", {k: len(v) for k, v in rooms.WORDS.items()})
     app["tasks"] = [asyncio.create_task(bot_loop()), asyncio.create_task(cleanup_cards()), asyncio.create_task(hub.tick()),
                    asyncio.create_task(watch_main_app())]
 

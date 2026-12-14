@@ -22,3 +22,10 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+---
+
+Словари `server/words/{en,es,pt,fr,de,it,tr,id,uk}.txt` (и списки слогов `.json`) сделаны из частотных списков
+hermitdave/FrequencyWords (2018, по субтитрам OpenSubtitles): https://github.com/hermitdave/FrequencyWords
+Изменения: нижний регистр, снята диакритика (для латиницы), только слова от 3 букв, первые 40 000 слов.
+Лицензия данных — Creative Commons Attribution-ShareAlike 4.0 (CC BY-SA 4.0): https://creativecommons.org/licenses/by-sa/4.0/
+Эти производные списки распространяются на тех же условиях (CC BY-SA 4.0).
