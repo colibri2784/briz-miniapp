@@ -19,7 +19,7 @@ function setBack(show) {
   if (!nativeBack) return;
   try { show ? tg.BackButton.show() : tg.BackButton.hide(); } catch (e) {}
 }
-if (nativeBack) { try { tg.BackButton.onClick(() => go(PARENT[screen] || 'home')); } catch (e) {} }
+if (nativeBack) { try { tg.BackButton.onClick(() => { if (document.getElementById('sheet')) return closeSheet(); go(PARENT[screen] || 'home'); }); } catch (e) {} }
 
 // ---------- Утилиты ----------
 const $app = document.getElementById('app');
@@ -136,8 +136,10 @@ S.balance = int(S.balance); S.streak = int(S.streak);
 if (typeof S.lastPlayed !== 'string' || !DAY.test(S.lastPlayed)) S.lastPlayed = null;
 if (typeof S.frame !== 'string' || !/^[a-z]{1,16}$/.test(S.frame)) delete S.frame;
 if (typeof S.lang !== 'string' || !/^[a-z]{2}$/.test(S.lang)) delete S.lang;
-// Магазин: купленное и надетое (сколько потрачено — считаем по цене купленного)
+// Магазин: купленное и надетое. paid — сколько заплачено за каждую вещь (цены могут меняться)
 delete S.spent;
+S.paid = isObj(S.paid) ? S.paid : {};
+for (const k of Object.keys(S.paid)) if (!/^[a-z]{1,8}:[a-z]{1,16}$/.test(k)) delete S.paid[k]; else S.paid[k] = Math.min(int(S.paid[k]), 10000);
 S.owned = Array.isArray(S.owned) ? [...new Set(S.owned.filter(x => typeof x === 'string' && /^[a-z]{1,8}:[a-z]{1,16}$/.test(x)))].slice(0, 300) : [];
 const eq = isObj(S.eq) ? S.eq : {};
 S.eq = {};
@@ -219,6 +221,7 @@ const progressOf = g => (g.done ? 100 : 0) + (g.i || (g.guesses ? g.guesses.leng
 function mergeState(a, b) {
   a.balance = Math.max(a.balance, b.balance);
   a.owned = [...new Set([...a.owned, ...b.owned])];
+  for (const k of Object.keys(b.paid || {})) a.paid[k] = Math.max(a.paid[k] || 0, b.paid[k]);
   if (b.updatedAt > a.updatedAt) a.eq = Object.assign({}, a.eq, b.eq);
   for (const k of Object.keys(b.days)) {
     const da = a.days[k] || (a.days[k] = {}), db = b.days[k];
@@ -274,15 +277,16 @@ function soloAward(n) {
 }
 // Сколько Briz можно потратить: заработано минус потрачено в магазине
 const coins = () => Math.max(0, S.balance - spentOn());
-function spentOn() { // сумма цен купленных предметов — одинакова на всех устройствах
+// Цены, по которым вещи продавались до 14.12.2026 (для старых покупок без записи о цене)
+const OLD_PRICES = { 'frame:ice': 60, 'frame:sakura': 80, 'frame:toxic': 100, 'frame:space': 150, 'frame:rainbow': 200,
+  'heart:orange': 15, 'heart:yellow': 15, 'heart:green': 15, 'heart:blue': 15, 'heart:purple': 15, 'heart:star': 40, 'heart:bolt': 40,
+  'heart:pizza': 40, 'heart:flower': 40, 'heart:cat': 60, 'heart:gem': 60, 'heart:fire': 80, 'heart:crown': 100,
+  'tile:candy': 40, 'tile:ice': 40, 'tile:neon': 40, 'tile:pixel': 60, 'tile:gold': 80, 'tile:lava': 80, 'tile:matrix': 100,
+  'bomb:dyn': 30, 'bomb:egg': 30, 'bomb:melon': 40, 'bomb:pumpkin': 40, 'bomb:ball': 40, 'bomb:alien': 60, 'bomb:planet': 80, 'bomb:dragon': 120, 'bomb:ufo': 150,
+  'boom:tomato': 30, 'boom:party': 40, 'boom:fireworks': 40, 'boom:volcano': 60, 'boom:comet': 60, 'boom:rainbow': 60, 'boom:ghost': 80, 'boom:skull': 100, 'boom:star': 120 };
+function spentOn() { // сумма реально заплаченного — одинакова на всех устройствах
   let sum = 0;
-  for (const key of S.owned) {
-    const [slot, id] = key.split(':');
-    if (slot === 'frame') { const f = SHOP_FRAMES.find(x => x.id === id); if (f) sum += f.price; continue; }
-    const cat = Object.keys(SLOT).find(c => SLOT[c] === slot);
-    const it = cat && SHOP[cat].find(x => x[0] === id);
-    if (it) sum += it[2];
-  }
+  for (const key of S.owned) sum += S.paid[key] !== undefined ? S.paid[key] : (OLD_PRICES[key] || 0);
   return sum;
 }
 function award(n, el) { S.balance += n; save(); floatReward(n, el); }
@@ -342,6 +346,7 @@ $tabs.addEventListener('click', e => {
 });
 
 function go(name) {
+  closeSheet();
   if (cleanup) { const c = cleanup; cleanup = null; c(name); } // cleanup знает, куда уходим
   screen = name;
   window.scrollTo(0, 0);
@@ -490,6 +495,7 @@ const wordLang = () => LANGS_ON.includes(S.wlang) ? S.wlang : LANG; // язык 
 // ---------- Нижняя шторка (выбор языка, друзья, приглашения) ----------
 function openSheet(title, html, bind) {
   closeSheet();
+  if (nativeBack) { try { tg.BackButton.show(); } catch (e) {} }
   const d = document.createElement('div');
   d.className = 'sheet-wrap'; d.id = 'sheet';
   d.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(title)}">
@@ -498,10 +504,16 @@ function openSheet(title, html, bind) {
   document.body.appendChild(d);
   if (bind) bind(d);
 }
-function closeSheet() { const d = document.getElementById('sheet'); if (d) d.remove(); }
+function closeSheet() {
+  const d = document.getElementById('sheet');
+  if (!d) return;
+  d.remove();
+  setBack(!!PARENT[screen]); // вернуть кнопку «Назад» как была
+}
 
 // Аватарка из Telegram (сервер берёт её у бота); если фото нет — остаётся буква
-const avaImg = id => inTelegram && id ? `<img class="avimg" src="${API_URL}/avatar/${encodeURIComponent(id)}" alt="" loading="lazy" onerror="this.remove()">` : '';
+const avaImg = (id, sig) => inTelegram && id && sig ? `<img class="avimg" src="${API_URL}/avatar/${encodeURIComponent(id)}?s=${encodeURIComponent(sig)}" alt="" loading="lazy" onerror="this.remove()">` : '';
+let myAv = (() => { try { return localStorage.getItem('briz-av') || ''; } catch (e) { return ''; } })(); // подпись ссылки на мою аватарку
 const myTgId = inTelegram && tg.initDataUnsafe.user ? tg.initDataUnsafe.user.id : null;
 let openRooms = [];
 const modeChips = (cur, attr, disabled) => `<div class="modes" role="radiogroup">${Object.entries(MODES).map(([id, m]) =>
@@ -1162,7 +1174,7 @@ function renderProfile() {
 
   $app.innerHTML = `${topBar()}
     <section class="pcard">
-      <div class="avatar fr-${shown.id} ${trying ? 'trying' : ''}" style="--ring:${shown.ring}"><div>${esc((name[0] || '?').toUpperCase())}${u && u.photo_url ? '' : avaImg(myTgId)}
+      <div class="avatar fr-${shown.id} ${trying ? 'trying' : ''}" style="--ring:${shown.ring}"><div>${esc((name[0] || '?').toUpperCase())}${u && u.photo_url ? '' : avaImg(myTgId, myAv)}
         ${u && u.photo_url ? `<img src="${esc(u.photo_url)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}</div></div>
       ${trying ? `<div class="tryon">${t('tryon')} <b>${trying.name}</b> · ${t('opens')} ${trying.need}
         <button class="tryoff" id="tryoff">${t('take_off')}</button></div>` : ''}
@@ -1263,6 +1275,8 @@ function joinRoom(code) {
 function onNet(m) {
   if (m.t === 'hello') {
     wsOpen = true; wsRetry = 0; myId = m.me;
+    if (m.av && m.av !== myAv) { myAv = m.av; try { localStorage.setItem('briz-av', myAv); } catch (e) {} if (['profile', 'shop'].includes(screen)) go(screen); }
+    if (document.hidden) ws.send(JSON.stringify({ t: 'friend_vis', hidden: true }));
     if (screen === 'room' && !wantRoom && !m.room) { // пока нас не было, комната закрылась
       toast(t('room_closed')); R = null; go('home');
     }
@@ -1270,7 +1284,7 @@ function onNet(m) {
     q.forEach(x => ws.send(JSON.stringify(x)));
     if (screen === 'home') ws.send(JSON.stringify({ t: 'rooms' }));
     ws.send(JSON.stringify({ t: 'friends' }));
-    if (pendingFriendAdd) { ws.send(JSON.stringify({ t: 'friend_add', id: pendingFriendAdd })); pendingFriendAdd = null; }
+    if (pendingFriendAdd) { ws.send(JSON.stringify({ t: 'friend_peek', id: pendingFriendAdd })); pendingFriendAdd = null; }
   } else if (m.t === 'room') {
     if (wantRoom && wantCode && m.room.code !== wantCode) return; // это старая комната, ждём нужную
     const prev = R;
@@ -1295,12 +1309,22 @@ function onNet(m) {
   } else if (m.t === 'friend_req') { toast(t('fr_wants', { n: esc(m.from.name) })); haptic('success'); }
   else if (m.t === 'friend_ok') { toast(t('fr_now')); haptic('success'); }
   else if (m.t === 'invited') showInvite(m);
+  else if (m.t === 'peek' && m.p) {  // открыли ссылку «добавь меня» — спросить подтверждение
+    const isFr = FR.friends.some(x => x.id === m.p.id);
+    if (!isFr) openSheet(t('fr_confirm', { n: esc(m.p.name) }), `<div class="psheet">${ava(m.p, 'big')}</div>
+      <button class="primary big" id="pkadd">${t('fr_add')}</button><button class="secondary" id="pkno">${t('later')}</button>`,
+    el => {
+      el.querySelector('#pkadd').onclick = () => { send({ t: 'friend_add', id: m.p.id }); toast(t('fr_added')); closeSheet(); };
+      el.querySelector('#pkno').onclick = closeSheet;
+    });
+  }
   else if (m.t === 'invite_sent') toast(t(m.how === 'app' ? 'inv_app' : m.how === 'bot' ? 'inv_bot' : 'inv_none'));
   else if (m.t === 'word') onWord(m);
   else if (m.t === 'boom') onBoom(m);
   else if (m.t === 'error') {
     toast(t('e_' + m.code));
-    if (['nouser', 'toomany', 'notfriend', 'busy'].includes(m.code)) return;
+    if (!wantRoom && ['nouser', 'toomany', 'notfriend', 'busy', 'slow', 'notfound'].includes(m.code)) return;
+    callFriend = null;
     if (screen === 'room' && (!R || wantCode)) { wantRoom = false; wantCode = null; R = null; go('home'); }
   }
 }
@@ -1339,7 +1363,7 @@ function inviteByLink() {
 
 // ---------- Экран комнаты ----------
 const frameRing = id => (FRAMES.find(f => f.id === id) || FRAMES[0]).ring;
-const ava = (p, cls) => `<span class="mava fr-${esc(p.frame || 'breeze')} ${cls || ''}" style="--ring:${frameRing(p.frame)}"><span>${esc((p.name || '?')[0].toUpperCase())}${avaImg(p.id)}</span></span>`;
+const ava = (p, cls) => `<span class="mava fr-${esc(p.frame || 'breeze')} ${cls || ''}" style="--ring:${frameRing(p.frame)}"><span>${esc((p.name || '?')[0].toUpperCase())}${avaImg(p.id, p.av)}</span></span>`;
 const pcos = p => (p && p.cos) || {};
 const hearts = p => cosIcon('hearts', pcos(p).heart).repeat(Math.max(0, p.lives)) + '🖤'.repeat(Math.max(0, 3 - p.lives));
 const promptText = r => r.mode === 'chain' ? t('on_letter', { p: r.prompt.toUpperCase() }) : r.prompt.toUpperCase();
@@ -1359,7 +1383,7 @@ function renderRoom() {
   cleanup = next => {
     clearInterval(iv);
     if (next === 'room') return; // перерисовка той же комнаты — не выходим
-    wsQueue = []; send({ t: 'leave' }); R = null; wantRoom = false; autoInvite = false;
+    wsQueue = []; send({ t: 'leave' }); R = null; wantRoom = false; autoInvite = false; callFriend = null;
   };
 }
 
@@ -1504,13 +1528,14 @@ function updateScored(prev, body, meP) {
   let center;
   if (R.mode === 'quiz') {
     const fuse = `<div class="fusebar"><i id="rfusebar"></i></div><div class="sfuse"><b id="rfusen">${Math.ceil(R.left || 0)}</b> ${t('time_left')}</div>`;
-    const mine = quizPick && quizPick.n === R.turnNo ? quizPick.k : (R.picks && R.picks[myId] !== undefined ? R.picks[myId] : null);
-    const answered = (R.answered || []).includes(String(myId)) || mine !== null;
+    const mine = quizPick && quizPick.n === R.turnNo && quizPick.c === R.code ? quizPick.k : (R.picks && R.picks[myId] !== undefined ? R.picks[myId] : null);
+    const confirmed = (R.answered || []).includes(String(myId));
+    const answered = confirmed || mine !== null || !(meP && meP.alive && !meP.spectator);
     const who = k => R.between ? players.filter(p => R.picks && R.picks[p.id] === k).map(p => ava(p)).join('') : '';
     center = `${head}${R.between ? '' : fuse}<div class="qq">${esc(R.prompt)}</div>
       <div class="qopts">${R.options.map((o, k) => `<button class="opt qopt ${R.between && k === R.correct ? 'right' : ''} ${R.between && mine === k && k !== R.correct ? 'wrong' : ''} ${!R.between && mine === k ? 'mine' : ''}"
         data-qk="${k}" ${answered || R.between ? 'disabled' : ''}>${esc(o)}<span class="qwho">${who(k)}</span></button>`).join('')}</div>
-      ${!R.between && answered ? `<p class="small center">${t('wait_others')}</p>` : ''}`;
+      ${!R.between && confirmed ? `<p class="small center">${t('wait_others')}</p>` : ''}`;
   } else if (R.between) {
     const w = R.players.find(p => p.id === R.roundWinner);
     center = `${head}<div class="rbetween">${w ? (w.id === myId ? '🎉 ' : '') + t('round_win', { n: esc(w.name) }) : '⏰ ' + t('nobody')}</div>
@@ -1532,7 +1557,8 @@ function updateScored(prev, body, meP) {
   if (R.mode === 'quiz') {
     document.querySelectorAll('[data-qk]').forEach(b => b.onclick = () => {
       const k = +b.dataset.qk;
-      quizPick = { n: R.turnNo, k };
+      if (!wsOpen) return toast(t('connecting'));
+      quizPick = { n: R.turnNo, k, c: R.code };
       send({ t: 'answer', k, turn: R.turnNo }); tap();
       document.querySelectorAll('[data-qk]').forEach(x => { x.disabled = true; x.classList.toggle('mine', x === b); });
     });
@@ -1699,7 +1725,7 @@ function drawShop() {
   const u = inTelegram && tg.initDataUnsafe && tg.initDataUnsafe.user;
   const letter = esc(((u && u.first_name) || t('guest'))[0].toUpperCase());
   document.getElementById('showcase').innerHTML = `<div class="rays" aria-hidden="true"></div>
-    <div class="sc-player"><div class="avatar fr-${fr.id}" style="--ring:${fr.ring}"><div>${letter}${avaImg(myTgId)}</div></div>
+    <div class="sc-player"><div class="avatar fr-${fr.id}" style="--ring:${fr.ring}"><div>${letter}${avaImg(myTgId, myAv)}</div></div>
       <div class="sc-hearts">${cosIcon('hearts', c.heart).repeat(3)}</div></div>
     <div class="sc-bomb"><span class="sc-bombicon">💣</span>
       <span class="ptile tile-${c.tile}">${LANG === 'ru' || LANG === 'uk' ? 'РА' : 'LE'}</span></div>`;
@@ -1719,7 +1745,8 @@ function drawShop() {
   btn.onclick = () => {
     if (!pick.owned) {
       if (pick.earn || coins() < pick.price) return;
-      S.owned.push((shopCat === 'frames' ? 'frame' : SLOT[shopCat]) + ':' + pick.id);
+      const key = (shopCat === 'frames' ? 'frame' : SLOT[shopCat]) + ':' + pick.id;
+      S.owned.push(key); S.paid[key] = pick.price;
       toast(t('bought')); confetti(); shownBalance = null;
     } else tap();
     if (shopCat === 'frames') S.frame = pick.id; else S.eq[SLOT[shopCat]] = pick.id;
@@ -1773,4 +1800,8 @@ if (inviteCode) {
 } else go(START.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'home');
 syncFromServer();
 if (inTelegram) net(); // сразу на связи: приглашения и заявки от друзей приходят в любой момент
-document.addEventListener('visibilitychange', () => { if (!document.hidden && inTelegram) net(); });
+document.addEventListener('visibilitychange', () => {
+  if (!inTelegram) return;
+  if (wsOpen) ws.send(JSON.stringify({ t: 'friend_vis', hidden: document.hidden }));
+  if (!document.hidden) net();
+});

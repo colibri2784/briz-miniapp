@@ -40,6 +40,7 @@ MODES = ("bomb", "chain", "anagram", "quiz")  # «Гонку» (type) убрал
 SCORED = ("type", "anagram", "quiz")          # режимы с раундами и очками (без бомбы)
 ROUNDS = {"type": 3, "anagram": 7, "quiz": 8}
 ROUND_TIME = {"type": 45.0, "anagram": 30.0, "quiz": 15.0}
+AVA_SIG = lambda uid: ""  # подпись ссылки на аватарку (задаёт сервер)
 QUIZ = {}  # язык -> вопросы викторины-битвы (content/quiz.json; первый вариант — верный)
 BETWEEN = 3.0                              # пауза между раундами — показать ответ
 
@@ -80,7 +81,8 @@ class Player:
 
     def view(self):
         return {"id": self.id, "name": self.name, "frame": self.frame, "lives": self.lives,
-                "alive": self.alive, "online": self.ws is not None, "spectator": self.spectator, "cos": self.cos}
+                "alive": self.alive, "online": self.ws is not None, "spectator": self.spectator, "cos": self.cos,
+                "av": AVA_SIG(self.id)}
 
 
 class Room:
@@ -146,6 +148,8 @@ class Hub:
         self.cos = {}         # uid -> украшения (присылает клиент при подключении)
         self.sending = set()
         self.queues = {}
+        self.senders = {}
+        self.hidden = set()   # uid, у кого приложение свёрнуто (приглашение тогда шлёт бот)
 
     # ----- отправка -----
     # Отправка не ждёт сеть: игровая логика никогда не стоит из-за медленного игрока.
@@ -158,6 +162,7 @@ class Hub:
             q = self.queues[id(ws)] = asyncio.Queue(maxsize=60)
             task = asyncio.ensure_future(self._sender(ws, q))
             self.sending.add(task)
+            self.senders[id(ws)] = task
             task.add_done_callback(self.sending.discard)
         try:
             q.put_nowait(json.dumps(msg, ensure_ascii=False))
@@ -176,6 +181,13 @@ class Hub:
                 pass
         finally:
             self.queues.pop(id(ws), None)
+            self.senders.pop(id(ws), None)
+
+    def drop_sender(self, ws):
+        task = self.senders.pop(id(ws), None)
+        self.queues.pop(id(ws), None)
+        if task:
+            task.cancel()
 
     def broadcast(self, room, msg):
         for p in room.players:
@@ -242,9 +254,7 @@ class Hub:
         if p:
             if room.state == "play" and p.alive and room.turn == uid:
                 await self.pass_bomb(room)  # бомба уходит следующему
-            if room.state == "play" and room.mode in SCORED:
-                room.scores.pop(uid, None)  # вышел — техническое поражение
-                room.progress.pop(uid, None)
+            self.forfeit(room, uid)
             room.players.remove(p)
         await self.after_change(room)
 
@@ -253,6 +263,14 @@ class Hub:
             if self.user_room.get(p.id) == room.code:
                 self.user_room.pop(p.id, None)
         self.rooms.pop(room.code, None)
+
+    def forfeit(self, room, uid):
+        """Вышел или не вернулся во время раунда — техническое поражение, очки не считаются."""
+        if room.state == "play" and room.mode in SCORED:
+            room.scores.pop(uid, None)
+            room.progress.pop(uid, None)
+            room.gains.pop(uid, None)
+            room.answers.pop(uid, None)
 
     async def after_change(self, room):
         if not [p for p in room.players if p.ws is not None or p.offline_since]:
@@ -266,9 +284,11 @@ class Hub:
         self.push_room(room)
 
     async def disconnected(self, uid, ws):
+        self.drop_sender(ws)
         if self.conns.get(uid) is ws:
             self.conns.pop(uid, None)
             self.cos.pop(uid, None)
+            self.hidden.discard(uid)
         room = self.rooms.get(self.user_room.get(uid))
         p = room.get(uid) if room else None
         if p and p.ws is ws:
@@ -353,6 +373,8 @@ class Hub:
 
     async def end_round(self, room, winner):
         if room.mode == "quiz":  # очки за раунд начисляем только после показа ответа
+            present = {p.id for p in room.alive()}
+            room.gains = {u: v for u, v in room.gains.items() if u in present}
             for uid, pts in room.gains.items():
                 room.scores[uid] = room.scores.get(uid, 0) + pts
                 if pts and room.get(uid):
@@ -498,6 +520,11 @@ class Hub:
         if room.mode in SCORED and room.state == "play":
             if len(alive) > 1:
                 return False
+            if room.mode == "quiz" and not room.between_until:  # засчитать уже принятые ответы
+                for uid, pts in room.gains.items():
+                    if any(p.id == uid for p in alive):
+                        room.scores[uid] = room.scores.get(uid, 0) + pts
+                room.gains = {}
             await self.finish_scored(room)  # остался один — партия заканчивается по очкам
             return True
         if len(alive) > 1:
@@ -530,6 +557,7 @@ class Hub:
                                 if room.turn == p.id:
                                     await self.pass_bomb(room)
                                     room.prompt = self.pick_prompt(room)
+                            self.forfeit(room, p.id)
                             room.players.remove(p)  # не вернулся — выбывает совсем
                             if self.user_room.get(p.id) == room.code:
                                 self.user_room.pop(p.id, None)
