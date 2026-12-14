@@ -85,6 +85,20 @@ const PIECE_SHAPES = {
   K: '<path d="M30 4h4v5h5v4h-5v5h-4v-5h-5V9h5z"/><path d="M32 19c10 0 16 5 16 12 0 5-3 9-6 13H22c-3-4-6-8-6-13 0-7 6-12 16-12z"/><rect x="14" y="44" width="36" height="10" rx="5"/>',
 };
 const PIECE_EYES = { P: [28, 36, 20], R: [27, 37, 33], N: [36, 36, 17], B: [28, 36, 31], Q: [28, 36, 33], K: [28, 36, 31] };
+// Плоские фигуры (силуэты): белые — белые, чёрные — тёмно-синие; вырезы — цветом «тени»
+const FLAT = {
+  P: c => `<circle cx="22.5" cy="13" r="5.6"/><path d="M15.2 35.5c0-6.5 3.4-11.2 7.3-13.4 3.9 2.2 7.3 6.9 7.3 13.4z"/><rect x="11" y="34" width="23" height="5.5" rx="2.7"/>`,
+  R: c => `<path d="M12 8h4.6v3.6h3.5V8h4.8v3.6h3.5V8H33v8.2l-3.2 2.6V31H15.2V18.8L12 16.2z"/><rect x="10" y="31" width="25" height="3.4" rx="1.5"/><rect x="9" y="34" width="27" height="5.5" rx="2.7"/>`,
+  B: c => `<circle cx="22.5" cy="6.6" r="2.7"/><path d="M22.5 9.2c5.3 3.9 8.3 9 8.3 13.6 0 4.4-3.7 6.9-8.3 6.9s-8.3-2.5-8.3-6.9c0-4.6 3-9.7 8.3-13.6z"/><path d="M24.6 14.6l-4.2 5.4" stroke="${c}" stroke-width="2.2" stroke-linecap="round"/><rect x="16" y="29" width="13" height="3.6" rx="1.6"/><rect x="10.5" y="33.6" width="24" height="5.9" rx="2.9"/>`,
+  N: c => `<path d="M13.6 33.8c-.6-5.2 1.4-8.6 5-11.4 1.8-1.4 2.2-3 1-4.2-1.7 1.6-3.8 2.4-6.2 2.6-2 .2-3.2-1.6-2.4-3.4 1.6-3.6 4.2-6.6 7.6-8.6l.8-3.4 2.6 3c6.6.6 11.2 5.2 12.4 12.2.8 4.6.6 9-1 13.2z"/><circle cx="19.2" cy="12.6" r="1.4" fill="${c}"/><rect x="10" y="33.6" width="25.5" height="5.9" rx="2.9"/>`,
+  Q: c => `<path d="M10.5 30.5 8 14l5.2 8.6L15.4 9.6l4.4 12.2L22.5 7.6l2.7 14.2 4.4-12.2 2.2 13L37 14l-2.5 16.5z"/><circle cx="8" cy="13" r="2.4"/><circle cx="15.4" cy="8.8" r="2.4"/><circle cx="22.5" cy="6.6" r="2.4"/><circle cx="29.6" cy="8.8" r="2.4"/><circle cx="37" cy="13" r="2.4"/><rect x="10.5" y="30" width="24" height="3.6" rx="1.6"/><rect x="9" y="33.6" width="27" height="5.9" rx="2.9"/>`,
+  K: c => `<rect x="21" y="2.5" width="3" height="10" rx="1"/><rect x="18" y="5.2" width="9" height="3" rx="1"/><path d="M11.4 30c-3.6-6.6-1.6-13.2 4.6-13.2 3 0 5.2 1.8 6.5 4.4 1.3-2.6 3.5-4.4 6.5-4.4 6.2 0 8.2 6.6 4.6 13.2z"/><rect x="10.5" y="29.8" width="24" height="3.8" rx="1.6"/><rect x="9" y="33.6" width="27" height="5.9" rx="2.9"/>`,
+};
+function pieceFlat(code) {
+  const white = code[0] === 'w';
+  const [fill, cut] = white ? ['#ffffff', '#9fb2cf'] : ['#14244a', '#7f98c8'];
+  return `<svg class="piece flat ${white ? 'pw' : 'pb'}" viewBox="0 0 45 45" aria-hidden="true"><g fill="${fill}">${FLAT[code[1]](cut)}</g></svg>`;
+}
 function pieceSvg(code) { // code: 'wK', 'bP'…
   const white = code[0] === 'w', k = code[1];
   const id = 'p' + (++__icoN);

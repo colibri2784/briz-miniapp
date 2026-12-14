@@ -884,3 +884,62 @@ body.inroom .bombzone, body.inroom .scored { cursor: text; }
 
 .botrow { margin-top: 12px; padding-top: 12px; border-top: 1px solid rgb(255 255 255 / .08); display: flex; flex-direction: column; gap: 10px; }
 .botrow .secondary.big { width: 100%; min-height: 50px; font-size: 16px; }
+
+/* ---------- Шахматы: плашки игроков, светящаяся доска, кнопки ---------- */
+.chessview { display: flex; flex-direction: column; gap: 10px; align-items: stretch; max-width: 460px; margin: 0 auto; }
+.cbar { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 18px; background: rgb(255 255 255 / .05);
+  border: 1px solid rgb(120 180 255 / .14); transition: box-shadow .2s, border-color .2s; }
+.cbar .mava { width: 46px; height: 46px; flex: none; }
+.cbar .cname { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.cbar .cname b { font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cbar .cname small { color: var(--hint); font-size: 12.5px; }
+.cbar.cb.top, .cbar.cb.bottom { --glow: 255 111 216; } .cbar.cw { --glow: 74 168 255; }
+.cbar.turn { border-color: rgb(var(--glow) / .7); box-shadow: 0 0 16px rgb(var(--glow) / .35), inset 0 0 12px rgb(var(--glow) / .08); }
+.cclock { margin-left: auto; min-width: 86px; padding: 8px 12px; border-radius: 14px; font-weight: 800; font-size: 19px; text-align: center;
+  font-variant-numeric: tabular-nums; border: 1.5px solid rgb(var(--glow) / .55); background: rgb(10 18 36 / .6); }
+.cclock .inl { margin-right: 4px; } .cclock.low { color: #ff6b6b; border-color: #ff6b6b; animation: pulse 1s infinite; }
+.cbar:not(.turn) .cclock { opacity: .75; }
+.h2h { color: #ffd166; font-weight: 700; }
+.cglow { padding: 6px; border-radius: 18px; background: linear-gradient(135deg, rgb(74 168 255 / .55), rgb(22 242 226 / .25), rgb(255 111 216 / .45));
+  box-shadow: 0 0 24px rgb(74 168 255 / .35), 0 0 40px rgb(255 111 216 / .15); }
+.cglow .board8 { border-radius: 13px; overflow: hidden; width: min(100%, 440px, calc(var(--tg-viewport-stable-height, 100vh) - 330px)); margin: 0 auto; }
+.board8.chess .sq.lt { background: #dce7f7; } .board8.chess .sq.dk { background: #6f8fc8; }
+.board8.chess .sq.last { box-shadow: inset 0 0 0 100px rgb(255 214 102 / .45); }
+.board8.chess .sq.sel { box-shadow: inset 0 0 0 100px rgb(22 242 226 / .45); }
+.piece.flat { width: 88%; height: 88%; }
+.piece.flat.pw { filter: drop-shadow(0 1.5px 0 rgb(20 36 74 / .55)) drop-shadow(0 2px 2px rgb(0 0 0 / .25)); }
+.piece.flat.pb { filter: drop-shadow(0 1.5px 1.5px rgb(0 0 0 / .3)); }
+.sq.mv .piece.flat { filter: drop-shadow(0 0 4px rgb(255 214 64 / .95)) drop-shadow(0 1.5px 0 rgb(20 36 74 / .5)); }
+.cactions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.cact { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 4px; border-radius: 16px; font-size: 13px; font-weight: 700;
+  background: rgb(255 255 255 / .06); border: 1px solid rgb(120 180 255 / .22); color: var(--text); }
+.cact span { font-size: 22px; line-height: 1.1; }
+.cact.hot { border-color: #ffd166; box-shadow: 0 0 14px rgb(255 209 102 / .45); animation: pulse 1.4s infinite; }
+.cact:disabled { opacity: .55; }
+/* счёт между вами в профиле игрока */
+.h2hbox { text-align: center; margin: 10px 0 4px; padding: 12px; border-radius: 18px; background: rgb(255 255 255 / .05); border: 1px solid rgb(255 209 102 / .3); }
+.h2hscore { display: flex; justify-content: center; align-items: baseline; gap: 10px; font-size: 38px; font-weight: 900; }
+.h2hscore.up b:first-child { color: #5ee6a0; } .h2hscore.down b:last-child { color: #ff8a8a; }
+.h2hgames { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 6px; }
+.h2hg { padding: 4px 10px; border-radius: 12px; background: rgb(255 255 255 / .07); font-weight: 700; font-size: 13.5px; }
+.h2hg i { font-style: normal; color: var(--hint); font-weight: 500; }
+
+/* флаг страны на аватарке */
+.mava { position: relative; }
+.mava .ccf { position: absolute; right: -3px; bottom: -3px; font-style: normal; font-size: 14px; line-height: 1; z-index: 2;
+  filter: drop-shadow(0 1px 1.5px rgb(0 0 0 / .6)); pointer-events: none; }
+.mava.big .ccf { font-size: 17px; } .mava.tabava .ccf { display: none; }
+.pflag { font-size: 26px; vertical-align: middle; }
+.cctoggle { width: 100%; border: 0; cursor: pointer; text-align: left; color: var(--text); font: inherit; }
+.sw { width: 46px; height: 28px; border-radius: 14px; background: rgb(255 255 255 / .18); position: relative; flex: none; transition: background .2s; }
+.sw::after { content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: transform .2s; }
+.sw.on { background: #3aa0ff; } .sw.on::after { transform: translateX(18px); }
+/* профиль игрока — на весь экран */
+.sheet-wrap.page { align-items: stretch; }
+.sheet-wrap.page .sheet { max-height: none; height: 100%; border-radius: 0; overflow-y: auto; padding-top: calc(10px + env(safe-area-inset-top, 0px));
+  background: radial-gradient(90% 40% at 15% 0%, rgb(31 95 255 / .35), transparent 65%), linear-gradient(180deg, #14264a, #11203a 60%, #0f1c33); }
+.sheet-wrap.page .sheet-grip, .sheet-wrap.page .sheet-title { display: none; }
+.pback { margin-bottom: 8px; }
+.ppcard .pname { font-size: 26px; }
+.pubprof .pstats { grid-template-columns: repeat(2, 1fr); }
+.pactions { display: flex; flex-direction: column; gap: 8px; margin: 14px 0 calc(20px + env(safe-area-inset-bottom, 0px)); }

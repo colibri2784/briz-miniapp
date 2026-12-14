@@ -507,6 +507,9 @@ const myBotLv = () => LEVELS.includes(S.botLevel) ? S.botLevel : 'easy';
 const myPhoto = (() => { try { const u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user; return u && /^https:\/\/t\.me\/i\/userpic\//.test(u.photo_url || '') ? u.photo_url : ''; } catch (e) { return ''; } })();
 // своё фото из Telegram; если не загрузилось — пробуем фото с сервера, потом буква
 const myPhotoImg = sig => `<img class="avimg" src="${esc(myPhoto)}" alt="" referrerpolicy="no-referrer" data-alt="${sig && myTgId ? esc(`${API_URL}/avatar/${encodeURIComponent(myTgId)}?s=${encodeURIComponent(sig)}&v=2`) : ''}" onerror="if(this.dataset.alt){this.src=this.dataset.alt;this.dataset.alt=''}else this.remove()">`;
+// Флаг страны из кода (RU → 🇷🇺)
+const flagOf = cc => /^[A-Z]{2}$/.test(cc || '') ? String.fromCodePoint(...[...cc].map(c => 0x1F1A5 + c.charCodeAt(0))) : '';
+let myCc = '', myCcHide = false;
 const myTc = () => TCS.includes(S.chessTc) ? S.chessTc : '5+0';
 const chips = (list, cur, attr, label, disabled) => `<div class="modes setchips" role="radiogroup">${list.map(v =>
   `<button class="mchip lvlchip ${v === cur ? 'on' : ''}" ${attr}="${v}" role="radio" aria-checked="${v === cur}" ${disabled ? 'disabled' : ''}>${label(v)}</button>`).join('')}</div>`;
@@ -1279,6 +1282,7 @@ function renderProfile() {
     </div>
 
     <label class="uilang"><span>🌐 ${t('ui_lang')}</span>${langSelect(LANG, 'uilangsel')}</label>
+    ${inTelegram && myCc ? `<button class="uilang cctoggle" id="cctog"><span>${flagOf(myCc)} ${t('cc_show')}</span><i class="sw ${myCcHide ? '' : 'on'}"></i></button>` : ''}
 
     <h3 class="h">${t('frames')}</h3>
     <div class="frames">${frames.map(f => `
@@ -1295,6 +1299,8 @@ function renderProfile() {
     if (S.frame === f.id) return renderProfile();
     S.frame = f.id; save(); haptic('success'); renderProfile();
   });
+  const ct = document.getElementById('cctog');
+  if (ct) ct.onclick = () => { tap(); myCcHide = !myCcHide; send({ t: 'cc_hide', on: myCcHide }); renderProfile(); };
   bindLang('uilangsel', v => { S.lang = v; setLang(v); save(); haptic('success'); go('profile'); });
   const ne = document.getElementById('nickedit');
   if (ne) ne.onclick = () => {
@@ -1346,6 +1352,8 @@ function needTelegram() {
   return true;
 }
 // ---------- Рейтинговая игра: поиск случайного соперника ----------
+const H2H = {};             // личный счёт против игроков: id -> { all: [мои, его, ничьи], games }
+const h2hAsked = new Set();
 let myRatings = { bomb: 500, chess: 500 };
 let rankedWait = null; // игра, для которой ищем соперника
 function rankedSearch(game) {
@@ -1407,6 +1415,7 @@ function onNet(m) {
     if (m.ratings) { myRatings = Object.assign(myRatings, m.ratings); if (screen === 'home') drawRanks(); }
     if (rankedWait) ws.send(JSON.stringify({ t: 'rq_join', game: rankedWait, lang: wordLang() })); // после переподключения — снова в очередь
     if (m.nick && m.nick !== myNick) { myNick = m.nick; try { localStorage.setItem('briz-nick', myNick); } catch (e) {} if (screen === 'profile') go('profile'); }
+    if (typeof m.cc === 'string') { myCc = m.cc; myCcHide = !!m.ccHide; }
     if (typeof m.inline === 'boolean') { botInline = m.inline; try { localStorage.setItem('briz-inline', m.inline ? '1' : '0'); } catch (e) {} }
     if (typeof m.main === 'boolean') { mainApp = m.main; try { localStorage.setItem('briz-main', m.main ? '1' : '0'); } catch (e) {} }
     if (m.av && m.av !== myAv) { myAv = m.av; try { localStorage.setItem('briz-av', myAv); } catch (e) {} if (['profile', 'shop'].includes(screen)) go(screen); }
@@ -1456,7 +1465,11 @@ function onNet(m) {
   else if (m.t === 'nick_ok') {
     myNick = m.name; try { localStorage.setItem('briz-nick', myNick); } catch (e) {}
     closeSheet(); toast(t('nick_ok')); haptic('success'); if (screen === 'profile') go('profile');
-  } else if (m.t === 'profile' && m.p) fillProfileSheet(m.p);
+  } else if (m.t === 'cc') { myCcHide = m.hide; if (screen === 'profile') go('profile');
+  } else if (m.t === 'profile' && m.p) {
+    if (m.p.h2h) { const had = m.p.id in H2H; H2H[m.p.id] = m.p.h2h; if (!had && screen === 'room' && R && R.game) updateRoom(R); }
+    fillProfileSheet(m.p);
+  }
   else if (m.t === 'peek' && m.p) {  // открыли ссылку «добавь меня» — спросить подтверждение
     const isFr = FR.friends.some(x => x.id === m.p.id);
     if (!isFr) openSheet(t('fr_confirm', { n: esc(m.p.name) }), `<div class="psheet">${ava(m.p, 'big')}</div>
@@ -1511,7 +1524,7 @@ function inviteByLink() {
 
 // ---------- Экран комнаты ----------
 const frameRing = id => (FRAMES.find(f => f.id === id) || FRAMES[0]).ring;
-const ava = (p, cls) => `<span class="mava fr-${esc(p.frame || 'breeze')} ${cls || ''}" style="--ring:${frameRing(p.frame)}"><span>${esc(([...(p.name || '?')][0] || '?').toUpperCase())}${p.id === myTgId && myPhoto ? myPhotoImg(p.av) : avaImg(p.id, p.av)}</span></span>`;
+const ava = (p, cls) => `<span class="mava fr-${esc(p.frame || 'breeze')} ${cls || ''}" style="--ring:${frameRing(p.frame)}"><span>${esc(([...(p.name || '?')][0] || '?').toUpperCase())}${p.id === myTgId && myPhoto ? myPhotoImg(p.av) : avaImg(p.id, p.av)}</span>${(p.id === myTgId ? (myCcHide ? '' : myCc) : p.cc) ? `<i class="ccf">${flagOf(p.id === myTgId ? myCc : p.cc)}</i>` : ''}</span>`;
 const pcos = p => (p && p.cos) || {};
 const hearts = p => cosIcon('hearts', pcos(p).heart).repeat(Math.max(0, p.lives)) + '🖤'.repeat(Math.max(0, 3 - p.lives));
 const promptText = r => r.mode === 'chain' ? t('on_letter', { p: r.prompt.toUpperCase() }) : r.prompt.toUpperCase();
@@ -1768,7 +1781,7 @@ function updateBoard(prev, body) {
   if (g.kind === 'chess' || g.kind === 'checkers') {
     const flip = myId === g.black;
     const pieceOf = x => g.kind === 'chess'
-      ? (x ? pieceSvg(x) : '')
+      ? (x ? pieceFlat(x) : '')
       : (x ? `<span class="ck ${x.toLowerCase() === 'w' ? 'cw' : 'cb'}">${x === x.toUpperCase() ? '👑' : ''}</span>` : '');
     const legal = g.legal || [];
     const fromOf = m => g.kind === 'chess' ? m.slice(0, 2) : m.split('-')[0];
@@ -1787,6 +1800,28 @@ function updateBoard(prev, body) {
     boardHtml = `<div class="board8 ${g.kind}">${cells}</div>`;
     const top = flip ? g.white : g.black, bottom = flip ? g.black : g.white;
     chips = chipOf(top, top === g.white ? '⚪' : '⚫') + chipOf(bottom, bottom === g.white ? '⚪' : '⚫');
+    if (g.kind === 'chess') { // экран шахмат: плашки игроков сверху и снизу, доска в светящейся рамке, кнопки внизу
+      const opp = amPlayer ? (myId === g.white ? g.black : g.white) : null;
+      if (opp > 0 && !(opp in H2H) && !h2hAsked.has(opp)) { h2hAsked.add(opp); send({ t: 'profile', id: opp }); }
+      const bar = (id, side) => {
+        const p = R.players.find(x => x.id === id) || { id, name: '?' };
+        const h = id === opp && H2H[opp] && H2H[opp].all.some(Boolean) ? H2H[opp].all : null;
+        return `<div class="cbar ${side} ${g.turn === id && !g.over ? 'turn' : ''} ${id === g.white ? 'cw' : 'cb'}" data-uid="${id}">${ava(p)}
+          <div class="cname"><b>${esc(p.name)}${id === myId ? ' ' + t('you') : ''}</b>
+          <small>${id === g.white ? t('c_white') : t('c_black')}${h ? ` · <span class="h2h" title="${t('h2h')}">⚔️ ${h[1]}:${h[0]}</span>` : ''}${R.drawOffer === id ? ` · 🤝 ${t('draw_offered')}` : ''}</small></div>
+          <span class="cclock bclock" data-clock="${id}"></span></div>`;
+      };
+      const offeredByOpp = R.drawOffer && R.drawOffer !== myId, offeredByMe = R.drawOffer === myId;
+      const status = !amPlayer ? t('b_watch') : myTurn ? t('b_your') + (g.check ? ' · ' + t('b_check') : '') : t('b_wait', { n: esc(nameOf(g.turn)) });
+      body.innerHTML = `<div class="chessview">${bar(top, 'top')}
+        <div class="bwrap cglow">${boardHtml}</div>${bar(bottom, 'bottom')}
+        <div class="bstatus ${myTurn ? 'mine' : ''}">${status}</div>
+        ${amPlayer ? `<div class="cactions">
+          <button class="cact" id="bresign"><span>🏳️</span>${t('a_resign')}</button>
+          <button class="cact ${offeredByOpp ? 'hot' : ''}" id="bdraw" ${offeredByMe ? 'disabled' : ''}><span>🤝</span>${offeredByOpp ? t('draw_accept') : offeredByMe ? t('draw_sent') : t('draw_offer')}</button>
+          <button class="cact" data-go="home"><span>↩️</span>${t('a_exit')}</button></div>` : ''}</div>`;
+      chips = null;
+    }
   } else if (g.kind === 'c4') {
     let cols = '';
     for (let c = 0; c < 7; c++) {
@@ -1822,7 +1857,7 @@ function updateBoard(prev, body) {
     void me;
   }
   const status = !amPlayer ? t('b_watch') : myTurn ? t('b_your') + (g.check ? ' · ' + t('b_check') : '') : t('b_wait', { n: esc(nameOf(g.turn)) });
-  body.innerHTML = `<div class="pqueue bchips">${chips}</div>
+  if (chips !== null) body.innerHTML = `<div class="pqueue bchips">${chips}</div>
     <div class="bstatus ${myTurn ? 'mine' : ''}">${status}</div>
     <div class="bwrap">${boardHtml}</div>
     ${amPlayer ? `<button class="secondary bresign" id="bresign">${t('b_resign')}</button>` : ''}`;
@@ -1838,7 +1873,7 @@ function updateBoard(prev, body) {
       const moves = legal.filter(m => fromOf(m) === bsel && toOf(m) === name);
       if (moves.length > 1 && g.kind === 'chess') { // превращение пешки — выбор фигуры
         const col = g.turn === g.white ? 'pw' : 'pb';
-        openSheet(t('b_promo'), `<div class="promo">${['q', 'r', 'b', 'n'].map(p => `<button class="sheet-opt" data-p="${p}">${pieceSvg((col === 'pw' ? 'w' : 'b') + p.toUpperCase())}</button>`).join('')}</div>`,
+        openSheet(t('b_promo'), `<div class="promo">${['q', 'r', 'b', 'n'].map(p => `<button class="sheet-opt" data-p="${p}">${pieceFlat((col === 'pw' ? 'w' : 'b') + p.toUpperCase())}</button>`).join('')}</div>`,
           el => el.querySelectorAll('[data-p]').forEach(o => o.onclick = () => { closeSheet(); send({ t: 'move', m: bsel + name + o.dataset.p }); bsel = null; }));
         return;
       }
@@ -1849,6 +1884,8 @@ function updateBoard(prev, body) {
   });
   body.querySelectorAll('[data-col]').forEach(b => b.onclick = () => { if (myTurn) { send({ t: 'move', m: +b.dataset.col }); tap(); } });
   body.querySelectorAll('[data-edge]').forEach(b => b.onclick = () => { if (myTurn) { send({ t: 'move', m: b.dataset.edge }); tap(); } });
+  const bd = document.getElementById('bdraw');
+  if (bd) bd.onclick = () => { tap(); send({ t: 'draw' }); if (!R.drawOffer) toast(t('draw_sent')); };
   const rs = document.getElementById('bresign');
   if (rs) rs.onclick = () => openSheet(t('b_resign') + '?', `<button class="primary" id="rsy">${t('b_resign')}</button><button class="secondary" id="rsn">${t('close')}</button>`,
     el => { el.querySelector('#rsy').onclick = () => { closeSheet(); send({ t: 'resign' }); }; el.querySelector('#rsn').onclick = closeSheet; });
@@ -2030,13 +2067,14 @@ function drawFriends() {
   if (!el || !inTelegram) return;
   const row = (p, btns, sub) => `<div class="frow" data-fid="${p.id}">${ava(p, 'big')}
     <span class="sr-name"><b>${esc(p.name)}</b><small>${sub}</small></span><span class="fbtns">${btns}</span></div>`;
-  const status = p => p.online ? `<span class="dot-on"></span>${t(p.inRoom ? 'fr_inroom' : 'fr_online')}` : t('fr_offline');
+  const status = p => p.online ? `<span class="dot-on"></span>${t(p.inRoom ? 'fr_inroom' : 'fr_online')}` : t('fr_offline')
+  const score = p => p.h2h && (p.h2h[0] + p.h2h[1] + p.h2h[2]) ? ` · <span class="h2h">⚔️ ${p.h2h[0]}:${p.h2h[1]}</span>` : '';
   el.innerHTML = `
     ${FR.incoming.length ? `<h3 class="h">${t('fr_requests')}</h3>${FR.incoming.map(p => row(p,
       `<button class="ojoin" data-acc="${p.id}">${t('fr_accept')}</button><button class="fx" data-del="${p.id}" aria-label="${t('fr_decline')}">✕</button>`, status(p))).join('')}` : ''}
     <h3 class="h">${t('fr_list')} · ${FR.friends.length}</h3>
     ${FR.friends.length ? FR.friends.map(p => row(p,
-      `<button class="ojoin" data-call="${p.id}">${t('fr_call')}</button>`, status(p))).join('') : `<p class="small fempty">${t('fr_empty')}</p>`}
+      `<button class="ojoin" data-call="${p.id}">${t('fr_call')}</button>`, status(p) + score(p))).join('') : `<p class="small fempty">${t('fr_empty')}</p>`}
     ${FR.outgoing.length ? `<h3 class="h">${t('fr_out')}</h3>${FR.outgoing.map(p => row(p,
       `<button class="fx" data-del="${p.id}" aria-label="${t('fr_cancel')}">✕</button>`, '⏳')).join('')}` : ''}`;
   el.querySelectorAll('[data-acc]').forEach(b => b.onclick = () => { tap(); send({ t: 'friend_add', id: +b.dataset.acc }); });
@@ -2065,31 +2103,65 @@ function callFriendToPlay(id) {
 }
 
 // Нажали на игрока (в комнате или в списке друзей) — добавить в друзья / удалить
+// Профиль другого игрока — полноэкранное окно поверх игры (из комнаты не выходим)
 function playerSheet(id) {
   if (!inTelegram || !id || id < 0 || id === myId || id === myTgId) return;
   const p = (R && R.players.find(x => x.id === id)) || FR.friends.find(x => x.id === id) || FR.incoming.find(x => x.id === id) || { id, name: '?' };
-  const isFr = FR.friends.some(x => x.id === id), sent = FR.outgoing.some(x => x.id === id);
-  send({ t: 'profile', id }); // подгружаем публичный профиль: ник, уровень, победы
-  openSheet(esc(p.name), `<div class="psheet">${ava(p, 'big')}</div><div id="pubprof" data-id="${id}" class="pubprof"><p class="small center">${t('loading')}</p></div>
-    ${isFr ? `<button class="secondary" disabled>${t('is_friend')}</button><button class="secondary danger" id="pfdel">${t('fr_remove')}</button>`
-      : `<button class="primary" id="pfadd" ${sent ? 'disabled' : ''}>${sent ? t('fr_added') : t('fr_add')}</button>`}`,
-  el => {
-    const add = el.querySelector('#pfadd'), del = el.querySelector('#pfdel');
-    if (add) add.onclick = () => { send({ t: 'friend_add', id }); toast(t('fr_added')); haptic('success'); closeSheet(); };
-    if (del) del.onclick = () => { send({ t: 'friend_remove', id }); closeSheet(); };
+  send({ t: 'profile', id }); // подгружаем публичный профиль: ник, уровень, победы, счёт между вами
+  openSheet(esc(p.name), `<div id="pubprof" data-id="${id}" class="pubprof">${playerPage(p, true)}</div>`, el => {
+    el.classList.add('page');
+    bindPlayerPage(el, id);
   });
+}
+function playerPage(p, loading) {
+  const isFr = FR.friends.some(x => x.id === p.id), sent = FR.outgoing.some(x => x.id === p.id);
+  const st = p.stats || {};
+  const games = Object.keys(st).filter(g => MODES[g]).map(g => `<div class="pstat"><b>${MODES[g].icon} ${st[g].wins}</b><span class="small">${MODES[g].title} · ${st[g].games} ${t_n('games', st[g].games)}</span></div>`).join('');
+  const r = p.ratings || {};
+  return `<button class="back pback" id="pback">${t('back')}</button>
+    <section class="pcard ppcard">
+      <div class="avatar fr-${esc(p.frame || 'breeze')}" style="--ring:${frameRing(p.frame)}"><div>${esc(([...(p.name || '?')][0] || '?').toUpperCase())}${avaImg(p.id, p.av)}</div></div>
+      <div class="pname">${esc(p.name)} ${p.cc ? `<span class="pflag" title="${esc(p.cc)}">${flagOf(p.cc)}</span>` : ''}</div>
+      ${p.level ? `<div class="small">${t('level', { n: p.level })}</div>` : ''}
+      ${WAVE}
+    </section>
+    ${loading ? `<p class="small center">${t('loading')}</p>` : `
+    <div class="pstats">
+      <div class="pstat"><b>🔥 ${p.best}</b><span class="small">${t('st_best')}</span></div>
+      <div class="pstat"><b>💣 ${r.bomb || 500}</b><span class="small">${t('rating')} · ${MODES.bomb.title}</span></div>
+      <div class="pstat"><b>♟️ ${r.chess || 500}</b><span class="small">${t('rating')} · ${MODES.chess.title}</span></div>
+      <div class="pstat"><b>👥 ${p.friends}</b><span class="small">${t('fr_list')}</span></div>
+    </div>
+    ${h2hBlock(p)}
+    ${games ? `<h3 class="h">${t('p_wins')}</h3><div class="pstats">${games}</div>` : ''}`}
+    <div class="pactions">
+    ${isFr ? `<button class="primary big" id="pfcall">🎮 ${t('fr_call')}</button><button class="secondary danger" id="pfdel">${t('fr_remove')}</button>`
+      : `<button class="primary big" id="pfadd" ${sent ? 'disabled' : ''}>${sent ? t('fr_added') : t('fr_add')}</button>`}</div>`;
+}
+function bindPlayerPage(el, id) {
+  const q = s => el.querySelector(s);
+  if (q('#pback')) q('#pback').onclick = closeSheet;
+  if (q('#pfadd')) q('#pfadd').onclick = () => { send({ t: 'friend_add', id }); toast(t('fr_added')); haptic('success'); closeSheet(); };
+  if (q('#pfdel')) q('#pfdel').onclick = () => { send({ t: 'friend_remove', id }); closeSheet(); };
+  if (q('#pfcall')) q('#pfcall').onclick = () => { closeSheet(); if (R && screen === 'room') callFriendToPlay(id); else { go('friends'); setTimeout(() => callFriendToPlay(id), 300); } };
+}
+// «Счёт между вами»: всего и по играм (с твоей стороны)
+function h2hBlock(p) {
+  const h = p.h2h;
+  if (!h) return '';
+  const [w, l, d] = h.all, any = w + l + d;
+  const per = Object.entries(h.games || {}).filter(([g]) => MODES[g]).map(([g, v]) =>
+    `<span class="h2hg">${MODES[g].icon} ${v[0]}:${v[1]}${v[2] ? ` <i>(${v[2]} ${t_n('draws', v[2])})</i>` : ''}</span>`).join('');
+  return `<div class="h2hbox"><p class="small">⚔️ ${t('h2h')}</p>
+    <div class="h2hscore ${w > l ? 'up' : w < l ? 'down' : ''}"><b>${w}</b><span>:</span><b>${l}</b></div>
+    <p class="small">${any ? t('h2h_sub') + (d ? ` · ${d} ${t_n('draws', d)}` : '') : t('h2h_none')}</p>${per ? `<div class="h2hgames">${per}</div>` : ''}</div>`;
 }
 function fillProfileSheet(p) {
   const el = document.getElementById('pubprof');
   if (!el || +el.dataset.id !== p.id) return;
-  const st = p.stats || {};
-  const games = Object.keys(st).filter(g => MODES[g]).map(g => `<div class="pstat"><b>${MODES[g].icon} ${st[g].wins}</b><span class="small">${MODES[g].title} · ${st[g].games} ${t_n('games', st[g].games)}</span></div>`).join('');
+  el.innerHTML = playerPage(p, false);
   document.querySelector('#sheet .sheet-title').textContent = p.name;
-  el.innerHTML = `<div class="pstats">
-      <div class="pstat"><b>⭐ ${p.level}</b><span class="small">${t('level', { n: '' }).trim()}</span></div>
-      <div class="pstat"><b>🔥 ${p.best}</b><span class="small">${t('st_best')}</span></div>
-      <div class="pstat"><b>👥 ${p.friends}</b><span class="small">${t('fr_list')}</span></div>
-    </div>${games ? `<p class="small">${t('p_wins')}</p><div class="pstats">${games}</div>` : ''}`;
+  bindPlayerPage(document.getElementById('sheet'), p.id);
 }
 // нажатие на аватар игрока в комнате или в рейтинге
 $app.addEventListener('click', e => {

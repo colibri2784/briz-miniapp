@@ -40,3 +40,6 @@ hermitdave/FrequencyWords (2018, по субтитрам OpenSubtitles): https:/
 
 Иконки `img/fx/*.png` — Microsoft Fluent Emoji 3D (https://github.com/microsoft/fluentui-emoji), MIT License © Microsoft Corporation.
 Уменьшены до 128 px. Монетка Briz, логотип и шахматные фигуры нарисованы для Briz (SVG в `icons.js` и `app.js`).
+
+## Страны по IP
+IP Geolocation by DB-IP (https://db-ip.com) — DB-IP Country Lite, CC BY 4.0. Используется только код страны для флажка; IP-адреса не сохраняются.

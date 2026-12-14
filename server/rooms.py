@@ -111,6 +111,7 @@ def norm(word, lang="ru"):
 
 
 # ---------- Модель ----------
+CC_OF = lambda uid: ""  # код страны игрока (задаёт сервер)
 BOT_ID = -1  # шахматный бот — особый «игрок» без соединения
 BOT_NAMES = {"easy": "🤖 Бот · легко", "normal": "🤖 Бот · средне", "hard": "🤖 Бот · сложно"}
 BOT_NAMES_EN = {"easy": "🤖 Bot · easy", "normal": "🤖 Bot · medium", "hard": "🤖 Bot · hard"}
@@ -138,12 +139,13 @@ class Player:
     def view(self):
         return {"id": self.id, "name": self.name, "frame": self.frame, "lives": self.lives,
                 "alive": self.alive, "online": self.ws is not None, "spectator": self.spectator, "cos": self.cos,
-                "av": AVA_SIG(self.id) if self.id > 0 else None, "bot": self.id == BOT_ID}
+                "av": AVA_SIG(self.id) if self.id > 0 else None, "bot": self.id == BOT_ID, "cc": CC_OF(self.id)}
 
 
 class Room:
     def __init__(self, code, host, mode, public, lang):
         self.code, self.host, self.mode, self.public, self.lang = code, host, mode, public, lang
+        self.draw_offer = None     # кто предложил ничью в шахматах
         self.bot = None            # уровень шахматного бота, если играем против него
         self.bot_busy = False
         self.round_len = 0.0       # длина текущего раунда (для полоски времени)
@@ -186,7 +188,7 @@ class Room:
         return {
             "code": self.code, "host": self.host, "mode": self.mode, "public": self.public, "auto": self.auto, "state": self.state,
             "ranked": self.ranked, "ratingDelta": {str(k): v for k, v in self.rating_delta.items()},
-            "lang": self.lang, "level": self.level, "tc": self.tc, "total": self.round_len, "left": round(max(0.0, self.deadline - time.time()), 1) if self.state == "play" else None,
+            "lang": self.lang, "level": self.level, "tc": self.tc, "total": self.round_len, "drawOffer": self.draw_offer, "left": round(max(0.0, self.deadline - time.time()), 1) if self.state == "play" else None,
             "players": [p.view() for p in self.players], "turn": self.turn, "prompt": self.prompt,
             "typing": self.typing, "winner": self.winner, "bombNo": self.bomb_no, "lastWord": self.last_word,
             "autostartIn": max(0, round(self.autostart_at - time.time())) if self.autostart_at else None,
@@ -427,6 +429,7 @@ class Hub:
         room.bomb_no, room.autostart_at, room.started_with = 0, None, len(room.alive())
         if room.mode in BOARD:
             room.game = BOARD[room.mode][0]([p.id for p in playing], room.tc)
+            room.draw_offer = None
             room.turn, room.round = room.game.turn, 0
         elif room.mode in SCORED:
             room.game = None
@@ -930,10 +933,22 @@ class Hub:
             for p in room.players:
                 if p.ws is not None and p.id != uid:
                     self.send(p.ws, {"t": "typing", "text": room.typing})
+        elif t == "draw" and room.mode in BOARD and room.state == "play" and room.game and uid in room.game.players:
+            if room.draw_offer not in (None, uid):  # соперник уже предлагал — соглашаемся
+                room.game._end(None, "agreed")
+                room.draw_offer = None
+                room.turn = None
+                await self.finish_board(room)
+            elif not room.bot:  # бот ничью не принимает
+                room.draw_offer = uid
+                self.push_room(room)
+            else:
+                return {"t": "error", "code": "botnodraw"}
         elif t == "move" and room.mode in BOARD and room.state == "play" and room.game:
             err = room.game.move(uid, msg.get("m"))
             if err:
                 return {"t": "error", "code": err}
+            room.draw_offer = None  # ход снимает предложение ничьей
             room.turn = room.game.turn
             if room.game.over:
                 await self.finish_board(room)

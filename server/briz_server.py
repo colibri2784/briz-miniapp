@@ -101,7 +101,7 @@ db.execute("""CREATE TABLE IF NOT EXISTS users (
   id INTEGER PRIMARY KEY, first_name TEXT, username TEXT,
   state TEXT, updated_at INTEGER, created_at INTEGER)""")
 for col, decl in (("frame", "TEXT"), ("lang", "TEXT"), ("seen_at", "INTEGER"), ("nick", "TEXT"),
-                  ("briz", "INTEGER DEFAULT 0"), ("best_streak", "INTEGER DEFAULT 0"), ("photo", "TEXT")):
+                  ("briz", "INTEGER DEFAULT 0"), ("best_streak", "INTEGER DEFAULT 0"), ("photo", "TEXT"), ("country", "TEXT"), ("hide_cc", "INTEGER DEFAULT 0")):
     if col not in [c[1] for c in db.execute("PRAGMA table_info(users)")]:
         db.execute(f"ALTER TABLE users ADD COLUMN {col} {decl}")
 # Друзья: строка (from_id, to_id). status: pending — заявка, ok — дружба (хранится в обе стороны)
@@ -396,7 +396,39 @@ SHOP_FRAMES = {"ice", "sakura", "toxic", "space", "rainbow"}
 ADMIN_FRAMES = {"fog"}  # «Туман» — только у организатора
 
 
+# Личный счёт пары игроков: a < b, по каждой игре
+db.execute("""CREATE TABLE IF NOT EXISTS h2h (a INTEGER, b INTEGER, game TEXT, a_wins INTEGER DEFAULT 0,
+  b_wins INTEGER DEFAULT 0, draws INTEGER DEFAULT 0, PRIMARY KEY (a, b, game))""")
+
+
+def record_h2h(winner, mode, ids):
+    """Победитель — +1 против каждого соперника; двое и нет победителя — ничья. Бот не считается."""
+    ids = sorted({i for i in ids if isinstance(i, int) and i > 0})
+    if len(ids) < 2 or (winner is None and len(ids) != 2):
+        return
+    pairs = [(winner, o) for o in ids if o != winner] if winner in ids else [(None, (ids[0], ids[1]))]
+    for w, o in pairs:
+        a, b = sorted((w, o)) if w is not None else o
+        db.execute("INSERT OR IGNORE INTO h2h (a, b, game) VALUES (?, ?, ?)", (a, b, mode))
+        col = "draws" if w is None else ("a_wins" if w == a else "b_wins")
+        db.execute(f"UPDATE h2h SET {col} = {col} + 1 WHERE a = ? AND b = ? AND game = ?", (a, b, mode))
+
+
+def h2h_of(me, other):
+    """Счёт с моей стороны: {"all": [мои победы, его победы, ничьи], "games": {игра: [...]}}."""
+    if not me or not other or me == other:
+        return None
+    a, b = sorted((me, other))
+    games = {}
+    for g, aw, bw, d in db.execute("SELECT game, a_wins, b_wins, draws FROM h2h WHERE a = ? AND b = ?", (a, b)):
+        games[g] = [aw, bw, d] if me == a else [bw, aw, d]
+    if not games:
+        return {"all": [0, 0, 0], "games": {}}
+    return {"all": [sum(v[i] for v in games.values()) for i in range(3)], "games": games}
+
+
 def record_win(winner, mode, participants):
+    record_h2h(winner, mode, [p[0] for p in participants])
     for uid, name, frame in participants:
         db.execute("""INSERT INTO stats (user_id, game, wins, games, name, frame) VALUES (?, ?, ?, 1, ?, ?)
                       ON CONFLICT(user_id, game) DO UPDATE SET wins = wins + excluded.wins, games = games + 1,
@@ -506,6 +538,10 @@ async def ws_handler(request):
             if (db.execute("SELECT photo FROM users WHERE id = ?", (uid,)).fetchone() or [None])[0] != photo[:300]:
                 db.execute("UPDATE users SET photo = ? WHERE id = ?", (photo[:300], uid))
                 (AVATARS / f"{uid}.none").unlink(missing_ok=True)  # фото появилось — сбросить «нет фото»
+        cc = geo_country(request)  # страна по IP (храним только код страны, сам адрес — нет)
+        if cc:
+            db.execute("UPDATE users SET country = ? WHERE id = ?", (cc, uid))
+        cc_cache.pop(uid, None)
         db.commit()
         old = hub.conns.get(uid)
         hub.conns[uid] = ws
@@ -514,7 +550,8 @@ async def ws_handler(request):
             await old.close(code=4000, message=b"replaced")  # открыли на другом устройстве
         code = hub.user_room.get(uid)
         in_room = code in hub.rooms
-        await ws.send_str(json.dumps({"t": "hello", "me": uid, "av": ava_sig(uid), "nick": name, "admin": uid in ADMIN_IDS, "minv": CLIENT_MIN_VER,
+        await ws.send_str(json.dumps({"t": "hello", "me": uid, "av": ava_sig(uid), "nick": name, "admin": uid in ADMIN_IDS, "cc": (db.execute("SELECT country FROM users WHERE id = ?", (uid,)).fetchone() or [""])[0] or "",
+                                      "ccHide": bool((db.execute("SELECT hide_cc FROM users WHERE id = ?", (uid,)).fetchone() or [0])[0]), "minv": CLIENT_MIN_VER,
                                       "ratings": {g: get_rating(uid, g) for g in ("bomb", "chess")}, "room": code if in_room else None, "main": has_main_app, "inline": has_inline}))
         if in_room:  # вернулся после обрыва — снова в свою комнату
             await hub.join(uid, name, frame, code)
@@ -538,6 +575,13 @@ async def ws_handler(request):
                 if now - last_word < 0.12:  # защита от спама; обычные быстрые попытки не теряются
                     continue
                 last_word = now
+            if msg.get("t") == "cc_hide":  # скрыть/показать свой флаг
+                db.execute("UPDATE users SET hide_cc = ? WHERE id = ?", (1 if msg.get("on") else 0, uid))
+                db.commit()
+                cc_cache.pop(uid, None)
+                await ws.send_str(json.dumps({"t": "cc", "hide": bool(msg.get("on"))}))
+                push_friends(uid)
+                continue
             if msg.get("t") == "nick":  # сменить ник в игре
                 new = check_nick(msg.get("name"))
                 if not new:
@@ -556,7 +600,7 @@ async def ws_handler(request):
             if msg.get("t") == "profile":  # публичный профиль игрока (без @username)
                 pid = msg.get("id")
                 if isinstance(pid, int) and not isinstance(pid, bool):
-                    out = public_profile(pid)
+                    out = public_profile(pid, uid)
                     if out:
                         await ws.send_str(json.dumps(out, ensure_ascii=False))
                 continue
@@ -600,7 +644,7 @@ def check_nick(raw):
     return nick if NICK_RE.match(nick) and not nick.isdigit() else None
 
 
-def public_profile(uid):
+def public_profile(uid, viewer=None):
     r = db.execute("SELECT COALESCE(nick, first_name), frame, state FROM users WHERE id = ?", (uid,)).fetchone()
     if not r:
         return None
@@ -615,21 +659,60 @@ def public_profile(uid):
     p.pop("inRoom", None)  # в публичном профиле — без статуса «в сети/играет»
     p.update({"level": int((max(balance, 0) / 5) ** 0.5) + 1, "best": best, "stats": games,
               "ratings": {g: get_rating(uid, g) for g in ("bomb", "chess")},
-              "friends": len(friend_ids(uid))})
+              "friends": len(friend_ids(uid)), "h2h": h2h_of(viewer, uid)})
     return {"t": "profile", "p": p}
+
+
+# ---------- Флаг страны ----------
+geo_db = None
+try:
+    import maxminddb
+    if (BASE / "geo" / "country.mmdb").exists():
+        geo_db = maxminddb.open_database(str(BASE / "geo" / "country.mmdb"))  # DB-IP Country Lite, CC BY 4.0
+except Exception as e:  # нет библиотеки или базы — просто без флагов
+    log.warning("geo disabled: %s", type(e).__name__)
+cc_cache = {}
+
+
+def geo_country(request):
+    if geo_db is None:
+        return None
+    ip = request.remote or ""
+    if ip in ("127.0.0.1", "::1"):  # за Caddy: последний адрес в X-Forwarded-For добавил сам Caddy
+        ip = (request.headers.get("X-Forwarded-For", "").split(",")[-1]).strip()
+    try:
+        rec = geo_db.get(ip) if ip else None
+        cc = ((rec or {}).get("country") or {}).get("iso_code")
+    except ValueError:
+        return None
+    return cc if isinstance(cc, str) and re.fullmatch(r"[A-Z]{2}", cc) else None
+
+
+def country_of(uid):
+    if not isinstance(uid, int) or uid <= 0:
+        return ""
+    if uid not in cc_cache:
+        if len(cc_cache) > 5000:
+            cc_cache.clear()
+        r = db.execute("SELECT country, hide_cc FROM users WHERE id = ?", (uid,)).fetchone()
+        cc_cache[uid] = (r[0] or "") if r and not r[1] else ""
+    return cc_cache[uid]
+
+
+rooms.CC_OF = country_of
 
 
 def person(uid):
     r = db.execute("SELECT COALESCE(nick, first_name), frame FROM users WHERE id = ?", (uid,)).fetchone()
     code = hub.user_room.get(uid)
     return {"id": uid, "name": (r[0] if r else "") or "Игрок", "frame": (r[1] if r else None) or "breeze",
-            "online": uid in hub.conns, "inRoom": code in hub.rooms, "av": ava_sig(uid)}
+            "online": uid in hub.conns, "inRoom": code in hub.rooms, "av": ava_sig(uid), "cc": country_of(uid)}
 
 
 def friends_view(uid):
     inc = [r[0] for r in db.execute("SELECT from_id FROM friends WHERE to_id = ? AND status = 'pending' ORDER BY ts DESC LIMIT 50", (uid,))]
     out = [r[0] for r in db.execute("SELECT to_id FROM friends WHERE from_id = ? AND status = 'pending' ORDER BY ts DESC LIMIT 50", (uid,))]
-    fr = sorted((person(i) for i in friend_ids(uid)), key=lambda p: (not p["online"], p["name"]))
+    fr = sorted((dict(person(i), h2h=(h2h_of(uid, i) or {}).get("all")) for i in friend_ids(uid)), key=lambda p: (not p["online"], p["name"]))
     return {"t": "friends", "friends": fr, "incoming": [person(i) for i in inc], "outgoing": [person(i) for i in out]}
 
 
