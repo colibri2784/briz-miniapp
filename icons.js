@@ -104,13 +104,11 @@ function pieceSvg(code) { // code: 'wK', 'bP'…
 // они автоматически заменяются глянцевыми иконками. Сердечки-украшения и поля ввода не трогаем (.noico).
 // Объёмные 3D-иконки: Microsoft Fluent Emoji 3D (MIT), файлы в img/fx. Монетка Briz — своя (coin()).
 const fx = name => () => `<img class="fx3d fx-${name}" src="img/fx/${name}.png" alt="" draggable="false">`;
+// Остальные значки — обычные эмодзи (на iPhone/Mac они объёмные и реалистичные).
+// Свои — только там, где эмодзи плоские: монетка, шарики уровней, «abc», анаграммы, пешка, пазл, лупа, медаль.
 const ICO_MAP = {
-  '🪙': () => coin(), '🟢': fx('green'), '🟡': fx('yellow'), '🔴': fx('red'),
-  '💣': fx('bomb'), '🔗': fx('link'), '🔀': fx('shuffle'), '🧠': fx('brain'), '♟': fx('pawn'), '🏆': fx('trophy'), '🔥': fx('fire'),
-  '📅': fx('calendar'), '🎯': fx('medal'), '🛒': fx('cart'), '👥': fx('people'), '🔑': fx('key'), '🏠': fx('house'), '⚡': fx('bolt'),
-  '🌐': fx('globe'), '📨': fx('envelope'), '🎁': fx('gift'), '🎮': fx('game'), '👤': fx('user'), '🌍': fx('world'),
-  '🔤': fx('abc'), '🎬': fx('clapper'), '🕵': fx('magnifier'), '🧩': fx('puzzle'), '⏱': fx('stopwatch'), '📣': fx('megaphone'),
-  '🎉': fx('party'), '👑': fx('crown'), '✨': fx('sparkles'),
+  '🪙': () => coin(), '🟢': () => orb('green'), '🟡': () => orb('yellow'), '🔴': () => orb('red'),
+  '🔀': fx('shuffle'), '♟': fx('pawn'), '🔤': fx('abc'), '🧩': fx('puzzle'), '🕵': fx('magnifier'), '🎯': fx('medal'),
 };
 const ICO_RE = new RegExp('(' + Object.keys(ICO_MAP).join('|') + ')️?', 'gu');
 function iconize(root) {
@@ -123,7 +121,7 @@ function iconize(root) {
   }
   for (const n of nodes) {
     // «спокойные» места: кнопки, переключатели режимов, подписи — там значки убираем (монетку и шарики уровней оставляем)
-    const calm = n.parentElement.closest('.primary, .secondary, .mchip:not(.lvlchip), .wlang, .langbtn, .sheet-title, #toast');
+    const calm = n.parentElement.closest('.primary, .secondary, .wlang, .langbtn, .sheet-title, #toast');
     const frag = document.createDocumentFragment();
     let last = 0;
     n.nodeValue.replace(ICO_RE, (m, e, i) => {

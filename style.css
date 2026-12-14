@@ -825,3 +825,7 @@ img.fx-bomb { filter: saturate(0) brightness(.8) contrast(1.1) drop-shadow(0 1px
 .mp, .chesscard, .rankcard { box-shadow: none; }
 .tab span .inl img.fx3d { width: 24px; height: 24px; }
 #tabs .tab { font-size: 10.5px; padding: 6px 0; }
+
+/* эмодзи как значки: чуть объёма */
+.mp-icon, .rkbtn span, .gicon, .ticon, .cb-ic, .tab span { text-shadow: 0 2px 4px rgb(0 0 0 / .3); }
+.inl svg.orb { filter: none; }
