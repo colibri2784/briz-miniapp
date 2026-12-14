@@ -13,6 +13,7 @@
   game.tick(now)       — проверить время; True, если что-то изменилось
 """
 import random
+import re
 import time
 
 FILES = "abcdefgh"
@@ -208,12 +209,22 @@ class Chess:
 
     TC = {"1+0": (60, 0), "3+2": (180, 2), "5+0": (300, 0), "10+0": (600, 0)}  # контроль времени: минуты + добавка за ход
 
+    @staticmethod
+    def parse_tc(tc):
+        """Контроль времени «минуты+добавка»: готовые варианты или своё (1–60 мин, добавка 0–30 с)."""
+        tc = str(tc or "")
+        m = re.fullmatch(r"(\d{1,2})\+(\d{1,2})", tc)
+        if m and 1 <= int(m.group(1)) <= 60 and 0 <= int(m.group(2)) <= 30:
+            return f"{int(m.group(1))}+{int(m.group(2))}"
+        return None
+
     def __init__(self, players, tc="5+0"):
         a, b = random.sample(players, 2)
         self.white, self.black = a, b
         self.players = [a, b]
-        self.tc = tc if tc in self.TC else "5+0"
-        base, self.inc = self.TC[self.tc]
+        self.tc = self.parse_tc(tc) or "5+0"
+        mins, inc = map(int, self.tc.split("+"))
+        base, self.inc = mins * 60, inc
         self.pos = ChessPos()
         self.legal = self.pos.legal()
         self.history = {self.pos.key(): 1}

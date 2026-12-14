@@ -367,16 +367,18 @@ $tabs.addEventListener('click', e => {
 });
 
 function go(name) {
-  if (name !== screen) closeSheet(); // перерисовка того же экрана шторку не закрывает
+  const same = name === screen; // перерисовка того же экрана (выбрал уровень и т.п.) — не прыгаем наверх
+  if (!same) closeSheet(); // перерисовка того же экрана шторку не закрывает
   if (cleanup) { const c = cleanup; cleanup = null; c(name); } // cleanup знает, куда уходим
   screen = name;
-  window.scrollTo(0, 0);
+  const y = window.scrollY;
   setBack(!!PARENT[name]);
-  $app.classList.remove('enter'); void $app.offsetWidth; $app.classList.add('enter');
+  if (!same) { window.scrollTo(0, 0); $app.classList.remove('enter'); void $app.offsetWidth; $app.classList.add('enter'); }
   if (name === 'arcade') name = screen = 'home'; // старое имя вкладки
   ({ home: renderHome, contests: renderContests, lies: renderLies, groups: renderGroups, friends: renderFriends, shop: renderShop, top: renderTop, room: renderRoom, profile: renderProfile, quiz: renderQuiz, emoji: renderEmoji, blitz: renderBlitz,
      word: () => renderWord(false), wordfree: () => renderWord(true) })[name]();
   renderTabs(name);
+  if (same) window.scrollTo(0, y);
 }
 $app.addEventListener('click', e => {
   const b = e.target.closest('[data-go]');
@@ -510,7 +512,29 @@ const myPhotoImg = sig => `<img class="avimg" src="${esc(myPhoto)}" alt="" refer
 // Флаг страны из кода (RU → 🇷🇺)
 const flagOf = cc => /^[A-Z]{2}$/.test(cc || '') ? String.fromCodePoint(...[...cc].map(c => 0x1F1A5 + c.charCodeAt(0))) : '';
 let myCc = '', myCcHide = false;
-const myTc = () => TCS.includes(S.chessTc) ? S.chessTc : '5+0';
+const parseTc = v => { const m = /^(\d{1,2})\+(\d{1,2})$/.exec(v || ''); return m && +m[1] >= 1 && +m[1] <= 60 && +m[2] <= 30 ? `${+m[1]}+${+m[2]}` : null; };
+const myTc = () => parseTc(S.chessTc) || '5+0';
+const tcLabel = v => TCS.includes(v) ? t('tc_' + v.replace('+', '_')) : `${v.split('+')[0]} ${t('tc_min')}${+v.split('+')[1] ? ' + ' + v.split('+')[1] + ' ' + t('b_sec') : ''}`;
+// ряд выбора времени: готовые варианты + «Своё»
+const tcChips = (cur, attr, disabled) => chips(TCS.includes(cur) ? TCS : [...TCS, cur], cur, attr, v => '⏱ ' + tcLabel(v), disabled)
+  .replace(/<\/div>$/, disabled ? '</div>' : `<button class="mchip lvlchip" data-tccustom="${attr}">⚙️ ${t('tc_custom')}</button></div>`);
+function pickCustomTc(cur, onPick) {
+  let [m, i] = cur.split('+').map(Number);
+  const draw = el => { el.querySelector('#tcm').textContent = m; el.querySelector('#tci').textContent = i; };
+  openSheet('⏱ ' + t('tc_custom'), `<div class="tcpick">
+      <div class="tcrow"><span>${t('tc_minutes')}</span><button class="stp" data-d="m-">−</button><b id="tcm"></b><button class="stp" data-d="m+">+</button></div>
+      <div class="tcrow"><span>${t('tc_inc')}</span><button class="stp" data-d="i-">−</button><b id="tci"></b><button class="stp" data-d="i+">+</button></div>
+    </div><button class="primary big" id="tcok">${t('tc_ok')}</button>`, el => {
+    draw(el);
+    el.querySelectorAll('[data-d]').forEach(b => b.onclick = () => {
+      tap(); const d = b.dataset.d;
+      if (d === 'm+') m = Math.min(60, m + (m >= 10 ? 5 : 1)); if (d === 'm-') m = Math.max(1, m - (m > 10 ? 5 : 1));
+      if (d === 'i+') i = Math.min(30, i + 1); if (d === 'i-') i = Math.max(0, i - 1);
+      draw(el);
+    });
+    el.querySelector('#tcok').onclick = () => { closeSheet(); onPick(`${m}+${i}`); };
+  });
+}
 const chips = (list, cur, attr, label, disabled) => `<div class="modes setchips" role="radiogroup">${list.map(v =>
   `<button class="mchip lvlchip ${v === cur ? 'on' : ''}" ${attr}="${v}" role="radio" aria-checked="${v === cur}" ${disabled ? 'disabled' : ''}>${label(v)}</button>`).join('')}</div>`;
 const langFlag = l => (LANGS.find(x => x[0] === l) || ['', '🌐'])[1];
@@ -614,7 +638,7 @@ function renderHome() {
     <section class="mp chesscard">
       <div class="mp-head"><span class="mp-icon" aria-hidden="true">♟️</span>
         <div><b>${t('mode_chess')}</b><small>${t('chess_sub')}</small></div></div>
-      <div class="setrow"><span class="small">${t('tc_label')}</span>${chips(TCS, myTc(), 'data-tc', v => '⏱ ' + t('tc_' + v.replace('+', '_')))}</div>
+      <div class="setrow"><span class="small">${t('tc_label')}</span>${tcChips(myTc(), 'data-tc')}</div>
       <button class="primary big" id="chfriend">${t('mp_friend')}</button>
       <div class="mp-row">
         <button class="secondary" id="chcreate">${t('mp_create')}</button>
@@ -661,6 +685,7 @@ function renderHome() {
   document.getElementById('mpcreate').onclick = () => { tap(); createOpenRoom(); };
   $app.querySelectorAll('[data-lvl]').forEach(b => b.onclick = () => { S.level = b.dataset.lvl; save(); tap(); go('home'); });
   $app.querySelectorAll('[data-tc]').forEach(b => b.onclick = () => { S.chessTc = b.dataset.tc; save(); tap(); go('home'); });
+  $app.querySelectorAll('[data-tccustom]').forEach(b => b.onclick = () => { tap(); pickCustomTc(myTc(), v => { S.chessTc = v; save(); go('home'); }); });
   document.getElementById('chfriend').onclick = () => { tap(); playWithFriend('chess'); };
   document.getElementById('chcreate').onclick = () => { tap(); createOpenRoom('chess'); };
   document.getElementById('chquick').onclick = () => { tap(); quickPlay('chess'); };
@@ -1656,7 +1681,7 @@ function updateRoom(prev) {
   const online = R.players.filter(p => p.online).length;
   body.innerHTML = `<section class="lobby">
       ${R.mode === 'chess' ? `<div class="mp-head"><span class="mp-icon">♟️</span><div><b>${t('mode_chess')}</b></div></div>
-        <div class="setrow"><span class="small">${t('tc_label')}</span>${chips(TCS, R.tc, 'data-rtc', v => '⏱ ' + t('tc_' + v.replace('+', '_')), !isHost)}</div>`
+        <div class="setrow"><span class="small">${t('tc_label')}</span>${tcChips(R.tc, 'data-rtc', !isHost)}</div>`
       : modeChips(R.mode, 'data-rmode', !isHost) + (WORD_MODES.includes(R.mode)
         ? `<div class="setrow"><span class="small">${t('lvl_label')}</span>${chips(LEVELS, R.level, 'data-rlvl', v => t('lvl_' + v), !isHost)}</div>` : '')}
       ${BOARD_MODES.includes(R.mode) || R.mode === 'math' ? '' : `<label class="wlang">🌐 ${t('words_lang')}: ${langSelect(R.lang, 'rlangsel', !isHost)}</label>`}
@@ -1675,6 +1700,7 @@ function updateRoom(prev) {
   if (isHost) {
     body.querySelectorAll('[data-rlvl]').forEach(b => b.onclick = () => { tap(); send({ t: 'set', level: b.dataset.rlvl }); });
     body.querySelectorAll('[data-rtc]').forEach(b => b.onclick = () => { tap(); send({ t: 'set', tc: b.dataset.rtc }); });
+    body.querySelectorAll('[data-tccustom]').forEach(b => b.onclick = () => { tap(); pickCustomTc(R.tc, v => send({ t: 'set', tc: v })); });
   }
   const rp = document.getElementById('rpub');
   if (rp && isHost) rp.onclick = () => { tap(); send({ t: 'public', on: !R.public }); };

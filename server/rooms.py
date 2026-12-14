@@ -893,7 +893,7 @@ class Hub:
         mode = msg.get("mode") if msg.get("mode") in MODES else "bomb"
         lang = msg.get("lang") if msg.get("lang") in langs.LANGS else "ru"
         level = msg.get("level") if msg.get("level") in LEVELS else "normal"
-        tc = msg.get("tc") if msg.get("tc") in board.Chess.TC else "5+0"
+        tc = board.Chess.parse_tc(msg.get("tc")) or "5+0"
         err = None
         if t in ("create", "join", "quick"):
             self.rq_leave(uid)

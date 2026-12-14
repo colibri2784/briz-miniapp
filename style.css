@@ -950,3 +950,8 @@ body.inroom .bombzone, body.inroom .scored { cursor: text; }
 .wacts .key { height: 48px; font-size: 16px; font-weight: 800; border-radius: 14px; }
 .wacts .wok { background: linear-gradient(135deg, #2f7dff, #16c6d8); color: #fff; box-shadow: 0 4px 14px rgb(47 125 255 / .35); }
 .wacts .key.wide { width: auto; min-width: 0; flex: none; max-width: none; text-transform: none; display: flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; padding: 0 12px; }
+
+.tcpick { display: flex; flex-direction: column; gap: 12px; margin: 6px 0 16px; }
+.tcrow { display: grid; grid-template-columns: 1fr 48px 64px 48px; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 16px; background: rgb(255 255 255 / .06); }
+.tcrow b { text-align: center; font-size: 26px; font-weight: 900; font-variant-numeric: tabular-nums; }
+.stp { height: 44px; border-radius: 12px; font-size: 24px; font-weight: 800; background: rgb(58 160 255 / .2); color: var(--text); border: 1px solid rgb(120 180 255 / .3); }
