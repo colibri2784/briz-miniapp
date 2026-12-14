@@ -1207,11 +1207,14 @@ const SHOP_FRAMES = [
   { id: 'rainbow', price: 600, ring: 'conic-gradient(#ff3b3b, #ff9f1c, #ffe066, #3ddc84, #3aa0ff, #9166ff, #ff3b3b)' },
 ];
 SHOP_FRAMES.forEach(f => FRAMES.push(Object.assign({ test: () => owns('frame:' + f.id) }, f)));
+// «Туман» — особая рамка организатора (не продаётся, остальным не видна в списках)
+FRAMES.push({ id: 'fog', admin: true, ring: 'conic-gradient(#07070c, #3c3c4a, #0d0d14, #6a6a7a, #07070c)', test: () => isAdmin });
+let isAdmin = (() => { try { return localStorage.getItem('briz-admin') === '1'; } catch (e) { return false; } })();
 FRAMES.forEach(f => Object.defineProperties(f, {
   name: { get() { return t('fr_' + f.id); } },
   need: { get() { return f.price ? `🛒 ${f.price} 🪙` : t('nd_' + f.id); } },
 }));
-function owns(key) { return S.owned.includes(key); }
+function owns(key) { return isAdmin || S.owned.includes(key); } // организатору открыто всё
 
 function profileStats() {
   const days = Object.values(S.days);
@@ -1228,7 +1231,7 @@ function renderProfile() {
   const u = inTelegram && tg.initDataUnsafe && tg.initDataUnsafe.user || null;
   const name = myNick || (u ? [u.first_name, u.last_name].filter(Boolean).join(' ') : t('guest'));
   const s = profileStats();
-  const frames = FRAMES.map(f => ({ id: f.id, ring: f.ring, name: f.name, need: f.need, open: !!f.test(s) }));
+  const frames = FRAMES.filter(f => !f.admin || isAdmin).map(f => ({ id: f.id, ring: f.ring, name: f.name, need: f.need, open: isAdmin || !!f.test(s) }));
   const cur = frames.find(f => f.id === S.frame && f.open) || frames[0];
   const trying = frames.find(f => f.id === tryFrame && !f.open) || null;
   const shown = trying || cur;
@@ -1372,6 +1375,10 @@ function joinRoom(code) {
 function onNet(m) {
   if (m.t === 'hello') {
     wsOpen = true; wsRetry = 0; myId = m.me;
+    if (typeof m.admin === 'boolean' && m.admin !== isAdmin) {
+      isAdmin = m.admin; try { localStorage.setItem('briz-admin', isAdmin ? '1' : '0'); } catch (e) {}
+      if (['profile', 'shop'].includes(screen)) go(screen);
+    }
     if (m.ratings) { myRatings = Object.assign(myRatings, m.ratings); if (screen === 'home') drawRanks(); }
     if (rankedWait) ws.send(JSON.stringify({ t: 'rq_join', game: rankedWait, lang: wordLang() })); // после переподключения — снова в очередь
     if (m.nick && m.nick !== myNick) { myNick = m.nick; try { localStorage.setItem('briz-nick', myNick); } catch (e) {} if (screen === 'profile') go('profile'); }
@@ -2076,8 +2083,8 @@ const myCos = () => ({ heart: S.eq.heart || 'red', tile: S.eq.tile || 'base' });
 let shopCat = 'frames', shopPick = null;
 
 function shopItems() {
-  if (shopCat === 'frames') return FRAMES.map(f => ({ id: f.id, price: f.price || 0, earn: !f.price && f.id !== 'breeze', ring: f.ring,
-    owned: f.id === 'breeze' || (f.price ? owns('frame:' + f.id) : !!f.test(profileStats())), on: (S.frame || 'breeze') === f.id, need: f.need }));
+  if (shopCat === 'frames') return FRAMES.filter(f => !f.admin || isAdmin).map(f => ({ id: f.id, price: f.price || 0, earn: !f.price && f.id !== 'breeze', ring: f.ring,
+    owned: isAdmin || f.id === 'breeze' || (f.price ? owns('frame:' + f.id) : !!f.test(profileStats())), on: (S.frame || 'breeze') === f.id, need: f.need }));
   const slot = SLOT[shopCat], cur = myCos()[slot];
   return SHOP[shopCat].map(([id, icon, price]) => ({ id, icon, price, owned: price === 0 || owns(slot + ':' + id), on: cur === id }));
 }

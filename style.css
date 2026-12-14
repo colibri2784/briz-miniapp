@@ -864,3 +864,15 @@ body.inroom .wform input { min-height: 58px; font-size: 20px; }
 body.inroom .wform .primary { width: 68px; min-height: 58px; }
 body.inroom #app { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
 body.inroom .bombzone, body.inroom .scored { cursor: text; }
+
+/* ---------- «Туман»: чёрная дымная рамка организатора ---------- */
+.fr-fog { background: conic-gradient(from var(--a), #050508, #2a2a34, #a9a9b8, #15151c, #050508, #5d5d6c, #d0d0dc, #1c1c24, #050508) !important;
+  animation: spin 7s linear infinite, fog 2.6s ease-in-out infinite alternate; }
+@keyframes fog { from { box-shadow: 0 0 0 2px rgb(0 0 0 / .8), 0 0 14px 5px rgb(170 170 190 / .35), 0 0 28px 12px rgb(0 0 0 / .55); }
+  to { box-shadow: 0 0 0 2px rgb(0 0 0 / .9), 0 0 22px 9px rgb(200 200 220 / .5), 0 0 40px 18px rgb(0 0 0 / .6); } }
+.avatar.fr-fog::before { content: ''; position: absolute; inset: -22px; border-radius: 50%; pointer-events: none;
+  background: conic-gradient(from 0deg, transparent, rgb(200 200 215 / .35), transparent 30%, rgb(10 10 14 / .7), transparent 55%, rgb(170 170 190 / .3), transparent 80%);
+  -webkit-mask: radial-gradient(circle, transparent 55%, #000 62%, transparent 74%); mask: radial-gradient(circle, transparent 55%, #000 62%, transparent 74%);
+  filter: blur(5px); animation: mist 5s linear infinite; }
+@keyframes mist { to { transform: rotate(-360deg); } }
+.fr-fog::after { content: '🌫️'; }

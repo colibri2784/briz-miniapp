@@ -391,6 +391,7 @@ async def health(request):
 FRAME_RE = re.compile(r"^[a-z]{1,16}$")
 FREE_COS = {"heart": "red", "bomb": "classic", "boom": "boom", "tile": "base"}
 SHOP_FRAMES = {"ice", "sakura", "toxic", "space", "rainbow"}
+ADMIN_FRAMES = {"fog"}  # «Туман» — только у организатора
 
 
 def record_win(winner, mode, participants):
@@ -485,9 +486,10 @@ async def ws_handler(request):
         except (ValueError, AttributeError):
             owned = set()
         # показываем другим только то, что куплено (бесплатные варианты есть у всех)
+        is_admin = uid in ADMIN_IDS  # организатору открыты все украшения
         cos = {k: v for k, v in raw_cos.items() if k in ("heart", "bomb", "boom", "tile")
-               and isinstance(v, str) and FRAME_RE.match(v) and (v in FREE_COS.values() or f"{k}:{v}" in owned)}
-        if frame in SHOP_FRAMES and f"frame:{frame}" not in owned:
+               and isinstance(v, str) and FRAME_RE.match(v) and (is_admin or v in FREE_COS.values() or f"{k}:{v}" in owned)}
+        if not is_admin and (frame in ADMIN_FRAMES or (frame in SHOP_FRAMES and f"frame:{frame}" not in owned)):
             frame = "breeze"
         pending_ws -= 1
         authed = True
@@ -505,7 +507,7 @@ async def ws_handler(request):
             await old.close(code=4000, message=b"replaced")  # открыли на другом устройстве
         code = hub.user_room.get(uid)
         in_room = code in hub.rooms
-        await ws.send_str(json.dumps({"t": "hello", "me": uid, "av": ava_sig(uid), "nick": name,
+        await ws.send_str(json.dumps({"t": "hello", "me": uid, "av": ava_sig(uid), "nick": name, "admin": uid in ADMIN_IDS,
                                       "ratings": {g: get_rating(uid, g) for g in ("bomb", "chess")}, "room": code if in_room else None, "main": has_main_app}))
         if in_room:  # вернулся после обрыва — снова в свою комнату
             await hub.join(uid, name, frame, code)
