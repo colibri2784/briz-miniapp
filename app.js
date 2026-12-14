@@ -108,17 +108,46 @@ function issueNo() { // номер выпуска: 14.12.2026 — №1
   return Math.max(1, Math.floor((Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()) - Date.UTC(2026, 11, 14)) / 86400000) + 1);
 }
 
+// Темы вопросов
+const QCATS = ['sci', 'hist', 'geo', 'art', 'film', 'music', 'sport', 'nature', 'tech', 'food', 'games', 'health'];
+const qcat = c => QCATS.includes(c) ? t('qc_' + c) : c;
+const QALL = typeof QDB !== 'undefined' && QDB.length ? QDB : QUIZ.map(q => Object.assign({ d: 1 }, q));
+// Викторина дня: 4 лёгких, 4 средних, 2 сложных — от простого к сложному, каждый день новые
 function dailyQuiz() {
-  const order = shuffled(QUIZ.map((_, i) => i), rng(hashStr('quiz-order')));
-  return Array.from({ length: 10 }, (_, k) => QUIZ[order[mod(issueNo() * 10 + k, order.length)]]);
+  const plan = [[1, 4], [2, 4], [3, 2]], out = [];
+  for (const [d, n] of plan) {
+    let pool = QALL.filter(q => q.d === d);
+    if (pool.length < n) pool = QALL;
+    const order = shuffled(pool.map((_, i) => i), rng(hashStr('quiz-order-' + d)));
+    for (let k = 0; k < n; k++) out.push(pool[order[mod(issueNo() * n + k, order.length)]]);
+  }
+  return out;
 }
 function dailyWord() {
   const order = shuffled(WORDS, rng(hashStr('word-order')));
   return order[mod(issueNo(), order.length)];
 }
+// Эмодзи-кино: старые загадки + новая база (по сложности); каждый день 5 новых, от простого к сложному
+const EALL = (() => {
+  const seen = new Set(), out = [];
+  for (const x of [...EMOJI.map(e => Object.assign({ d: 1 }, e)), ...(typeof EMOJI2 !== 'undefined' ? EMOJI2 : [])]) {
+    const k = x.a.toLowerCase(); if (!seen.has(k)) { seen.add(k); out.push(x); }
+  }
+  return out;
+})();
 function dailyEmoji() {
-  const order = shuffled(EMOJI.map((_, i) => i), rng(hashStr('emoji-order')));
-  return Array.from({ length: 5 }, (_, k) => EMOJI[order[mod(issueNo() * 5 + k, order.length)]]);
+  const plan = [[1, 2], [2, 2], [3, 1]], out = [];
+  for (const [d, n] of plan) {
+    let pool = EALL.filter(q => q.d === d);
+    if (pool.length < n * 3) pool = EALL;
+    const order = shuffled(pool.map((_, i) => i), rng(hashStr('emoji-order-' + d)));
+    for (let k = 0; k < n; k++) {
+      let x = pool[order[mod(issueNo() * n + k, order.length)]];
+      if (out.includes(x)) x = pool[order[mod(issueNo() * n + k + 1, order.length)]];
+      out.push(x);
+    }
+  }
+  return out;
 }
 
 // ---------- Сохранение и Briz ----------
@@ -621,6 +650,7 @@ function renderHome() {
         <div><b>${m.title}</b><small>${t('mp_sub')}</small></div></div>
       ${modeChips(mpMode, 'data-mode')}
       ${mpMode === 'math' ? '' : `<label class="wlang">🌐 ${t('words_lang')}: ${langSelect(wordLang(), 'wlangsel')}</label>`}
+      ${mpMode === 'quiz' ? topicChips(myTopic(), 'data-qtopic') : ''}
       ${WORD_MODES.includes(mpMode) ? `<div class="setrow"><span class="small">${t('lvl_label')}</span>${chips(LEVELS, myLevel(), 'data-lvl', v => t('lvl_' + v))}</div>` : ''}
       <p class="mp-rule">${m.rule}</p>
       <button class="primary big" id="mpfriend">${t('mp_friend')}</button>
@@ -689,6 +719,7 @@ function renderHome() {
   document.getElementById('chfriend').onclick = () => { tap(); playWithFriend('chess'); };
   document.getElementById('chcreate').onclick = () => { tap(); createOpenRoom('chess'); };
   document.getElementById('chquick').onclick = () => { tap(); quickPlay('chess'); };
+  $app.querySelectorAll('[data-qtopic]').forEach(b => b.onclick = () => { S.qtopic = b.dataset.qtopic; save(); tap(); go('home'); });
   $app.querySelectorAll('[data-botlv]').forEach(b => b.onclick = () => { S.botLevel = b.dataset.botlv; save(); tap(); go('home'); });
   document.getElementById('chbot').onclick = () => { tap(); botGame(); };
   document.getElementById('rkbomb').onclick = () => { tap(); rankedSearch('bomb'); };
@@ -854,7 +885,7 @@ function renderQuiz() {
   const opts = shuffled(q.a, rng(hashStr(dayKey() + '|q|' + st.i)));
   $app.innerHTML = `${gameBar()}
     <div class="progress"><div style="width:${st.i * 10}%"></div></div>
-    <div class="meta"><span class="tag">${esc(q.c)}</span><span>Вопрос ${st.i + 1} из 10</span></div>
+    <div class="meta"><span class="tag">${esc(qcat(q.c))}</span><span>Вопрос ${st.i + 1} из 10</span></div>
     ${timerBar(Q_TIME + ' с')}
     <h2 class="question">${esc(q.q)}</h2>
     <div class="options">${opts.map((o, k) => `<button class="opt" data-k="${k}">${esc(o)}</button>`).join('')}</div>
@@ -1046,8 +1077,8 @@ function renderWord(free) {
 
 // ---------- Эмодзи-кино ----------
 function emojiOptions(p, r) { // правильный ответ + 3 неправильных, лучше из той же категории
-  let wrong = shuffled(EMOJI.filter(x => x.c === p.c && x.a !== p.a).map(x => x.a), r).slice(0, 3);
-  if (wrong.length < 3) wrong = wrong.concat(shuffled(EMOJI.filter(x => x.c !== p.c).map(x => x.a), r).slice(0, 3 - wrong.length));
+  let wrong = shuffled(EALL.filter(x => x.c === p.c && x.a !== p.a).map(x => x.a), r).slice(0, 3);
+  if (wrong.length < 3) wrong = wrong.concat(shuffled(EALL.filter(x => x.c !== p.c).map(x => x.a), r).slice(0, 3 - wrong.length));
   return shuffled([p.a, ...wrong], r);
 }
 
@@ -1091,8 +1122,8 @@ function renderEmoji() {
 const BLITZ_MS = 60000;
 function renderBlitz() {
   const pool = [
-    ...QUIZ.map(q => ({ c: q.c, q: q.q, a: q.a[0], opts: () => shuffled(q.a, Math.random) })),
-    ...EMOJI.map(p => ({ c: p.c, e: p.e, a: p.a, opts: () => emojiOptions(p, Math.random) })),
+    ...QALL.map(q => ({ c: qcat(q.c), q: q.q, a: q.a[0], opts: () => shuffled(q.a, Math.random) })),
+    ...EALL.map(p => ({ c: p.c, e: p.e, a: p.a, opts: () => emojiOptions(p, Math.random) })),
   ];
   const order = shuffled(pool, Math.random);
   const end = Date.now() + BLITZ_MS;
@@ -1401,7 +1432,9 @@ function rankedSearch(game) {
     const iv = setInterval(() => { const x = document.getElementById('rkt'); if (!x || !rankedWait) return clearInterval(iv); x.textContent = Math.floor((Date.now() - t0) / 1000); }, 1000);
   });
 }
-const roomOpts = mode => ({ mode, lang: wordLang(), level: myLevel(), tc: myTc() });
+const myTopic = () => ['all', ...QCATS].includes(S.qtopic) ? S.qtopic : 'all';
+const roomOpts = mode => ({ mode, lang: wordLang(), level: myLevel(), tc: myTc(), topic: myTopic() });
+const topicChips = (cur, attr, disabled) => `<div class="setrow"><span class="small">${t('qc_label')}</span>${chips(['all', ...QCATS], cur, attr, v => t('qc_' + v), disabled)}</div>`;
 function playWithFriend(mode) {
   if (needTelegram()) return;
   wantRoom = true; autoInvite = true; R = null; wantCode = null;
@@ -1682,7 +1715,7 @@ function updateRoom(prev) {
   body.innerHTML = `<section class="lobby">
       ${R.mode === 'chess' ? `<div class="mp-head"><span class="mp-icon">♟️</span><div><b>${t('mode_chess')}</b></div></div>
         <div class="setrow"><span class="small">${t('tc_label')}</span>${tcChips(R.tc, 'data-rtc', !isHost)}</div>`
-      : modeChips(R.mode, 'data-rmode', !isHost) + (WORD_MODES.includes(R.mode)
+      : modeChips(R.mode, 'data-rmode', !isHost) + (R.mode === 'quiz' ? topicChips(R.topic || 'all', 'data-rtopic', !isHost) : '') + (WORD_MODES.includes(R.mode)
         ? `<div class="setrow"><span class="small">${t('lvl_label')}</span>${chips(LEVELS, R.level, 'data-rlvl', v => t('lvl_' + v), !isHost)}</div>` : '')}
       ${BOARD_MODES.includes(R.mode) || R.mode === 'math' ? '' : `<label class="wlang">🌐 ${t('words_lang')}: ${langSelect(R.lang, 'rlangsel', !isHost)}</label>`}
       ${R.auto ? '' : `<button class="pubtoggle ${R.public ? 'on' : ''}" id="rpub" ${isHost ? '' : 'disabled'}>${R.public ? t('room_public') : t('room_private')}</button>`}
@@ -1699,6 +1732,7 @@ function updateRoom(prev) {
   body.querySelectorAll('[data-rmode]').forEach(b => b.onclick = () => { tap(); send({ t: 'mode', mode: b.dataset.rmode }); });
   if (isHost) {
     body.querySelectorAll('[data-rlvl]').forEach(b => b.onclick = () => { tap(); send({ t: 'set', level: b.dataset.rlvl }); });
+    body.querySelectorAll('[data-rtopic]').forEach(b => b.onclick = () => { tap(); send({ t: 'set', topic: b.dataset.rtopic }); });
     body.querySelectorAll('[data-rtc]').forEach(b => b.onclick = () => { tap(); send({ t: 'set', tc: b.dataset.rtc }); });
     body.querySelectorAll('[data-tccustom]').forEach(b => b.onclick = () => { tap(); pickCustomTc(R.tc, v => send({ t: 'set', tc: v })); });
   }

@@ -82,6 +82,7 @@ def math_problem(level):
     a, b = max(a, b), min(a, b)
     return f"{a} − {b}", a - b
 AVA_SIG = lambda uid: ""  # подпись ссылки на аватарку (задаёт сервер)
+QTOPICS = ("all", "sci", "hist", "geo", "art", "film", "music", "sport", "nature", "tech", "food", "games", "health")
 QUIZ = {}  # язык -> вопросы викторины-битвы (content/quiz.json; первый вариант — верный)
 BETWEEN = 3.0                              # пауза между раундами — показать ответ
 
@@ -166,6 +167,7 @@ class Player:
 class Room:
     def __init__(self, code, host, mode, public, lang):
         self.code, self.host, self.mode, self.public, self.lang = code, host, mode, public, lang
+        self.topic = "all"         # тема «Викторины»
         self.draw_offer = None     # кто предложил ничью в шахматах
         self.bot = None            # уровень шахматного бота, если играем против него
         self.bot_busy = False
@@ -209,7 +211,7 @@ class Room:
         return {
             "code": self.code, "host": self.host, "mode": self.mode, "public": self.public, "auto": self.auto, "state": self.state,
             "ranked": self.ranked, "ratingDelta": {str(k): v for k, v in self.rating_delta.items()},
-            "lang": self.lang, "level": self.level, "tc": self.tc, "total": self.round_len, "drawOffer": self.draw_offer, "left": round(max(0.0, self.deadline - time.time()), 1) if self.state == "play" else None,
+            "lang": self.lang, "level": self.level, "tc": self.tc, "total": self.round_len, "topic": self.topic, "drawOffer": self.draw_offer, "left": round(max(0.0, self.deadline - time.time()), 1) if self.state == "play" else None,
             "players": [p.view() for p in self.players], "turn": self.turn, "prompt": self.prompt,
             "typing": self.typing, "winner": self.winner, "bombNo": self.bomb_no, "lastWord": self.last_word,
             "autostartIn": max(0, round(self.autostart_at - time.time())) if self.autostart_at else None,
@@ -474,7 +476,11 @@ class Hub:
             room.answer = str(ans)
         elif room.mode == "quiz":  # вопросы есть на русском и английском
             qs = QUIZ.get(room.lang) or QUIZ["en"]
-            free = [i for i in range(len(qs)) if i not in room.asked] or list(range(len(qs)))
+            want = {"easy": (1,), "normal": (1, 2), "hard": (2, 3)}.get(room.level, (1, 2))  # сложность по уровню
+            fit = [i for i, q in enumerate(qs) if q.get("d", 1) in want and room.topic in ("all", q.get("c"))]
+            if len(fit) < 10:  # мало вопросов такой темы/сложности — берём тему целиком, потом все
+                fit = [i for i, q in enumerate(qs) if room.topic in ("all", q.get("c"))] or list(range(len(qs)))
+            free = [i for i in fit if i not in room.asked] or fit
             i = random.choice(free)
             room.asked.add(i)
             q = qs[i]
@@ -899,6 +905,9 @@ class Hub:
             self.rq_leave(uid)
         if t == "create":
             err = await self.create(uid, name, frame, mode, bool(msg.get("public")), lang, level, tc)
+            new = self.rooms.get(self.user_room.get(uid))
+            if new and not err and msg.get("topic") in QTOPICS:
+                new.topic = msg["topic"]
         elif t == "join":
             err = await self.join(uid, name, frame, msg.get("code"))
         elif t == "quick":
@@ -941,6 +950,8 @@ class Hub:
                 room.level = level
             if "tc" in msg:
                 room.tc = tc
+            if msg.get("topic") in QTOPICS:
+                room.topic = msg["topic"]
             self.push_room(room)
         elif t == "public" and uid == room.host and room.state != "play":  # открыть/закрыть комнату
             room.public = bool(msg.get("on"))
