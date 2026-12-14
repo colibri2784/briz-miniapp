@@ -523,6 +523,7 @@ function closeSheet() {
 
 // Аватарка из Telegram (сервер берёт её у бота); если фото нет — остаётся буква
 const avaImg = (id, sig) => inTelegram && id && sig ? `<img class="avimg" src="${API_URL}/avatar/${encodeURIComponent(id)}?s=${encodeURIComponent(sig)}" alt="" loading="lazy" onerror="this.remove()">` : '';
+let myNick = (() => { try { return localStorage.getItem('briz-nick') || ''; } catch (e) { return ''; } })(); // ник в игре
 let myAv = (() => { try { return localStorage.getItem('briz-av') || ''; } catch (e) { return ''; } })(); // подпись ссылки на мою аватарку
 const IOS = (tg && tg.platform === 'ios') || /iPhone|iPad|iPod/.test(navigator.userAgent);
 const myTgId = inTelegram && tg.initDataUnsafe.user ? tg.initDataUnsafe.user.id : null;
@@ -1194,7 +1195,7 @@ function profileStats() {
 let tryFrame = null; // рамка, которую сейчас примеряют (ещё не открыта)
 function renderProfile() {
   const u = inTelegram && tg.initDataUnsafe && tg.initDataUnsafe.user || null;
-  const name = u ? [u.first_name, u.last_name].filter(Boolean).join(' ') : t('guest');
+  const name = myNick || (u ? [u.first_name, u.last_name].filter(Boolean).join(' ') : t('guest'));
   const s = profileStats();
   const frames = FRAMES.map(f => ({ id: f.id, ring: f.ring, name: f.name, need: f.need, open: !!f.test(s) }));
   const cur = frames.find(f => f.id === S.frame && f.open) || frames[0];
@@ -1209,7 +1210,7 @@ function renderProfile() {
         ${u && u.photo_url ? `<img src="${esc(u.photo_url)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}</div></div>
       ${trying ? `<div class="tryon">${t('tryon')} <b>${trying.name}</b> · ${t('opens')} ${trying.need}
         <button class="tryoff" id="tryoff">${t('take_off')}</button></div>` : ''}
-      <div class="pname">${esc(name)}</div>
+      <div class="pname">${esc(name)} ${inTelegram ? `<button class="nickbtn" id="nickedit" aria-label="${t('nick_edit')}">✏️</button>` : ''}</div>
       ${u && u.username ? `<div class="small">@${esc(u.username)}</div>` : ''}
       <div class="lvl">
         <div class="lvl-head"><b>${t('level', { n: lvl })}</b><span class="small">${S.balance} / ${to} 🪙</span></div>
@@ -1245,6 +1246,15 @@ function renderProfile() {
     S.frame = f.id; save(); haptic('success'); renderProfile();
   });
   bindLang('uilangsel', v => { S.lang = v; setLang(v); save(); haptic('success'); go('profile'); });
+  const ne = document.getElementById('nickedit');
+  if (ne) ne.onclick = () => {
+    tap();
+    openSheet(t('nick_title'), `<form class="codeform nickform" id="nickform"><input id="nickin" maxlength="16" value="${esc(name)}" placeholder="${t('nick_ph')}" autocomplete="off">
+      <button class="primary">${t('nick_save')}</button></form><p class="small center">${t('nick_hint')}</p>`, el => {
+      const inp = el.querySelector('#nickin');
+      el.querySelector('#nickform').onsubmit = e => { e.preventDefault(); send({ t: 'nick', name: inp.value }); };
+    });
+  };
   const off = document.getElementById('tryoff');
   if (off) off.onclick = () => { tryFrame = null; tap(); renderProfile(); };
   afterTop();
@@ -1314,6 +1324,7 @@ function joinRoom(code) {
 function onNet(m) {
   if (m.t === 'hello') {
     wsOpen = true; wsRetry = 0; myId = m.me;
+    if (m.nick && m.nick !== myNick) { myNick = m.nick; try { localStorage.setItem('briz-nick', myNick); } catch (e) {} if (screen === 'profile') go('profile'); }
     if (typeof m.main === 'boolean') { mainApp = m.main; try { localStorage.setItem('briz-main', m.main ? '1' : '0'); } catch (e) {} }
     if (m.av && m.av !== myAv) { myAv = m.av; try { localStorage.setItem('briz-av', myAv); } catch (e) {} if (['profile', 'shop'].includes(screen)) go(screen); }
     if (document.hidden) ws.send(JSON.stringify({ t: 'friend_vis', hidden: true }));
@@ -1349,6 +1360,10 @@ function onNet(m) {
   } else if (m.t === 'friend_req') { toast(t('fr_wants', { n: esc(m.from.name) })); haptic('success'); }
   else if (m.t === 'friend_ok') { toast(t('fr_now')); haptic('success'); }
   else if (m.t === 'invited') showInvite(m);
+  else if (m.t === 'nick_ok') {
+    myNick = m.name; try { localStorage.setItem('briz-nick', myNick); } catch (e) {}
+    closeSheet(); toast(t('nick_ok')); haptic('success'); if (screen === 'profile') go('profile');
+  } else if (m.t === 'profile' && m.p) fillProfileSheet(m.p);
   else if (m.t === 'peek' && m.p) {  // открыли ссылку «добавь меня» — спросить подтверждение
     const isFr = FR.friends.some(x => x.id === m.p.id);
     if (!isFr) openSheet(t('fr_confirm', { n: esc(m.p.name) }), `<div class="psheet">${ava(m.p, 'big')}</div>
@@ -1845,7 +1860,8 @@ function playerSheet(id) {
   if (!inTelegram || !id || id === myId || id === myTgId) return;
   const p = (R && R.players.find(x => x.id === id)) || FR.friends.find(x => x.id === id) || FR.incoming.find(x => x.id === id) || { id, name: '?' };
   const isFr = FR.friends.some(x => x.id === id), sent = FR.outgoing.some(x => x.id === id);
-  openSheet(esc(p.name), `<div class="psheet">${ava(p, 'big')}</div>
+  send({ t: 'profile', id }); // подгружаем публичный профиль: ник, уровень, победы
+  openSheet(esc(p.name), `<div class="psheet">${ava(p, 'big')}</div><div id="pubprof" data-id="${id}" class="pubprof"><p class="small center">${t('loading')}</p></div>
     ${isFr ? `<button class="secondary" disabled>${t('is_friend')}</button><button class="secondary danger" id="pfdel">${t('fr_remove')}</button>`
       : `<button class="primary" id="pfadd" ${sent ? 'disabled' : ''}>${sent ? t('fr_added') : t('fr_add')}</button>`}`,
   el => {
@@ -1854,10 +1870,22 @@ function playerSheet(id) {
     if (del) del.onclick = () => { send({ t: 'friend_remove', id }); closeSheet(); };
   });
 }
-// нажатие на аватар игрока в комнате
+function fillProfileSheet(p) {
+  const el = document.getElementById('pubprof');
+  if (!el || +el.dataset.id !== p.id) return;
+  const st = p.stats || {};
+  const games = Object.keys(st).filter(g => MODES[g]).map(g => `<div class="pstat"><b>${MODES[g].icon} ${st[g].wins}</b><span class="small">${MODES[g].title} · ${st[g].games} ${t_n('games', st[g].games)}</span></div>`).join('');
+  document.querySelector('#sheet .sheet-title').textContent = p.name;
+  el.innerHTML = `<div class="pstats">
+      <div class="pstat"><b>⭐ ${p.level}</b><span class="small">${t('level', { n: '' }).trim()}</span></div>
+      <div class="pstat"><b>🔥 ${p.best}</b><span class="small">${t('st_best')}</span></div>
+      <div class="pstat"><b>👥 ${p.friends}</b><span class="small">${t('fr_list')}</span></div>
+    </div>${games ? `<p class="small">${t('p_wins')}</p><div class="pstats">${games}</div>` : ''}`;
+}
+// нажатие на аватар игрока в комнате или в рейтинге
 $app.addEventListener('click', e => {
   const el = e.target.closest('[data-uid]');
-  if (el && screen === 'room' && !e.target.closest('button')) playerSheet(+el.dataset.uid);
+  if (el && ['room', 'top'].includes(screen) && !e.target.closest('button')) playerSheet(+el.dataset.uid);
 });
 
 // Пришло приглашение от друга — всплывающее окно «Принять»
@@ -1961,7 +1989,7 @@ function renderTop() {
   api('/api/top', { game: mode }).then(({ data }) => {
     const el = document.getElementById('toplist');
     if (!el || screen !== 'top' || mode !== topMode) return;
-    const rows = data.top.map((r, i) => `<div class="trow ${r.me ? 'me' : ''}">
+    const rows = data.top.map((r, i) => `<div class="trow ${r.me ? 'me' : ''}" data-uid="${r.id}">
         <span class="tplace">${['🥇', '🥈', '🥉'][i] || i + 1}</span>${ava(r)}
         <b>${esc(r.name)}${r.me ? ' ' + t('you') : ''}</b><span class="twins">${r.wins} 🏆</span></div>`).join('');
     el.innerHTML = `<div class="tme">${t('top_me', { w: '<b>' + data.me.wins + '</b>', wins: t_n('wins', data.me.wins), g: data.me.games, games: t_n('games', data.me.games) })}${data.me.place ? ' · ' + t('place', { n: '<b>' + data.me.place + '</b>' }) : ''}

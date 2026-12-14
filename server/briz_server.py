@@ -98,7 +98,7 @@ db = sqlite3.connect(DATA / "briz.db")
 db.execute("""CREATE TABLE IF NOT EXISTS users (
   id INTEGER PRIMARY KEY, first_name TEXT, username TEXT,
   state TEXT, updated_at INTEGER, created_at INTEGER)""")
-for col, decl in (("frame", "TEXT"), ("lang", "TEXT"), ("seen_at", "INTEGER")):
+for col, decl in (("frame", "TEXT"), ("lang", "TEXT"), ("seen_at", "INTEGER"), ("nick", "TEXT")):
     if col not in [c[1] for c in db.execute("PRAGMA table_info(users)")]:
         db.execute(f"ALTER TABLE users ADD COLUMN {col} {decl}")
 # Друзья: строка (from_id, to_id). status: pending — заявка, ok — дружба (хранится в обе стороны)
@@ -344,7 +344,8 @@ async def ws_handler(request):
             await ws.send_str(json.dumps({"t": "error", "text": "auth"}))
             return ws
         uid = user["id"]
-        name = clean_name(user)
+        row_n = db.execute("SELECT nick FROM users WHERE id = ?", (uid,)).fetchone()
+        name = (row_n[0] if row_n and row_n[0] else None) or clean_name(user)  # ник в игре, если задан
         frame = hello.get("frame") if isinstance(hello.get("frame"), str) and FRAME_RE.match(hello["frame"]) else "breeze"
         raw_cos = hello.get("cos") if isinstance(hello.get("cos"), dict) else {}
         row = db.execute("SELECT state FROM users WHERE id = ?", (uid,)).fetchone()
@@ -373,7 +374,7 @@ async def ws_handler(request):
             await old.close(code=4000, message=b"replaced")  # открыли на другом устройстве
         code = hub.user_room.get(uid)
         in_room = code in hub.rooms
-        await ws.send_str(json.dumps({"t": "hello", "me": uid, "av": ava_sig(uid), "room": code if in_room else None, "main": has_main_app}))
+        await ws.send_str(json.dumps({"t": "hello", "me": uid, "av": ava_sig(uid), "nick": name, "room": code if in_room else None, "main": has_main_app}))
         if in_room:  # вернулся после обрыва — снова в свою комнату
             await hub.join(uid, name, frame, code)
         bucket, window, last_word = 0, time.time(), 0.0
@@ -396,6 +397,28 @@ async def ws_handler(request):
                 if now - last_word < 0.3:  # не чаще ~3 слов в секунду
                     continue
                 last_word = now
+            if msg.get("t") == "nick":  # сменить ник в игре
+                new = check_nick(msg.get("name"))
+                if not new:
+                    await ws.send_str(json.dumps({"t": "error", "code": "badnick"}))
+                    continue
+                name = new
+                db.execute("UPDATE users SET nick = ? WHERE id = ?", (name, uid))
+                db.execute("UPDATE stats SET name = ? WHERE user_id = ?", (name, uid))
+                db.commit()
+                room = hub.rooms.get(hub.user_room.get(uid))
+                if room and room.get(uid):
+                    room.get(uid).name = name
+                    hub.push_room(room)
+                await ws.send_str(json.dumps({"t": "nick_ok", "name": name}, ensure_ascii=False))
+                continue
+            if msg.get("t") == "profile":  # публичный профиль игрока (без @username)
+                pid = msg.get("id")
+                if isinstance(pid, int) and not isinstance(pid, bool):
+                    out = public_profile(pid)
+                    if out:
+                        await ws.send_str(json.dumps(out, ensure_ascii=False))
+                continue
             if str(msg.get("t", "")).startswith(("friend", "invite")):
                 out = await social(uid, name, frame, msg)
             else:
@@ -426,8 +449,32 @@ def friend_ids(uid):
     return [r[0] for r in db.execute("SELECT to_id FROM friends WHERE from_id = ? AND status = 'ok'", (uid,))]
 
 
+NICK_RE = re.compile(r"^[\w .\-]{2,16}$", re.U)
+
+
+def check_nick(raw):
+    nick = " ".join(str(raw or "").split())[:16]
+    return nick if NICK_RE.match(nick) and not nick.isdigit() else None
+
+
+def public_profile(uid):
+    r = db.execute("SELECT COALESCE(nick, first_name), frame, state FROM users WHERE id = ?", (uid,)).fetchone()
+    if not r:
+        return None
+    try:
+        st = json.loads(r[2]) if r[2] else {}
+        balance, best = int(st.get("balance") or 0), int(st.get("bestStreak") or 0)
+    except (ValueError, TypeError, AttributeError):
+        balance, best = 0, 0
+    games = {g: {"wins": w, "games": n} for g, w, n in db.execute("SELECT game, wins, games FROM stats WHERE user_id = ?", (uid,))}
+    p = person(uid)
+    p.update({"level": int((max(balance, 0) / 5) ** 0.5) + 1, "best": best, "stats": games,
+              "friends": len(friend_ids(uid))})
+    return {"t": "profile", "p": p}
+
+
 def person(uid):
-    r = db.execute("SELECT first_name, frame FROM users WHERE id = ?", (uid,)).fetchone()
+    r = db.execute("SELECT COALESCE(nick, first_name), frame FROM users WHERE id = ?", (uid,)).fetchone()
     code = hub.user_room.get(uid)
     return {"id": uid, "name": (r[0] if r else "") or "Игрок", "frame": (r[1] if r else None) or "breeze",
             "online": uid in hub.conns, "inRoom": code in hub.rooms, "av": ava_sig(uid)}
