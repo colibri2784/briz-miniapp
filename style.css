@@ -403,6 +403,60 @@ body.has-tabs #app { padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px
   .cell.correct, .cell.present, .cell.absent { border-color: transparent; }
 }
 
+/* ---------- Экран повернули горизонтально (телефон лёжа) ---------- */
+#app { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+@media (orientation: landscape) and (max-height: 560px) {
+  #app { max-width: 920px; padding-top: 8px; }
+  .top { margin-bottom: 8px; }
+  .mark { width: 28px; height: 28px; }
+  .logo-text { font-size: 22px; }
+  /* главный экран: карточки в две колонки */
+  .games, .orooms { display: grid; grid-template-columns: 1fr 1fr; }
+  .mp { display: grid; grid-template-columns: 1fr 1fr; align-items: center; column-gap: 16px; }
+  .mp-head, .modes, .mp-rule { grid-column: 1; }
+  .mp .primary, .mp .secondary { grid-column: 2; }
+  .mp .primary { grid-row: 1 / span 2; }
+  .mp .secondary { grid-row: 3; }
+  .tile { min-height: 92px; }
+  /* вопросы: варианты ответа в две колонки */
+  .question { font-size: 19px; margin: 4px 0 10px; }
+  .options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .opt { min-height: 44px; padding: 10px 14px; }
+  .emoji-big { font-size: 44px; margin: 6px 0 10px; }
+  .meta { margin: 6px 0 4px; }
+  /* «Слово»: сетка слева, клавиатура справа */
+  .title { margin: 0 0 4px; font-size: 17px; }
+  .legend { margin-bottom: 4px; }
+  .wlay { display: flex; gap: 16px; align-items: center; justify-content: center; }
+  .wlay .grid { margin: 0; }
+  .wlay .kb { flex: 1; max-width: 460px; }
+  .cell { --size: min(9vh + 6px, 50px, calc((var(--tg-viewport-stable-height, 100vh) - 130px) / 6 - 6px)); font-size: 20px; }
+  .key { height: 38px; }
+  /* комната: игроки и бомба компактнее */
+  .bombzone { padding: 2px 0; }
+  .bomb { font-size: 52px; }
+  .prompt { font-size: 28px; margin-top: 0; }
+  .typing { min-height: 24px; font-size: 18px; }
+  .wform { margin-top: 6px; }
+  .wform input { padding: 9px 14px; font-size: 18px; }
+  .pq { padding: 4px 6px; min-width: 64px; }
+  .plist { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+  .lobby { display: grid; grid-template-columns: 1fr 1fr; column-gap: 16px; }
+  .lobby > .modes, .lobby > .mp-rule, .lobby > .plist { grid-column: 1; }
+  .lobby > .primary, .lobby > .secondary, .lobby > p { grid-column: 2; }
+  .result { padding-top: 0; gap: 6px; }
+  .result-emoji { font-size: 48px; }
+  .result h2 { font-size: 26px; }
+  /* профиль */
+  .pstats { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .frames { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  /* нижние вкладки — ниже и в строку */
+  #tabs { padding-top: 4px; padding-bottom: calc(4px + env(safe-area-inset-bottom, 0px)); }
+  .tab { flex-direction: row; justify-content: center; gap: 6px; min-height: 38px; }
+  .tab span { font-size: 18px; }
+  body.has-tabs #app { padding-bottom: calc(60px + env(safe-area-inset-bottom, 0px)); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }

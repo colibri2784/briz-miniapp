@@ -713,8 +713,8 @@ function renderWord(free) {
     $app.innerHTML = `${gameBar()}
       <h2 class="title">${free ? 'Слово без лимита' : 'Слово дня №' + issueNo()}</h2>
       ${legend}
-      <div class="grid">${rows}</div>
-      ${st.done ? '' : `<div class="kb">${kb}</div>`}`;
+      <div class="wlay"><div class="grid">${rows}</div>
+      ${st.done ? '' : `<div class="kb">${kb}</div>`}</div>`;
   }
 
   // Пока строка переворачивается, клавиатура показывает старые цвета — без спойлеров
