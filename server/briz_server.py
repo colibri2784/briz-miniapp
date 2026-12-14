@@ -872,9 +872,13 @@ async def fetch_small(url):
     """Скачать картинку не больше AVA_MAX_BYTES (только с t.me/i/userpic — см. PHOTO_RE)."""
     try:
         async with session.get(url, timeout=ClientTimeout(total=10), allow_redirects=False) as r:
-            if r.status == 200 and (r.content_type or "").startswith("image/jpeg"):
-                body = await r.content.read(AVA_MAX_BYTES + 1)
-                if 0 < len(body) <= AVA_MAX_BYTES:
+            if r.status == 200 and (r.content_type or "").startswith("image/jpeg") and (r.content_length or 0) <= AVA_MAX_BYTES:
+                body = b""
+                async for chunk in r.content.iter_chunked(16384):  # читаем до конца, но не больше лимита
+                    body += chunk
+                    if len(body) > AVA_MAX_BYTES:
+                        return None
+                if body and (r.content_length is None or len(body) == r.content_length):
                     return body
     except Exception as e:
         log.warning("photo_url download failed: %s", type(e).__name__)
@@ -936,10 +940,7 @@ async def avatar(request):
             if not data:  # бот не видит профиль (человек не писал боту) — берём фото из данных Telegram
                 row = db.execute("SELECT photo FROM users WHERE id = ?", (uid,)).fetchone()
                 if row and row[0] and PHOTO_RE.match(row[0]) and not row[0].endswith(".svg"):
-                    data = await fetch_small(row[0])
-                    empty = empty or data is None
-                elif photos is None:
-                    empty = True
+                    data = await fetch_small(row[0])  # при сбое не запоминаем «нет фото» — попробуем позже
             if data:
                 tmp = f.with_suffix(".tmp")
                 tmp.write_bytes(data)

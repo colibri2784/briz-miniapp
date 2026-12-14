@@ -298,8 +298,8 @@ class Hub:
         if not room:
             return "notfound"
         p = room.get(uid)
-        if not p and room.ranked:
-            return "full"  # в рейтинговую партию входят только подобранные соперники
+        if not p and (room.ranked or room.bot):
+            return "full"  # в рейтинговую партию и партию с ботом посторонние не входят  # в рейтинговую партию входят только подобранные соперники
         if not p:
             if self.user_room.get(uid) and self.user_room[uid] != room.code:
                 await self.leave(uid)
@@ -359,7 +359,8 @@ class Hub:
             self.close_room(room)
             return
         if not room.get(room.host):
-            room.host = room.players[0].id
+            humans = [p for p in room.players if p.id != BOT_ID]
+            room.host = (humans or room.players)[0].id
         if room.state == "play":
             await self.check_winner(room)
         self.update_autostart(room)
@@ -726,8 +727,11 @@ class Hub:
             budget = max(0.1, min(left / 40, 2.0))  # не тратить больше 1/40 оставшегося времени
             pos = game.pos.copy()
             async with BOT_SEM:
+                if room.game is not game or game.over or self.rooms.get(room.code) is not room:
+                    return  # пока ждали очереди, партия закончилась или комнату закрыли
                 mv = await asyncio.get_running_loop().run_in_executor(BOT_POOL, chessbot.best_move, pos, room.bot, budget)
-            await asyncio.sleep(max(0.0, 0.6 - (time.time() - started)))  # пауза, чтобы ход бота было видно
+            if left > 10:
+                await asyncio.sleep(max(0.0, 0.6 - (time.time() - started)))  # пауза, чтобы ход бота было видно
             if mv and room.game is game and not game.over and game.turn == BOT_ID and self.rooms.get(room.code) is room:
                 game.move(BOT_ID, mv)
                 room.turn = game.turn

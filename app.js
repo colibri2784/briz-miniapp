@@ -505,6 +505,8 @@ const myLevel = () => LEVELS.includes(S.level) ? S.level : 'normal';
 const myBotLv = () => LEVELS.includes(S.botLevel) ? S.botLevel : 'easy';
 // своё фото — прямо из данных Telegram (быстрее и работает, даже если сервер не смог его взять)
 const myPhoto = (() => { try { const u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user; return u && /^https:\/\/t\.me\/i\/userpic\//.test(u.photo_url || '') ? u.photo_url : ''; } catch (e) { return ''; } })();
+// своё фото из Telegram; если не загрузилось — пробуем фото с сервера, потом буква
+const myPhotoImg = sig => `<img class="avimg" src="${esc(myPhoto)}" alt="" referrerpolicy="no-referrer" data-alt="${sig && myTgId ? esc(`${API_URL}/avatar/${encodeURIComponent(myTgId)}?s=${encodeURIComponent(sig)}`) : ''}" onerror="if(this.dataset.alt){this.src=this.dataset.alt;this.dataset.alt=''}else this.remove()">`;
 const myTc = () => TCS.includes(S.chessTc) ? S.chessTc : '5+0';
 const chips = (list, cur, attr, label, disabled) => `<div class="modes setchips" role="radiogroup">${list.map(v =>
   `<button class="mchip lvlchip ${v === cur ? 'on' : ''}" ${attr}="${v}" role="radio" aria-checked="${v === cur}" ${disabled ? 'disabled' : ''}>${label(v)}</button>`).join('')}</div>`;
@@ -1336,7 +1338,7 @@ function net() {
 function send(m) {
   if (!inTelegram) return;
   if (wsOpen && ws && ws.readyState === 1) ws.send(JSON.stringify(m));
-  else { if (['create', 'join', 'quick'].includes(m.t)) wsQueue = [m]; net(); } // игровые команды без связи не копим
+  else { if (['create', 'join', 'quick', 'botchess'].includes(m.t)) wsQueue = [m]; net(); } // игровые команды без связи не копим
 }
 function needTelegram() {
   if (inTelegram) return false;
@@ -1509,7 +1511,7 @@ function inviteByLink() {
 
 // ---------- Экран комнаты ----------
 const frameRing = id => (FRAMES.find(f => f.id === id) || FRAMES[0]).ring;
-const ava = (p, cls) => `<span class="mava fr-${esc(p.frame || 'breeze')} ${cls || ''}" style="--ring:${frameRing(p.frame)}"><span>${esc(([...(p.name || '?')][0] || '?').toUpperCase())}${p.id === myTgId && myPhoto ? `<img class="avimg" src="${esc(myPhoto)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : avaImg(p.id, p.av)}</span></span>`;
+const ava = (p, cls) => `<span class="mava fr-${esc(p.frame || 'breeze')} ${cls || ''}" style="--ring:${frameRing(p.frame)}"><span>${esc(([...(p.name || '?')][0] || '?').toUpperCase())}${p.id === myTgId && myPhoto ? myPhotoImg(p.av) : avaImg(p.id, p.av)}</span></span>`;
 const pcos = p => (p && p.cos) || {};
 const hearts = p => cosIcon('hearts', pcos(p).heart).repeat(Math.max(0, p.lives)) + '🖤'.repeat(Math.max(0, 3 - p.lives));
 const promptText = r => r.mode === 'chain' ? t('on_letter', { p: r.prompt.toUpperCase() }) : r.prompt.toUpperCase();

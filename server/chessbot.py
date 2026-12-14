@@ -143,7 +143,11 @@ class Search:
         scored = []
         for mv in moves:
             alpha = -MATE - 1 if exact else best_score
-            score = -self.ab(pos.play(mv), depth - 1, -MATE - 1, -alpha, 1)
+            nxt = pos.play(mv)
+            if not nxt.legal():  # мат или пат сразу после хода — видим на любом уровне
+                score = MATE - 1 if nxt.in_check(nxt.color) else 0
+            else:
+                score = -self.ab(nxt, depth - 1, -MATE - 1, -alpha, 1)
             scored.append((score, mv))
             if score > best_score:
                 best, best_score = mv, score
