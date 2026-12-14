@@ -490,10 +490,11 @@ const MODES = {
   chain: { icon: '🔗', get title() { return t('mode_chain'); }, get rule() { return t('rule_chain'); } },
   anagram: { icon: '🔀', get title() { return t('mode_anagram'); }, get rule() { return t('rule_anagram'); } },
   quiz: { icon: '🧠', get title() { return t('mode_quiz'); }, get rule() { return t('rule_quiz'); } },
+  math: { icon: '🧮', get title() { return t('mode_math'); }, get rule() { return t('rule_math'); } },
   chess: { icon: '♟️', get title() { return t('mode_chess'); }, get rule() { return t('rule_chess'); } },
 };
 let mpMode = 'bomb';
-const WORD_MODES = ['bomb', 'chain', 'anagram', 'quiz'];   // словесные режимы (карточка «Бомба»)
+const WORD_MODES = ['bomb', 'chain', 'anagram', 'quiz', 'math'];   // словесные режимы (карточка «Бомба»)
 const LEVELS = ['easy', 'normal', 'hard'];                // уровень «Бомбы» и «Цепочки»
 const TCS = ['1+0', '3+2', '5+0', '10+0'];                // время шахматной партии
 const myLevel = () => LEVELS.includes(S.level) ? S.level : 'normal';
@@ -583,8 +584,8 @@ function renderHome() {
       <div class="mp-head"><span class="mp-icon" aria-hidden="true">${m.icon}</span>
         <div><b>${m.title}</b><small>${t('mp_sub')}</small></div></div>
       ${modeChips(mpMode, 'data-mode')}
-      <label class="wlang">🌐 ${t('words_lang')}: ${langSelect(wordLang(), 'wlangsel')}</label>
-      ${['bomb', 'chain'].includes(mpMode) ? `<div class="setrow"><span class="small">${t('lvl_label')}</span>${chips(LEVELS, myLevel(), 'data-lvl', v => t('lvl_' + v))}</div>` : ''}
+      ${mpMode === 'math' ? '' : `<label class="wlang">🌐 ${t('words_lang')}: ${langSelect(wordLang(), 'wlangsel')}</label>`}
+      ${['bomb', 'chain', 'math'].includes(mpMode) ? `<div class="setrow"><span class="small">${t('lvl_label')}</span>${chips(LEVELS, myLevel(), 'data-lvl', v => t('lvl_' + v))}</div>` : ''}
       <p class="mp-rule">${m.rule}</p>
       <button class="primary big" id="mpfriend">${t('mp_friend')}</button>
       <div class="mp-row">
@@ -1602,9 +1603,9 @@ function updateRoom(prev) {
   body.innerHTML = `<section class="lobby">
       ${R.mode === 'chess' ? `<div class="mp-head"><span class="mp-icon">♟️</span><div><b>${t('mode_chess')}</b></div></div>
         <div class="setrow"><span class="small">${t('tc_label')}</span>${chips(TCS, R.tc, 'data-rtc', v => '⏱ ' + t('tc_' + v.replace('+', '_')), !isHost)}</div>`
-      : modeChips(R.mode, 'data-rmode', !isHost) + (['bomb', 'chain'].includes(R.mode)
+      : modeChips(R.mode, 'data-rmode', !isHost) + (['bomb', 'chain', 'math'].includes(R.mode)
         ? `<div class="setrow"><span class="small">${t('lvl_label')}</span>${chips(LEVELS, R.level, 'data-rlvl', v => t('lvl_' + v), !isHost)}</div>` : '')}
-      ${BOARD_MODES.includes(R.mode) ? '' : `<label class="wlang">🌐 ${t('words_lang')}: ${langSelect(R.lang, 'rlangsel', !isHost)}</label>`}
+      ${BOARD_MODES.includes(R.mode) || R.mode === 'math' ? '' : `<label class="wlang">🌐 ${t('words_lang')}: ${langSelect(R.lang, 'rlangsel', !isHost)}</label>`}
       ${R.auto ? '' : `<button class="pubtoggle ${R.public ? 'on' : ''}" id="rpub" ${isHost ? '' : 'disabled'}>${R.public ? t('room_public') : t('room_private')}</button>`}
       <p class="mp-rule">${MODES[R.mode].rule}</p>
       <div class="plist">${R.players.map(p => `<div class="pl ${p.online ? '' : 'off'}" data-uid="${p.id}">${ava(p, 'big')}
@@ -1820,7 +1821,7 @@ function updateBoard(prev, body) {
 }
 
 // ---------- «Гонка» и «Анаграммы»: раунды и очки ----------
-const SCORED = ['type', 'anagram', 'quiz'];
+const SCORED = ['type', 'anagram', 'quiz', 'math'];
 const ROUND_SEC = { type: 45, anagram: 30, quiz: 15 };
 let quizPick = null; // мой ответ в текущем вопросе викторины-битвы: { n: номер хода, k: вариант }
 function updateScored(prev, body, meP) {
@@ -1851,7 +1852,9 @@ function updateScored(prev, body, meP) {
   } else {
     const fuse = `<div class="fusebar"><i id="rfusebar"></i></div><div class="sfuse"><b id="rfusen">${Math.ceil(R.left || 0)}</b> ${t('time_left')}</div>`;
     const tile = esc(pcos(meP).tile || 'base');
-    center = R.mode === 'anagram'
+    center = R.mode === 'math'
+      ? `${head}${fuse}<div class="mathq">${esc(R.prompt)} = <span>?</span></div>`
+      : R.mode === 'anagram'
       ? `${head}${fuse}<div class="letters">${[...R.prompt].map(ch => `<span class="ptile tile-${tile}">${esc(ch.toUpperCase())}</span>`).join('')}</div>`
       : `${head}${fuse}<div class="twords">${words.map((w, k) => `<span class="tw ${k < mine ? 'done' : k === mine ? 'cur' : ''}">${esc(w)}</span>`).join('')}</div>`;
   }
@@ -1873,7 +1876,8 @@ function updateScored(prev, body, meP) {
     if (!sameRound && R.between) haptic(R.picks && R.picks[myId] === R.correct ? 'success' : 'warning');
     return;
   }
-  inp.placeholder = R.between ? '…' : R.mode === 'type' ? t('ph_next', { w: words[mine] || '' }) : t('ph_any');
+  inp.inputMode = R.mode === 'math' ? 'numeric' : 'text'; // в «Математике» — сразу цифровая клавиатура
+  inp.placeholder = R.between ? '…' : R.mode === 'type' ? t('ph_next', { w: words[mine] || '' }) : R.mode === 'math' ? t('ph_math') : t('ph_any');
   form.classList.toggle('wait', !!R.between);
   if (!sameRound) {
     inp.value = '';

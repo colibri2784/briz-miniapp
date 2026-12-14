@@ -40,10 +40,44 @@ TIERS = {}   # язык -> {"easy": [...], "mid": [...], "hard": [...], "first":
 ANAGRAM = {}  # язык -> слова-загадки для «Анаграмм» (существительные и прилагательные в начальной форме)
 COMMON = {}  # язык -> частые слова (для «Гонки» и «Анаграмм» — чтобы слова были знакомыми)
 BOARD = board.GAMES                           # настольные: шахматы, шашки, 4 в ряд, точки и квадраты
-MODES = ("bomb", "chain", "anagram", "quiz") + tuple(BOARD)  # «Гонку» (type) убрали по решению владельца
-SCORED = ("type", "anagram", "quiz")          # режимы с раундами и очками (без бомбы)
-ROUNDS = {"type": 3, "anagram": 7, "quiz": 8}
-ROUND_TIME = {"type": 45.0, "anagram": 30.0, "quiz": 15.0}
+MODES = ("bomb", "chain", "anagram", "quiz", "math") + tuple(BOARD)  # «Гонку» (type) убрали по решению владельца
+SCORED = ("type", "anagram", "quiz", "math")          # режимы с раундами и очками (без бомбы)
+ROUNDS = {"type": 3, "anagram": 7, "quiz": 8, "math": 10}
+ROUND_TIME = {"type": 45.0, "anagram": 30.0, "quiz": 15.0, "math": 25.0}
+
+
+def math_problem(level):
+    """Пример и ответ. Лёгкий: ± до 20; средний: двузначные ± и таблица умножения; сложный: ×, ÷ без остатка, скобки."""
+    r = random.randint
+    if level == "easy":
+        a, b = r(1, 20), r(1, 20)
+        if random.random() < .5:
+            return f"{a} + {b}", a + b
+        a, b = max(a, b), min(a, b)
+        return f"{a} − {b}", a - b
+    if level == "hard":
+        kind = random.choice(("mul", "div", "paren", "mix"))
+        if kind == "mul":
+            a, b = r(6, 19), r(6, 19)
+            return f"{a} × {b}", a * b
+        if kind == "div":
+            b, q = r(3, 15), r(3, 15)
+            return f"{b * q} ÷ {b}", q
+        if kind == "paren":
+            a, b, c = r(2, 20), r(2, 20), r(2, 9)
+            return f"({a} + {b}) × {c}", (a + b) * c
+        a, b = r(3, 12), r(3, 12)
+        c = r(5, min(60, a * b - 1))  # ответ всегда положительный (на цифровой клавиатуре нет минуса)
+        return f"{a} × {b} − {c}", a * b - c
+    kind = random.choice(("add", "sub", "mul"))  # средний
+    if kind == "mul":
+        a, b = r(2, 12), r(2, 12)
+        return f"{a} × {b}", a * b
+    a, b = r(10, 99), r(10, 99)
+    if kind == "add":
+        return f"{a} + {b}", a + b
+    a, b = max(a, b), min(a, b)
+    return f"{a} − {b}", a - b
 AVA_SIG = lambda uid: ""  # подпись ссылки на аватарку (задаёт сервер)
 QUIZ = {}  # язык -> вопросы викторины-битвы (content/quiz.json; первый вариант — верный)
 BETWEEN = 3.0                              # пауза между раундами — показать ответ
@@ -391,7 +425,10 @@ class Hub:
         room.round_winner, room.answer, room.between_until, room.typing = None, "", 0.0, ""
         room.answers, room.gains = {}, {}
         pool = COMMON[room.lang]
-        if room.mode == "quiz":  # вопросы есть на русском и английском
+        if room.mode == "math":  # пример одинаковый для всех; кто первый впишет ответ — берёт раунд
+            room.prompt, ans = math_problem(room.level)
+            room.answer = str(ans)
+        elif room.mode == "quiz":  # вопросы есть на русском и английском
             qs = QUIZ.get(room.lang) or QUIZ["en"]
             free = [i for i in range(len(qs)) if i not in room.asked] or list(range(len(qs)))
             i = random.choice(free)
@@ -476,6 +513,15 @@ class Hub:
     async def submit_scored(self, room, uid, raw):
         p = room.get(uid)
         if not p or not p.alive or room.between_until or time.time() >= room.deadline:
+            return
+        if room.mode == "math":
+            txt = str(raw or "").strip().replace("−", "-").replace(" ", "")[:8]
+            if not re.fullmatch(r"-?\d+", txt):
+                return self.send(p.ws, {"t": "word", "id": uid, "word": txt, "ok": False, "reason": "num"})
+            if txt.lstrip("+") != room.answer and str(int(txt)) != room.answer:
+                return self.send(p.ws, {"t": "word", "id": uid, "word": txt, "ok": False, "reason": "wrongnum"})
+            self.broadcast(room, {"t": "word", "id": uid, "word": room.answer, "ok": True})
+            await self.end_round(room, uid)
             return
         word = norm(raw, room.lang)
         if room.mode == "anagram":
@@ -706,7 +752,7 @@ class Hub:
                     elif room.state == "play" and room.mode in SCORED:
                         if room.between_until and now >= room.between_until:
                             top = max(room.scores.values(), default=0)
-                            if room.round >= ROUNDS[room.mode] or (room.mode == "anagram" and top > ROUNDS[room.mode] // 2):
+                            if room.round >= ROUNDS[room.mode] or (room.mode in ("anagram", "math") and top > ROUNDS[room.mode] // 2):
                                 await self.finish_scored(room)
                             else:
                                 self.start_round(room)

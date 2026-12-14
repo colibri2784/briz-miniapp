@@ -876,3 +876,8 @@ body.inroom .bombzone, body.inroom .scored { cursor: text; }
   filter: blur(5px); animation: mist 5s linear infinite; }
 @keyframes mist { to { transform: rotate(-360deg); } }
 .fr-fog::after { content: '🌫️'; }
+
+/* «Математика»: крупный пример */
+.mathq { margin: 22px auto 8px; padding: 18px 22px; max-width: 340px; text-align: center; font-size: 44px; font-weight: 900; letter-spacing: .5px;
+  border-radius: 22px; background: rgb(255 255 255 / .07); border: 2px solid rgb(120 180 255 / .3); font-variant-numeric: tabular-nums; }
+.mathq span { color: #ffd166; }
