@@ -1922,7 +1922,10 @@ function drawContests() {
         ${c.codes ? `<p class="small">${t('c_codes')}: ${c.codes.map(esc).join(', ')}</p>` : ''}</details>` : ''}
     </section>`;
   };
-  el.innerHTML = (CT.list.length ? CT.list.map(card).join('') : `<p class="small center fempty">${t('c_none')}</p>`) + `<p class="note">${t('c_rules')}</p>` +
+  const anyOpen = CT.list.some(c => c.status === 'open');
+  const soon = `<section class="ccard soon"><div class="soon-ic">🎁</div><b>${t('c_soon')}</b><p class="small">${t('c_soon_sub')}</p>
+    <button class="primary" data-chan>${t('c_open_channel')}</button></section>`;
+  el.innerHTML = (anyOpen ? '' : soon) + CT.list.map(card).join('') + (anyOpen ? `<p class="note">${t('c_rules')}</p>` : '') +
     (CT.admin ? `<section class="ccard admin"><b>${t('c_admin')}</b>
       <input id="ct-title" maxlength="60" placeholder="${t('c_title')}"><input id="ct-prize" maxlength="80" placeholder="${t('c_prize_ph')}">
       <div class="mp-row"><label class="small">${t('c_hours')}<input id="ct-hours" type="number" min="1" max="720" value="24"></label>

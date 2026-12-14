@@ -740,8 +740,9 @@ def contest_view(row, uid):
 
 
 def contests_list(uid):
-    rows = db.execute("""SELECT id, title, prize, min_briz, min_streak, need_sub, ends_at, status, winner, seed, seed_hash, snapshot FROM contests
-                         WHERE status IN ('open', 'drawing') OR created_at > ? ORDER BY status = 'open' DESC, id DESC LIMIT 10""",
+    hide = "" if uid in ADMIN_IDS else " AND status != 'cancelled'"  # отменённые видит только организатор
+    rows = db.execute(f"""SELECT id, title, prize, min_briz, min_streak, need_sub, ends_at, status, winner, seed, seed_hash, snapshot FROM contests
+                         WHERE (status IN ('open', 'drawing') OR created_at > ?){hide} ORDER BY status = 'open' DESC, id DESC LIMIT 10""",
                       (int(time.time()) - 14 * 86400,)).fetchall()
     me = db.execute("SELECT briz, best_streak FROM users WHERE id = ?", (uid,)).fetchone() or (0, 0)
     return {"t": "contests", "list": [contest_view(r, uid) for r in rows], "admin": uid in ADMIN_IDS,

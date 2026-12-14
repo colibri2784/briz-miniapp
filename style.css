@@ -852,3 +852,6 @@ body { background-image:
 .mava.tabava > span { font-size: 12px; border-width: 1.5px; }
 .mava.tabava::after { display: none; }
 #tabs .tab > span { height: 28px; display: flex; align-items: center; justify-content: center; }
+
+.ccard.soon { text-align: center; align-items: center; border-color: rgb(255 209 102 / .45); box-shadow: 0 0 22px rgb(255 209 102 / .12); }
+.ccard.soon b { font-size: 19px; } .soon-ic { font-size: 56px; line-height: 1; animation: wobble 2.6s ease-in-out infinite; }
