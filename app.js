@@ -517,6 +517,7 @@ function openSheet(title, html, bind) {
 function closeSheet() {
   const d = document.getElementById('sheet');
   if (!d) return;
+  if (rankedWait && d.querySelector('#rkcancel')) { send({ t: 'rq_leave' }); rankedWait = null; } // закрыли поиск — выходим из очереди
   d.remove();
   setBack(!!PARENT[screen]); // вернуть кнопку «Назад» как была
 }
@@ -1662,13 +1663,18 @@ function drawBoardClock() {
   const g = R.game, el = (Date.now() - roomAt) / 1000;
   document.querySelectorAll('[data-clock]').forEach(x => {
     const id = x.dataset.clock;
+    let txt = '', low = false;
     if (g.clocks) {
       const sec = Math.max(0, g.clocks[id] - (String(g.turn) === id ? el : 0));
-      x.textContent = '⏱ ' + fmtClock(sec); x.classList.toggle('low', String(g.turn) === id && sec < 30);
+      txt = fmtClock(sec); low = String(g.turn) === id && sec < 30;
     } else if (String(g.turn) === id) {
       const sec = Math.max(0, g.left - el);
-      x.textContent = '⏱ ' + Math.ceil(sec) + ' ' + t('b_sec'); x.classList.toggle('low', sec < 10);
-    } else x.textContent = '';
+      txt = Math.ceil(sec) + ' ' + t('b_sec'); low = sec < 10;
+    }
+    if (!x.firstChild) x.innerHTML = `<span class="inl">${ICO_MAP['⏱']()}</span><b></b>`; // иконка — один раз
+    const b = x.querySelector('b');
+    if (b.textContent !== txt) b.textContent = txt; // обновляем только цифры и только когда меняются
+    x.classList.toggle('low', low); x.classList.toggle('empty', !txt);
   });
 }
 
@@ -1897,7 +1903,9 @@ function drawContests() {
         : `<button class="primary" data-cjoin="${c.id}">${t('c_join')}</button>`) + (c.needSub ? `<button class="secondary" data-chan>${t('c_open_channel')}</button>` : '')
         : `<p class="c-res">${c.status === 'done' ? (c.winner ? t('c_winner', { n: esc(c.winner.name) }) : t('c_nowin')) : t('c_cancelled')}</p>`}
       ${CT.admin && open ? `<div class="mp-row"><button class="secondary" data-cdraw="${c.id}">${t('c_draw')}</button><button class="secondary danger" data-ccancel="${c.id}">${t('c_cancel_btn')}</button></div>` : ''}
-      ${c.status === 'done' && c.seed ? `<details class="c-verify"><summary>${t('c_verify')}</summary><p class="small">${t('c_verify_txt', { h: c.seedHash, s: c.seed })}</p></details>` : ''}
+      ${c.myCode ? `<p class="small">${t('c_mycode', { c: esc(c.myCode) })}</p>` : ''}
+      ${c.status === 'done' && c.seed ? `<details class="c-verify"><summary>${t('c_verify')}</summary><p class="small">${t('c_verify_txt', { h: c.seedHash, s: c.seed })}</p>
+        ${c.codes ? `<p class="small">${t('c_codes')}: ${c.codes.map(esc).join(', ')}</p>` : ''}</details>` : ''}
     </section>`;
   };
   el.innerHTML = (CT.list.length ? CT.list.map(card).join('') : `<p class="small center fempty">${t('c_none')}</p>`) + `<p class="note">${t('c_rules')}</p>` +

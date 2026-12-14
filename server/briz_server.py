@@ -113,10 +113,16 @@ db.execute("""CREATE TABLE IF NOT EXISTS contests (
   need_sub INTEGER DEFAULT 1, ends_at INTEGER, status TEXT DEFAULT 'open', winner INTEGER, seed TEXT, seed_hash TEXT,
   created_by INTEGER, created_at INTEGER)""")
 db.execute("""CREATE TABLE IF NOT EXISTS contest_entries (contest_id INTEGER, user_id INTEGER, ts INTEGER, PRIMARY KEY (contest_id, user_id))""")
+for col, decl in (("code", "TEXT"),):
+    if col not in [c[1] for c in db.execute("PRAGMA table_info(contest_entries)")]:
+        db.execute(f"ALTER TABLE contest_entries ADD COLUMN {col} {decl}")
+if "snapshot" not in [c[1] for c in db.execute("PRAGMA table_info(contests)")]:
+    db.execute("ALTER TABLE contests ADD COLUMN snapshot TEXT")  # коды допущенных участников на момент розыгрыша
 # Рейтинг (Эло): у всех старт 500, отдельно для «Бомбы» и шахмат
 db.execute("""CREATE TABLE IF NOT EXISTS ratings (
   user_id INTEGER, game TEXT, rating INTEGER DEFAULT 500, games INTEGER DEFAULT 0, wins INTEGER DEFAULT 0,
   PRIMARY KEY (user_id, game))""")
+db.execute("CREATE INDEX IF NOT EXISTS ratings_top ON ratings (game, rating DESC)")
 if "rev" not in [c[1] for c in db.execute("PRAGMA table_info(users)")]:
     db.execute("ALTER TABLE users ADD COLUMN rev INTEGER NOT NULL DEFAULT 0")  # номер версии прогресса
 # Статистика мультиплеера — её считает только сервер, поэтому ей можно доверять (рейтинг)
@@ -340,17 +346,34 @@ def get_rating(uid, game):
     return r[0] if r else START_RATING
 
 
-def on_ranked(game, players, winner):
-    """Эло для двоих: победитель +, проигравший −; ничья — по 0.5. Первые 10 партий меняют рейтинг сильнее."""
+pair_games = {}  # (игра, меньший id, больший id) -> [время партий] — защита от накрутки парой аккаунтов
+
+
+def on_ranked(game, players, winner, early=False):
+    """Эло для двоих: победитель +, проигравший −; ничья — по 0.5. Первые 10 партий меняют рейтинг сильнее.
+    Защита: та же пара не больше 3 рейтинговых партий в сутки; при мгновенной сдаче/выходе победителю 0;
+    победитель не получает больше, чем реально потерял проигравший (нижняя граница 100)."""
     a, b = players
     ra, rb = get_rating(a, game), get_rating(b, game)
+    key, now = (game, min(a, b), max(a, b)), time.time()
+    recent = [x for x in pair_games.get(key, []) if now - x < 86400]
+    pair_games[key] = recent + [now]
+    if len(recent) >= 3:
+        return {a: {"old": ra, "new": ra}, b: {"old": rb, "new": rb}}  # слишком часто с одним соперником — без изменений
     ea = 1 / (1 + 10 ** ((rb - ra) / 400))
     sa = 0.5 if winner is None else (1.0 if winner == a else 0.0)
-    out = {}
+    deltas = {}
     for uid, r, e, sc in ((a, ra, ea, sa), (b, rb, 1 - ea, 1 - sa)):
         n = db.execute("SELECT games FROM ratings WHERE user_id = ? AND game = ?", (uid, game)).fetchone()
         k = 40 if not n or n[0] < 10 else 24
-        new = max(100, round(r + k * (sc - e)))
+        deltas[uid] = max(100, round(r + k * (sc - e))) - r
+    if winner is not None:
+        loser = b if winner == a else a
+        gain = min(deltas[winner], -deltas[loser])  # не больше, чем потерял соперник
+        deltas[winner] = 0 if early else max(0, gain)
+    out = {}
+    for uid, r in ((a, ra), (b, rb)):
+        new = r + deltas[uid]
         db.execute("""INSERT INTO ratings (user_id, game, rating, games, wins) VALUES (?, ?, ?, 1, ?)
                       ON CONFLICT(user_id, game) DO UPDATE SET rating = excluded.rating, games = games + 1, wins = wins + excluded.wins""",
                    (uid, game, new, 1 if winner == uid else 0))
@@ -515,6 +538,8 @@ def public_profile(uid):
         balance, best = 0, 0
     games = {g: {"wins": w, "games": n} for g, w, n in db.execute("SELECT game, wins, games FROM stats WHERE user_id = ?", (uid,))}
     p = person(uid)
+    p.pop("online", None)
+    p.pop("inRoom", None)  # в публичном профиле — без статуса «в сети/играет»
     p.update({"level": int((max(balance, 0) / 5) ** 0.5) + 1, "best": best, "stats": games,
               "ratings": {g: get_rating(uid, g) for g in ("bomb", "chess")},
               "friends": len(friend_ids(uid))})
@@ -621,34 +646,38 @@ def html_escape(s):
 
 
 # ---------- Конкурсы ----------
-ADMIN_IDS = {int(x) for x in os.environ.get("ADMIN_IDS", "8906701934,7144494075").split(",") if x.strip().isdigit()}
+ADMIN_IDS = {int(x) for x in os.environ.get("ADMIN_IDS", "").split(",") if x.strip().isdigit()}  # организаторы — только из .env
 CHANNEL = os.environ.get("CHANNEL", "@brizgames")
-sub_cache = {}  # uid -> (подписан?, когда проверяли)
+sub_slots = asyncio.Semaphore(8)
 
 
 async def is_subscribed(uid, fresh=False):
-    hit = sub_cache.get(uid)
-    if hit and not fresh and time.time() - hit[1] < 120:
-        return hit[0]
-    r = await tg("getChatMember", {"chat_id": CHANNEL, "user_id": uid}, timeout=8)
-    ok = None if r is None else r.get("status") in ("member", "administrator", "creator", "restricted")
-    if ok is not None:
-        sub_cache[uid] = (ok, time.time())
-    return ok  # None — бот не может проверить (не админ канала)
+    """True — подписан, False — нет, None — Telegram не ответил (бот не админ канала или сбой)."""
+    async with sub_slots:
+        r = await tg("getChatMember", {"chat_id": CHANNEL, "user_id": uid}, timeout=8)
+    if r is None:
+        return None
+    st = r.get("status")
+    return st in ("member", "administrator", "creator") or (st == "restricted" and bool(r.get("is_member")))
 
 
 def contest_view(row, uid):
-    cid, title, prize, min_briz, min_streak, need_sub, ends_at, status, winner, seed, seed_hash = row
+    cid, title, prize, min_briz, min_streak, need_sub, ends_at, status, winner, seed, seed_hash, snapshot = row
     n = db.execute("SELECT COUNT(*) FROM contest_entries WHERE contest_id = ?", (cid,)).fetchone()[0]
-    joined = bool(db.execute("SELECT 1 FROM contest_entries WHERE contest_id = ? AND user_id = ?", (cid, uid)).fetchone())
+    mine = db.execute("SELECT code FROM contest_entries WHERE contest_id = ? AND user_id = ?", (cid, uid)).fetchone()
+    w = person(winner) if winner else None
+    if w:
+        w = {"name": w["name"], "id": w["id"], "frame": w["frame"], "av": w["av"]}
+    done = status == "done"
     return {"id": cid, "title": title, "prize": prize, "minBriz": min_briz, "minStreak": min_streak, "needSub": bool(need_sub),
-            "endsIn": max(0, ends_at - int(time.time())), "status": status, "entries": n, "joined": joined,
-            "winner": person(winner) if winner else None, "seedHash": seed_hash, "seed": seed if status == "done" else None}
+            "endsIn": max(0, ends_at - int(time.time())), "status": "open" if status == "drawing" else status, "entries": n,
+            "joined": bool(mine), "myCode": mine[0] if mine else None, "winner": w, "seedHash": seed_hash,
+            "seed": seed if done else None, "codes": json.loads(snapshot) if done and snapshot else None}
 
 
 def contests_list(uid):
-    rows = db.execute("""SELECT id, title, prize, min_briz, min_streak, need_sub, ends_at, status, winner, seed, seed_hash FROM contests
-                         WHERE status = 'open' OR created_at > ? ORDER BY status = 'open' DESC, id DESC LIMIT 10""",
+    rows = db.execute("""SELECT id, title, prize, min_briz, min_streak, need_sub, ends_at, status, winner, seed, seed_hash, snapshot FROM contests
+                         WHERE status IN ('open', 'drawing') OR created_at > ? ORDER BY status = 'open' DESC, id DESC LIMIT 10""",
                       (int(time.time()) - 14 * 86400,)).fetchall()
     me = db.execute("SELECT briz, best_streak FROM users WHERE id = ?", (uid,)).fetchone() or (0, 0)
     return {"t": "contests", "list": [contest_view(r, uid) for r in rows], "admin": uid in ADMIN_IDS,
@@ -656,33 +685,39 @@ def contests_list(uid):
 
 
 async def draw_contest(cid):
-    """Проверяемый розыгрыш: winner = sha256(seed + id участников) mod N. Хэш seed опубликован заранее."""
-    row = db.execute("SELECT status, seed, title, prize, need_sub FROM contests WHERE id = ?", (cid,)).fetchone()
-    if not row or row[0] != "open":
-        return None
-    entries = sorted(r[0] for r in db.execute("SELECT user_id FROM contest_entries WHERE contest_id = ?", (cid,)))
-    if row[4]:  # при розыгрыше ещё раз проверяем подписку
-        checked = []
-        for u in entries:
-            if await is_subscribed(u, fresh=True) is not False:
-                checked.append(u)
-        entries = checked
+    """Проверяемый розыгрыш. Шаги: open → drawing (атомарно, список заявок фиксируется) → проверка подписки
+    → winner = sha256(seed + ":" + отсортированные публичные коды допущенных) mod N → done. Хэш seed опубликован заранее."""
+    if not db.execute("UPDATE contests SET status = 'drawing' WHERE id = ? AND status = 'open'", (cid,)).rowcount:
+        return None  # уже разыгрывается/разыгран/отменён
+    db.commit()
+    row = db.execute("SELECT seed, title, prize, need_sub FROM contests WHERE id = ?", (cid,)).fetchone()
+    entries = db.execute("SELECT user_id, code FROM contest_entries WHERE contest_id = ?", (cid,)).fetchall()
+    if row[3]:
+        checks = await asyncio.gather(*(is_subscribed(u) for u, _ in entries))
+        if any(c is None for c in checks):  # Telegram не ответил — повторим позже, ничего не засчитываем
+            db.execute("UPDATE contests SET status = 'open' WHERE id = ? AND status = 'drawing'", (cid,))
+            db.commit()
+            return None
+        entries = [e for e, ok in zip(entries, checks) if ok]
+    codes = sorted(code for _, code in entries)
     winner = None
-    if entries:
-        h = hashlib.sha256((row[1] + ":" + ",".join(map(str, entries))).encode()).hexdigest()
-        winner = entries[int(h, 16) % len(entries)]
-    db.execute("UPDATE contests SET status = 'done', winner = ? WHERE id = ?", (winner, cid))
+    if codes:
+        h = hashlib.sha256((row[0] + ":" + ",".join(codes)).encode()).hexdigest()
+        win_code = codes[int(h, 16) % len(codes)]
+        winner = next(u for u, c in entries if c == win_code)
+    db.execute("UPDATE contests SET status = 'done', winner = ?, snapshot = ? WHERE id = ? AND status = 'drawing'",
+               (winner, json.dumps(codes), cid))
     db.commit()
     if winner:
         r = db.execute("SELECT lang, username FROM users WHERE id = ?", (winner,)).fetchone()
         lc, uname = (r[0], r[1]) if r else ("ru", "")
-        await tg("sendMessage", {"chat_id": winner, "text": tx(lc, "cwin", title=row[2], prize=row[3])}, timeout=8)
+        await tg("sendMessage", {"chat_id": winner, "text": tx(lc, "cwin", title=row[1], prize=row[2])}, timeout=8)
         for a in ADMIN_IDS:  # организатору — кто победил, чтобы отправить приз
-            await tg("sendMessage", {"chat_id": a, "text": f"🎁 Конкурс «{row[2]}»: победитель {person(winner)['name']} "
-                                                            f"(id {winner}{', @' + uname if uname else ''}). Приз: {row[3]}"}, timeout=8)
+            await tg("sendMessage", {"chat_id": a, "text": f"🎁 Конкурс «{row[1]}»: победитель {person(winner)['name']} "
+                                                            f"(id {winner}{', @' + uname if uname else ''}). Приз: {row[2]}"}, timeout=8)
         ws = hub.conns.get(winner)
         if ws:
-            hub.send(ws, {"t": "c_won", "title": row[2], "prize": row[3]})
+            hub.send(ws, {"t": "c_won", "title": row[1], "prize": row[2]})
     return winner
 
 
@@ -706,7 +741,10 @@ async def contests_msg(uid, msg):
                 return {"t": "error", "code": "c_nocheck"}
             if not sub:
                 return {"t": "error", "code": "c_nosub"}
-        db.execute("INSERT OR IGNORE INTO contest_entries VALUES (?, ?, ?)", (cid, uid, int(time.time())))
+        # запись — только если конкурс всё ещё открыт и срок не вышел (на случай одновременного розыгрыша)
+        db.execute("""INSERT OR IGNORE INTO contest_entries (contest_id, user_id, ts, code)
+                      SELECT ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM contests WHERE id = ? AND status = 'open' AND ends_at > ?)""",
+                   (cid, uid, int(time.time()), secrets.token_hex(4), cid, int(time.time())))
         db.commit()
         return contests_list(uid)
     if uid not in ADMIN_IDS:

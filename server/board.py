@@ -222,6 +222,7 @@ class Chess:
         self.over, self.winner, self.reason = False, None, ""
         self.last = None
         self.check = False
+        self.plies = 0  # сколько ходов сделано (для защиты рейтинга от мгновенных сдач)
 
     @property
     def turn(self):
@@ -244,6 +245,7 @@ class Chess:
         self.clock[uid] += self.inc  # добавка за ход (например, 3+2)
         self.turn_started = now
         self.pos = self.pos.play(mv)
+        self.plies += 1
         self.last = mv_str(mv)
         k = self.pos.key()
         self.history[k] = self.history.get(k, 0) + 1

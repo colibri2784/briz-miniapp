@@ -814,3 +814,4 @@ body { background-image: radial-gradient(120% 60% at 50% -10%, rgb(31 95 255 / .
 .tab span .inl img.fx { width: 28px; height: 28px; }
 .tab:not(.on) span .inl img.fx { filter: saturate(.3) brightness(.8); }
 .gicon .inl img.fx, .ticon .inl img.fx { width: 1.15em; height: 1.15em; }
+.bclock.empty { display: none; }
