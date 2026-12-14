@@ -390,6 +390,7 @@ async def health(request):
 # ---------- Мультиплеер ----------
 FRAME_RE = re.compile(r"^[a-z]{1,16}$")
 FREE_COS = {"heart": "red", "bomb": "classic", "boom": "boom", "tile": "base"}
+CLIENT_MIN_VER = 3  # старые копии приложения (без «Математики») сами перезагрузятся
 SHOP_FRAMES = {"ice", "sakura", "toxic", "space", "rainbow"}
 ADMIN_FRAMES = {"fog"}  # «Туман» — только у организатора
 
@@ -507,7 +508,7 @@ async def ws_handler(request):
             await old.close(code=4000, message=b"replaced")  # открыли на другом устройстве
         code = hub.user_room.get(uid)
         in_room = code in hub.rooms
-        await ws.send_str(json.dumps({"t": "hello", "me": uid, "av": ava_sig(uid), "nick": name, "admin": uid in ADMIN_IDS,
+        await ws.send_str(json.dumps({"t": "hello", "me": uid, "av": ava_sig(uid), "nick": name, "admin": uid in ADMIN_IDS, "minv": CLIENT_MIN_VER,
                                       "ratings": {g: get_rating(uid, g) for g in ("bomb", "chess")}, "room": code if in_room else None, "main": has_main_app}))
         if in_room:  # вернулся после обрыва — снова в свою комнату
             await hub.join(uid, name, frame, code)

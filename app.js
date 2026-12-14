@@ -1376,6 +1376,9 @@ function joinRoom(code) {
 function onNet(m) {
   if (m.t === 'hello') {
     wsOpen = true; wsRetry = 0; myId = m.me;
+    if (m.minv && APP_VER < m.minv && !sessionStorage.getItem('briz-reloaded')) { // сервер требует новую версию — обновляемся сами
+      sessionStorage.setItem('briz-reloaded', '1'); hardReload(); return;
+    }
     if (typeof m.admin === 'boolean' && m.admin !== isAdmin) {
       isAdmin = m.admin; try { localStorage.setItem('briz-admin', isAdmin ? '1' : '0'); } catch (e) {}
       if (['profile', 'shop'].includes(screen)) go(screen);
@@ -1521,9 +1524,18 @@ function renderRoom() {
   };
 }
 
+// Версия приложения: сервер сообщает минимальную нужную; старая копия из кэша Telegram просит обновиться
+const APP_VER = 3;
+function hardReload() { // перезагрузка в обход кэша
+  try { const u = new URL(location.href); u.searchParams.set('r', Date.now()); location.replace(u.toString()); } catch (e) { location.reload(); }
+}
+const updateBox = () => `<div class="rwait"><p>🔄 ${t('need_update')}</p><button class="primary" id="hardreload">${t('update_now')}</button></div>`;
 function updateRoom(prev) {
   const body = document.getElementById('rbody');
   if (!body || !R) return;
+  if (!MODES[R.mode]) { // режим из новой версии, а у нас старая копия
+    body.innerHTML = updateBox(); document.getElementById('hardreload').onclick = hardReload; return;
+  }
   document.getElementById('rcode').textContent = t('room', { c: R.code });
   const meP = R.players.find(p => p.id === myId);
   const isHost = R.host === myId;
