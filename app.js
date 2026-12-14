@@ -868,7 +868,13 @@ function wordTitle(st) {
 
 let lastFreeWord = null;
 // free = «Слово без лимита» из аркады: случайное слово, без Briz, не сохраняется
+// большой список слов для проверки — подгружаем только когда открыли «Слово»
+function loadWords5x() {
+  if (typeof WORDS5X !== 'undefined' || document.getElementById('w5x')) return;
+  const sc = document.createElement('script'); sc.id = 'w5x'; sc.src = 'words5x.js?v=1'; document.head.appendChild(sc);
+}
 function renderWord(free) {
+  loadWords5x();
   const myScreen = free ? 'wordfree' : 'word';
   let st, answer;
   if (free) {
@@ -910,9 +916,7 @@ function renderWord(free) {
     }
     const ks = revealRow >= 0 ? keyStatesBefore() : keyStates();
     const kb = KB.map((line, li) => `<div class="krow">
-        ${li === 2 ? '<button class="key wide" data-key="enter">ОК</button>' : ''}
         ${[...line].map(ch => `<button class="key ${ks[ch] || ''}" data-key="${ch}">${ch}</button>`).join('')}
-        ${li === 2 ? '<button class="key wide" data-key="back">⌫</button>' : ''}
       </div>`).join('');
     const legend = !S.wordTutorial
       ? '<div class="legend"><span><i class="lg correct"></i>на месте</span><span><i class="lg present"></i>есть в слове</span><span><i class="lg absent"></i>нет</span></div>'
@@ -922,7 +926,7 @@ function renderWord(free) {
       <h2 class="title">${free ? 'Слово без лимита' : 'Слово дня №' + issueNo()}</h2>
       ${legend}
       <div class="wlay"><div class="grid">${rows}</div>
-      ${st.done ? '' : `<div class="kb">${kb}</div>`}</div>`;
+      ${st.done ? '' : `<div class="kb"><div class="wacts"><button class="key wide wback" data-key="back" aria-label="⌫">⌫ ${t('w_erase')}</button><button class="key wide wok" data-key="enter">${t('w_check')} ✓</button></div>${kb}</div>`}</div>`;
   }
 
   // Пока строка переворачивается, клавиатура показывает старые цвета — без спойлеров
@@ -972,7 +976,7 @@ function renderWord(free) {
       if (row) { row.classList.remove('shake'); void row.offsetWidth; row.classList.add('shake'); }
       return;
     }
-    if (cur !== answer && typeof WORDS5 !== 'undefined' && !WORDS5.has(cur)) {
+    if (cur !== answer && typeof WORDS5 !== 'undefined' && !WORDS5.has(cur) && !(typeof WORDS5X !== 'undefined' && WORDS5X.has(cur))) {
       toast('Такого слова нет в словаре');
       haptic('warning');
       const row = document.getElementById('currow');

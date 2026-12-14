@@ -944,3 +944,9 @@ body.inroom .bombzone, body.inroom .scored { cursor: text; }
 .pubprof .pstats { grid-template-columns: repeat(2, 1fr); }
 .pactions { display: flex; flex-direction: column; gap: 8px; margin: 14px 0 calc(20px + env(safe-area-inset-bottom, 0px)); }
 .sheet-wrap.page .sheet { color: #f2f6ff; } .sheet-wrap.page .pback { color: #6fb6ff; }
+
+/* «Слово»: кнопки «Стереть» и «Проверить» — под таблицей, крупно */
+.wacts { display: grid; grid-template-columns: 1fr 1.6fr; gap: 8px; margin: 10px auto 8px; width: 100%; max-width: 420px; }
+.wacts .key { height: 48px; font-size: 16px; font-weight: 800; border-radius: 14px; }
+.wacts .wok { background: linear-gradient(135deg, #2f7dff, #16c6d8); color: #fff; box-shadow: 0 4px 14px rgb(47 125 255 / .35); }
+.wacts .key.wide { width: auto; min-width: 0; flex: none; max-width: none; text-transform: none; display: flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; padding: 0 12px; }

@@ -239,10 +239,11 @@ class Chess:
         if not mv:
             return "badmove"
         now = time.time()
-        self.clock[uid] -= now - self.turn_started
-        if self.clock[uid] <= 0:
-            return self._flag(uid)
-        self.clock[uid] += self.inc  # добавка за ход (например, 3+2)
+        if self.plies >= 2:  # первый ход белых и чёрных время не тратит — часы возвращаются к полному
+            self.clock[uid] -= now - self.turn_started
+            if self.clock[uid] <= 0:
+                return self._flag(uid)
+            self.clock[uid] += self.inc  # добавка за ход (например, 3+2)
         self.turn_started = now
         self.pos = self.pos.play(mv)
         self.plies += 1

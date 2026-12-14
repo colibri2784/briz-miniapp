@@ -98,6 +98,27 @@ def load_words(folder):
         ANAGRAM[lang] = [w for w in ana.read_text(encoding="utf-8").split() if w] if ana.exists() else []
 
 
+MORPH = None  # полный морфологический словарь русского (pymorphy3): все формы всех слов, ~20 МБ памяти
+try:
+    import pymorphy3
+    MORPH = pymorphy3.MorphAnalyzer(lang="ru")
+except Exception:  # нет библиотеки — работаем только со списком слов
+    MORPH = None
+NOT_WORD = {"Name", "Surn", "Patr", "Geox", "Orgn", "Abbr", "Init", "Erro", "Dist"}
+
+
+def is_word(word, lang):
+    """Есть ли слово: сначала большой список, для русского — ещё и полный словарь форм (без имён и названий)."""
+    if word in WORDS[lang]:
+        return True
+    if lang == "ru" and MORPH is not None and len(word) <= 30:
+        try:
+            return any(p.is_known and not (NOT_WORD & p.tag.grammemes) for p in MORPH.parse(word))
+        except Exception:
+            return False
+    return False
+
+
 def chain_letter(word, lang):
     skip = langs.CHAIN_SKIP.get(lang, "")
     for ch in reversed(word):
@@ -557,7 +578,7 @@ class Hub:
         if room.mode == "anagram":
             if sorted(word) != sorted(room.prompt):
                 return self.send(p.ws, {"t": "word", "id": uid, "word": word, "ok": False, "reason": "letters"})
-            if word not in WORDS[room.lang]:
+            if not is_word(word, room.lang):
                 return self.send(p.ws, {"t": "word", "id": uid, "word": word, "ok": False, "reason": "nodict"})
             room.answer = word
             self.broadcast(room, {"t": "word", "id": uid, "word": word, "ok": True})
@@ -617,7 +638,7 @@ class Hub:
             reason = "nostart"
         elif word in room.used:
             reason = "used"
-        elif word not in WORDS[room.lang]:
+        elif not is_word(word, room.lang):
             reason = "nodict"
         if reason:
             self.broadcast(room, {"t": "word", "id": uid, "word": word, "ok": False, "reason": reason, "p": room.prompt})

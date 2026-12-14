@@ -43,3 +43,8 @@ hermitdave/FrequencyWords (2018, по субтитрам OpenSubtitles): https:/
 
 ## Страны по IP
 IP Geolocation by DB-IP (https://db-ip.com) — DB-IP Country Lite, CC BY 4.0. Используется только код страны для флажка; IP-адреса не сохраняются.
+
+## Дополнительные словари
+- Английский: dwyl/english-words (words_alpha.txt), Unlicense — https://github.com/dwyl/english-words
+- Русский на сервере: полный словарь форм OpenCorpora через pymorphy3 (MIT) / pymorphy3-dicts-ru (CC BY-SA).
+- «Слово»: words5x.js — формы из 5 букв из OpenCorpora и FrequencyWords.
