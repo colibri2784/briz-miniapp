@@ -1,7 +1,7 @@
 'use strict';
 
 // Ссылка на бота — впиши после создания бота в @BotFather, например 'https://t.me/briz_game_bot'
-const BOT_LINK = '';
+const BOT_LINK = 'https://t.me/brizgames_bot/Briz';
 
 // ---------- Telegram ----------
 const tg = window.Telegram ? window.Telegram.WebApp : null;
