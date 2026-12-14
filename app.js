@@ -286,7 +286,7 @@ function dayChanged() {
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) dayChanged(); });
 // Вкладки внизу и куда ведёт «Назад» из каждой игры
-const TABS = [['home', '🏠', 'Сегодня'], ['arcade', '🕹️', 'Аркада'], ['profile', '👤', 'Профиль']];
+const TABS = [['home', '🏠', 'Сегодня'], ['arcade', '🎮', 'Игры'], ['profile', '👤', 'Профиль']];
 const PARENT = { quiz: 'home', word: 'home', emoji: 'home', blitz: 'arcade', wordfree: 'arcade' };
 const $tabs = document.getElementById('tabs');
 function renderTabs(name) {
@@ -438,7 +438,7 @@ function renderHome() {
         <small>Выпуск №${issueNo()} пройден</small>
         <b>Красиво! На сегодня всё 😎</b>
         <span class="hero-sub">Сегодня заработано: +${earnedToday} 🪙</span>
-        <button class="cta" data-go="arcade">🕹️ Ещё поиграть в аркаде</button>
+        <button class="cta" data-go="arcade">🎮 Ещё поиграть</button>
         ${WAVE}
       </section>`;
   const rest = next ? GAMES.filter(g => g !== next) : GAMES;
@@ -449,7 +449,7 @@ function renderHome() {
       <div>🎮 Каждый день — 3 новые мини-игры</div>
       <div>🪙 За победы получаешь Briz</div>
       <div>🔥 Играй каждый день — за 7 дней подряд бонус</div>
-      <div>🕹️ А в аркаде — играй сколько хочешь</div>
+      <div>🎮 Во вкладке «Игры» — играй сколько хочешь</div>
       <button class="primary" id="gotit">Погнали!</button>
     </section>` : ''}
 
@@ -469,8 +469,8 @@ function renderHome() {
         </button>`).join('')}
     </div>
 
-    ${next ? `<button class="arcade-link press" data-go="arcade"><span aria-hidden="true">🕹️</span>
-      <span><b>Аркада</b><small>Блиц и слова без лимита — играй сколько хочешь</small></span><span aria-hidden="true">→</span></button>` : ''}
+    ${next ? `<button class="arcade-link press" data-go="arcade"><span aria-hidden="true">🎮</span>
+      <span><b>Ещё игры</b><small>Блиц и слова без лимита — играй сколько хочешь</small></span><span aria-hidden="true">→</span></button>` : ''}
 
     <div class="nextline">Новые игры через <b id="cd">--:--:--</b></div>
     <p class="note">Briz — игровые очки, денежной ценности не имеют.</p>`;
@@ -719,7 +719,7 @@ function renderWord(free) {
       title: st.won ? wordTitle(st) : 'Слово было: ' + answer.toUpperCase(),
       bar: pic.replace(/\n/g, '<br>'), earned: null, good: st.won,
       shareText: `Briz · Слово без лимита: ${st.won ? st.guesses.length : 'X'}/6\n${pic}`, card,
-      actions: '<button class="secondary" data-go="wordfree">🔤 Ещё слово</button><button class="secondary" data-go="arcade">🕹️ В аркаду</button>',
+      actions: '<button class="secondary" data-go="wordfree">🔤 Ещё слово</button><button class="secondary" data-go="arcade">🎮 К играм</button>',
     });
     resultScreen({
       emoji: st.won ? '🎉' : '🤔',
@@ -824,11 +824,11 @@ function renderEmoji() {
   });
 }
 
-// ---------- Вкладка «Аркада» ----------
+// ---------- Вкладка «Игры» (свободные режимы, внутреннее имя arcade) ----------
 function renderArcade() {
   const a = S.arcade;
   $app.innerHTML = `${topBar()}
-    <h2 class="h">🕹️ Аркада</h2>
+    <h2 class="h">🎮 Игры</h2>
     <p class="small sub">Играй сколько хочешь. Здесь нет Briz — только рекорды.</p>
     <div class="games">
       <button class="game g-blitz press" data-go="blitz"><span class="gicon">⚡</span>
@@ -893,7 +893,7 @@ function renderBlitz() {
       bar: `<span class="small">${miss ? `Ошибок: ${miss}` : 'Без ошибок!'}</span>`, earned: null, good: isRec && score > 0,
       shareText: `Briz · Блиц ⚡ ${score} ${plural(score, 'очко', 'очка', 'очков')} за 60 секунд. Побьёшь?`,
       card: { game: 'Блиц · 60 секунд', score: `${score} ${plural(score, 'очко', 'очка', 'очков')}`, rank: isRec && score ? 'Новый рекорд!' : 'Побьёшь?', rows: [], accent: '#FFD166' },
-      actions: '<button class="secondary" data-go="blitz">⚡ Ещё раз</button><button class="secondary" data-go="arcade">🕹️ В аркаду</button>',
+      actions: '<button class="secondary" data-go="blitz">⚡ Ещё раз</button><button class="secondary" data-go="arcade">🎮 К играм</button>',
     });
   }
   const iv = setInterval(tick, 100);
@@ -922,19 +922,24 @@ function profileStats() {
   };
 }
 
+let tryFrame = null; // рамка, которую сейчас примеряют (ещё не открыта)
 function renderProfile() {
   const u = inTelegram && tg.initDataUnsafe && tg.initDataUnsafe.user || null;
   const name = u ? [u.first_name, u.last_name].filter(Boolean).join(' ') : 'Гость';
   const s = profileStats();
   const frames = FRAMES.map(f => Object.assign({}, f, { open: !!f.test(s) }));
   const cur = frames.find(f => f.id === S.frame && f.open) || frames[0];
+  const trying = frames.find(f => f.id === tryFrame && !f.open) || null;
+  const shown = trying || cur;
   const lvl = Math.floor(Math.sqrt(S.balance / 5)) + 1, from = 5 * (lvl - 1) ** 2, to = 5 * lvl ** 2;
   const stat = (ic, v, t) => `<div class="pstat"><b>${ic} ${v}</b><span class="small">${t}</span></div>`;
 
   $app.innerHTML = `${topBar()}
     <section class="pcard">
-      <div class="avatar" style="--ring:${cur.ring}"><div>${esc((name[0] || '?').toUpperCase())}
+      <div class="avatar ${trying ? 'trying' : ''}" style="--ring:${shown.ring}"><div>${esc((name[0] || '?').toUpperCase())}
         ${u && u.photo_url ? `<img src="${esc(u.photo_url)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}</div></div>
+      ${trying ? `<div class="tryon">👀 Примерка: <b>${trying.name}</b> · откроется: ${trying.need}
+        <button class="tryoff" id="tryoff">Снять</button></div>` : ''}
       <div class="pname">${esc(name)}</div>
       ${u && u.username ? `<div class="small">@${esc(u.username)}</div>` : ''}
       <div class="lvl">
@@ -955,16 +960,21 @@ function renderProfile() {
 
     <h3 class="h">Рамки</h3>
     <div class="frames">${frames.map(f => `
-      <button class="frame ${f.open ? '' : 'locked'} ${f.id === cur.id ? 'sel' : ''}" data-frame="${f.id}" ${f.open ? '' : 'disabled'}>
+      <button class="frame ${f.open ? '' : 'locked'} ${f.id === cur.id ? 'sel' : ''} ${trying && f.id === trying.id ? 'try' : ''}" data-frame="${f.id}">
         <i style="--ring:${f.ring}"></i><b>${f.name}</b>
-        <small>${f.open ? (f.id === cur.id ? '✓ Надета' : 'Надеть') : '🔒 ' + f.need}</small></button>`).join('')}
+        <small>${f.open ? (f.id === cur.id ? '✓ Надета' : 'Надеть') : trying && f.id === trying.id ? '👀 Примеряю' : '🔒 ' + f.need}</small></button>`).join('')}
     </div>
     <p class="note">${inTelegram ? 'Прогресс сохраняется на сервере Briz — он не пропадёт при смене телефона.' : 'Вне Telegram прогресс хранится только в этом браузере.'}</p>`;
 
   $app.querySelectorAll('[data-frame]').forEach(b => b.onclick = () => {
-    if (S.frame === b.dataset.frame) return;
-    S.frame = b.dataset.frame; save(); haptic('success'); renderProfile();
+    const f = frames.find(x => x.id === b.dataset.frame);
+    if (!f.open) { tryFrame = tryFrame === f.id ? null : f.id; tap(); renderProfile(); window.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); return; }
+    tryFrame = null;
+    if (S.frame === f.id) return renderProfile();
+    S.frame = f.id; save(); haptic('success'); renderProfile();
   });
+  const off = document.getElementById('tryoff');
+  if (off) off.onclick = () => { tryFrame = null; tap(); renderProfile(); };
   afterTop();
 }
 

@@ -282,8 +282,16 @@ body.has-tabs #app { padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px
   -webkit-mask: radial-gradient(circle, transparent 16px, #000 17px); mask: radial-gradient(circle, transparent 16px, #000 17px); }
 .frame small { color: var(--hint); font-size: 11px; line-height: 1.2; text-align: center; }
 .frame.sel { border-color: var(--accent); }
-.frame.locked { opacity: .5; }
-.frame.locked i { filter: grayscale(1); }
+.frame { position: relative; }
+.frame.locked b { opacity: .75; }
+.frame.locked i { opacity: .55; }
+.frame.try { border-color: var(--yellow); border-style: dashed; }
+.frame.try i { opacity: 1; }
+.avatar.trying { animation: tryon 2.4s ease-in-out infinite; }
+@keyframes tryon { 50% { transform: scale(1.04); } }
+.tryon { font-size: 13px; color: var(--hint); margin: -2px 0 8px; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; }
+.tryon b { color: var(--text); }
+.tryoff { background: rgb(139 152 165 / .2); border-radius: 999px; padding: 3px 10px; font-size: 12px; font-weight: 700; }
 
 /* ---------- Всплывающее сообщение ---------- */
 #toast { position: fixed; left: 50%; top: calc(16px + env(safe-area-inset-top, 0px)); transform: translate(-50%, -20px);
