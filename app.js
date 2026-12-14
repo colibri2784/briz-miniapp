@@ -633,9 +633,6 @@ function renderHome() {
       <button class="game g-lies press" data-go="lies"><span class="gicon">🕵️</span>
         <span class="gtext"><b>${t('lies')}</b><small>${t('lies_sub')} · ${t('solo_45')}</small></span>
         <span class="gstatus">${t('new_badge')}</span></button>
-      <button class="game g-groups press" data-go="groups"><span class="gicon">🧩</span>
-        <span class="gtext"><b>${t('groups')}</b><small>${t('groups_sub')} · ${t('solo_win')}</small></span>
-        <span class="gstatus">${t('new_badge')}</span></button>
     </div>
     <p class="note">${t('money')}</p>`;
 
@@ -2172,7 +2169,7 @@ function renderTop() {
 }
 
 // Открыть экран по ссылке (#word, #profile…) или комнату по приглашению (?startapp=r_КОД)
-const START = [...GAMES.map(g => g.id), 'contests', 'friends', 'shop', 'top', 'profile', 'blitz', 'wordfree', 'lies', 'groups'];
+const START = [...GAMES.map(g => g.id), 'contests', 'friends', 'shop', 'top', 'profile', 'blitz', 'wordfree', 'lies'];
 // комната приходит либо в start_param (прямая ссылка), либо в ?room= (кнопка от бота)
 const startParam = inTelegram && tg.initDataUnsafe && tg.initDataUnsafe.start_param || '';
 const roomParam = (new URLSearchParams(location.search).get('room') || '').toUpperCase();
