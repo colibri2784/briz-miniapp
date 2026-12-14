@@ -589,7 +589,7 @@ function renderHome() {
         <div><b>${m.title}</b><small>${t('mp_sub')}</small></div></div>
       ${modeChips(mpMode, 'data-mode')}
       ${mpMode === 'math' ? '' : `<label class="wlang">🌐 ${t('words_lang')}: ${langSelect(wordLang(), 'wlangsel')}</label>`}
-      ${['bomb', 'chain', 'math'].includes(mpMode) ? `<div class="setrow"><span class="small">${t('lvl_label')}</span>${chips(LEVELS, myLevel(), 'data-lvl', v => t('lvl_' + v))}</div>` : ''}
+      ${WORD_MODES.includes(mpMode) ? `<div class="setrow"><span class="small">${t('lvl_label')}</span>${chips(LEVELS, myLevel(), 'data-lvl', v => t('lvl_' + v))}</div>` : ''}
       <p class="mp-rule">${m.rule}</p>
       <button class="primary big" id="mpfriend">${t('mp_friend')}</button>
       <div class="mp-row">
@@ -1620,7 +1620,7 @@ function updateRoom(prev) {
   body.innerHTML = `<section class="lobby">
       ${R.mode === 'chess' ? `<div class="mp-head"><span class="mp-icon">♟️</span><div><b>${t('mode_chess')}</b></div></div>
         <div class="setrow"><span class="small">${t('tc_label')}</span>${chips(TCS, R.tc, 'data-rtc', v => '⏱ ' + t('tc_' + v.replace('+', '_')), !isHost)}</div>`
-      : modeChips(R.mode, 'data-rmode', !isHost) + (['bomb', 'chain', 'math'].includes(R.mode)
+      : modeChips(R.mode, 'data-rmode', !isHost) + (WORD_MODES.includes(R.mode)
         ? `<div class="setrow"><span class="small">${t('lvl_label')}</span>${chips(LEVELS, R.level, 'data-rlvl', v => t('lvl_' + v), !isHost)}</div>` : '')}
       ${BOARD_MODES.includes(R.mode) || R.mode === 'math' ? '' : `<label class="wlang">🌐 ${t('words_lang')}: ${langSelect(R.lang, 'rlangsel', !isHost)}</label>`}
       ${R.auto ? '' : `<button class="pubtoggle ${R.public ? 'on' : ''}" id="rpub" ${isHost ? '' : 'disabled'}>${R.public ? t('room_public') : t('room_private')}</button>`}
@@ -1659,7 +1659,7 @@ function drawFuse() {
   const n = document.getElementById('rfusen'), bar = document.getElementById('rfusebar'), z = document.querySelector('.bombzone');
   if (!n) return;
   n.textContent = Math.ceil(left);
-  if (bar) bar.style.transform = `scaleX(${Math.min(1, left / (ROUND_SEC[R.mode] || 25))})`;
+  if (bar) bar.style.transform = `scaleX(${Math.min(1, left / (R.total || ROUND_SEC[R.mode] || 25))})`;
   if (z) { z.classList.toggle('hot', left <= 5); z.classList.toggle('crit', left <= 2.5); }
 }
 

@@ -44,6 +44,9 @@ MODES = ("bomb", "chain", "anagram", "quiz", "math") + tuple(BOARD)  # «Гон�
 SCORED = ("type", "anagram", "quiz", "math")          # режимы с раундами и очками (без бомбы)
 ROUNDS = {"type": 3, "anagram": 7, "quiz": 8, "math": 10}
 ROUND_TIME = {"type": 45.0, "anagram": 30.0, "quiz": 15.0, "math": 25.0}
+LEVEL_TIME = {"anagram": {"easy": 45.0, "normal": 30.0, "hard": 20.0},   # время раунда по уровню
+              "quiz": {"easy": 20.0, "normal": 15.0, "hard": 10.0},
+              "math": {"easy": 25.0, "normal": 25.0, "hard": 30.0}}
 
 
 def math_problem(level):
@@ -128,6 +131,7 @@ class Player:
 class Room:
     def __init__(self, code, host, mode, public, lang):
         self.code, self.host, self.mode, self.public, self.lang = code, host, mode, public, lang
+        self.round_len = 0.0       # длина текущего раунда (для полоски времени)
         self.level = "normal"      # уровень «Бомбы»/«Цепочки»: easy, normal, hard
         self.tc = "5+0"            # контроль времени в шахматах
         self.ranked = False        # рейтинговая партия (только случайные соперники, 1 на 1)
@@ -167,7 +171,7 @@ class Room:
         return {
             "code": self.code, "host": self.host, "mode": self.mode, "public": self.public, "auto": self.auto, "state": self.state,
             "ranked": self.ranked, "ratingDelta": {str(k): v for k, v in self.rating_delta.items()},
-            "lang": self.lang, "level": self.level, "tc": self.tc, "left": round(max(0.0, self.deadline - time.time()), 1) if self.state == "play" else None,
+            "lang": self.lang, "level": self.level, "tc": self.tc, "total": self.round_len, "left": round(max(0.0, self.deadline - time.time()), 1) if self.state == "play" else None,
             "players": [p.view() for p in self.players], "turn": self.turn, "prompt": self.prompt,
             "typing": self.typing, "winner": self.winner, "bombNo": self.bomb_no, "lastWord": self.last_word,
             "autostartIn": max(0, round(self.autostart_at - time.time())) if self.autostart_at else None,
@@ -435,11 +439,17 @@ class Hub:
             room.asked.add(i)
             q = qs[i]
             opts = list(q["a"])
+            if room.level == "easy" and len(opts) > 3:  # лёгкий: на один неверный вариант меньше
+                opts = [opts[0]] + random.sample(opts[1:], len(opts) - 2)
             random.shuffle(opts)
             room.prompt, room.options, room.correct = q["q"], opts, opts.index(q["a"][0])
             room.answer = q["a"][0]
         elif room.mode == "anagram":
             cands = ANAGRAM.get(room.lang) or [w for w in pool if 5 <= len(w) <= 7 and len(set(w)) > 2]
+            if room.level == "easy":    # частые короткие слова
+                cands = [w for w in cands[:900] if len(w) <= 6] or cands
+            elif room.level == "hard":  # длинные или редкие слова
+                cands = [w for i, w in enumerate(cands) if len(w) >= 7 or (i > len(cands) // 2 and len(w) >= 6)] or cands
             word = random.choice(cands)
             letters = list(word)
             for _ in range(10):
@@ -452,7 +462,8 @@ class Hub:
             room.prompt = " ".join(random.sample(cands, 5))
             room.answer = room.prompt
             room.progress = {p.id: 0 for p in room.alive()}
-        room.deadline = time.time() + ROUND_TIME[room.mode]
+        room.round_len = LEVEL_TIME.get(room.mode, {}).get(room.level, ROUND_TIME[room.mode])
+        room.deadline = time.time() + room.round_len
         room.turn_no += 1
 
     async def end_round(self, room, winner):
@@ -504,7 +515,7 @@ class Hub:
             return
         ok = k == room.correct
         room.answers[uid] = (k, ok)
-        room.gains[uid] = 10 + math.ceil(left) if ok else 0
+        room.gains[uid] = 10 + min(15, math.ceil(left)) if ok else 0
         if all(q.id in room.answers for q in room.alive()):
             await self.end_round(room, None)  # ответили все — показываем ответ сразу
         else:
