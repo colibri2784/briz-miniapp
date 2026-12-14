@@ -475,6 +475,10 @@ const MODES = {
   chain: { icon: '🔗', get title() { return t('mode_chain'); }, get rule() { return t('rule_chain'); } },
   anagram: { icon: '🔀', get title() { return t('mode_anagram'); }, get rule() { return t('rule_anagram'); } },
   quiz: { icon: '🧠', get title() { return t('mode_quiz'); }, get rule() { return t('rule_quiz'); } },
+  chess: { icon: '♟️', get title() { return t('mode_chess'); }, get rule() { return t('rule_chess'); } },
+  checkers: { icon: '⛀', get title() { return t('mode_checkers'); }, get rule() { return t('rule_checkers'); } },
+  c4: { icon: '🔴', get title() { return t('mode_c4'); }, get rule() { return t('rule_c4'); } },
+  dots: { icon: '⬜', get title() { return t('mode_dots'); }, get rule() { return t('rule_dots'); } },
 };
 let mpMode = 'bomb';
 const langFlag = l => (LANGS.find(x => x[0] === l) || ['', '🌐'])[1];
@@ -1392,6 +1396,7 @@ function renderRoom() {
     const el = document.getElementById('rauto');
     if (el && R && R.autostartIn != null) el.textContent = Math.max(0, R.autostartIn - Math.floor((Date.now() - roomAt) / 1000));
     drawFuse();
+    drawBoardClock();
   }, 100);
   cleanup = next => {
     clearInterval(iv);
@@ -1410,6 +1415,7 @@ function updateRoom(prev) {
   const sameTurn = prev && prev.state === R.state && prev.turnNo === R.turnNo && prev.code === R.code;
 
   if (R.state === 'play' && SCORED.includes(R.mode)) return updateScored(prev, body, meP);
+  if (R.state === 'play' && BOARD_MODES.includes(R.mode) && R.game) return updateBoard(prev, body);
   if (R.state === 'play') {
     const turnP = R.players.find(p => p.id === R.turn) || {};
     const queue = `<div class="pqueue">${R.players.filter(p => !p.spectator).map(p => `
@@ -1452,7 +1458,7 @@ function updateRoom(prev) {
     body.innerHTML = `<div class="result">
       <div class="result-emoji">${iWon ? '🏆' : '💥'}</div>
       <h2>${iWon ? t('win') : w ? t('winner', { n: esc(w.name) }) : t('draw')}</h2>
-      <div class="rank">${SCORED.includes(R.mode)
+      <div class="rank">${BOARD_MODES.includes(R.mode) && R.game ? t('why_' + R.game.reason) : SCORED.includes(R.mode)
         ? R.players.filter(p => R.scores && p.id in R.scores).sort((a, b) => R.scores[b.id] - R.scores[a.id]).map(p => `${esc(p.name)}: ${R.scores[p.id]}`).join(' · ')
         : t('words_used', { n: R.used })}</div>
       ${isHost ? `<button class="primary" id="again">${t('again')}</button>` : `<p class="small">${t('wait_again')}</p>`}
@@ -1468,7 +1474,7 @@ function updateRoom(prev) {
   const online = R.players.filter(p => p.online).length;
   body.innerHTML = `<section class="lobby">
       ${modeChips(R.mode, 'data-rmode', !isHost)}
-      <label class="wlang">🌐 ${t('words_lang')}: ${langSelect(R.lang, 'rlangsel', !isHost)}</label>
+      ${BOARD_MODES.includes(R.mode) ? '' : `<label class="wlang">🌐 ${t('words_lang')}: ${langSelect(R.lang, 'rlangsel', !isHost)}</label>`}
       ${R.auto ? '' : `<button class="pubtoggle ${R.public ? 'on' : ''}" id="rpub" ${isHost ? '' : 'disabled'}>${R.public ? t('room_public') : t('room_private')}</button>`}
       <p class="mp-rule">${MODES[R.mode].rule}</p>
       <div class="plist">${R.players.map(p => `<div class="pl ${p.online ? '' : 'off'}" data-uid="${p.id}">${ava(p, 'big')}
@@ -1529,6 +1535,133 @@ function ensurePlayForm(body) {
         }
       };
     }
+}
+
+// ---------- Настольные игры: шахматы, шашки, 4 в ряд, точки и квадраты ----------
+// Правила знает сервер: он присылает список разрешённых ходов, приложение только подсвечивает их.
+const BOARD_MODES = ['chess', 'checkers', 'c4', 'dots'];
+const GLYPH = { K: '♚', Q: '♛', R: '♜', B: '♝', N: '♞', P: '♟' };
+const DOT_COLORS = ['#3aa0ff', '#ff7a59', '#42d392', '#c3a6ff'];
+let bsel = null; // выбранное поле (шахматы, шашки)
+const sqName = i => 'abcdefgh'[i % 8] + (Math.floor(i / 8) + 1);
+const gPlayers = g => g.players || [g.white, g.black];
+const fmtClock = sec => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, '0')}`;
+
+function drawBoardClock() {
+  if (!R || R.state !== 'play' || !R.game) return;
+  const g = R.game, el = (Date.now() - roomAt) / 1000;
+  document.querySelectorAll('[data-clock]').forEach(x => {
+    const id = x.dataset.clock;
+    if (g.clocks) {
+      const sec = Math.max(0, g.clocks[id] - (String(g.turn) === id ? el : 0));
+      x.textContent = '⏱ ' + fmtClock(sec); x.classList.toggle('low', String(g.turn) === id && sec < 30);
+    } else if (String(g.turn) === id) {
+      const sec = Math.max(0, g.left - el);
+      x.textContent = '⏱ ' + Math.ceil(sec) + ' ' + t('b_sec'); x.classList.toggle('low', sec < 10);
+    } else x.textContent = '';
+  });
+}
+
+function updateBoard(prev, body) {
+  const g = R.game;
+  const players = gPlayers(g);
+  const amPlayer = players.includes(myId);
+  const myTurn = g.turn === myId && !g.over;
+  if (!prev || !prev.game || prev.game.turn !== g.turn) bsel = null;
+  const nameOf = id => (R.players.find(p => p.id === id) || { name: '?' }).name;
+  const chipOf = (id, extra) => {
+    const p = R.players.find(x => x.id === id) || { id, name: '?' };
+    return `<div class="pq ${g.turn === id ? 'turn' : ''}" data-uid="${id}">${ava(p)}<b>${esc(p.name)}${id === myId ? ' ' + t('you') : ''}</b>
+      <small>${extra || ''}</small><small class="bclock" data-clock="${id}"></small></div>`;
+  };
+  let chips, boardHtml;
+  if (g.kind === 'chess' || g.kind === 'checkers') {
+    const flip = myId === g.black;
+    const pieceOf = x => g.kind === 'chess'
+      ? (x ? `<span class="pc ${x[0] === 'w' ? 'pw' : 'pb'}">${GLYPH[x[1]]}</span>` : '')
+      : (x ? `<span class="ck ${x.toLowerCase() === 'w' ? 'cw' : 'cb'}">${x === x.toUpperCase() ? '👑' : ''}</span>` : '');
+    const legal = g.legal || [];
+    const fromOf = m => g.kind === 'chess' ? m.slice(0, 2) : m.split('-')[0];
+    const toOf = m => g.kind === 'chess' ? m.slice(2, 4) : m.split('-').slice(-1)[0];
+    const targets = bsel ? legal.filter(m => fromOf(m) === bsel).map(toOf) : [];
+    const movable = myTurn ? new Set(legal.map(fromOf)) : new Set();
+    const lastSq = g.last ? (g.kind === 'chess' ? [g.last.slice(0, 2), g.last.slice(2, 4)] : g.last.split('-')) : [];
+    const kingSq = g.kind === 'chess' && g.check ? sqName(g.board.indexOf((g.turn === g.white ? 'w' : 'b') + 'K')) : null;
+    let cells = '';
+    for (let vr = 0; vr < 8; vr++) for (let vc = 0; vc < 8; vc++) {
+      const r = flip ? vr : 7 - vr, c = flip ? 7 - vc : vc, i = r * 8 + c, name = sqName(i);
+      const dark = (r + c) % 2 === 0;
+      cells += `<button class="sq ${dark ? 'dk' : 'lt'} ${lastSq.includes(name) ? 'last' : ''} ${bsel === name ? 'sel' : ''} ${targets.includes(name) ? 'tg' : ''}
+        ${kingSq === name ? 'chk' : ''} ${movable.has(name) ? 'mv' : ''}" data-sq="${name}">${pieceOf(g.board[i])}</button>`;
+    }
+    boardHtml = `<div class="board8 ${g.kind}">${cells}</div>`;
+    const top = flip ? g.white : g.black, bottom = flip ? g.black : g.white;
+    chips = chipOf(top, top === g.white ? '⚪' : '⚫') + chipOf(bottom, bottom === g.white ? '⚪' : '⚫');
+  } else if (g.kind === 'c4') {
+    let cols = '';
+    for (let c = 0; c < 7; c++) {
+      let col = '';
+      for (let r = 5; r >= 0; r--) {
+        const v = g.grid[r][c];
+        const win = (g.line || []).some(([lr, lc]) => lr === r && lc === c);
+        const last = g.last && g.last[0] === r && g.last[1] === c;
+        col += `<span class="c4c">${v === null ? '' : `<i class="disc d${v} ${win ? 'win' : ''} ${last ? 'drop' : ''}"></i>`}</span>`;
+      }
+      cols += `<button class="c4col" data-col="${c}" ${myTurn && g.grid[5][c] === null ? '' : 'disabled'}>${col}</button>`;
+    }
+    boardHtml = `<div class="c4">${cols}</div>`;
+    chips = players.map((id, k) => chipOf(id, `<i class="disc d${k} mini"></i>`)).join('');
+  } else {
+    const n = g.n, me = players.indexOf(myId);
+    let cells = '';
+    for (let r = 0; r <= 2 * n; r++) for (let c = 0; c <= 2 * n; c++) {
+      if (r % 2 === 0 && c % 2 === 0) cells += '<span class="dd"></span>';
+      else if (r % 2 === 0) {
+        const v = g.h[r / 2][(c - 1) / 2], id = `h${r / 2}${(c - 1) / 2}`;
+        cells += `<button class="de dh ${g.last === id ? 'last' : ''}" data-edge="${id}" ${v === null && myTurn ? '' : 'disabled'} style="${v !== null ? `--ec:${v < 0 ? '#888' : DOT_COLORS[v]}` : ''}"><i class="${v !== null ? 'on' : ''}"></i></button>`;
+      } else if (c % 2 === 0) {
+        const v = g.v[(r - 1) / 2][c / 2], id = `v${(r - 1) / 2}${c / 2}`;
+        cells += `<button class="de dv ${g.last === id ? 'last' : ''}" data-edge="${id}" ${v === null && myTurn ? '' : 'disabled'} style="${v !== null ? `--ec:${v < 0 ? '#888' : DOT_COLORS[v]}` : ''}"><i class="${v !== null ? 'on' : ''}"></i></button>`;
+      } else {
+        const b = g.boxes[(r - 1) / 2][(c - 1) / 2];
+        cells += `<span class="db" style="${b !== null ? `--bc:${b < 0 ? '#888' : DOT_COLORS[b]}` : ''}">${b !== null && b >= 0 ? esc((nameOf(players[b]) || '?')[0].toUpperCase()) : ''}</span>`;
+      }
+    }
+    boardHtml = `<div class="dots" style="--n:${n}">${cells}</div>`;
+    chips = players.map((id, k) => chipOf(id, `<span style="color:${DOT_COLORS[k]}">■</span> ${(g.score && g.score[id]) || 0} ${t('b_cells')}`)).join('');
+    void me;
+  }
+  const status = !amPlayer ? t('b_watch') : myTurn ? t('b_your') + (g.check ? ' · ' + t('b_check') : '') : t('b_wait', { n: esc(nameOf(g.turn)) });
+  body.innerHTML = `<div class="pqueue bchips">${chips}</div>
+    <div class="bstatus ${myTurn ? 'mine' : ''}">${status}</div>
+    <div class="bwrap">${boardHtml}</div>
+    ${amPlayer ? `<button class="secondary bresign" id="bresign">${t('b_resign')}</button>` : ''}`;
+  drawBoardClock();
+  if (myTurn && (!prev || !prev.game || prev.game.turn !== myId)) haptic('warning');
+  // ходы
+  body.querySelectorAll('[data-sq]').forEach(b => b.onclick = () => {
+    if (!myTurn) return;
+    const name = b.dataset.sq, legal = g.legal || [];
+    const fromOf = m => g.kind === 'chess' ? m.slice(0, 2) : m.split('-')[0];
+    const toOf = m => g.kind === 'chess' ? m.slice(2, 4) : m.split('-').slice(-1)[0];
+    if (bsel) {
+      const moves = legal.filter(m => fromOf(m) === bsel && toOf(m) === name);
+      if (moves.length > 1 && g.kind === 'chess') { // превращение пешки — выбор фигуры
+        const col = g.turn === g.white ? 'pw' : 'pb';
+        openSheet(t('b_promo'), `<div class="promo">${['q', 'r', 'b', 'n'].map(p => `<button class="sheet-opt" data-p="${p}"><span class="pc ${col}">${GLYPH[p.toUpperCase()]}</span></button>`).join('')}</div>`,
+          el => el.querySelectorAll('[data-p]').forEach(o => o.onclick = () => { closeSheet(); send({ t: 'move', m: bsel + name + o.dataset.p }); bsel = null; }));
+        return;
+      }
+      if (moves.length) { send({ t: 'move', m: moves[0] }); tap(); bsel = null; return; }
+    }
+    if (legal.some(m => fromOf(m) === name)) { bsel = bsel === name ? null : name; tap(); updateBoard(R, body); }
+    else if (bsel) { bsel = null; updateBoard(R, body); }
+  });
+  body.querySelectorAll('[data-col]').forEach(b => b.onclick = () => { if (myTurn) { send({ t: 'move', m: +b.dataset.col }); tap(); } });
+  body.querySelectorAll('[data-edge]').forEach(b => b.onclick = () => { if (myTurn) { send({ t: 'move', m: b.dataset.edge }); tap(); } });
+  const rs = document.getElementById('bresign');
+  if (rs) rs.onclick = () => openSheet(t('b_resign') + '?', `<button class="primary" id="rsy">${t('b_resign')}</button><button class="secondary" id="rsn">${t('close')}</button>`,
+    el => { el.querySelector('#rsy').onclick = () => { closeSheet(); send({ t: 'resign' }); }; el.querySelector('#rsn').onclick = closeSheet; });
 }
 
 // ---------- «Гонка» и «Анаграммы»: раунды и очки ----------

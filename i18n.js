@@ -11,7 +11,7 @@ const I18N = {
     tab_play: 'Играть', tab_top: 'Рейтинг', tab_profile: 'Профиль', back: '← Назад', exit: '← Выйти',
     days: 'день|дня|дней', streak_aria: 'Серия: {n}', streak_line: '🔥 {n} {days} подряд · {rest}', bonus_got: 'бонус +15 Briz получен! 🎉', bonus_left: 'ещё {n} {days} до +15 Briz',
     on_hi: '👋 Привет! Это Briz', on_1: '💣 Играй с друзьями в «Бомбу» — позови их одной кнопкой', on_2: '📅 Каждый день — новые игры и 🪙 Briz за победы', on_3: '🔥 Играй каждый день — за 7 дней подряд бонус', on_go: 'Погнали!',
-    mp_sub: 'Слова на скорость · 2–8 игроков', mp_friend: '👥 Играть с другом', mp_quick: '⚡ Быстрая игра', mp_code: '🔑 По коду', code_ph: 'Код комнаты', code_go: 'Войти', code_bad: 'Код — 5 букв и цифр',
+    mp_sub: 'Играй с друзьями · до 8 человек', mp_friend: '👥 Играть с другом', mp_quick: '⚡ Быстрая игра', mp_code: '🔑 По коду', code_ph: 'Код комнаты', code_go: 'Войти', code_bad: 'Код — 5 букв и цифр',
     mode_bomb: 'Бомба', mode_chain: 'Цепочка', rule_bomb: 'Назови слово, в котором есть слог. Не успел — бомба взрывается, минус жизнь.', rule_chain: 'Слово на последнюю букву предыдущего. Как «в слова», только с бомбой!',
     words_lang: 'Язык слов', ui_lang: 'Язык',
     daily: '📅 Игры дня', daily_meta: 'Выпуск №{n} · {d} из 3', ru_only: 'пока на русском', all_done: 'Все игры дня пройдены 😎 · ', new_in: 'Новые через',
@@ -41,7 +41,7 @@ const I18N = {
     tab_play: 'Play', tab_top: 'Top', tab_profile: 'Profile', back: '← Back', exit: '← Leave',
     days: 'day|days', streak_aria: 'Streak: {n}', streak_line: '🔥 {n}-{days} streak · {rest}', bonus_got: '+15 Briz bonus received! 🎉', bonus_left: '{n} more {days} to +15 Briz',
     on_hi: '👋 Hi! This is Briz', on_1: '💣 Play “Bomb” with friends — invite them with one tap', on_2: '📅 New games every day and 🪙 Briz for wins', on_3: '🔥 Play daily — 7 days in a row gives a bonus', on_go: "Let's go!",
-    mp_sub: 'Speed word game · 2–8 players', mp_friend: '👥 Play with a friend', mp_quick: '⚡ Quick game', mp_code: '🔑 By code', code_ph: 'Room code', code_go: 'Join', code_bad: 'The code is 5 letters and digits',
+    mp_sub: 'Play with friends · up to 8 people', mp_friend: '👥 Play with a friend', mp_quick: '⚡ Quick game', mp_code: '🔑 By code', code_ph: 'Room code', code_go: 'Join', code_bad: 'The code is 5 letters and digits',
     mode_bomb: 'Bomb', mode_chain: 'Chain', rule_bomb: 'Type a word that contains the letters. Too slow — the bomb explodes and you lose a life.', rule_chain: 'A word that starts with the last letter of the previous one — with a bomb!',
     words_lang: 'Word language', ui_lang: 'Language',
     daily: '📅 Daily games', daily_meta: 'Issue #{n} · {d} of 3', ru_only: 'Russian only for now', all_done: 'All daily games done 😎 · ', new_in: 'New in',
@@ -393,3 +393,20 @@ const I18N_GAMES2 = {
     groups_win: 'All groups found! 🧩', groups_lose: 'Out of mistakes 😅', groups_pick: 'Pick 4 words', shuffle: '🔀 Shuffle' },
 };
 Object.keys(I18N_GAMES2).forEach(l => Object.assign(I18N[l], I18N_GAMES2[l]));
+
+// ---------- Настольные игры ----------
+const I18N_BOARD = {
+  ru: { mode_chess: 'Шахматы', mode_checkers: 'Шашки', mode_c4: '4 в ряд', mode_dots: 'Точки', rule_chess: 'Классические правила, по 5 минут на партию. Играют двое — остальные смотрят.',
+    rule_checkers: 'Русские шашки: бить обязательно, дамка ходит далеко. 45 секунд на ход. Играют двое.', rule_c4: 'Бросай фишки в столбцы и собери 4 в ряд. 30 секунд на ход. Играют двое.',
+    rule_dots: 'Ставь линии между точками. Закрыл клетку — ходишь ещё. Больше клеток — победа. 2–4 игрока.',
+    b_your: '🔥 Твой ход', b_wait: '{n} ходит…', b_resign: '🏳️ Сдаться', b_promo: 'Во что превратить пешку?', b_check: 'Шах!', b_watch: '👀 Ты смотришь партию',
+    why_mate: 'Мат!', why_stalemate: 'Пат — ничья', why_material: 'Ничья: не хватает фигур для мата', why_repetition: 'Ничья: позиция повторилась 3 раза', why_fifty: 'Ничья: долго без взятий',
+    why_time: 'Время вышло', why_resign: 'Сдался', why_nomoves: 'Нечем ходить', why_four: '4 в ряд!', why_full: 'Поле заполнено', why_left: 'Соперник вышел', b_cells: 'клеток', b_sec: 'с' },
+  en: { mode_chess: 'Chess', mode_checkers: 'Checkers', mode_c4: 'Four in a row', mode_dots: 'Dots', rule_chess: 'Classic rules, 5 minutes per player. Two play, others watch.',
+    rule_checkers: 'Russian checkers: captures are mandatory, kings move far. 45 seconds per move. Two players.', rule_c4: 'Drop discs into columns and get 4 in a row. 30 seconds per move. Two players.',
+    rule_dots: 'Draw lines between dots. Close a box — go again. Most boxes wins. 2–4 players.',
+    b_your: '🔥 Your move', b_wait: '{n} is moving…', b_resign: '🏳️ Resign', b_promo: 'Promote the pawn to…', b_check: 'Check!', b_watch: "👀 You're watching",
+    why_mate: 'Checkmate!', why_stalemate: 'Stalemate — draw', why_material: 'Draw: not enough pieces to mate', why_repetition: 'Draw: position repeated 3 times', why_fifty: 'Draw: too long without captures',
+    why_time: 'Time ran out', why_resign: 'Resigned', why_nomoves: 'No moves left', why_four: 'Four in a row!', why_full: 'Board is full', why_left: 'Opponent left', b_cells: 'boxes', b_sec: 's' },
+};
+Object.keys(I18N_BOARD).forEach(l => Object.assign(I18N[l], I18N_BOARD[l]));

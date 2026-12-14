@@ -18,6 +18,7 @@ import time
 
 import math
 
+import board
 import langs
 
 MAX_PLAYERS = 8
@@ -36,7 +37,8 @@ NAME_RE = re.compile(r"[^\w .\-]", re.U)
 WORDS = {}   # язык -> множество слов
 TIERS = {}   # язык -> {"easy": [...], "mid": [...], "hard": [...], "first": [...]}
 COMMON = {}  # язык -> частые слова (для «Гонки» и «Анаграмм» — чтобы слова были знакомыми)
-MODES = ("bomb", "chain", "anagram", "quiz")  # «Гонку» (type) убрали по решению владельца
+BOARD = board.GAMES                           # настольные: шахматы, шашки, 4 в ряд, точки и квадраты
+MODES = ("bomb", "chain", "anagram", "quiz") + tuple(BOARD)  # «Гонку» (type) убрали по решению владельца
 SCORED = ("type", "anagram", "quiz")          # режимы с раундами и очками (без бомбы)
 ROUNDS = {"type": 3, "anagram": 7, "quiz": 8}
 ROUND_TIME = {"type": 45.0, "anagram": 30.0, "quiz": 15.0}
@@ -104,6 +106,7 @@ class Room:
         self.turn_no = 0           # номер хода: слово от прошлого хода не засчитывается
         self.participants = []     # (id, имя, рамка) — кто начал партию, для рейтинга
         self.scores, self.progress = {}, {}  # очки и прогресс в режимах с раундами
+        self.game = None                      # настольная игра (board.py)
         self.round, self.answer, self.round_winner = 0, "", None
         self.options, self.correct, self.answers, self.gains, self.asked = [], -1, {}, {}, set()
         self.between_until = 0.0
@@ -130,6 +133,7 @@ class Room:
             "round": self.round, "rounds": ROUNDS.get(self.mode, 0), "between": self.between_until > time.time(),
             "answer": self.answer if self.between_until > time.time() or self.state == "over" else "",
             "roundWinner": self.round_winner,
+            "game": self.game.view() if self.game and self.mode in BOARD else None,
             "options": self.options if self.mode == "quiz" else [],
             "answered": [str(k) for k in self.answers] if self.mode == "quiz" else [],
             "correct": self.correct if self.mode == "quiz" and (self.between_until > time.time() or self.state == "over") else None,
@@ -267,6 +271,9 @@ class Hub:
 
     def forfeit(self, room, uid):
         """Вышел или не вернулся во время раунда — техническое поражение, очки не считаются."""
+        if room.state == "play" and room.mode in BOARD and room.game and uid in room.game.players:
+            room.game.resign(uid)  # ушёл из партии — сдался
+            room.turn = None if room.game.over else room.game.turn
         if room.state == "play" and room.mode in SCORED:
             room.scores.pop(uid, None)
             room.progress.pop(uid, None)
@@ -321,7 +328,9 @@ class Hub:
         online = [p for p in room.players if p.ws is not None]
         if len(online) < 2:
             return "need2"
-        playing = online[:MAX_PLAYERS]
+        cap = BOARD[room.mode][2] if room.mode in BOARD else MAX_PLAYERS
+        host = [p for p in online if p.id == room.host]
+        playing = (host + [p for p in online if p.id != room.host])[:cap]  # в настольных — ведущий и первые зашедшие
         for p in room.players:
             p.spectator = p not in playing
             p.alive, p.lives, p.words = not p.spectator, LIVES, 0
@@ -329,7 +338,11 @@ class Hub:
         random.shuffle(room.players)
         room.state, room.used, room.winner, room.last_word = "play", set(), None, None
         room.bomb_no, room.autostart_at, room.started_with = 0, None, len(room.alive())
-        if room.mode in SCORED:
+        if room.mode in BOARD:
+            room.game = BOARD[room.mode][0]([p.id for p in playing])
+            room.turn, room.round = room.game.turn, 0
+        elif room.mode in SCORED:
+            room.game = None
             room.turn, room.round = None, 0
             room.scores = {p.id: 0 for p in room.alive()}
             self.start_round(room)
@@ -516,8 +529,22 @@ class Hub:
         self.new_bomb(room)
         self.push_room(room)
 
+    async def finish_board(self, room):
+        g = room.game
+        room.state, room.turn, room.winner = "over", None, g.winner
+        if room.participants:
+            self.on_win(g.winner, room.mode, room.participants)
+        for p in room.players:
+            p.spectator = False
+        self.push_room(room)
+
     async def check_winner(self, room):
         alive = room.alive()
+        if room.mode in BOARD and room.state == "play" and room.game:
+            if not room.game.over:
+                return False
+            await self.finish_board(room)
+            return True
         if room.mode in SCORED and room.state == "play":
             if len(alive) > 1:
                 return False
@@ -565,7 +592,14 @@ class Hub:
                             await self.after_change(room)
                     if room.code not in self.rooms:
                         continue
-                    if room.state == "play" and room.mode in SCORED:
+                    if room.state == "play" and room.mode in BOARD and room.game:
+                        if room.game.tick(now):  # закончилось время на ход
+                            room.turn = room.game.turn
+                            if room.game.over:
+                                await self.finish_board(room)
+                            else:
+                                self.push_room(room)
+                    elif room.state == "play" and room.mode in SCORED:
                         if room.between_until and now >= room.between_until:
                             top = max(room.scores.values(), default=0)
                             if room.round >= ROUNDS[room.mode] or (room.mode == "anagram" and top > ROUNDS[room.mode] // 2):
@@ -644,6 +678,22 @@ class Hub:
             for p in room.players:
                 if p.ws is not None and p.id != uid:
                     self.send(p.ws, {"t": "typing", "text": room.typing})
+        elif t == "move" and room.mode in BOARD and room.state == "play" and room.game:
+            err = room.game.move(uid, msg.get("m"))
+            if err:
+                return {"t": "error", "code": err}
+            room.turn = room.game.turn
+            if room.game.over:
+                await self.finish_board(room)
+            else:
+                self.push_room(room)
+        elif t == "resign" and room.mode in BOARD and room.state == "play" and room.game:
+            room.game.resign(uid)
+            room.turn = room.game.turn
+            if room.game.over:
+                await self.finish_board(room)
+            else:
+                self.push_room(room)
         elif t == "answer":
             tn = msg.get("turn")
             if isinstance(tn, int) and tn == room.turn_no:
