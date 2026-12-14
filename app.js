@@ -121,7 +121,7 @@ try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; }
 S = migrate(S);
 // Язык интерфейса: выбранный в профиле, иначе язык Telegram, иначе английский
 const tgLang = (inTelegram && tg.initDataUnsafe.user && tg.initDataUnsafe.user.language_code || navigator.language || 'ru').slice(0, 2).toLowerCase();
-setLang(typeof S.lang === 'string' && I18N[S.lang] ? S.lang : I18N[tgLang] ? tgLang : ['be', 'kk', 'uz', 'ky', 'tg'].includes(tgLang) ? 'ru' : 'en');
+setLang(LANGS_ON.includes(S.lang) ? S.lang : LANGS_ON.includes(tgLang) ? tgLang : ['uk', 'be', 'kk', 'uz', 'ky', 'tg'].includes(tgLang) ? 'ru' : 'en');
 
 // Проверка и починка сохранения (оно может прийти с сервера или с другого устройства):
 // только ожидаемые поля, только конечные числа — так в интерфейс не попадёт ничего лишнего
@@ -141,7 +141,7 @@ delete S.spent;
 S.owned = Array.isArray(S.owned) ? [...new Set(S.owned.filter(x => typeof x === 'string' && /^[a-z]{1,8}:[a-z]{1,16}$/.test(x)))].slice(0, 300) : [];
 const eq = isObj(S.eq) ? S.eq : {};
 S.eq = {};
-for (const k of ['heart', 'bomb', 'boom', 'tile']) if (typeof eq[k] === 'string' && /^[a-z]{1,16}$/.test(eq[k])) S.eq[k] = eq[k];
+for (const k of ['heart', 'tile']) if (typeof eq[k] === 'string' && /^[a-z]{1,16}$/.test(eq[k])) S.eq[k] = eq[k];
 if (typeof S.wlang !== 'string' || !/^[a-z]{2}$/.test(S.wlang)) delete S.wlang;
 for (const k of Object.keys(S.days)) {
   const d = S.days[k];
@@ -157,7 +157,8 @@ for (const k of Object.keys(S.days)) {
     d.word = { guesses, done: d.word.done === true, won: d.word.won === true };
   } else delete d.word;
   if (d.bonus !== undefined) d.bonus = int(d.bonus);
-  for (const x of Object.keys(d)) if (!['quiz', 'emoji', 'word', 'bonus'].includes(x)) delete d[x];
+  if (d.solo !== undefined) d.solo = Math.min(int(d.solo), 20);
+  for (const x of Object.keys(d)) if (!['quiz', 'emoji', 'word', 'bonus', 'solo'].includes(x)) delete d[x];
 }
 S.arcade = isObj(S.arcade) ? { blitz: int(S.arcade.blitz), wordWins: int(S.arcade.wordWins) } : { blitz: 0, wordWins: 0 };
 S.bestStreak = int(S.bestStreak);
@@ -223,6 +224,7 @@ function mergeState(a, b) {
     const da = a.days[k] || (a.days[k] = {}), db = b.days[k];
     for (const g of ['quiz', 'word', 'emoji']) if (db[g] && (!da[g] || progressOf(db[g]) > progressOf(da[g]))) da[g] = db[g];
     if (db.bonus) da.bonus = Math.max(da.bonus || 0, db.bonus);
+    if (db.solo) da.solo = Math.max(da.solo || 0, db.solo);
   }
   if ((b.lastPlayed || '') > (a.lastPlayed || '') || (b.lastPlayed === a.lastPlayed && b.streak > a.streak)) {
     a.lastPlayed = b.lastPlayed; a.streak = b.streak;
@@ -261,6 +263,15 @@ document.addEventListener('visibilitychange', () => {
 window.addEventListener('online', () => { if (synced) pushNow(); else syncFromServer(); });
 
 function today() { const k = dayKey(); if (!S.days[k]) S.days[k] = {}; return S.days[k]; }
+// Briz за одиночные игры: не больше 20 в день (чтобы нельзя было бесконечно «фармить»)
+const SOLO_CAP = 20;
+function soloAward(n) {
+  const d = today();
+  const k = Math.max(0, Math.min(n, SOLO_CAP - (d.solo || 0)));
+  if (!k) return 0;
+  d.solo = (d.solo || 0) + k; S.balance += k; save();
+  return k;
+}
 // Сколько Briz можно потратить: заработано минус потрачено в магазине
 const coins = () => Math.max(0, S.balance - spentOn());
 function spentOn() { // сумма цен купленных предметов — одинакова на всех устройствах
@@ -315,7 +326,7 @@ function dayChanged() {
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) dayChanged(); });
 // Вкладки внизу и куда ведёт «Назад» из каждой игры
-const TABS = [['home', '🎮', 'tab_play'], ['shop', '🛒', 'tab_shop'], ['top', '🏆', 'tab_top'], ['profile', '👤', 'tab_profile']];
+const TABS = [['home', '🎮', 'tab_play'], ['friends', '👥', 'tab_friends'], ['shop', '🛒', 'tab_shop'], ['top', '🏆', 'tab_top'], ['profile', '👤', 'tab_profile']];
 const PARENT = { quiz: 'home', word: 'home', emoji: 'home', blitz: 'home', wordfree: 'home', room: 'home' };
 const $tabs = document.getElementById('tabs');
 function renderTabs(name) {
@@ -323,7 +334,7 @@ function renderTabs(name) {
   $tabs.hidden = !show;
   document.body.classList.toggle('has-tabs', show);
   if (show) $tabs.innerHTML = TABS.map(([id, ic, key]) =>
-    `<button class="tab ${id === name ? 'on' : ''}" data-go="${id}" ${id === name ? 'aria-current="page"' : ''}><span>${ic}</span>${t(key)}</button>`).join('');
+    `<button class="tab ${id === name ? 'on' : ''}" data-go="${id}" ${id === name ? 'aria-current="page"' : ''}><span>${ic}</span>${t(key)}${id === 'friends' && FR.incoming.length ? `<em class="badge">${FR.incoming.length}</em>` : ''}</button>`).join('');
 }
 $tabs.addEventListener('click', e => {
   const b = e.target.closest('[data-go]');
@@ -337,7 +348,7 @@ function go(name) {
   setBack(!!PARENT[name]);
   $app.classList.remove('enter'); void $app.offsetWidth; $app.classList.add('enter');
   if (name === 'arcade') name = screen = 'home'; // старое имя вкладки
-  ({ home: renderHome, shop: renderShop, top: renderTop, room: renderRoom, profile: renderProfile, quiz: renderQuiz, emoji: renderEmoji, blitz: renderBlitz,
+  ({ home: renderHome, friends: renderFriends, shop: renderShop, top: renderTop, room: renderRoom, profile: renderProfile, quiz: renderQuiz, emoji: renderEmoji, blitz: renderBlitz,
      word: () => renderWord(false), wordfree: () => renderWord(true) })[name]();
   renderTabs(name);
 }
@@ -455,14 +466,42 @@ const WAVE = `<svg class="wave" viewBox="0 0 400 40" preserveAspectRatio="none" 
 const MODES = {
   bomb: { icon: '💣', get title() { return t('mode_bomb'); }, get rule() { return t('rule_bomb'); } },
   chain: { icon: '🔗', get title() { return t('mode_chain'); }, get rule() { return t('rule_chain'); } },
-  type: { icon: '⌨️', get title() { return t('mode_type'); }, get rule() { return t('rule_type'); } },
   anagram: { icon: '🔀', get title() { return t('mode_anagram'); }, get rule() { return t('rule_anagram'); } },
 };
 let mpMode = 'bomb';
 const langFlag = l => (LANGS.find(x => x[0] === l) || ['', '🌐'])[1];
-const langSelect = (cur, id, disabled) => `<select id="${id}" ${disabled ? 'disabled' : ''}>${LANGS.map(([c, f, n]) =>
-  `<option value="${c}" ${c === cur ? 'selected' : ''}>${f} ${n}</option>`).join('')}</select>`;
-const wordLang = () => S.wlang || LANG; // язык слов для «Бомбы» — по умолчанию как язык интерфейса
+// Кнопка выбора языка (в стиле приложения) — открывает нижнюю шторку со списком
+const langSelect = (cur, id, disabled) => {
+  const l = LANGS.find(x => x[0] === cur) || LANGS[0];
+  return `<button class="langbtn" id="${id}" data-cur="${l[0]}" ${disabled ? 'disabled' : ''}>${l[1]} ${l[2]}${disabled ? '' : ' <i>▾</i>'}</button>`;
+};
+function bindLang(id, onPick) {
+  const b = document.getElementById(id);
+  if (b) b.onclick = () => { tap(); pickLang(b.dataset.cur, onPick); };
+}
+function pickLang(cur, onPick) {
+  openSheet(t('lang_pick'), LANGS.filter(l => LANGS_ON.includes(l[0])).map(([c, f, n]) =>
+    `<button class="sheet-opt ${c === cur ? 'on' : ''}" data-v="${c}"><span>${f}</span>${n}${c === cur ? '<i>✓</i>' : ''}</button>`).join(''),
+  el => el.querySelectorAll('[data-v]').forEach(o => o.onclick = () => { closeSheet(); onPick(o.dataset.v); }));
+}
+const wordLang = () => LANGS_ON.includes(S.wlang) ? S.wlang : LANG; // язык слов — по умолчанию как интерфейс
+
+// ---------- Нижняя шторка (выбор языка, друзья, приглашения) ----------
+function openSheet(title, html, bind) {
+  closeSheet();
+  const d = document.createElement('div');
+  d.className = 'sheet-wrap'; d.id = 'sheet';
+  d.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(title)}">
+    <div class="sheet-grip"></div><div class="sheet-title">${title}</div><div class="sheet-body">${html}</div></div>`;
+  d.onclick = e => { if (e.target === d) closeSheet(); };
+  document.body.appendChild(d);
+  if (bind) bind(d);
+}
+function closeSheet() { const d = document.getElementById('sheet'); if (d) d.remove(); }
+
+// Аватарка из Telegram (сервер берёт её у бота); если фото нет — остаётся буква
+const avaImg = id => inTelegram && id ? `<img class="avimg" src="${API_URL}/avatar/${encodeURIComponent(id)}" alt="" loading="lazy" onerror="this.remove()">` : '';
+const myTgId = inTelegram && tg.initDataUnsafe.user ? tg.initDataUnsafe.user.id : null;
 let openRooms = [];
 const modeChips = (cur, attr, disabled) => `<div class="modes" role="radiogroup">${Object.entries(MODES).map(([id, m]) =>
   `<button class="mchip ${id === cur ? 'on' : ''}" ${attr}="${id}" role="radio" aria-checked="${id === cur}" ${disabled ? 'disabled' : ''}>${m.icon} ${m.title}</button>`).join('')}</div>`;
@@ -521,10 +560,10 @@ function renderHome() {
     <h3 class="h">${t('solo')}</h3>
     <div class="games">
       <button class="game g-blitz press" data-go="blitz"><span class="gicon">⚡</span>
-        <span class="gtext"><b>${t('blitz')}</b><small>${t('blitz_sub')}</small></span>
+        <span class="gtext"><b>${t('blitz')}</b><small>${t('blitz_sub')} · ${t('solo_bz')}</small></span>
         <span class="gstatus">${S.arcade.blitz ? '🏆 ' + S.arcade.blitz : t('new_badge')}</span></button>
       <button class="game g-wordfree press" data-go="wordfree"><span class="gicon">🔤</span>
-        <span class="gtext"><b>${t('wordfree')}</b><small>${t('wordfree_sub')}</small></span>
+        <span class="gtext"><b>${t('wordfree')}</b><small>${t('solo_wf')}</small></span>
         <span class="gstatus">${S.arcade.wordWins ? '✓ ' + S.arcade.wordWins : t('new_badge')}</span></button>
     </div>
     <p class="note">${t('money')}</p>`;
@@ -534,7 +573,7 @@ function renderHome() {
   $app.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { mpMode = b.dataset.mode; tap(); go('home'); });
   document.getElementById('mpfriend').onclick = () => { tap(); playWithFriend(); };
   document.getElementById('mpquick').onclick = () => { tap(); quickPlay(); };
-  document.getElementById('wlangsel').onchange = e => { S.wlang = e.target.value; save(); tap(); };
+  bindLang('wlangsel', v => { S.wlang = v; save(); go('home'); });
   const cf = document.getElementById('codeform'), ci = document.getElementById('codein');
   document.getElementById('mpcode').onclick = () => { tap(); cf.hidden = !cf.hidden; if (!cf.hidden) ci.focus(); };
   ci.oninput = () => { ci.value = ci.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); };
@@ -566,12 +605,16 @@ function drawOpenRooms() {
   const el = document.getElementById('openrooms');
   if (!el) return;
   const list = openRooms.slice(0, 5);
-  el.innerHTML = list.length ? `<div class="sec-head"><h3 class="h">${t('open_rooms')}</h3></div>
+  if (!inTelegram) { el.innerHTML = ''; return; }
+  el.innerHTML = `<div class="sec-head"><h3 class="h">${t('open_rooms')}</h3></div>` + (list.length ? `
     <div class="orooms">${list.map(r => `<div class="oroom">
       <span class="oicon" aria-hidden="true">${(MODES[r.mode] || MODES.bomb).icon}</span>
       <span class="otext"><b>${esc(r.host)}</b><small>${langFlag(r.lang)} ${(MODES[r.mode] || MODES.bomb).title} · ${r.players}/8 · ${r.state === 'lobby' ? t('r_wait') : t('r_play')}</small></span>
-      <button class="ojoin" data-join="${esc(r.code)}">${r.state === 'lobby' ? t('enter') : t('watch')}</button></div>`).join('')}</div>` : '';
+      <button class="ojoin" data-join="${esc(r.code)}">${r.state === 'lobby' ? t('enter') : t('watch')}</button></div>`).join('')}</div>`
+    : `<div class="oempty"><span class="small">${t('no_rooms')}</span><button class="secondary" id="mkpublic">${t('create_public')}</button></div>`);
   el.querySelectorAll('[data-join]').forEach(b => b.onclick = () => { tap(); joinRoom(b.dataset.join); });
+  const mk = document.getElementById('mkpublic');
+  if (mk) mk.onclick = () => { tap(); wantRoom = true; autoInvite = false; R = null; wantCode = null; send({ t: 'create', mode: mpMode, public: true, lang: wordLang() }); go('room'); };
 }
 
 // ---------- Общий экран результата ----------
@@ -800,7 +843,7 @@ function renderWord(free) {
       emoji: st.won ? '🎉' : '🤔',
       score: st.won ? `${st.guesses.length} из 6` : answer.toUpperCase(),
       title: st.won ? wordTitle(st) : 'Слово было: ' + answer.toUpperCase(),
-      bar: pic.replace(/\n/g, '<br>'), earned: null, good: st.won,
+      bar: pic.replace(/\n/g, '<br>'), earned: st.earned || null, good: st.won,
       shareText: `Briz · Слово без лимита: ${st.won ? st.guesses.length : 'X'}/6\n${pic}`, card,
       actions: `<button class="secondary" data-go="wordfree">🔤 ${t('again')}</button><button class="secondary" data-go="home">${t('to_games')}</button>`,
     });
@@ -842,7 +885,7 @@ function renderWord(free) {
     if (won || st.guesses.length >= 6) {
       st.done = true; st.won = won;
       S.wordTutorial = true;
-      if (free) { if (won) S.arcade.wordWins = (S.arcade.wordWins || 0) + 1; }
+      if (free) { if (won) { S.arcade.wordWins = (S.arcade.wordWins || 0) + 1; st.earned = soloAward(1); if (!st.earned) setTimeout(() => toast(t('solo_cap')), 1600); } }
       else { if (won) S.balance += 9 - st.guesses.length; markPlayed(); }
     }
     save();
@@ -954,12 +997,15 @@ function renderBlitz() {
   function finish() {
     stop();
     const rec = S.arcade.blitz || 0, isRec = score > rec;
+    const accurate = score + miss >= 5 && score / (score + miss) >= 0.7; // 70% верных — +1 Briz
+    const earned = accurate ? soloAward(1) : 0;
+    if (accurate && !earned) setTimeout(() => toast(t('solo_cap')), 1600);
     if (isRec) { S.arcade.blitz = score; save(); }
     haptic(isRec ? 'success' : 'warning');
     resultScreen({
       emoji: isRec && score ? '🏆' : '⚡', score: `${score} ${plural(score, 'очко', 'очка', 'очков')}`,
       title: isRec && score ? 'Новый рекорд!' : `Рекорд: ${rec}`,
-      bar: `<span class="small">${miss ? `Ошибок: ${miss}` : 'Без ошибок!'}</span>`, earned: null, good: isRec && score > 0,
+      bar: `<span class="small">${miss ? '✗ ' + miss : '✓'}</span>`, earned: earned || null, good: isRec && score > 0,
       shareText: `Briz · Блиц ⚡ ${score} ${plural(score, 'очко', 'очка', 'очков')} за 60 секунд. Побьёшь?`,
       card: { game: 'Блиц · 60 секунд', score: `${score} ${plural(score, 'очко', 'очка', 'очков')}`, rank: isRec && score ? 'Новый рекорд!' : 'Побьёшь?', rows: [], accent: '#FFD166' },
       actions: `<button class="secondary" data-go="blitz">${t('again')}</button><button class="secondary" data-go="home">${t('to_games')}</button>`,
@@ -983,11 +1029,11 @@ const FRAMES = [
 
 // Рамки из магазина (покупаются за Briz)
 const SHOP_FRAMES = [
-  { id: 'ice', price: 60, ring: 'conic-gradient(#e0f7ff, #7fd8ff, #ffffff, #4fb3ff, #e0f7ff)' },
-  { id: 'sakura', price: 80, ring: 'conic-gradient(#ffd1e8, #ff8fc7, #fff0f6, #ff6fae, #ffd1e8)' },
-  { id: 'toxic', price: 100, ring: 'conic-gradient(#aaff00, #33cc33, #eaff66, #00aa55, #aaff00)' },
-  { id: 'space', price: 150, ring: 'conic-gradient(#1a1a6e, #7b2ff7, #00d4ff, #ff4fd8, #1a1a6e)' },
-  { id: 'rainbow', price: 200, ring: 'conic-gradient(#ff3b3b, #ff9f1c, #ffe066, #3ddc84, #3aa0ff, #9166ff, #ff3b3b)' },
+  { id: 'ice', price: 200, ring: 'conic-gradient(#e0f7ff, #7fd8ff, #ffffff, #4fb3ff, #e0f7ff)' },
+  { id: 'sakura', price: 250, ring: 'conic-gradient(#ffd1e8, #ff8fc7, #fff0f6, #ff6fae, #ffd1e8)' },
+  { id: 'toxic', price: 300, ring: 'conic-gradient(#aaff00, #33cc33, #eaff66, #00aa55, #aaff00)' },
+  { id: 'space', price: 450, ring: 'conic-gradient(#1a1a6e, #7b2ff7, #00d4ff, #ff4fd8, #1a1a6e)' },
+  { id: 'rainbow', price: 600, ring: 'conic-gradient(#ff3b3b, #ff9f1c, #ffe066, #3ddc84, #3aa0ff, #9166ff, #ff3b3b)' },
 ];
 SHOP_FRAMES.forEach(f => FRAMES.push(Object.assign({ test: () => owns('frame:' + f.id) }, f)));
 FRAMES.forEach(f => Object.defineProperties(f, {
@@ -1020,7 +1066,7 @@ function renderProfile() {
 
   $app.innerHTML = `${topBar()}
     <section class="pcard">
-      <div class="avatar fr-${shown.id} ${trying ? 'trying' : ''}" style="--ring:${shown.ring}"><div>${esc((name[0] || '?').toUpperCase())}
+      <div class="avatar fr-${shown.id} ${trying ? 'trying' : ''}" style="--ring:${shown.ring}"><div>${esc((name[0] || '?').toUpperCase())}${u && u.photo_url ? '' : avaImg(myTgId)}
         ${u && u.photo_url ? `<img src="${esc(u.photo_url)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}</div></div>
       ${trying ? `<div class="tryon">${t('tryon')} <b>${trying.name}</b> · ${t('opens')} ${trying.need}
         <button class="tryoff" id="tryoff">${t('take_off')}</button></div>` : ''}
@@ -1059,7 +1105,7 @@ function renderProfile() {
     if (S.frame === f.id) return renderProfile();
     S.frame = f.id; save(); haptic('success'); renderProfile();
   });
-  document.getElementById('uilangsel').onchange = e => { S.lang = e.target.value; setLang(S.lang); save(); haptic('success'); go('profile'); };
+  bindLang('uilangsel', v => { S.lang = v; setLang(v); save(); haptic('success'); go('profile'); });
   const off = document.getElementById('tryoff');
   if (off) off.onclick = () => { tryFrame = null; tap(); renderProfile(); };
   afterTop();
@@ -1084,7 +1130,8 @@ function net() {
   ws.onclose = e => {
     wsOpen = false; ws = null;
     if (e && e.code === 4000) { if (screen === 'room') { toast('📱 ' + t('room_closed')); R = null; go('home'); } return; }
-    if (screen === 'room') setTimeout(() => { if (screen === 'room') net(); }, Math.min(5000, 700 * ++wsRetry));
+    // держим связь всегда — чтобы друзья могли позвать в игру
+    setTimeout(() => { if (!document.hidden) net(); }, Math.min(15000, 700 * ++wsRetry));
   };
   return true;
 }
@@ -1126,6 +1173,8 @@ function onNet(m) {
     const q = wsQueue; wsQueue = [];
     q.forEach(x => ws.send(JSON.stringify(x)));
     if (screen === 'home') ws.send(JSON.stringify({ t: 'rooms' }));
+    ws.send(JSON.stringify({ t: 'friends' }));
+    if (pendingFriendAdd) { ws.send(JSON.stringify({ t: 'friend_add', id: pendingFriendAdd })); pendingFriendAdd = null; }
   } else if (m.t === 'room') {
     if (wantRoom && wantCode && m.room.code !== wantCode) return; // это старая комната, ждём нужную
     const prev = R;
@@ -1133,7 +1182,8 @@ function onNet(m) {
     if (screen === 'room') updateRoom(prev);
     if (wantRoom) {
       wantRoom = false; wantCode = null;
-      if (autoInvite && R.host === myId) { autoInvite = false; inviteFriends(); }
+      if (callFriend && R.host === myId) { send({ t: 'invite', id: callFriend }); callFriend = null; autoInvite = false; }
+      else if (autoInvite && R.host === myId) { autoInvite = false; inviteFriends(); }
     }
   } else if (m.t === 'rooms') {
     openRooms = Array.isArray(m.list) ? m.list : [];
@@ -1142,16 +1192,39 @@ function onNet(m) {
     if (R) R.typing = m.text;
     const el = document.getElementById('rtyping');
     if (el) el.textContent = m.text;
-  } else if (m.t === 'word') onWord(m);
+  } else if (m.t === 'friends') {
+    FR = { friends: m.friends || [], incoming: m.incoming || [], outgoing: m.outgoing || [] };
+    if (screen === 'friends') drawFriends();
+    if (TABS.some(x => x[0] === screen)) renderTabs(screen);
+  } else if (m.t === 'friend_req') { toast(t('fr_wants', { n: esc(m.from.name) })); haptic('success'); }
+  else if (m.t === 'friend_ok') { toast(t('fr_now')); haptic('success'); }
+  else if (m.t === 'invited') showInvite(m);
+  else if (m.t === 'invite_sent') toast(t(m.how === 'app' ? 'inv_app' : m.how === 'bot' ? 'inv_bot' : 'inv_none'));
+  else if (m.t === 'word') onWord(m);
   else if (m.t === 'boom') onBoom(m);
   else if (m.t === 'error') {
     toast(t('e_' + m.code));
+    if (['nouser', 'toomany', 'notfriend', 'busy'].includes(m.code)) return;
     if (screen === 'room' && (!R || wantCode)) { wantRoom = false; wantCode = null; R = null; go('home'); }
   }
 }
 
-let inviting = false;
+// «Позвать друзей» в комнате: список друзей (уведомление в приложении) + ссылка в чат
 function inviteFriends() {
+  if (!R) return;
+  const fr = FR.friends.filter(f => !R.players.some(p => p.id === f.id));
+  if (!fr.length) return inviteByLink();
+  openSheet(t('choose_friend'), fr.map(f => `<div class="sheet-row">${ava(f)}<span class="sr-name"><b>${esc(f.name)}</b>
+      <small>${f.online ? '🟢 ' + t(f.inRoom ? 'fr_inroom' : 'fr_online') : t('fr_offline')}</small></span>
+      <button class="ojoin" data-call="${f.id}">${t('fr_call')}</button></div>`).join('') +
+    `<button class="secondary" id="bylink">${t('by_link')}</button>`,
+  el => {
+    el.querySelectorAll('[data-call]').forEach(b => b.onclick = () => { send({ t: 'invite', id: +b.dataset.call }); b.disabled = true; b.textContent = '✓'; tap(); });
+    el.querySelector('#bylink').onclick = () => { closeSheet(); inviteByLink(); };
+  });
+}
+let inviting = false;
+function inviteByLink() {
   if (!R || inviting) return;
   const link = BOT_START('r_' + R.code);
   const plain = () => tg.openTelegramLink('https://t.me/share/url?url=' + encodeURIComponent(link) +
@@ -1170,7 +1243,7 @@ function inviteFriends() {
 
 // ---------- Экран комнаты ----------
 const frameRing = id => (FRAMES.find(f => f.id === id) || FRAMES[0]).ring;
-const ava = (p, cls) => `<span class="mava fr-${esc(p.frame || 'breeze')} ${cls || ''}" style="--ring:${frameRing(p.frame)}"><span>${esc((p.name || '?')[0].toUpperCase())}</span></span>`;
+const ava = (p, cls) => `<span class="mava fr-${esc(p.frame || 'breeze')} ${cls || ''}" style="--ring:${frameRing(p.frame)}"><span>${esc((p.name || '?')[0].toUpperCase())}${avaImg(p.id)}</span></span>`;
 const pcos = p => (p && p.cos) || {};
 const hearts = p => cosIcon('hearts', pcos(p).heart).repeat(Math.max(0, p.lives)) + '🖤'.repeat(Math.max(0, 3 - p.lives));
 const promptText = r => r.mode === 'chain' ? t('on_letter', { p: r.prompt.toUpperCase() }) : r.prompt.toUpperCase();
@@ -1207,10 +1280,10 @@ function updateRoom(prev) {
   if (R.state === 'play') {
     const turnP = R.players.find(p => p.id === R.turn) || {};
     const queue = `<div class="pqueue">${R.players.filter(p => !p.spectator).map(p => `
-      <div class="pq ${p.id === R.turn ? 'turn' : ''} ${p.alive ? '' : 'dead'} ${p.online ? '' : 'off'}">
+      <div class="pq ${p.id === R.turn ? 'turn' : ''} ${p.alive ? '' : 'dead'} ${p.online ? '' : 'off'}" data-uid="${p.id}">
         ${ava(p)}<b>${esc(p.name)}${p.id === myId ? ' ' + t('you') : ''}</b><small>${p.alive ? hearts(p) : '💀'}</small></div>`).join('')}</div>`;
     const zone = `<div class="bombzone ${myTurn ? 'mine' : ''}">
-        <div class="bombwrap"><div class="bomb" id="rbomb" aria-hidden="true">${cosIcon('bombs', pcos(turnP).bomb)}</div>
+        <div class="bombwrap"><div class="bomb" id="rbomb" aria-hidden="true">💣</div>
           <div class="fuse" id="rfuse" role="timer" aria-live="off"><b id="rfusen">${Math.ceil(R.left || 0)}</b><small>${t('time_left')}</small></div></div>
         <div class="fusebar"><i id="rfusebar"></i></div>
         <div class="prompt"><span class="ptile tile-${esc(pcos(turnP).tile || 'base')}">${promptText(R)}</span></div>
@@ -1260,7 +1333,7 @@ function updateRoom(prev) {
       ${modeChips(R.mode, 'data-rmode', !isHost)}
       <label class="wlang">🌐 ${t('words_lang')}: ${langSelect(R.lang, 'rlangsel', !isHost)}</label>
       <p class="mp-rule">${MODES[R.mode].rule}</p>
-      <div class="plist">${R.players.map(p => `<div class="pl ${p.online ? '' : 'off'}">${ava(p, 'big')}
+      <div class="plist">${R.players.map(p => `<div class="pl ${p.online ? '' : 'off'}" data-uid="${p.id}">${ava(p, 'big')}
         <b>${esc(p.name)}${p.id === R.host ? ' 👑' : ''}</b><small>${p.id === myId ? t('it_you') : p.online ? t('in_room') : t('reconnecting')}</small></div>`).join('')}
         ${R.players.length < 8 ? `<button class="pl add" id="invite2"><span class="mava big"><span>＋</span></span><b>${t('add')}</b><small>${t('friend')}</small></button>` : ''}</div>
       ${R.public ? (R.autostartIn != null ? `<p class="center">${t('autostart')} <b id="rauto">${R.autostartIn}</b> ${t('sec')}</p>`
@@ -1271,7 +1344,7 @@ function updateRoom(prev) {
     </section>`;
   body.querySelectorAll('[data-rmode]').forEach(b => b.onclick = () => { tap(); send({ t: 'mode', mode: b.dataset.rmode }); });
   const rl = document.getElementById('rlangsel');
-  if (rl && isHost) rl.onchange = () => { tap(); send({ t: 'lang', lang: rl.value }); };
+  if (rl && isHost) bindLang('rlangsel', v => send({ t: 'lang', lang: v }));
   document.getElementById('invite').onclick = () => { tap(); inviteFriends(); };
   const inv2 = document.getElementById('invite2');
   if (inv2) inv2.onclick = () => { tap(); inviteFriends(); };
@@ -1327,7 +1400,7 @@ function updateScored(prev, body, meP) {
   const words = R.mode === 'type' ? R.prompt.split(' ') : [];
   const mine = (R.progress && R.progress[myId]) || 0;
   const board = `<div class="pqueue">${players.map(p => `
-    <div class="pq ${R.between && R.roundWinner === p.id ? 'turn' : ''} ${p.online ? '' : 'off'}">
+    <div class="pq ${R.between && R.roundWinner === p.id ? 'turn' : ''} ${p.online ? '' : 'off'}" data-uid="${p.id}">
       ${ava(p)}<b>${esc(p.name)}${p.id === myId ? ' ' + t('you') : ''}</b>
       <small>${(R.scores && R.scores[p.id]) || 0} ${t('pts')}${R.mode === 'type' ? ' · ' + ((R.progress && R.progress[p.id]) || 0) + '/5' : ''}</small></div>`).join('')}</div>`;
   const head = `<div class="rround">${MODES[R.mode].icon} ${t('round', { n: R.round, m: R.rounds })}</div>`;
@@ -1378,7 +1451,7 @@ function onBoom(m) {
   const z = document.getElementById('rz');
   if (z && !calm) {
     const b = document.createElement('div');
-    b.className = 'boom'; b.textContent = cosIcon('booms', pcos(R && R.players.find(p => p.id === m.id)).boom);
+    b.className = 'boom'; b.textContent = '💥';
     z.appendChild(b);
     setTimeout(() => b.remove(), 900);
   }
@@ -1386,19 +1459,97 @@ function onBoom(m) {
   else try { tg.HapticFeedback.impactOccurred('heavy'); } catch (e) {}
 }
 
+// ---------- Друзья ----------
+let FR = { friends: [], incoming: [], outgoing: [] };
+let callFriend = null;        // кого позвать, как только создастся комната
+let pendingFriendAdd = null;  // заявка по ссылке «добавь меня» — отправим после подключения
+
+function renderFriends() {
+  $app.innerHTML = `${topBar()}
+    <h2 class="h">${t('friends')}</h2>
+    <button class="primary" id="frlink">${t('fr_invite_app')}</button>
+    <div id="frbody"><p class="small center">${inTelegram ? t('loading') : t('need_tg')}</p></div>`;
+  afterTop();
+  document.getElementById('frlink').onclick = () => {
+    if (needTelegram()) return;
+    tap();
+    tg.openTelegramLink('https://t.me/share/url?url=' + encodeURIComponent(BOT_START('f_' + myTgId)) + '&text=' + encodeURIComponent(t('fr_link_text')));
+  };
+  send({ t: 'friends' });
+  drawFriends();
+}
+
+function drawFriends() {
+  const el = document.getElementById('frbody');
+  if (!el || !inTelegram) return;
+  const row = (p, btns, sub) => `<div class="frow" data-fid="${p.id}">${ava(p, 'big')}
+    <span class="sr-name"><b>${esc(p.name)}</b><small>${sub}</small></span><span class="fbtns">${btns}</span></div>`;
+  const status = p => p.online ? `<span class="dot-on"></span>${t(p.inRoom ? 'fr_inroom' : 'fr_online')}` : t('fr_offline');
+  el.innerHTML = `
+    ${FR.incoming.length ? `<h3 class="h">${t('fr_requests')}</h3>${FR.incoming.map(p => row(p,
+      `<button class="ojoin" data-acc="${p.id}">${t('fr_accept')}</button><button class="fx" data-del="${p.id}" aria-label="${t('fr_decline')}">✕</button>`, status(p))).join('')}` : ''}
+    <h3 class="h">${t('fr_list')} · ${FR.friends.length}</h3>
+    ${FR.friends.length ? FR.friends.map(p => row(p,
+      `<button class="ojoin" data-call="${p.id}">${t('fr_call')}</button>`, status(p))).join('') : `<p class="small fempty">${t('fr_empty')}</p>`}
+    ${FR.outgoing.length ? `<h3 class="h">${t('fr_out')}</h3>${FR.outgoing.map(p => row(p,
+      `<button class="fx" data-del="${p.id}" aria-label="${t('fr_cancel')}">✕</button>`, '⏳')).join('')}` : ''}`;
+  el.querySelectorAll('[data-acc]').forEach(b => b.onclick = () => { tap(); send({ t: 'friend_add', id: +b.dataset.acc }); });
+  el.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { tap(); send({ t: 'friend_remove', id: +b.dataset.del }); });
+  el.querySelectorAll('[data-call]').forEach(b => b.onclick = () => { tap(); callFriendToPlay(+b.dataset.call); });
+  el.querySelectorAll('.frow .mava').forEach(a => a.onclick = () => playerSheet(+a.closest('.frow').dataset.fid));
+}
+
+// Позвать друга: создаём свою комнату (если её нет) и сразу шлём ему приглашение
+function callFriendToPlay(id) {
+  if (needTelegram()) return;
+  if (R && screen === 'room') { send({ t: 'invite', id }); return; }
+  callFriend = id;
+  wantRoom = true; autoInvite = false; R = null; wantCode = null;
+  send({ t: 'create', mode: mpMode, public: false, lang: wordLang() });
+  go('room');
+}
+
+// Нажали на игрока (в комнате или в списке друзей) — добавить в друзья / удалить
+function playerSheet(id) {
+  if (!inTelegram || !id || id === myId || id === myTgId) return;
+  const p = (R && R.players.find(x => x.id === id)) || FR.friends.find(x => x.id === id) || FR.incoming.find(x => x.id === id) || { id, name: '?' };
+  const isFr = FR.friends.some(x => x.id === id), sent = FR.outgoing.some(x => x.id === id);
+  openSheet(esc(p.name), `<div class="psheet">${ava(p, 'big')}</div>
+    ${isFr ? `<button class="secondary" disabled>${t('is_friend')}</button><button class="secondary danger" id="pfdel">${t('fr_remove')}</button>`
+      : `<button class="primary" id="pfadd" ${sent ? 'disabled' : ''}>${sent ? t('fr_added') : t('fr_add')}</button>`}`,
+  el => {
+    const add = el.querySelector('#pfadd'), del = el.querySelector('#pfdel');
+    if (add) add.onclick = () => { send({ t: 'friend_add', id }); toast(t('fr_added')); haptic('success'); closeSheet(); };
+    if (del) del.onclick = () => { send({ t: 'friend_remove', id }); closeSheet(); };
+  });
+}
+// нажатие на аватар игрока в комнате
+$app.addEventListener('click', e => {
+  const el = e.target.closest('[data-uid]');
+  if (el && screen === 'room' && !e.target.closest('button')) playerSheet(+el.dataset.uid);
+});
+
+// Пришло приглашение от друга — всплывающее окно «Принять»
+function showInvite(m) {
+  haptic('success');
+  const g = MODES[m.mode] || MODES.bomb;
+  openSheet(`${g.icon} ${t('invited', { n: esc(m.from.name), g: g.title })}`, `<div class="psheet">${ava(m.from, 'big')}</div>
+    <button class="primary big" id="invacc">${t('accept')}</button><button class="secondary" id="invno">${t('later')}</button>`,
+  el => {
+    el.querySelector('#invacc').onclick = () => { closeSheet(); joinRoom(m.code); };
+    el.querySelector('#invno').onclick = closeSheet;
+  });
+}
+
 // ---------- Магазин: украшения за Briz ----------
 const SHOP = {
-  hearts: [['red', '❤️', 0], ['orange', '🧡', 15], ['yellow', '💛', 15], ['green', '💚', 15], ['blue', '💙', 15], ['purple', '💜', 15],
-    ['star', '⭐', 40], ['bolt', '⚡', 40], ['pizza', '🍕', 40], ['flower', '🌸', 40], ['cat', '🐱', 60], ['gem', '💎', 60], ['fire', '🔥', 80], ['crown', '👑', 100]],
-  bombs: [['classic', '💣', 0], ['dyn', '🧨', 30], ['egg', '🥚', 30], ['melon', '🍉', 40], ['pumpkin', '🎃', 40], ['ball', '🏀', 40],
-    ['alien', '👾', 60], ['planet', '🪐', 80], ['dragon', '🐉', 120], ['ufo', '🛸', 150]],
-  booms: [['boom', '💥', 0], ['tomato', '🍅', 30], ['party', '🎉', 40], ['fireworks', '🎆', 40], ['volcano', '🌋', 60], ['comet', '☄️', 60],
-    ['rainbow', '🌈', 60], ['ghost', '👻', 80], ['skull', '💀', 100], ['star', '🌟', 120]],
-  tiles: [['base', 'AB', 0], ['candy', 'AB', 40], ['ice', 'AB', 40], ['neon', 'AB', 40], ['pixel', 'AB', 60], ['gold', 'AB', 80], ['lava', 'AB', 80], ['matrix', 'AB', 100]],
+  hearts: [['red', '❤️', 0], ['orange', '🧡', 50], ['yellow', '💛', 50], ['green', '💚', 50], ['blue', '💙', 50], ['purple', '💜', 50],
+    ['star', '⭐', 120], ['bolt', '⚡', 120], ['pizza', '🍕', 120], ['flower', '🌸', 120], ['cat', '🐱', 180], ['gem', '💎', 180], ['fire', '🔥', 240], ['crown', '👑', 300]],
+  tiles: [['base', 'AB', 0], ['candy', 'AB', 120], ['ice', 'AB', 120], ['neon', 'AB', 120], ['pixel', 'AB', 180], ['gold', 'AB', 240], ['lava', 'AB', 240], ['matrix', 'AB', 300]],
 };
-const SLOT = { hearts: 'heart', bombs: 'bomb', booms: 'boom', tiles: 'tile' };
+const SLOT = { hearts: 'heart', tiles: 'tile' };
 const cosIcon = (cat, id) => (SHOP[cat].find(x => x[0] === id) || SHOP[cat][0])[1];
-const myCos = () => ({ heart: S.eq.heart || 'red', bomb: S.eq.bomb || 'classic', boom: S.eq.boom || 'boom', tile: S.eq.tile || 'base' });
+const myCos = () => ({ heart: S.eq.heart || 'red', tile: S.eq.tile || 'base' });
 let shopCat = 'frames', shopPick = null;
 
 function shopItems() {
@@ -1409,7 +1560,7 @@ function shopItems() {
 }
 
 function renderShop() {
-  const cats = [['frames', '🖼️'], ['hearts', '❤️'], ['bombs', '💣'], ['booms', '💥'], ['tiles', '🔤']];
+  const cats = [['frames', '🖼️'], ['hearts', '❤️'], ['tiles', '🔤']];
   $app.innerHTML = `${topBar()}
     <h2 class="h">${t('shop')}</h2>
     <p class="small sub">${t('shop_sub')}</p>
@@ -1432,10 +1583,9 @@ function drawShop() {
   const u = inTelegram && tg.initDataUnsafe && tg.initDataUnsafe.user;
   const letter = esc(((u && u.first_name) || t('guest'))[0].toUpperCase());
   document.getElementById('showcase').innerHTML = `<div class="rays" aria-hidden="true"></div>
-    <div class="sc-player"><div class="avatar fr-${fr.id}" style="--ring:${fr.ring}"><div>${letter}</div></div>
+    <div class="sc-player"><div class="avatar fr-${fr.id}" style="--ring:${fr.ring}"><div>${letter}${avaImg(myTgId)}</div></div>
       <div class="sc-hearts">${cosIcon('hearts', c.heart).repeat(3)}</div></div>
-    <div class="sc-bomb"><span class="sc-bombicon ${shopCat === 'booms' ? 'gone' : ''}">${cosIcon('bombs', c.bomb)}</span>
-      ${shopCat === 'booms' ? `<span class="sc-boom">${cosIcon('booms', c.boom)}</span>` : ''}
+    <div class="sc-bomb"><span class="sc-bombicon">💣</span>
       <span class="ptile tile-${c.tile}">${LANG === 'ru' || LANG === 'uk' ? 'РА' : 'LE'}</span></div>`;
   document.getElementById('sgrid').innerHTML = items.map(i => `
     <button class="sitem ${i.id === pick.id ? 'pick' : ''} ${i.on ? 'on' : ''}" data-item="${i.id}">
@@ -1494,13 +1644,17 @@ function renderTop() {
 }
 
 // Открыть экран по ссылке (#word, #profile…) или комнату по приглашению (?startapp=r_КОД)
-const START = [...GAMES.map(g => g.id), 'shop', 'top', 'profile', 'blitz', 'wordfree'];
+const START = [...GAMES.map(g => g.id), 'friends', 'shop', 'top', 'profile', 'blitz', 'wordfree'];
 // комната приходит либо в start_param (прямая ссылка), либо в ?room= (кнопка от бота)
 const startParam = inTelegram && tg.initDataUnsafe && tg.initDataUnsafe.start_param || '';
 const roomParam = (new URLSearchParams(location.search).get('room') || '').toUpperCase();
 const inviteCode = /^r_[A-Z0-9]{5}$/.test(startParam) ? startParam.slice(2) : /^[A-Z0-9]{5}$/.test(roomParam) ? roomParam : '';
+const friendParam = /^f_\d{1,15}$/.test(startParam) ? startParam.slice(2) : (new URLSearchParams(location.search).get('friend') || '');
+if (/^\d{1,15}$/.test(friendParam) && +friendParam !== myTgId) pendingFriendAdd = +friendParam; // «добавь меня в друзья» по ссылке
 if (inviteCode) {
   S.onboarded = true; // по приглашению — сразу в комнату, без приветствия
   joinRoom(inviteCode);
 } else go(START.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'home');
 syncFromServer();
+if (inTelegram) net(); // сразу на связи: приглашения и заявки от друзей приходят в любой момент
+document.addEventListener('visibilitychange', () => { if (!document.hidden && inTelegram) net(); });

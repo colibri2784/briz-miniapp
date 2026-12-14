@@ -25,7 +25,7 @@ const I18N = {
     win: 'Победа!', winner: 'Победитель: {n}', draw: 'Ничья', words_used: 'Слов в партии: {n}', wait_again: 'Ждём, когда ведущий начнёт новую партию…', invite_more: '📨 Позвать ещё друзей',
     it_you: 'это ты', in_room: 'в комнате', reconnecting: 'переподключается…', add: 'Позвать', friend: 'друга', autostart: '⏱ Игра начнётся через', sec: 'сек',
     searching: '🔎 Ищем соперников… Можно позвать друга — так быстрее', invite: '📨 Позвать друзей', need2: 'Начать можно вдвоём', start: '▶ Начать игру', wait_host: 'Ждём, когда ведущий 👑 начнёт игру',
-    boom_you: '💥 Бомба взорвалась у тебя!', inv_text: 'Го в «{g}»! Жми — и ты сразу в моей комнате', on_letter: 'на «{p}»', shared: '✅ Приглашение отправлено — ждём друга',
+    boom_you: '💥 Бомба взорвалась у тебя!', inv_text: 'Го играть: «{g}»! Жми — и ты сразу в моей комнате', on_letter: 'на «{p}»', shared: '✅ Приглашение отправлено — ждём друга',
     e_busy: 'Сейчас слишком много комнат, попробуй через минуту', e_notfound: 'Комната не найдена — возможно, игра уже закончилась', e_full: 'Комната заполнена', e_hostonly: 'Это может только ведущий', e_need2: 'Нужно хотя бы двое игроков',
     r_short: 'Нужно слово от 3 букв', r_nosyl: 'В слове нет «{p}»', r_nostart: 'Нужно слово на «{p}»', r_used: 'Это слово уже было', r_nodict: 'Такого слова нет в словаре',
     top: '🏆 Рейтинг', top_sub: 'Победы в игре с людьми. Их считает сервер — подделать нельзя.', loading: 'Загружаем…', top_tg: 'Рейтинг доступен в Telegram',
@@ -355,3 +355,26 @@ const I18N_MODES = {
   uk: { mode_type: 'Перегони', mode_anagram: 'Анаграми', rule_type: 'Усім — ті самі 5 слів. Хто першим надрукує всі, бере раунд.', rule_anagram: 'Склади слово з перемішаних літер. Хто перший — той молодець!', r_letters: 'Потрібні саме ці літери', r_typo: 'Помилка — перевір слово', round: 'Раунд {n} з {m}', answer: 'Відповідь: {w}', round_win: '{n} бере раунд!', nobody: 'Ніхто не встиг', pts: 'оч.', ph_any: 'Твоя відповідь…', ph_next: 'Пиши: {w}' },
 };
 Object.keys(I18N_MODES).forEach(l => Object.assign(I18N[l], I18N_MODES[l]));
+
+// ---------- Друзья, приглашения, одиночные награды ----------
+const I18N_SOCIAL = {
+  ru: { tab_friends: 'Друзья', friends: '👥 Друзья', fr_invite_app: '📨 Позвать друга в Briz', fr_requests: 'Заявки в друзья', fr_list: 'Друзья', fr_out: 'Отправленные заявки',
+    fr_empty: 'Пока нет друзей. Позови кого-нибудь ссылкой или добавь игрока прямо в комнате — нажми на его аватар.', fr_accept: 'Принять', fr_decline: 'Отклонить', fr_cancel: 'Отменить',
+    fr_call: '🎮 Позвать', fr_add: '➕ Добавить в друзья', fr_added: 'Заявка отправлена', fr_now: 'Теперь вы друзья! 🎉', fr_wants: '{n} хочет дружить 👋', fr_online: 'в сети', fr_offline: 'не в сети',
+    fr_inroom: 'играет', invited: '{n} зовёт тебя играть: «{g}»!', accept: 'Принять', later: 'Не сейчас', inv_app: 'Приглашение отправлено 🎮', inv_bot: 'Бот отправил приглашение 📨',
+    inv_none: 'Друг сейчас не в приложении — отправь ссылку в чат', by_link: '📨 Ссылкой в чат', choose_friend: 'Кого позвать?', fr_remove: 'Удалить из друзей', is_friend: '✓ Уже в друзьях',
+    e_nouser: 'Этот игрок ещё не заходил в Briz', e_toomany: 'Слишком много друзей', e_notfriend: 'Сначала добавь в друзья', no_rooms: 'Открытых комнат пока нет — создай свою, к тебе присоединятся',
+    create_public: '🌍 Создать открытую комнату', solo_cap: 'На сегодня лимит Briz за одиночные игры (20) исчерпан', solo_wf: '+1 🪙 за слово · до 20 в день', solo_bz: '+1 🪙 за 70% верных',
+    fr_link_text: 'Добавь меня в друзья в Briz 👇', lang_pick: '🌐 Выбери язык', close: 'Закрыть' },
+  en: { tab_friends: 'Friends', friends: '👥 Friends', fr_invite_app: '📨 Invite a friend to Briz', fr_requests: 'Friend requests', fr_list: 'Friends', fr_out: 'Sent requests',
+    fr_empty: 'No friends yet. Invite someone with a link or add a player right in a room — tap their avatar.', fr_accept: 'Accept', fr_decline: 'Decline', fr_cancel: 'Cancel',
+    fr_call: '🎮 Invite', fr_add: '➕ Add friend', fr_added: 'Request sent', fr_now: "You're friends now! 🎉", fr_wants: '{n} wants to be friends 👋', fr_online: 'online', fr_offline: 'offline',
+    fr_inroom: 'playing', invited: '{n} invites you to “{g}”!', accept: 'Accept', later: 'Not now', inv_app: 'Invite sent 🎮', inv_bot: 'The bot sent an invite 📨',
+    inv_none: "Your friend isn't in the app — send a link in chat", by_link: '📨 Send a link', choose_friend: 'Who to invite?', fr_remove: 'Remove friend', is_friend: '✓ Already friends',
+    e_nouser: "This player hasn't opened Briz yet", e_toomany: 'Too many friends', e_notfriend: 'Add them as a friend first', no_rooms: 'No open rooms yet — create one and others will join',
+    create_public: '🌍 Create an open room', solo_cap: "Today's solo Briz limit (20) is reached", solo_wf: '+1 🪙 per word · up to 20 a day', solo_bz: '+1 🪙 for 70% correct',
+    fr_link_text: 'Add me as a friend in Briz 👇', lang_pick: '🌐 Choose a language', close: 'Close' },
+};
+Object.keys(I18N_SOCIAL).forEach(l => Object.assign(I18N[l], I18N_SOCIAL[l]));
+// Пока включены только русский и английский; остальные языки добавим постепенно
+const LANGS_ON = ['ru', 'en'];
