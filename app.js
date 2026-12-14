@@ -1974,25 +1974,26 @@ function drawShop() {
   };
 }
 
-// ---------- Вкладка «Рейтинг» ----------
-let topMode = 'bomb';
+// ---------- Вкладка «Рейтинг»: три таблицы ----------
+const BOARDS = [['streak', '🔥'], ['points', '⭐'], ['briz', '🪙']];
+let topBoard = 'points';
 function renderTop() {
   $app.innerHTML = `${topBar()}
     <h2 class="h">${t('top')}</h2>
-    <p class="small sub">${t('top_sub')}</p>
-    ${modeChips(topMode, 'data-tmode')}
+    <div class="modes">${BOARDS.map(([b, ic]) => `<button class="mchip ${b === topBoard ? 'on' : ''}" data-board="${b}">${ic} ${t('tb_' + b)}</button>`).join('')}</div>
+    <p class="small sub">${t('tb_' + topBoard + '_sub')}</p>
     <div id="toplist" class="toplist"><p class="small center">${inTelegram ? t('loading') : t('top_tg')}</p></div>`;
   afterTop();
-  $app.querySelectorAll('[data-tmode]').forEach(b => b.onclick = () => { topMode = b.dataset.tmode; tap(); renderTop(); });
+  $app.querySelectorAll('[data-board]').forEach(b => b.onclick = () => { topBoard = b.dataset.board; tap(); renderTop(); });
   if (!inTelegram) return;
-  const mode = topMode;
-  api('/api/top', { game: mode }).then(({ data }) => {
+  const board = topBoard, icon = BOARDS.find(x => x[0] === board)[1];
+  api('/api/top', { board }).then(({ data }) => {
     const el = document.getElementById('toplist');
-    if (!el || screen !== 'top' || mode !== topMode) return;
+    if (!el || screen !== 'top' || board !== topBoard) return;
     const rows = data.top.map((r, i) => `<div class="trow ${r.me ? 'me' : ''}" data-uid="${r.id}">
         <span class="tplace">${['🥇', '🥈', '🥉'][i] || i + 1}</span>${ava(r)}
-        <b>${esc(r.name)}${r.me ? ' ' + t('you') : ''}</b><span class="twins">${r.wins} 🏆</span></div>`).join('');
-    el.innerHTML = `<div class="tme">${t('top_me', { w: '<b>' + data.me.wins + '</b>', wins: t_n('wins', data.me.wins), g: data.me.games, games: t_n('games', data.me.games) })}${data.me.place ? ' · ' + t('place', { n: '<b>' + data.me.place + '</b>' }) : ''}
+        <b>${esc(r.name)}${r.me ? ' ' + t('you') : ''}</b><span class="twins">${r.v} ${icon}</span></div>`).join('');
+    el.innerHTML = `<div class="tme">${t('tb_me', { v: '<b>' + data.me.v + ' ' + icon + '</b>' })}${data.me.place ? ' · ' + t('place', { n: '<b>' + data.me.place + '</b>' }) : ''}
       <span class="small"> · ${t('online', { n: data.online })}</span></div>
       ${rows || `<p class="small center">${t('top_empty')}</p>`}
       <button class="primary" id="topplay">${t('play_btn')}</button>`;

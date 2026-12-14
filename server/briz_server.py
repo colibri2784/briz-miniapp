@@ -98,7 +98,8 @@ db = sqlite3.connect(DATA / "briz.db")
 db.execute("""CREATE TABLE IF NOT EXISTS users (
   id INTEGER PRIMARY KEY, first_name TEXT, username TEXT,
   state TEXT, updated_at INTEGER, created_at INTEGER)""")
-for col, decl in (("frame", "TEXT"), ("lang", "TEXT"), ("seen_at", "INTEGER"), ("nick", "TEXT")):
+for col, decl in (("frame", "TEXT"), ("lang", "TEXT"), ("seen_at", "INTEGER"), ("nick", "TEXT"),
+                  ("briz", "INTEGER DEFAULT 0"), ("best_streak", "INTEGER DEFAULT 0")):
     if col not in [c[1] for c in db.execute("PRAGMA table_info(users)")]:
         db.execute(f"ALTER TABLE users ADD COLUMN {col} {decl}")
 # Друзья: строка (from_id, to_id). status: pending — заявка, ok — дружба (хранится в обе стороны)
@@ -183,6 +184,11 @@ async def api_state(request):
     else:
         n = db.execute("INSERT OR IGNORE INTO users (id, first_name, username, state, rev, updated_at, created_at) VALUES (?, ?, ?, ?, 1, ?, ?)",
                        (uid, name, uname, raw, now, now)).rowcount
+    if n:  # для рейтингов: заработанные Briz и лучшая серия (из сохранения игрока)
+        def num(v):
+            return int(v) if isinstance(v, (int, float)) and not isinstance(v, bool) and 0 <= v < 10**9 else 0
+        db.execute("UPDATE users SET briz = ?, best_streak = ? WHERE id = ?",
+                   (num(state.get("balance")), max(num(state.get("bestStreak")), num(state.get("streak"))), uid))
     db.commit()
     if not n:  # кто-то успел записать раньше
         row = db.execute("SELECT state, rev FROM users WHERE id = ?", (uid,)).fetchone()
@@ -709,21 +715,28 @@ async def tg_invite(user, code, join_text, text):
 
 
 async def api_top(request):
-    """Рейтинг по победам (по умолчанию «Бомба») и место игрока."""
+    """Три рейтинга: streak — лучшая серия дней, points — очки за игры с людьми (3 за победу + 1 за участие),
+    briz — заработанные Briz. Возвращает топ-30 и место игрока."""
     body = await read_json(request)
     user = check_init_data(body.get("initData")) if body else None
     if not user:
         return reply(request, {"error": "auth"}, 401)
-    game = body.get("game") if body.get("game") in rooms.MODES else "bomb"
-    top = db.execute("SELECT user_id, name, frame, wins, games FROM stats WHERE game = ? AND wins > 0 "
-                     "ORDER BY wins DESC, games ASC LIMIT 30", (game,)).fetchall()
-    me = db.execute("SELECT wins, games FROM stats WHERE game = ? AND user_id = ?", (game, user["id"])).fetchone()
-    place = None
-    if me and me[0] > 0:
-        place = db.execute("SELECT COUNT(*) FROM stats WHERE game = ? AND wins > ?", (game, me[0])).fetchone()[0] + 1
+    board = body.get("board") if body.get("board") in ("streak", "points", "briz") else "points"
+    uid = user["id"]
+    if board == "points":
+        q = """SELECT u.id, COALESCE(u.nick, u.first_name), u.frame, SUM(s.wins) * 3 + SUM(s.games) AS v
+               FROM stats s JOIN users u ON u.id = s.user_id GROUP BY u.id HAVING v > 0"""
+    else:
+        col = "best_streak" if board == "streak" else "briz"
+        q = f"SELECT id, COALESCE(nick, first_name), frame, {col} AS v FROM users WHERE {col} > 0"
+    top = db.execute(q + " ORDER BY v DESC LIMIT 30").fetchall()
+    mine = db.execute(f"SELECT v FROM ({q}) WHERE id = ?" if board != "points" else f"SELECT v FROM ({q}) WHERE id = ?", (uid,)).fetchone()
+    my_v = mine[0] if mine else 0
+    place = db.execute(f"SELECT COUNT(*) FROM ({q}) WHERE v > ?", (my_v,)).fetchone()[0] + 1 if my_v else None
     return reply(request, {
-        "top": [{"me": r[0] == user["id"], "id": r[0], "av": ava_sig(r[0]), "name": r[1], "frame": r[2], "wins": r[3], "games": r[4]} for r in top],
-        "me": {"wins": me[0] if me else 0, "games": me[1] if me else 0, "place": place},
+        "board": board,
+        "top": [{"me": r[0] == uid, "id": r[0], "av": ava_sig(r[0]), "name": r[1] or "Игрок", "frame": r[2] or "breeze", "v": r[3]} for r in top],
+        "me": {"v": my_v, "place": place},
         "online": len(hub.conns),
     })
 
