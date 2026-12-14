@@ -1,7 +1,9 @@
 'use strict';
 
 // Ссылка на бота — впиши после создания бота в @BotFather, например 'https://t.me/briz_game_bot'
-const BOT_LINK = 'https://t.me/brizgames_bot/Briz';
+// Ссылка на бота: /start play — бот ответит кнопкой «Играть» (работает и без «главного приложения»)
+const BOT_LINK = 'https://t.me/brizgames_bot?start=play';
+const BOT_START = payload => 'https://t.me/brizgames_bot?start=' + payload;
 // Сервер Briz: сохранение прогресса и «Поделиться» картинкой (код — в папке server/)
 const API_URL = 'https://briz.5-129-233-156.sslip.io';
 
@@ -1068,7 +1070,7 @@ function onNet(m) {
 let inviting = false;
 function inviteFriends() {
   if (!R || inviting) return;
-  const link = `${BOT_LINK}?startapp=r_${R.code}`;
+  const link = BOT_START('r_' + R.code);
   const plain = () => tg.openTelegramLink('https://t.me/share/url?url=' + encodeURIComponent(link) +
     '&text=' + encodeURIComponent(`Го в «${MODES[R.mode].title}»! ${MODES[R.mode].icon} Жми — и ты сразу в моей комнате`));
   if (tg.shareMessage && tg.isVersionAtLeast && tg.isVersionAtLeast('8.0')) {
@@ -1260,9 +1262,12 @@ function renderTop() {
 
 // Открыть экран по ссылке (#word, #profile…) или комнату по приглашению (?startapp=r_КОД)
 const START = [...GAMES.map(g => g.id), 'top', 'profile', 'blitz', 'wordfree'];
+// комната приходит либо в start_param (прямая ссылка), либо в ?room= (кнопка от бота)
 const startParam = inTelegram && tg.initDataUnsafe && tg.initDataUnsafe.start_param || '';
-if (/^r_[A-Z0-9]{5}$/.test(startParam)) {
+const roomParam = (new URLSearchParams(location.search).get('room') || '').toUpperCase();
+const inviteCode = /^r_[A-Z0-9]{5}$/.test(startParam) ? startParam.slice(2) : /^[A-Z0-9]{5}$/.test(roomParam) ? roomParam : '';
+if (inviteCode) {
   S.onboarded = true; // по приглашению — сразу в комнату, без приветствия
-  joinRoom(startParam.slice(2));
+  joinRoom(inviteCode);
 } else go(START.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'home');
 syncFromServer();

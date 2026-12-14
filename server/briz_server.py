@@ -9,7 +9,7 @@
 
 Каждый запрос подписан Telegram (initData) — сервер проверяет подпись, поэтому
 чужой прогресс прочитать или подменить нельзя.
-Настройки — в файле .env рядом (BOT_TOKEN, PUBLIC_URL, WEBAPP_URL, APP_LINK). Токен в репозиторий не класть.
+Настройки — в файле .env рядом (BOT_TOKEN, PUBLIC_URL, WEBAPP_URL, BOT_USERNAME). Токен в репозиторий не класть.
 """
 import asyncio
 import hashlib
@@ -48,7 +48,14 @@ load_env(BASE / ".env")
 BOT_TOKEN = os.environ["BOT_TOKEN"]
 PUBLIC_URL = os.environ.get("PUBLIC_URL", "").rstrip("/")
 WEBAPP_URL = os.environ.get("WEBAPP_URL", "https://colibri2784.github.io/briz-miniapp/")
-APP_LINK = os.environ.get("APP_LINK", "https://t.me/brizgames_bot/Briz")
+BOT_USERNAME = os.environ.get("BOT_USERNAME", "brizgames_bot")
+has_main_app = False  # включено ли у бота «главное приложение» (тогда ссылки открывают игру сразу)
+
+
+def app_link(payload):
+    """Ссылка, открывающая игру. С главным приложением — сразу игру, без него — чат с ботом,
+    где бот отвечает кнопкой «Играть» (payload передаётся в /start)."""
+    return f"https://t.me/{BOT_USERNAME}?{'startapp' if has_main_app else 'start'}={payload}"
 ALLOWED_ORIGINS = {"https://colibri2784.github.io"}
 PORT = int(os.environ.get("PORT", "8090"))
 API = f"https://api.telegram.org/bot{BOT_TOKEN}/"
@@ -261,7 +268,7 @@ async def api_share(request):
         "result": {
             "type": "photo", "id": name[:32], "photo_url": photo, "thumbnail_url": photo,
             "caption": caption,
-            "reply_markup": {"inline_keyboard": [[{"text": "🎮 Играть в Briz", "url": APP_LINK}]]},
+            "reply_markup": {"inline_keyboard": [[{"text": "🎮 Играть в Briz", "url": app_link("play")}]]},
         },
         "allow_user_chats": True, "allow_bot_chats": True, "allow_group_chats": True, "allow_channel_chats": True,
     })
@@ -398,7 +405,7 @@ async def tg_invite(user, code, title, text):
         "result": {
             "type": "article", "id": f"inv{code}{int(time.time())}", "title": f"Приглашение в «{title}»",
             "input_message_content": {"message_text": text},
-            "reply_markup": {"inline_keyboard": [[{"text": "🎮 Присоединиться", "url": f"{APP_LINK}?startapp=r_{code}"}]]},
+            "reply_markup": {"inline_keyboard": [[{"text": "🎮 Присоединиться", "url": app_link(f"r_{code}")}]]},
         },
         "allow_user_chats": True, "allow_bot_chats": False, "allow_group_chats": True, "allow_channel_chats": False,
     }, timeout=10)
@@ -458,11 +465,35 @@ async def bot_loop():
             offset = u["update_id"] + 1
             msg = u.get("message") or {}
             text = msg.get("text", "")
-            if msg.get("chat", {}).get("type") == "private" and text.split(" ")[0] in ("/start", "/play", "/help"):
+            if msg.get("chat", {}).get("type") != "private":
+                continue
+            cmd, _, arg = text.partition(" ")
+            m = re.fullmatch(r"r_([A-Z0-9]{5})", arg.strip())
+            if cmd == "/start" and m:  # пришёл по приглашению в комнату
+                code = m.group(1)
+                await tg("sendMessage", {
+                    "chat_id": msg["chat"]["id"], "parse_mode": "HTML",
+                    "text": f"💣 Тебя позвали в комнату <b>{code}</b>!\nЖми кнопку — и ты сразу в игре.",
+                    "reply_markup": {"inline_keyboard": [[{"text": "🎮 Войти в комнату",
+                                                           "web_app": {"url": f"{WEBAPP_URL}?room={code}"}}]]},
+                })
+            elif cmd in ("/start", "/play", "/help"):
                 await tg("sendMessage", {
                     "chat_id": msg["chat"]["id"], "text": WELCOME, "parse_mode": "HTML",
                     "reply_markup": {"inline_keyboard": [[{"text": "🎮 Играть", "web_app": {"url": WEBAPP_URL}}]]},
                 })
+
+
+async def watch_main_app():
+    """Раз в 10 минут спрашиваем Telegram, включено ли главное приложение бота."""
+    global has_main_app
+    while True:
+        me = await tg("getMe", {})
+        if me is not None:
+            if bool(me.get("has_main_web_app")) != has_main_app:
+                log.info("main web app: %s", me.get("has_main_web_app"))
+            has_main_app = bool(me.get("has_main_web_app"))
+        await asyncio.sleep(600)
 
 
 async def cleanup_cards():
@@ -484,7 +515,8 @@ async def on_start(app):
     session = ClientSession(timeout=ClientTimeout(total=70))
     rooms.load_words(BASE / "words_ru.txt")
     log.info("dictionary: %d words", len(rooms.WORDS))
-    app["tasks"] = [asyncio.create_task(bot_loop()), asyncio.create_task(cleanup_cards()), asyncio.create_task(hub.tick())]
+    app["tasks"] = [asyncio.create_task(bot_loop()), asyncio.create_task(cleanup_cards()), asyncio.create_task(hub.tick()),
+                   asyncio.create_task(watch_main_app())]
 
 
 async def on_stop(app):
