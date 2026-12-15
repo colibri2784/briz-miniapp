@@ -101,7 +101,7 @@ db.execute("""CREATE TABLE IF NOT EXISTS users (
   id INTEGER PRIMARY KEY, first_name TEXT, username TEXT,
   state TEXT, updated_at INTEGER, created_at INTEGER)""")
 for col, decl in (("frame", "TEXT"), ("lang", "TEXT"), ("seen_at", "INTEGER"), ("nick", "TEXT"),
-                  ("briz", "INTEGER DEFAULT 0"), ("best_streak", "INTEGER DEFAULT 0"), ("photo", "TEXT"), ("country", "TEXT"), ("hide_cc", "INTEGER DEFAULT 0")):
+                  ("briz", "INTEGER DEFAULT 0"), ("best_streak", "INTEGER DEFAULT 0"), ("photo", "TEXT"), ("country", "TEXT"), ("hide_cc", "INTEGER DEFAULT 0"), ("cc_seen", "TEXT"), ("cc_manual", "INTEGER DEFAULT 0")):
     if col not in [c[1] for c in db.execute("PRAGMA table_info(users)")]:
         db.execute(f"ALTER TABLE users ADD COLUMN {col} {decl}")
 # Друзья: строка (from_id, to_id). status: pending — заявка, ok — дружба (хранится в обе стороны)
@@ -639,7 +639,7 @@ async def ws_handler(request):
                 (AVATARS / f"{uid}.none").unlink(missing_ok=True)  # фото появилось — сбросить «нет фото»
         cc = geo_country(request)  # страна по IP (храним только код страны, сам адрес — нет)
         if cc:
-            db.execute("UPDATE users SET country = ? WHERE id = ?", (cc, uid))
+            note_country(uid, cc)
         cc_cache.pop(uid, None)
         db.commit()
         old = hub.conns.get(uid)
@@ -650,7 +650,7 @@ async def ws_handler(request):
         code = hub.user_room.get(uid)
         in_room = code in hub.rooms
         await ws.send_str(json.dumps({"t": "hello", "me": uid, "av": ava_sig(uid), "nick": name, "admin": uid in ADMIN_IDS, "cc": (db.execute("SELECT country FROM users WHERE id = ?", (uid,)).fetchone() or [""])[0] or "",
-                                      "ccHide": bool((db.execute("SELECT hide_cc FROM users WHERE id = ?", (uid,)).fetchone() or [0])[0]), "minv": CLIENT_MIN_VER,
+                                      "ccHide": bool((db.execute("SELECT hide_cc FROM users WHERE id = ?", (uid,)).fetchone() or [0])[0]), "ccManual": bool((db.execute("SELECT cc_manual FROM users WHERE id = ?", (uid,)).fetchone() or [0])[0]), "minv": CLIENT_MIN_VER,
                                       "ratings": {g: get_rating(uid, g) for g in ("bomb", "chess")}, "room": code if in_room else None, "main": has_main_app, "inline": has_inline}))
         if in_room:  # вернулся после обрыва — снова в свою комнату
             await hub.join(uid, name, frame, code)
@@ -674,6 +674,25 @@ async def ws_handler(request):
                 if now - last_word < 0.12:  # защита от спама; обычные быстрые попытки не теряются
                     continue
                 last_word = now
+            if msg.get("t") == "cc_set":  # выбрать страну вручную ("" — снова определять автоматически)
+                v = msg.get("cc")
+                if v == "" or (isinstance(v, str) and re.fullmatch(r"[A-Z]{2}", v)):
+                    if v:
+                        db.execute("UPDATE users SET country = ?, cc_manual = 1 WHERE id = ?", (v, uid))
+                    else:
+                        seen = json.loads((db.execute("SELECT cc_seen FROM users WHERE id = ?", (uid,)).fetchone() or ["{}"])[0] or "{}")
+                        auto = max(seen, key=seen.get) if seen else None
+                        db.execute("UPDATE users SET cc_manual = 0, country = COALESCE(?, country) WHERE id = ?", (auto, uid))
+                    db.commit()
+                    cc_cache.pop(uid, None)
+                    r = db.execute("SELECT country, hide_cc, cc_manual FROM users WHERE id = ?", (uid,)).fetchone()
+                    await ws.send_str(json.dumps({"t": "cc", "hide": bool(r[1]), "cc": r[0] or "", "manual": bool(r[2])}))
+                    for fid in [uid] + list(friend_ids(uid)):
+                        push_friends(fid)
+                    room = hub.rooms.get(hub.user_room.get(uid))
+                    if room:
+                        hub.push_room(room)
+                continue
             if msg.get("t") == "cc_hide":  # скрыть/показать свой флаг
                 db.execute("UPDATE users SET hide_cc = ? WHERE id = ?", (1 if msg.get("on") else 0, uid))
                 db.commit()
@@ -793,6 +812,27 @@ def geo_country(request):
     except ValueError:
         return None
     return cc if isinstance(cc, str) and re.fullmatch(r"[A-Z]{2}", cc) else None
+
+
+def note_country(uid, cc):
+    """Страна по IP меняется у тех, кто включает VPN. Поэтому считаем, откуда человек заходит чаще всего,
+    и показываем самую частую страну. Если страна выбрана вручную — её не трогаем."""
+    row = db.execute("SELECT country, cc_seen, cc_manual FROM users WHERE id = ?", (uid,)).fetchone()
+    if not row:
+        return
+    cur, seen, manual = row
+    try:
+        seen = {k: v for k, v in json.loads(seen or "{}").items() if isinstance(v, (int, float))}
+    except ValueError:
+        seen = {}
+    if not seen and cur:
+        seen[cur] = 3  # прежняя страна — с небольшим перевесом
+    seen[cc] = seen.get(cc, 0) + 1
+    if sum(seen.values()) > 40:  # старые входы постепенно забываются
+        seen = {k: v / 2 for k, v in seen.items() if v >= 1}
+    best = max(seen, key=lambda k: (seen[k], k == cur))
+    db.execute("UPDATE users SET cc_seen = ?, country = ? WHERE id = ?",
+               (json.dumps(seen), cur if manual else best, uid))
 
 
 def country_of(uid):

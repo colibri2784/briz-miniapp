@@ -1058,3 +1058,10 @@ body.inroom .bombzone, body.inroom .scored { cursor: text; }
 .modgame summary { cursor: pointer; font-size: 14px; }
 .mono { font-family: ui-monospace, monospace; line-height: 1.6; margin-top: 6px; }
 .mono i { opacity: .55; font-style: normal; font-size: 11px; }
+/* Выбор страны */
+.ccsearch { width: 100%; height: 44px; border-radius: 14px; padding: 0 14px; font-size: 16px; margin: 10px 0 6px; }
+.cclist { max-height: 45vh; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; }
+.cclist hr { border: 0; border-top: 1px solid rgb(255 255 255 / .1); margin: 6px 0; }
+.ccrow { display: flex; gap: 10px; align-items: center; text-align: left; padding: 10px 12px; border-radius: 12px; background: none; font-size: 15px; min-height: 44px; }
+.ccrow.on, .ccrow:active { background: rgb(61 139 255 / .2); }
+.ccrow span { font-size: 20px; }

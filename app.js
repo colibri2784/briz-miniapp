@@ -582,7 +582,7 @@ const myPhoto = (() => { try { const u = tg && tg.initDataUnsafe && tg.initDataU
 const myPhotoImg = sig => `<img class="avimg" src="${esc(myPhoto)}" alt="" referrerpolicy="no-referrer" data-alt="${sig && myTgId ? esc(`${API_URL}/avatar/${encodeURIComponent(myTgId)}?s=${encodeURIComponent(sig)}&v=2`) : ''}" onerror="if(this.dataset.alt){this.src=this.dataset.alt;this.dataset.alt=''}else this.remove()">`;
 // Флаг страны из кода (RU → 🇷🇺)
 const flagOf = cc => /^[A-Z]{2}$/.test(cc || '') ? String.fromCodePoint(...[...cc].map(c => 0x1F1A5 + c.charCodeAt(0))) : '';
-let myCc = '', myCcHide = false;
+let myCc = '', myCcHide = false, myCcManual = false;
 const parseTc = v => { const m = /^(\d{1,2})\+(\d{1,2})$/.exec(v || ''); return m && +m[1] >= 1 && +m[1] <= 60 && +m[2] <= 30 ? `${+m[1]}+${+m[2]}` : null; };
 const myTc = () => parseTc(S.chessTc) || '5+0';
 const tcLabel = v => TCS.includes(v) ? t('tc_' + v.replace('+', '_')) : `${v.split('+')[0]} ${t('tc_min')}${+v.split('+')[1] ? ' + ' + v.split('+')[1] + ' ' + t('b_sec') : ''}`;
@@ -1570,6 +1570,7 @@ function renderProfile() {
     </div>
 
     <label class="uilang"><span>🌐 ${t('ui_lang')}</span>${langSelect(LANG, 'uilangsel')}</label>
+    ${inTelegram ? `<button class="uilang" id="ccpick"><span>${myCc ? flagOf(myCc) : '🏳️'} ${t('cc_country')}: <b>${myCc ? esc(ccName(myCc)) : '—'}</b>${myCcManual ? '' : ` <small>(${t('cc_auto')})</small>`}</span><span>›</span></button>` : ''}
     ${inTelegram && myCc ? `<button class="uilang cctoggle" id="cctog"><span>${flagOf(myCc)} ${t('cc_show')}</span><i class="sw ${myCcHide ? '' : 'on'}"></i></button>` : ''}
 
     <h3 class="h">${t('frames')}</h3>
@@ -1587,6 +1588,8 @@ function renderProfile() {
     if (S.frame === f.id) return renderProfile();
     S.frame = f.id; save(); haptic('success'); renderProfile();
   });
+  const cp = document.getElementById('ccpick');
+  if (cp) cp.onclick = () => { tap(); openCountryPick(); };
   const ct = document.getElementById('cctog');
   if (ct) ct.onclick = () => { // переключаем только при связи — сервер подтвердит ответом «cc»
     if (!(wsOpen && ws && ws.readyState === 1)) return toast(t('connecting'));
@@ -1722,7 +1725,7 @@ function onNet(m) {
     if (m.ratings) { myRatings = Object.assign(myRatings, m.ratings); if (screen === 'home') drawRanks(); }
     if (rankedWait) ws.send(JSON.stringify({ t: 'rq_join', game: rankedWait, lang: wordLang() })); // после переподключения — снова в очередь
     if (m.nick && m.nick !== myNick) { myNick = m.nick; try { localStorage.setItem('briz-nick', myNick); } catch (e) {} if (screen === 'profile') go('profile'); }
-    if (typeof m.cc === 'string') { const ch = myCc !== m.cc || myCcHide !== !!m.ccHide; myCc = m.cc; myCcHide = !!m.ccHide; if (ch && screen === 'profile') setTimeout(() => go('profile'), 0); }
+    if (typeof m.cc === 'string') { const ch = myCc !== m.cc || myCcHide !== !!m.ccHide; myCc = m.cc; myCcHide = !!m.ccHide; myCcManual = !!m.ccManual; if (ch && screen === 'profile') setTimeout(() => go('profile'), 0); }
     if (typeof m.inline === 'boolean') { botInline = m.inline; try { localStorage.setItem('briz-inline', m.inline ? '1' : '0'); } catch (e) {} }
     if (typeof m.main === 'boolean') { mainApp = m.main; try { localStorage.setItem('briz-main', m.main ? '1' : '0'); } catch (e) {} }
     if (m.av && m.av !== myAv) { myAv = m.av; try { localStorage.setItem('briz-av', myAv); } catch (e) {} if (['profile', 'shop'].includes(screen)) go(screen); }
@@ -1775,7 +1778,7 @@ function onNet(m) {
   } else if (m.t === 'report_ok') { closeSheet(); toast(t('rep_ok')); haptic('success');
   } else if (m.t === 'mod') { MOD = m.list || []; if (screen === 'mod') drawMod();
   } else if (m.t === 'mod_games') { showModGames(m);
-  } else if (m.t === 'cc') { myCcHide = m.hide; if (screen === 'profile') go('profile');
+  } else if (m.t === 'cc') { myCcHide = m.hide; if (typeof m.cc === 'string') { myCc = m.cc; myCcManual = !!m.manual; closeSheet(); } if (screen === 'profile') go('profile');
   } else if (m.t === 'profile' && m.p) {
     if (m.p.h2h) { const was = JSON.stringify(H2H[m.p.id]); H2H[m.p.id] = m.p.h2h; if (was !== JSON.stringify(m.p.h2h) && screen === 'room' && R && R.game && R.state === 'play') updateRoom(R); }
     fillProfileSheet(m.p);
@@ -1947,6 +1950,28 @@ function showModGames(m) {
       ${g.moves.length ? `<div class="small mono">${g.moves.map((mv, i) => `${i % 2 ? '' : (i / 2 + 1) + '.'} ${mv[0]} <i>${mv[1]}s</i>`).join(' ')}</div>` : ''}</details>`).join('') : `<p class="small">—</p>`}`, el => {
     el.querySelectorAll('[data-mr]').forEach(b => b.onclick = () => { if (!confirm(t('mod_sure'))) return; tap(); send({ t: 'mod_reset', id: m.id, game: b.dataset.mr }); closeSheet(); });
     el.querySelector('#mban').onclick = () => { if (!confirm(t('mod_sure'))) return; tap(); send({ t: 'mod_ban', id: m.id, on: !u.ban }); closeSheet(); };
+  });
+}
+
+// ---------- Страна вручную (флаг по IP врёт, если включён VPN) ----------
+const CC_LIST = 'AD AE AF AG AL AM AO AR AT AU AZ BA BB BD BE BF BG BH BI BJ BN BO BR BS BT BW BY BZ CA CD CF CG CH CI CL CM CN CO CR CU CV CY CZ DE DJ DK DM DO DZ EC EE EG ER ES ET FI FJ FR GA GB GD GE GH GM GN GQ GR GT GW GY HK HN HR HT HU ID IE IL IN IQ IR IS IT JM JO JP KE KG KH KM KN KP KR KW KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MG MK ML MM MN MR MT MU MV MW MX MY MZ NA NE NG NI NL NO NP NZ OM PA PE PG PH PK PL PS PT PY QA RO RS RU RW SA SB SC SD SE SG SI SK SL SM SN SO SR SS ST SV SY SZ TD TG TH TJ TL TM TN TO TR TT TW TZ UA UG US UY UZ VA VC VE VN VU WS YE ZA ZM ZW'.split(' ');
+const ccName = cc => { try { return new Intl.DisplayNames([LANG], { type: 'region' }).of(cc) || cc; } catch (e) { return cc; } };
+function openCountryPick() {
+  if (!(wsOpen && ws && ws.readyState === 1)) return toast(t('connecting'));
+  const top = ['RU', 'UA', 'BY', 'KZ', 'UZ', 'KG', 'AM', 'GE', 'AZ', 'MD', 'US', 'DE'];
+  const all = CC_LIST.map(c => [c, ccName(c)]).sort((a, b) => a[1].localeCompare(b[1], LANG));
+  const row = ([c, n]) => `<button class="ccrow ${c === myCc && myCcManual ? 'on' : ''}" data-cc="${c}"><span>${flagOf(c)}</span>${esc(n)}</button>`;
+  openSheet('🏳️ ' + t('cc_country'), `<p class="small">${t('cc_why')}</p>
+    <button class="secondary ${myCcManual ? '' : 'on'}" data-cc="">🌐 ${t('cc_auto_btn')}</button>
+    <input class="ccsearch" id="ccq" placeholder="${t('cc_search')}" autocomplete="off">
+    <div class="cclist" id="cclist">${top.map(c => [c, ccName(c)]).map(row).join('')}<hr>${all.map(row).join('')}</div>`, el => {
+    const bind = () => el.querySelectorAll('[data-cc]').forEach(b => b.onclick = () => { tap(); send({ t: 'cc_set', cc: b.dataset.cc }); });
+    bind();
+    el.querySelector('#ccq').oninput = e => {
+      const q = e.target.value.trim().toLowerCase();
+      el.querySelector('#cclist').innerHTML = (q ? all.filter(([c, n]) => n.toLowerCase().includes(q) || c.toLowerCase() === q) : all).map(row).join('');
+      bind();
+    };
   });
 }
 
