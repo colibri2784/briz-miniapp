@@ -924,12 +924,12 @@ const KB = ['йцукенгшщзхъ', 'фывапролджэ', 'ячсмит�
 const REVEAL_MS = 1500; // сколько длится переворот строки
 
 function scoreGuess(guess, answer) { // correct — на месте, present — есть в слове, absent — нет
-  const res = Array(5).fill('absent'), left = {};
-  for (let i = 0; i < 5; i++) {
+  const L = answer.length, res = Array(L).fill('absent'), left = {};
+  for (let i = 0; i < L; i++) {
     if (guess[i] === answer[i]) res[i] = 'correct';
     else left[answer[i]] = (left[answer[i]] || 0) + 1;
   }
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < L; i++) {
     if (res[i] !== 'correct' && left[guess[i]] > 0) { res[i] = 'present'; left[guess[i]]--; }
   }
   return res;
@@ -947,12 +947,26 @@ function loadWords5x() {
   if (typeof WORDS5X !== 'undefined' || document.getElementById('w5x')) return;
   const sc = document.createElement('script'); sc.id = 'w5x'; sc.src = 'words5x.js?v=1'; document.head.appendChild(sc);
 }
+// «Слово без лимита»: обычный (5 букв) или сложный (8 букв) режим
+const wfHard = () => S.wfLen === 8;
+function loadWords8(done) {
+  if (typeof WORDS8 !== 'undefined') return done();
+  let sc = document.getElementById('w8');
+  if (!sc) { sc = document.createElement('script'); sc.id = 'w8'; sc.src = 'words8.js?v=1'; document.head.appendChild(sc); }
+  sc.addEventListener('load', done, { once: true });
+  sc.addEventListener('error', () => toast(t('send_offline')), { once: true });
+}
 function renderWord(free) {
   loadWords5x();
   const myScreen = free ? 'wordfree' : 'word';
+  const L = free && wfHard() ? 8 : 5;
+  if (L === 8 && typeof WORDS8 === 'undefined') {
+    $app.innerHTML = `${gameBar()}<h2 class="title">${t('wordfree')}</h2><p class="center small">⏳</p>`;
+    return loadWords8(() => { if (screen === myScreen) renderWord(free); });
+  }
   let st, answer;
   if (free) {
-    const pool = WORDS.filter(w => w !== dailyWord() && w !== lastFreeWord); // без слова дня и без повтора
+    const pool = (L === 8 ? WORDS8 : WORDS).filter(w => w !== dailyWord() && w !== lastFreeWord); // без слова дня и без повтора
     st = { guesses: [], done: false, won: false };
     answer = lastFreeWord = pool[Math.floor(Math.random() * pool.length)];
   } else {
@@ -981,10 +995,10 @@ function renderWord(free) {
       let cells = '';
       if (g) {
         const sc = scoreGuess(g, answer);
-        for (let i = 0; i < 5; i++) cells += `<div class="cell ${sc[i]} ${r === revealRow ? 'reveal' : ''}" style="--i:${i}">${esc(g[i])}</div>`;
+        for (let i = 0; i < L; i++) cells += `<div class="cell ${sc[i]} ${r === revealRow ? 'reveal' : ''}" style="--i:${i}">${esc(g[i])}</div>`;
       } else if (r === st.guesses.length && !st.done) {
-        for (let i = 0; i < 5; i++) cells += `<div class="cell ${cur[i] ? 'filled' : ''} ${cur[i] && i === cur.length - 1 ? 'pop' : ''}">${cur[i] || ''}</div>`;
-      } else cells = '<div class="cell"></div>'.repeat(5);
+        for (let i = 0; i < L; i++) cells += `<div class="cell ${cur[i] ? 'filled' : ''} ${cur[i] && i === cur.length - 1 ? 'pop' : ''}">${cur[i] || ''}</div>`;
+      } else cells = '<div class="cell"></div>'.repeat(L);
       const win = st.won && r === st.guesses.length - 1 ? 'win' : '';
       rows += `<div class="row ${win}" ${r === st.guesses.length ? 'id="currow"' : ''}>${cells}</div>`;
     }
@@ -998,8 +1012,9 @@ function renderWord(free) {
 
     $app.innerHTML = `${gameBar()}
       <h2 class="title">${free ? 'Слово без лимита' : 'Слово дня №' + issueNo()}</h2>
+      ${free ? `<div class="wfmode">${chips(['5', '8'], String(L), 'data-wflen', v => t('wf_' + v))}</div>` : ''}
       ${legend}
-      <div class="wlay"><div class="grid">${rows}</div>
+      <div class="wlay"><div class="grid ${L === 8 ? 'w8' : ''}">${rows}</div>
       ${st.done ? '' : `<div class="kb"><div class="wacts"><button class="key wide wok" data-key="enter">${t('w_check')} ✓</button></div>${kb}</div>`}</div>`;
   }
 
@@ -1016,7 +1031,7 @@ function renderWord(free) {
     const icons = { correct: '🟩', present: '🟨', absent: '⬛' };
     const pic = st.guesses.map(g => scoreGuess(g, answer).map(s => icons[s]).join('')).join('\n');
     const rows = st.guesses.map(g => scoreGuess(g, answer).map(s => ({ correct: 'g', present: 'y', absent: 'x' })[s]).join(''));
-    const card = { icon: 'abc', game: free ? 'Слово без лимита' : `Слово дня №${issueNo()}`, score: st.won ? `${st.guesses.length} из 6` : 'X из 6',
+    const card = { icon: 'abc', game: free ? (L === 8 ? 'Слово без лимита · 8' : 'Слово без лимита') : `Слово дня №${issueNo()}`, score: st.won ? `${st.guesses.length} из 6` : 'X из 6',
       rank: st.won ? wordTitle(st).replace(/[^\p{L}\p{N} !?.,-]/gu, '').trim() : 'Не сдаюсь!', rows, accent: '#5FE0B0' };
     if (free) card.words = st.guesses.map(g => g.toUpperCase()); // в «Слове без лимита» — с буквами (в «Слове дня» не раскрываем ответ)
     if (free) return resultScreen({
@@ -1024,7 +1039,7 @@ function renderWord(free) {
       score: st.won ? `${st.guesses.length} из 6` : 'X из 6',
       title: st.won ? wordTitle(st) : 'Слово было: <b>' + esc(answer.toUpperCase()) + '</b>',
       tiles: rows, earned: st.earned || null, good: st.won,
-      shareText: `Briz · Слово без лимита: ${st.won ? st.guesses.length : 'X'}/6\n${pic}`, card,
+      shareText: `Briz · Слово без лимита${L === 8 ? ' (8 букв)' : ''}: ${st.won ? st.guesses.length : 'X'}/6\n${pic}`, card,
       actions: `<button class="secondary" data-go="wordfree">🔤 ${t('again')}</button><button class="secondary" data-go="home">${t('to_games')}</button>`,
     });
     resultScreen({
@@ -1040,18 +1055,18 @@ function renderWord(free) {
     if (st.done || busy || dayChanged()) return;
     if (k === 'enter') return submit();
     if (k === 'back') { cur = cur.slice(0, -1); return draw(); }
-    if (cur.length < 5) { cur += k; tap(); draw(); }
+    if (cur.length < L) { cur += k; tap(); draw(); }
   }
 
   function submit() {
-    if (cur.length < 5) {
-      toast('Нужно 5 букв');
+    if (cur.length < L) {
+      toast(`Нужно ${L} букв`);
       haptic('warning');
       const row = document.getElementById('currow');
       if (row) { row.classList.remove('shake'); void row.offsetWidth; row.classList.add('shake'); }
       return;
     }
-    if (cur !== answer && typeof WORDS5 !== 'undefined' && !WORDS5.has(cur) && !(typeof WORDS5X !== 'undefined' && WORDS5X.has(cur))) {
+    if (cur !== answer && (L === 8 ? !WORDS8X.has(cur) : typeof WORDS5 !== 'undefined' && !WORDS5.has(cur) && !(typeof WORDS5X !== 'undefined' && WORDS5X.has(cur)))) {
       toast('Такого слова нет в словаре');
       haptic('warning');
       const row = document.getElementById('currow');
@@ -1065,7 +1080,7 @@ function renderWord(free) {
     if (won || st.guesses.length >= 6) {
       st.done = true; st.won = won;
       S.wordTutorial = true;
-      if (free) { if (won) { S.arcade.wordWins = (S.arcade.wordWins || 0) + 1; st.earned = soloAward(7 - st.guesses.length, true); } } // с 1-й попытки +6 … с 6-й +1
+      if (free) { if (won) { S.arcade.wordWins = (S.arcade.wordWins || 0) + 1; st.earned = soloAward(7 - st.guesses.length + (L === 8 ? 2 : 0), true); } } // с 1-й попытки +6 … с 6-й +1; 8 букв — ещё +2
       else { if (won) S.balance += 9 - st.guesses.length; markPlayed(); }
     }
     save();
@@ -1079,7 +1094,11 @@ function renderWord(free) {
     }, calm ? 0 : REVEAL_MS));
   }
 
-  const onClick = e => { const b = e.target.closest('[data-key]'); if (b) press(b.dataset.key); };
+  const onClick = e => {
+    const m = e.target.closest('[data-wflen]');
+    if (m && !m.disabled) { tap(); S.wfLen = +m.dataset.wflen === 8 ? 8 : 5; save(); return go(myScreen); }
+    const b = e.target.closest('[data-key]'); if (b) press(b.dataset.key);
+  };
   const onKey = e => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === 'Enter') return press('enter');

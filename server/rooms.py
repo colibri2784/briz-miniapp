@@ -28,6 +28,8 @@ MAX_CONNECTIONS = 1000
 LIVES = 3
 FUSE = (12.0, 25.0)       # начальный фитиль бомбы, сек
 MIN_TURN = 10.0           # минимум времени на ход
+# «Бомба»/«Цепочка»: время на ход. Первый круг — старт, каждый следующий круг на 1 сек меньше, но не меньше минимума
+TURN = {"easy": (14.0, 5.0), "normal": (10.0, 3.0), "hard": (8.0, 3.0)}
 LEVELS = {"easy": ((16.0, 30.0), 10.0), "normal": (FUSE, 10.0), "hard": ((12.0, 20.0), 10.0)}  # фитиль и минимум на ход (не меньше 10 сек)
 RECONNECT_GRACE = 20.0    # сколько ждём отключившегося
 PUBLIC_AUTOSTART = 15     # открытая комната стартует сама через N сек, если есть двое
@@ -270,6 +272,7 @@ class Room:
         self.last_word = None
         self.autostart_at = None
         self.started_with = 0
+        self.bomb_moves = 0        # сколько ходов с бомбой прошло (для ускорения по кругам)
         self.turn_no = 0           # номер хода: слово от прошлого хода не засчитывается
         self.participants = []     # (id, имя, рамка) — кто начал партию, для рейтинга
         self.scores, self.progress = {}, {}  # очки и прогресс в режимах с раундами
@@ -542,6 +545,7 @@ class Hub:
             self.start_round(room)
         else:
             room.turn = room.alive()[0].id
+            room.bomb_moves = 0
             self.new_bomb(room)
         self.push_room(room)
         return None
@@ -683,8 +687,15 @@ class Hub:
             else:
                 self.push_room(room)
 
+    def turn_time(self, room):
+        """Сколько секунд на ход: круг = все живые игроки сходили по разу."""
+        start, low = TURN.get(room.level, TURN["normal"])
+        lap = room.bomb_moves // max(1, len(room.alive()))
+        return max(low, start - lap)
+
     def new_bomb(self, room):
-        room.deadline = time.time() + random.uniform(*LEVELS[room.level][0])
+        room.round_len = self.turn_time(room)
+        room.deadline = time.time() + room.round_len
         room.prompt = self.pick_prompt(room)
         room.typing = ""
         room.turn_no += 1
@@ -700,7 +711,9 @@ class Hub:
 
     async def pass_bomb(self, room):
         room.turn = self.next_alive(room, room.turn)
-        room.deadline = max(room.deadline, time.time() + LEVELS[room.level][1])
+        room.bomb_moves += 1
+        room.round_len = self.turn_time(room)
+        room.deadline = time.time() + room.round_len
         room.typing = ""
         room.turn_no += 1
 
@@ -751,6 +764,7 @@ class Hub:
         if await self.check_winner(room):
             return
         room.turn = self.next_alive(room, room.turn)
+        room.bomb_moves += 1
         self.new_bomb(room)
         self.push_room(room)
 
@@ -801,7 +815,7 @@ class Hub:
         if len(self.rooms) >= MAX_ROOMS:
             return
         room = Room(self.new_code(), a[0], game, False, lang)
-        room.ranked, room.level, room.tc = True, "normal", "5+0"
+        room.ranked, room.level, room.tc = True, "normal", "15+0"
         self.rooms[room.code] = room
         for uid, name, frame, _, _ in (a, b):
             p = Player(uid, name, frame, self.cos.get(uid))
