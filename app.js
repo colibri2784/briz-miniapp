@@ -124,8 +124,9 @@ const QALL = typeof QDB !== 'undefined' && QDB.length ? QDB : QUIZ.map(q => Obje
 function dailyQuiz() {
   const plan = [[1, 4], [2, 4], [3, 2]], out = [];
   for (const [d, n] of plan) {
-    let pool = QALL.filter(q => q.d === d);
-    if (pool.length < n) pool = QALL;
+    const all = quizPool(); // на языке интерфейса (русская или английская база)
+    let pool = all.filter(q => q.d === d);
+    if (pool.length < n) pool = all;
     const order = shuffled(pool.map((_, i) => i), rng(hashStr('quiz-order-' + d)));
     for (let k = 0; k < n; k++) out.push(pool[order[mod(issueNo() * n + k, order.length)]]);
   }
@@ -510,6 +511,7 @@ function topBar() {
         <span class="chip" id="homebal">🪙 ${shownBalance ?? coins()}</span>
         <button class="chip" id="streakchip" aria-expanded="${weekOpen}" aria-label="${t('streak_aria', { n: st })}">
           <span class="${playedToday ? 'fire' : 'fire off'}">🔥</span> ${st}</button>
+        <button class="chip langchip" id="langchip" aria-label="${t('ui_lang')}">${langFlag(LANG)}</button>
       </div>
     </header>
     <section class="week" id="week" ${weekOpen ? '' : 'hidden'}>
@@ -519,7 +521,18 @@ function topBar() {
     </section>`;
 }
 
+// Язык интерфейса: сменить в любой момент (кнопка с флагом вверху) или выбрать при первом запуске
+function setUiLang(v) {
+  if (!LANGS_ON.includes(v)) return;
+  S.lang = v; setLang(v); save(); haptic('success'); closeSheet(); go(screen);
+}
+function openLangSheet() {
+  openSheet('🌐 ' + t('ui_lang'), `<div class="langpick">${LANGS_ON.map(l => `<button class="${l === LANG ? 'primary' : 'secondary'}" data-uil="${l}">${langFlag(l)} ${(LANGS.find(x => x[0] === l) || ['', '', l])[2]}</button>`).join('')}</div>`,
+    el => el.querySelectorAll('[data-uil]').forEach(b => b.onclick = () => setUiLang(b.dataset.uil)));
+}
 function afterTop() {
+  const lc = document.getElementById('langchip');
+  if (lc) lc.onclick = () => { tap(); openLangSheet(); };
   const chip = document.getElementById('streakchip'), wk = document.getElementById('week');
   chip.onclick = () => { weekOpen = !weekOpen; wk.hidden = !weekOpen; chip.setAttribute('aria-expanded', weekOpen); tap(); };
   // Баланс «докручивается» до нового значения
@@ -694,6 +707,7 @@ function renderHome() {
 
   $app.innerHTML = `${topBar()}
     ${firstVisit ? `<section class="onboard">
+      <div class="onlang">${LANGS_ON.map(l => `<button class="mchip lvlchip ${l === LANG ? 'on' : ''}" data-uil="${l}">${langFlag(l)} ${(LANGS.find(x => x[0] === l) || ['', '', l])[2]}</button>`).join('')}</div>
       <b>${t('on_hi')}</b>
       <div>${t('on_short')}</div>
       <button class="primary" id="gotit">▶ ${nextDaily ? nextDaily.title : t('on_go')}</button>
@@ -705,7 +719,7 @@ function renderHome() {
       ${GAMES.map(g => `
         <button class="tile g-${g.id} press ${isDone(g.id) ? 'done' : ''}" data-go="${g.id}">
           <span class="ticon" aria-hidden="true">${g.icon}</span>
-          <b>${g.title}</b>
+          <b>${g.title}${g.id === 'emoji' && LANG !== 'ru' ? ' 🇷🇺' : ''}</b>
           <span class="tstatus">${isDone(g.id) ? '✓ ' + status[g.id] : status[g.id] ? '▶ ' + status[g.id] : '+' + g.max + ' 🪙'}</span>
         </button>`).join('')}
     </div>
@@ -734,6 +748,7 @@ function renderHome() {
       <span class="sti" aria-hidden="true">${ic}</span><b>${title}</b><small>${sub}</small></button>`).join('')}</div>
     <p class="note">${t('money')}</p>`;
 
+  $app.querySelectorAll('.onlang [data-uil]').forEach(b => b.onclick = () => { tap(); setUiLang(b.dataset.uil); });
   const gotit = document.getElementById('gotit');
   if (gotit) gotit.onclick = () => { S.onboarded = true; save(); tap(); go(nextDaily ? nextDaily.id : 'home'); };
   $app.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { mpMode = b.dataset.mode; S.mpMode = mpMode; save(); tap(); go('home'); });
@@ -847,7 +862,7 @@ function drawTimer(leftMs, totalMs, lowMs) {
   f.style.transform = `scaleX(${leftMs / totalMs})`;
   const sec = Math.ceil(leftMs / 1000);
   w.classList.toggle('low', leftMs <= lowMs);
-  n.textContent = (leftMs <= lowMs ? '⏳ ' : '') + sec + ' с';
+  n.textContent = (leftMs <= lowMs ? '⏳ ' : '') + sec + ' ' + t('b_sec');
 }
 function questionTimer(st, onTimeout) {
   if (!st.deadline || st.deadlineFor !== st.i) { st.deadline = Date.now() + Q_TIME * 1000; st.deadlineFor = st.i; save(); }
@@ -907,7 +922,7 @@ function renderQuiz() {
   $app.innerHTML = `${gameBar()}
     <div class="progress"><div style="width:${st.i * 10}%"></div></div>
     <div class="meta"><span class="tag">${esc(qcat(q.c))}</span><span>Вопрос ${st.i + 1} из 10</span></div>
-    ${timerBar(Q_TIME + ' с')}
+    ${timerBar(Q_TIME + ' ' + t('b_sec'))}
     <h2 class="question">${esc(q.q)}</h2>
     <div class="options">${opts.map((o, k) => `<button class="opt" data-k="${k}">${esc(o)}</button>`).join('')}</div>
     <div class="score">Правильных: ${st.correct}</div>`;
@@ -1186,7 +1201,7 @@ function renderEmoji() {
   $app.innerHTML = `${gameBar()}
     <div class="progress"><div style="width:${st.i * 20}%"></div></div>
     <div class="meta"><span class="tag">${esc(p.c)}</span><span>${st.i + 1} из 5</span></div>
-    ${timerBar(Q_TIME + ' с')}
+    ${timerBar(Q_TIME + ' ' + t('b_sec'))}
     <div class="emoji-big">${p.e}</div>
     <div class="options">${opts.map((o, k) => `<button class="opt" data-k="${k}">${esc(o)}</button>`).join('')}</div>`;
 
@@ -1317,8 +1332,8 @@ function renderTquiz() {
 const BLITZ_MS = 60000;
 function renderBlitz() {
   const pool = [
-    ...QALL.map(q => ({ c: qcat(q.c), q: q.q, a: q.a[0], opts: () => shuffled(q.a, Math.random) })),
-    ...EALL.map(p => ({ c: p.c, e: p.e, a: p.a, opts: () => emojiOptions(p, Math.random) })),
+    ...quizPool().map(q => ({ c: qcat(q.c), q: q.q, a: q.a[0], opts: () => shuffled(q.a, Math.random) })),
+    ...(LANG === 'ru' ? EALL : []).map(p => ({ c: p.c, e: p.e, a: p.a, opts: () => emojiOptions(p, Math.random) })), // фильмы — только русские названия
   ];
   const order = shuffled(pool, Math.random);
   const end = Date.now() + BLITZ_MS;
@@ -1328,8 +1343,8 @@ function renderBlitz() {
   function draw() {
     const it = order[i % order.length], opts = it.opts();
     $app.innerHTML = `${gameBar()}
-      ${timerBar('60 с')}
-      <div class="meta"><span class="tag">${esc(it.c)}</span><span>⚡ Очки: <b>${score}</b></span></div>
+      ${timerBar('60 ' + t('b_sec'))}
+      <div class="meta"><span class="tag">${esc(it.c)}</span><span>⚡ ${t('pts_label')}: <b>${score}</b></span></div>
       ${it.e ? `<div class="emoji-big">${it.e}</div>` : `<h2 class="question">${esc(it.q)}</h2>`}
       <div class="options">${opts.map((o, k) => `<button class="opt" data-k="${k}">${esc(o)}</button>`).join('')}</div>`;
     tick();
