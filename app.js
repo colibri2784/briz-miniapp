@@ -1557,7 +1557,7 @@ function renderProfile() {
       </div>
       ${WAVE}
     </section>
-    <button class="secondary plink" data-go="contests">🎁 ${t('contests')} →</button>
+    <button class="secondary plink" data-go="contests">${t('contests')} →</button>
     ${isAdmin ? `<button class="secondary plink" data-go="mod">🛡 ${t('mod_title')} →</button>` : ''}
 
     <div class="pstats">
