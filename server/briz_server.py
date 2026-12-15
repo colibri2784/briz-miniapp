@@ -21,6 +21,7 @@ import os
 import re
 import secrets
 import sqlite3
+import datetime
 import time
 import uuid
 from pathlib import Path
@@ -205,8 +206,10 @@ async def api_state(request):
     if n:  # для рейтингов: заработанные Briz и лучшая серия (из сохранения игрока)
         def num(v):
             return int(v) if isinstance(v, (int, float)) and not isinstance(v, bool) and 0 <= v < 10**9 else 0
-        db.execute("UPDATE users SET briz = ?, best_streak = ? WHERE id = ?",
-                   (num(state.get("balance")), max(num(state.get("bestStreak")), num(state.get("streak"))), uid))
+        if not db.execute("SELECT 1 FROM briz_log WHERE uid = ? LIMIT 1", (uid,)).fetchone():
+            # до перехода на серверный учёт Briz запоминаем баланс из сохранения — он станет стартовым
+            db.execute("UPDATE users SET briz = ?, best_streak = ? WHERE id = ?",
+                       (num(state.get("balance")), max(num(state.get("bestStreak")), num(state.get("streak"))), uid))
     db.commit()
     if not n:  # кто-то успел записать раньше
         row = db.execute("SELECT state, rev FROM users WHERE id = ?", (uid,)).fetchone()
@@ -399,7 +402,7 @@ async def health(request):
 # ---------- Мультиплеер ----------
 FRAME_RE = re.compile(r"^[a-z]{1,16}$")
 FREE_COS = {"heart": "red", "bomb": "classic", "boom": "boom", "tile": "base"}
-CLIENT_MIN_VER = 5  # старые копии (математика с формулами) сами перезагрузятся
+CLIENT_MIN_VER = 6  # старые копии (Briz считали сами) обязаны обновиться
 SHOP_FRAMES = {"ice", "sakura", "toxic", "space", "rainbow"}
 ADMIN_FRAMES = {"fog"}  # «Туман» — только у организатора
 
@@ -649,7 +652,8 @@ async def ws_handler(request):
             await old.close(code=4000, message=b"replaced")  # открыли на другом устройстве
         code = hub.user_room.get(uid)
         in_room = code in hub.rooms
-        await ws.send_str(json.dumps({"t": "hello", "me": uid, "av": ava_sig(uid), "nick": name, "admin": uid in ADMIN_IDS, "cc": (db.execute("SELECT country FROM users WHERE id = ?", (uid,)).fetchone() or [""])[0] or "",
+        ensure_baseline(uid)
+        await ws.send_str(json.dumps({"t": "hello", "earned": earned_total(uid), "me": uid, "av": ava_sig(uid), "nick": name, "admin": uid in ADMIN_IDS, "cc": (db.execute("SELECT country FROM users WHERE id = ?", (uid,)).fetchone() or [""])[0] or "",
                                       "ccHide": bool((db.execute("SELECT hide_cc FROM users WHERE id = ?", (uid,)).fetchone() or [0])[0]), "ccManual": bool((db.execute("SELECT cc_manual FROM users WHERE id = ?", (uid,)).fetchone() or [0])[0]), "minv": CLIENT_MIN_VER,
                                       "ratings": {g: get_rating(uid, g) for g in ("bomb", "chess")}, "room": code if in_room else None, "main": has_main_app, "inline": has_inline}))
         if in_room:  # вернулся после обрыва — снова в свою комнату
@@ -730,6 +734,8 @@ async def ws_handler(request):
                 out = await contests_msg(uid, msg)
             elif str(msg.get("t", "")).startswith(("friend", "invite")):
                 out = await social(uid, name, frame, msg)
+            elif msg.get("t") == "earn":
+                out = on_earn(uid, msg.get("list"))
             elif msg.get("t") in ("report", "mod", "mod_games", "mod_reset", "mod_ban"):
                 out = moderation(uid, msg)
             elif msg.get("t") == "rq_join" and ranked_banned(uid):
@@ -770,15 +776,101 @@ def check_nick(raw):
     return nick if NICK_RE.match(nick) and not nick.isdigit() else None
 
 
+# ---------- Briz считает сервер ----------
+# Приложение присылает события «заработал N Briz в игре X в день D». Сервер проверяет дневные лимиты
+# каждого источника и ведёт журнал. Подделать баланс на телефоне бесполезно: в рейтинг и призы идёт только журнал.
+db.execute("""CREATE TABLE IF NOT EXISTS briz_log (uid INTEGER, eid TEXT, day TEXT, src TEXT, amount INTEGER, ts INTEGER,
+              PRIMARY KEY (uid, eid))""")
+db.execute("CREATE INDEX IF NOT EXISTS briz_log_ts ON briz_log (ts)")
+db.execute("CREATE INDEX IF NOT EXISTS briz_log_day ON briz_log (uid, day, src)")
+db.commit()
+EARN_CAP = {"quiz": 12, "word": 8, "worden": 8, "emoji": 5, "solo": 20, "wordfree": 30, "day": 0}  # бонус за серию начисляет сам сервер
+DAILY_SRC = ("quiz", "word", "worden", "emoji", "day")  # сыграл игру дня — день идёт в серию
+
+
+def week_start():
+    """Понедельник 00:00 по Москве (UTC+3), в секундах."""
+    now = time.time() + 3 * 3600
+    days = int(now // 86400)
+    monday = days - (days + 3) % 7  # 1 января 1970 — четверг
+    return monday * 86400 - 3 * 3600
+
+
+def week_days():
+    """Неделя по дням игры (а не по времени отправки): с понедельника по воскресенье, даты в формате YYYY-MM-DD."""
+    mon = datetime.datetime.fromtimestamp(week_start() + 3 * 3600, datetime.timezone.utc).date()
+    return mon.isoformat(), (mon + datetime.timedelta(days=7)).isoformat()
+
+
+def ensure_baseline(uid):
+    """Первый вход после перехода: прежний баланс игрока становится стартовой записью журнала."""
+    if not db.execute("SELECT 1 FROM briz_log WHERE uid = ? LIMIT 1", (uid,)).fetchone():
+        row = db.execute("SELECT briz, state FROM users WHERE id = ?", (uid,)).fetchone() or (0, None)
+        base, pending = int(row[0] or 0), 0
+        try:  # начисления, которые ещё ждут отправки, уже сидят в сохранённом балансе — не считаем их дважды
+            pending = sum(int(x.get("n") or 0) for x in (json.loads(row[1] or "{}").get("earnQ") or []) if isinstance(x, dict))
+        except (ValueError, TypeError, AttributeError):
+            pass
+        db.execute("INSERT OR IGNORE INTO briz_log (uid, eid, day, src, amount, ts) VALUES (?, 'migrate', '', 'migrate', ?, ?)",
+                   (uid, max(0, min(base - pending, 5000)), int(time.time())))
+        db.commit()
+
+
+def earned_total(uid):
+    return db.execute("SELECT COALESCE(SUM(amount), 0) FROM briz_log WHERE uid = ?", (uid,)).fetchone()[0]
+
+
+def streak_at(uid, day):
+    """Серия дней подряд с играми дня, заканчивающаяся днём day (по журналу сервера)."""
+    days = {r[0] for r in db.execute(f"SELECT DISTINCT day FROM briz_log WHERE uid = ? AND src IN ({','.join('?' * len(DAILY_SRC))})",
+                                     (uid, *DAILY_SRC))}
+    n, d = 0, datetime.date.fromisoformat(day)
+    while d.isoformat() in days:
+        n += 1
+        d -= datetime.timedelta(days=1)
+    return n
+
+
+def on_earn(uid, items):
+    if not isinstance(items, list):
+        return None
+    ensure_baseline(uid)
+    today = datetime.datetime.now(datetime.timezone.utc).date()
+    ok_days = {(today + datetime.timedelta(days=k)).isoformat() for k in (-1, 0, 1)}  # часовые пояса игроков
+    done, best, bonus = [], None, None
+    for it in items[:50]:
+        if not isinstance(it, dict):
+            continue
+        eid, src, n, day = it.get("e"), it.get("s"), it.get("n"), it.get("d")
+        if not (isinstance(eid, str) and re.fullmatch(r"[a-z0-9]{4,24}", eid)):
+            continue
+        done.append(eid)  # что бы ни решили — приложению не нужно присылать это событие снова
+        if src not in EARN_CAP or not isinstance(n, int) or isinstance(n, bool) or not 0 <= n <= 48 or day not in ok_days:
+            continue
+        used = db.execute("SELECT COALESCE(SUM(amount), 0) FROM briz_log WHERE uid = ? AND day = ? AND src = ?", (uid, day, src)).fetchone()[0]
+        n = max(0, min(n, EARN_CAP[src] - used))
+        if n or src == "day":
+            db.execute("INSERT OR IGNORE INTO briz_log (uid, eid, day, src, amount, ts) VALUES (?, ?, ?, ?, ?, ?)",
+                       (uid, eid, day, src, n, int(time.time())))
+        if src in DAILY_SRC:
+            st = streak_at(uid, day)
+            best = max(best or 0, st)
+            if st and st % 7 == 0:  # 7, 14, 21… дней подряд — бонус +15, один раз за день
+                cur = db.execute("INSERT OR IGNORE INTO briz_log (uid, eid, day, src, amount, ts) VALUES (?, ?, ?, 'streak', 15, ?)",
+                                 (uid, "streak" + day.replace("-", ""), day, int(time.time())))
+                if cur.rowcount:
+                    bonus = st
+    total = earned_total(uid)
+    db.execute("UPDATE users SET briz = ?, best_streak = MAX(COALESCE(best_streak, 0), ?) WHERE id = ?", (total, best or 0, uid))
+    db.commit()
+    return {"t": "bal", "earned": total, "done": done, **({"bonus": bonus} if bonus else {})}
+
+
 def public_profile(uid, viewer=None):
-    r = db.execute("SELECT COALESCE(nick, first_name), frame, state FROM users WHERE id = ?", (uid,)).fetchone()
+    r = db.execute("SELECT COALESCE(nick, first_name), frame, briz, best_streak FROM users WHERE id = ?", (uid,)).fetchone()
     if not r:
         return None
-    try:
-        st = json.loads(r[2]) if r[2] else {}
-        balance, best = int(st.get("balance") or 0), int(st.get("bestStreak") or 0)
-    except (ValueError, TypeError, AttributeError):
-        balance, best = 0, 0
+    balance, best = r[2] or 0, r[3] or 0  # считает сервер (briz_log)
     games = {g: {"wins": w, "games": n} for g, w, n in db.execute("SELECT game, wins, games FROM stats WHERE user_id = ?", (uid,))}
     p = person(uid)
     p.pop("online", None)
@@ -1273,12 +1365,16 @@ async def api_top(request):
     user = check_init_data(body.get("initData")) if body else None
     if not user:
         return reply(request, {"error": "auth"}, 401)
-    board = body.get("board") if body.get("board") in ("streak", "briz", "rating_bomb", "rating_chess") else "rating_bomb"
+    board = body.get("board") if body.get("board") in ("streak", "briz", "week", "rating_bomb", "rating_chess") else "briz"
     uid = user["id"]
     if board.startswith("rating_"):
         game = board.split("_")[1]
         q = f"""SELECT u.id, COALESCE(u.nick, u.first_name), u.frame, r.rating AS v
                 FROM ratings r JOIN users u ON u.id = r.user_id WHERE r.game = '{game}' AND r.games > 0"""
+    elif board == "week":  # заработано Briz с понедельника (по Москве)
+        mon, nxt = week_days()
+        q = f"""SELECT u.id, COALESCE(u.nick, u.first_name), u.frame, SUM(b.amount) AS v FROM briz_log b JOIN users u ON u.id = b.uid
+                WHERE b.day >= '{mon}' AND b.day < '{nxt}' AND b.src != 'migrate' GROUP BY u.id HAVING v > 0"""
     else:
         col = "best_streak" if board == "streak" else "briz"
         q = f"SELECT id, COALESCE(nick, first_name), frame, {col} AS v FROM users WHERE {col} > 0"
@@ -1335,7 +1431,7 @@ def tx(lang, key, **kw):
 async def bot_loop():
     offset = 0
     while True:
-        updates = await tg("getUpdates", {"offset": offset, "timeout": 50, "allowed_updates": ["message", "inline_query"]})
+        updates = await tg("getUpdates", {"offset": offset, "timeout": 50, "allowed_updates": ["message", "inline_query", "pre_checkout_query"]})
         if updates is None:
             await asyncio.sleep(5)
             continue
@@ -1344,7 +1440,24 @@ async def bot_loop():
             if u.get("inline_query"):
                 await on_inline(u["inline_query"])
                 continue
+            if u.get("pre_checkout_query"):  # оплата звёздами: пополнение баланса бота организатором
+                q = u["pre_checkout_query"]
+                ok = q.get("invoice_payload") == "topup" and q.get("currency") == "XTR" and (q.get("from") or {}).get("id") in ADMIN_IDS
+                await tg("answerPreCheckoutQuery", {"pre_checkout_query_id": q["id"], "ok": ok,
+                                                     **({} if ok else {"error_message": "Unknown payment"})})
+                continue
             msg = u.get("message") or {}
+            if msg.get("successful_payment"):
+                p = msg["successful_payment"]
+                log.info("stars topup: %s XTR from %s", p.get("total_amount"), (msg.get("from") or {}).get("id"))
+                if (msg.get("from") or {}).get("id") in ADMIN_IDS:  # баланс бота — только организатору
+                    bal = await tg("getMyStarBalance", {}) or {}
+                    await tg("sendMessage", {"chat_id": msg["chat"]["id"], "text": f"✅ Получено {p.get('total_amount')} ⭐. Баланс бота: {bal.get('amount', '?')} ⭐"})
+                continue
+            if (msg.get("from") or {}).get("id") in ADMIN_IDS and msg.get("chat", {}).get("type") == "private" \
+                    and (msg.get("text") or "").split(" ")[0] in ("/topup", "/balance", "/testgift"):
+                await admin_cmd(msg)
+                continue
             text = msg.get("text", "")
             if msg.get("chat", {}).get("type") != "private":
                 continue
@@ -1370,6 +1483,44 @@ async def bot_loop():
                     "chat_id": msg["chat"]["id"], "text": tx(lc, "welcome"), "parse_mode": "HTML",
                     "reply_markup": {"inline_keyboard": [[{"text": tx(lc, "play"), "web_app": {"url": WEBAPP_URL}}]]},
                 })
+
+
+db.execute("CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT)")
+db.commit()
+
+
+async def bear_gift_id():
+    """Мишка 🧸 из подарков, которые бот может отправить (самый дешёвый, если их несколько)."""
+    gifts = ((await tg("getAvailableGifts", {})) or {}).get("gifts", [])
+    bears = sorted([g for g in gifts if (g.get("sticker") or {}).get("emoji") == "🧸"], key=lambda g: g.get("star_count", 0))
+    return (bears[0]["id"], bears[0].get("star_count")) if bears else (None, None)
+
+
+async def admin_cmd(msg):
+    """Команды организатора в личке с ботом: /topup N — пополнить звёзды бота, /balance, /testgift — мишка себе."""
+    chat, (cmd, _, arg) = msg["chat"]["id"], (msg.get("text") or "").partition(" ")
+    if cmd == "/topup":
+        n = int(arg) if arg.strip().isdigit() else 50
+        n = max(1, min(10000, n))
+        await tg("sendInvoice", {"chat_id": chat, "title": "Пополнение бота Briz", "description": f"{n} ⭐ на призы игрокам",
+                                 "payload": "topup", "currency": "XTR", "prices": [{"label": "Stars", "amount": n}]})
+    elif cmd == "/balance":
+        bal = await tg("getMyStarBalance", {}) or {}
+        gid, price = await bear_gift_id()
+        await tg("sendMessage", {"chat_id": chat, "text": f"Баланс бота: {bal.get('amount', '?')} ⭐\nМишка 🧸 стоит: {price or '?'} ⭐"})
+    elif cmd == "/testgift":
+        last = (db.execute("SELECT v FROM kv WHERE k = 'testgift'").fetchone() or [0])[0]
+        if time.time() - float(last or 0) < 300:  # не чаще раза в 5 минут — повтор команды не потратит звёзды дважды
+            return await tg("sendMessage", {"chat_id": chat, "text": "Тест уже был недавно, подожди 5 минут."})
+        db.execute("INSERT OR REPLACE INTO kv (k, v) VALUES ('testgift', ?)", (str(time.time()),))
+        db.commit()
+        gid, price = await bear_gift_id()
+        if not gid:
+            return await tg("sendMessage", {"chat_id": chat, "text": "Мишки сейчас нет среди подарков Telegram."})
+        ok = await tg("sendGift", {"user_id": msg["from"]["id"], "gift_id": gid, "text": "Тест призов Briz 🧸"})
+        bal = await tg("getMyStarBalance", {}) or {}
+        await tg("sendMessage", {"chat_id": chat, "text": ("✅ Мишка отправлен!" if ok else "❌ Не получилось. Скорее всего, на балансе бота не хватает звёзд (нужно " + str(price) + " ⭐). Пополни: /topup 50")
+                                                         + f"\nБаланс бота: {bal.get('amount', '?')} ⭐"})
 
 
 async def on_inline(q):

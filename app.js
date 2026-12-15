@@ -196,6 +196,7 @@ const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
 if (!isObj(S) || typeof S.balance !== 'number' || !isObj(S.days))
   S = { balance: 0, days: {}, streak: 0, lastPlayed: null };
 S.balance = int(S.balance); S.streak = int(S.streak);
+if (!Array.isArray(S.earnQ)) S.earnQ = []; else S.earnQ = S.earnQ.filter(x => isObj(x) && typeof x.e === 'string').slice(-200);
 if (typeof S.lastPlayed !== 'string' || !DAY.test(S.lastPlayed)) S.lastPlayed = null;
 if (typeof S.frame !== 'string' || !/^[a-z]{1,16}$/.test(S.frame)) delete S.frame;
 if (typeof S.lang !== 'string' || !/^[a-z]{2}$/.test(S.lang)) delete S.lang;
@@ -284,7 +285,7 @@ function pushNow(keepalive) {
 // Объединение: берём лучшее из двух версий (больше прогресса в игре, больше рекорд и т.д.)
 const progressOf = g => (g.done ? 100 : 0) + (g.i || (g.guesses ? g.guesses.length : 0));
 function mergeState(a, b) {
-  a.balance = Math.max(a.balance, b.balance);
+  // баланс Briz — с сервера (applyEarned), из сохранений не берём
   a.owned = [...new Set([...a.owned, ...b.owned])];
   for (const k of Object.keys(b.paid || {})) a.paid[k] = Math.max(a.paid[k] || 0, b.paid[k]);
   if (b.updatedAt > a.updatedAt) a.eq = Object.assign({}, a.eq, b.eq);
@@ -337,10 +338,10 @@ function today() { const k = dayKey(); if (!S.days[k]) S.days[k] = {}; return S.
 const SOLO_CAP = 20;
 function soloAward(n, unlimited) {
   const d = today();
-  if (unlimited) { S.balance += n; save(); return n; } // «Слово без лимита» — без дневного ограничения
+  if (unlimited) { earn('wordfree', n); return n; } // «Слово без лимита» — свой лимит на сервере
   const k = Math.max(0, Math.min(n, SOLO_CAP - (d.solo || 0)));
   if (!k) return 0;
-  d.solo = (d.solo || 0) + k; S.balance += k; save();
+  d.solo = (d.solo || 0) + k; earn('solo', k);
   return k;
 }
 // Сколько Briz можно потратить: заработано минус потрачено в магазине
@@ -357,7 +358,28 @@ function spentOn() { // сумма реально заплаченного — �
   for (const key of S.owned) sum += S.paid[key] !== undefined ? S.paid[key] : (OLD_PRICES[key] || 0);
   return sum;
 }
-function award(n, el) { S.balance += n; save(); floatReward(n, el); }
+function award(n, el, src) { earn(src || 'quiz', n); floatReward(n, el); }
+// ---------- Briz считает сервер ----------
+// Здесь баланс меняется сразу (чтобы было видно), а событие уходит на сервер. Сервер проверяет лимиты
+// и присылает свой итог — он и главный. Неотправленные события ждут связи в S.earnQ.
+function earn(src, n) {
+  if (!(n >= 0)) return;
+  if (n) S.balance += n;
+  (S.earnQ = S.earnQ || []).push({ e: (Date.now().toString(36) + Math.random().toString(36).slice(2, 8)).slice(0, 20), s: src, n, d: dayKey() });
+  S.earnQ = S.earnQ.slice(-200);
+  save(); flushEarn();
+}
+function flushEarn() {
+  if (S.earnQ && S.earnQ.length && wsOpen && ws && ws.readyState === 1) ws.send(JSON.stringify({ t: 'earn', list: S.earnQ.slice(0, 10) })); // небольшими пачками
+}
+function applyEarned(total) { // итог сервера + то, что ещё не дошло
+  const pending = (S.earnQ || []).reduce((a, x) => a + (x.n || 0), 0);
+  S.balance = Math.max(0, total + pending);
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+  const hb = document.getElementById('homebal'), b = document.getElementById('bal');
+  if (hb) hb.textContent = '🪙 ' + coins();
+  if (b) b.textContent = '🪙 ' + coins();
+}
 
 function streakNow() {
   const y = new Date(); y.setDate(y.getDate() - 1);
@@ -370,7 +392,7 @@ function markPlayed() { // вызывается, когда доиграна л�
   S.streak = S.lastPlayed === dayKey(y) ? S.streak + 1 : 1;
   S.lastPlayed = k;
   S.bestStreak = Math.max(S.bestStreak || 0, S.streak);
-  if (S.streak % 7 === 0) { S.balance += 15; today().bonus = 15; setTimeout(() => toast(L2(`🔥 ${S.streak} дней подряд! +15 Briz`, `🔥 ${S.streak} days in a row! +15 Briz`), 'gold'), 600); }
+  earn('day', 0); // сервер отмечает день в серии
   save();
 }
 
@@ -943,7 +965,7 @@ function renderQuiz() {
     st.marks.push(ok ? 1 : 0);
     st.i++;
     if (ok) { st.correct++; award(1, btn); }
-    if (st.i >= 10) { st.done = true; S.balance += 2; if (st.correct === 10) S.perfectQuiz = true; markPlayed(); }
+    if (st.i >= 10) { st.done = true; earn('quiz', 2); if (st.correct === 10) S.perfectQuiz = true; markPlayed(); }
     save();
     next(renderQuiz);
   });
@@ -1148,7 +1170,7 @@ function renderWord(free) {
       st.done = true; st.won = won;
       S.wordTutorial = true;
       if (free) { if (won) { S.arcade.wordWins = (S.arcade.wordWins || 0) + 1; st.earned = soloAward(7 - st.guesses.length + (L === 8 ? 2 : 0), true); } } // с 1-й попытки +6 … с 6-й +1; 8 букв — ещё +2
-      else { if (won) S.balance += 9 - st.guesses.length; markPlayed(); }
+      else { if (won) earn(EN ? 'worden' : 'word', 9 - st.guesses.length); markPlayed(); }
     }
     save();
     busy = true;
@@ -1221,7 +1243,7 @@ function renderEmoji() {
   timedAnswers(st, opts, p.a, (ok, btn, next) => {
     st.marks.push(ok ? 1 : 0);
     st.i++;
-    if (ok) { st.correct++; award(1, btn); }
+    if (ok) { st.correct++; award(1, btn, 'emoji'); }
     if (st.i >= 5) { st.done = true; markPlayed(); }
     save();
     next(renderEmoji);
@@ -1715,6 +1737,8 @@ function joinRoom(code) {
 function onNet(m) {
   if (m.t === 'hello') {
     wsOpen = true; wsRetry = 0; myId = m.me;
+    if (typeof m.earned === 'number') applyEarned(m.earned);
+    flushEarn();
     if (m.minv && APP_VER < m.minv && !sessionStorage.getItem('briz-reloaded')) { // сервер требует новую версию — обновляемся сами
       sessionStorage.setItem('briz-reloaded', '1'); hardReload(); return;
     }
@@ -1775,6 +1799,11 @@ function onNet(m) {
   else if (m.t === 'nick_ok') {
     myNick = m.name; try { localStorage.setItem('briz-nick', myNick); } catch (e) {}
     closeSheet(); toast(t('nick_ok')); haptic('success'); if (screen === 'profile') go('profile');
+  } else if (m.t === 'bal') {
+    const done = new Set(m.done || []);
+    S.earnQ = (S.earnQ || []).filter(x => !done.has(x.e));
+    applyEarned(m.earned); flushEarn();
+    if (m.bonus) { today().bonus = 15; save(); setTimeout(() => toast(L2(`🔥 ${m.bonus} дней подряд! +15 Briz`, `🔥 ${m.bonus} days in a row! +15 Briz`), 'gold'), 600); }
   } else if (m.t === 'report_ok') { closeSheet(); toast(t('rep_ok')); haptic('success');
   } else if (m.t === 'mod') { MOD = m.list || []; if (screen === 'mod') drawMod();
   } else if (m.t === 'mod_games') { showModGames(m);
@@ -2067,7 +2096,7 @@ function renderRoom() {
 }
 
 // Версия приложения: сервер сообщает минимальную нужную; старая копия из кэша Telegram просит обновиться
-const APP_VER = 5;
+const APP_VER = 6;
 // Пример «Математики»: сервер присылает готовую строку с «?» (может быть в несколько строк: уравнения, функции)
 const mathPrompt = p => {
   p = String(p || ''); if (!p.includes('?')) p += ' = ?'; // старый сервер присылал без «= ?»
@@ -2766,7 +2795,7 @@ function drawShop() {
 }
 
 // ---------- Вкладка «Рейтинг»: три таблицы ----------
-const BOARDS = [['briz', '🪙'], ['streak', '🔥'], ['rating_bomb', '💣'], ['rating_chess', '♟️']];
+const BOARDS = [['briz', '🪙'], ['week', '📅'], ['streak', '🔥'], ['rating_bomb', '💣'], ['rating_chess', '♟️']];
 let topBoard = 'briz';
 function renderTop() {
   $app.innerHTML = `${topBar()}
