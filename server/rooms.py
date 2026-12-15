@@ -157,7 +157,7 @@ def math_problem(level, lang="ru"):
     c = r(5, min(60, a * b - 1))  # ответ всегда положительный (на цифровой клавиатуре нет минуса)
     return f"{a} × {b} − {c} = ?", a * b - c
 AVA_SIG = lambda uid: ""  # подпись ссылки на аватарку (задаёт сервер)
-QTOPICS = ("all", "sci", "hist", "geo", "art", "film", "music", "sport", "nature", "tech", "food", "games", "health")
+QTOPICS = ("all", "sci", "chem", "phys", "hist", "geo", "art", "film", "music", "sport", "nature", "tech", "food", "games", "health")
 def parse_topic(v):
     """Темы «Викторины»: 'all' или несколько через запятую ('sci,hist'). Неизвестные отбрасываем."""
     if not isinstance(v, str) or len(v) > 120:

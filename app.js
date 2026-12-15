@@ -117,7 +117,7 @@ function issueNo() { // номер выпуска: 14.12.2026 — №1
 }
 
 // Темы вопросов
-const QCATS = ['sci', 'hist', 'geo', 'art', 'film', 'music', 'sport', 'nature', 'tech', 'food', 'games', 'health'];
+const QCATS = ['sci', 'chem', 'phys', 'hist', 'geo', 'art', 'film', 'music', 'sport', 'nature', 'tech', 'food', 'games', 'health'];
 const qcat = c => QCATS.includes(c) ? t('qc_' + c) : c;
 const QALL = typeof QDB !== 'undefined' && QDB.length ? QDB : QUIZ.map(q => Object.assign({ d: 1 }, q));
 // Викторина дня: 4 лёгких, 4 средних, 2 сложных — от простого к сложному, каждый день новые
@@ -135,6 +135,13 @@ function dailyWord() {
   const order = shuffled(WORDS, rng(hashStr('word-order')));
   return order[mod(issueNo(), order.length)];
 }
+// Слово дня на английском (список подгружается: wordsen.js)
+function dailyWordEn() {
+  const order = shuffled(WORDS_EN, rng(hashStr('word-order-en')));
+  return order[mod(issueNo(), order.length)];
+}
+const myWordLang = () => S.wordLang === 'en' || S.wordLang === 'ru' ? S.wordLang : (LANG === 'ru' ? 'ru' : 'en');
+const KB_EN = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
 // Эмодзи-кино: старые загадки + новая база (по сложности); каждый день 5 новых, от простого к сложному
 const EALL = (() => {
   const seen = new Set(), out = [];
@@ -201,13 +208,15 @@ for (const k of Object.keys(S.days)) {
     d[g] = { i: Math.min(int(d[g].i), 10), correct: Math.min(int(d[g].correct), 10), marks, done: d[g].done === true,
              deadline: ms(d[g].deadline), deadlineFor: int(d[g].deadlineFor) };
   }
-  if (isObj(d.word)) {
-    const guesses = Array.isArray(d.word.guesses) ? d.word.guesses.filter(w => typeof w === 'string' && /^[а-яё]{5}$/.test(w)).slice(0, 6) : [];
-    d.word = { guesses, done: d.word.done === true, won: d.word.won === true };
-  } else delete d.word;
+  for (const [g, re] of [['word', /^[а-яё]{5}$/], ['worden', /^[a-z]{5}$/]]) {
+    if (isObj(d[g])) {
+      const guesses = Array.isArray(d[g].guesses) ? d[g].guesses.filter(w => typeof w === 'string' && re.test(w)).slice(0, 6) : [];
+      d[g] = { guesses, done: d[g].done === true, won: d[g].won === true };
+    } else delete d[g];
+  }
   if (d.bonus !== undefined) d.bonus = int(d.bonus);
   if (d.solo !== undefined) d.solo = Math.min(int(d.solo), 20);
-  for (const x of Object.keys(d)) if (!['quiz', 'emoji', 'word', 'bonus', 'solo'].includes(x)) delete d[x];
+  for (const x of Object.keys(d)) if (!['quiz', 'emoji', 'word', 'worden', 'bonus', 'solo'].includes(x)) delete d[x];
 }
 S.arcade = isObj(S.arcade) ? { blitz: int(S.arcade.blitz), wordWins: int(S.arcade.wordWins), tquiz: Math.min(int(S.arcade.tquiz), 10) } : { blitz: 0, wordWins: 0, tquiz: 0 };
 S.bestStreak = int(S.bestStreak);
@@ -272,7 +281,7 @@ function mergeState(a, b) {
   if (b.updatedAt > a.updatedAt) a.eq = Object.assign({}, a.eq, b.eq);
   for (const k of Object.keys(b.days)) {
     const da = a.days[k] || (a.days[k] = {}), db = b.days[k];
-    for (const g of ['quiz', 'word', 'emoji']) if (db[g] && (!da[g] || progressOf(db[g]) > progressOf(da[g]))) da[g] = db[g];
+    for (const g of ['quiz', 'word', 'worden', 'emoji']) if (db[g] && (!da[g] || progressOf(db[g]) > progressOf(da[g]))) da[g] = db[g];
     if (db.bonus) da.bonus = Math.max(da.bonus || 0, db.bonus);
     if (db.solo) da.solo = Math.max(da.solo || 0, db.solo);
   }
@@ -956,25 +965,34 @@ function loadWords8(done) {
   sc.addEventListener('load', done, { once: true });
   sc.addEventListener('error', () => toast(t('send_offline')), { once: true });
 }
+function loadWordsEn(done) {
+  if (typeof WORDS_EN !== 'undefined') return done();
+  let sc = document.getElementById('wen');
+  if (!sc) { sc = document.createElement('script'); sc.id = 'wen'; sc.src = 'wordsen.js?v=1'; document.head.appendChild(sc); }
+  sc.addEventListener('load', done, { once: true });
+  sc.addEventListener('error', () => toast(t('send_offline')), { once: true });
+}
 function renderWord(free) {
-  loadWords5x();
+  const WL = myWordLang(), EN = WL === 'en';
+  if (!EN) loadWords5x();
   const myScreen = free ? 'wordfree' : 'word';
-  const L = free && wfHard() ? 8 : 5;
-  if (L === 8 && typeof WORDS8 === 'undefined') {
-    $app.innerHTML = `${gameBar()}<h2 class="title">${t('wordfree')}</h2><p class="center small">⏳</p>`;
-    return loadWords8(() => { if (screen === myScreen) renderWord(free); });
-  }
+  const L = free && wfHard() && !EN ? 8 : 5;
+  const loading = () => { $app.innerHTML = `${gameBar()}<h2 class="title">${free ? t('wordfree') : t('g_word')}</h2><p class="center small">⏳</p>`; };
+  if (EN && typeof WORDS_EN === 'undefined') { loading(); return loadWordsEn(() => { if (screen === myScreen) renderWord(free); }); }
+  if (L === 8 && typeof WORDS8 === 'undefined') { loading(); return loadWords8(() => { if (screen === myScreen) renderWord(free); }); }
+  const KEYS = EN ? KB_EN : KB;
   let st, answer;
   if (free) {
-    const pool = (L === 8 ? WORDS8 : WORDS).filter(w => w !== dailyWord() && w !== lastFreeWord); // без слова дня и без повтора
+    const pool = (EN ? WORDS_EN : L === 8 ? WORDS8 : WORDS).filter(w => w !== (EN ? dailyWordEn() : dailyWord()) && w !== lastFreeWord); // без слова дня и без повтора
     st = { guesses: [], done: false, won: false };
     answer = lastFreeWord = pool[Math.floor(Math.random() * pool.length)];
   } else {
-    const d = today();
-    if (!d.word) { d.word = { guesses: [], done: false, won: false }; save(); }
-    st = d.word;
-    answer = dailyWord();
+    const d = today(), key = EN ? 'worden' : 'word';
+    if (!d[key]) { d[key] = { guesses: [], done: false, won: false }; save(); }
+    st = d[key];
+    answer = EN ? dailyWordEn() : dailyWord();
   }
+  const dayTitle = `${EN ? 'Word of the day' : 'Слово дня'} №${issueNo()}`;
   let cur = '';
   let revealRow = -1; // строка, которую сейчас переворачиваем
   let busy = false;   // во время переворота ввод заблокирован
@@ -1003,16 +1021,17 @@ function renderWord(free) {
       rows += `<div class="row ${win}" ${r === st.guesses.length ? 'id="currow"' : ''}>${cells}</div>`;
     }
     const ks = revealRow >= 0 ? keyStatesBefore() : keyStates();
-    const kb = KB.map((line, li) => `<div class="krow">
-        ${[...line].map(ch => `<button class="key ${ks[ch] || ''}" data-key="${ch}">${ch}</button>`).join('')}${li === KB.length - 1 ? `<button class="key wback" data-key="back" aria-label="${t('w_erase')}">⌫</button>` : ''}
+    const kb = KEYS.map((line, li) => `<div class="krow">
+        ${[...line].map(ch => `<button class="key ${ks[ch] || ''}" data-key="${ch}">${ch}</button>`).join('')}${li === KEYS.length - 1 ? `<button class="key wback" data-key="back" aria-label="${t('w_erase')}">⌫</button>` : ''}
       </div>`).join('');
     const legend = !S.wordTutorial
       ? '<div class="legend"><span><i class="lg correct"></i>на месте</span><span><i class="lg present"></i>есть в слове</span><span><i class="lg absent"></i>нет</span></div>'
       : '';
 
     $app.innerHTML = `${gameBar()}
-      <h2 class="title">${free ? 'Слово без лимита' : 'Слово дня №' + issueNo()}</h2>
-      ${free ? `<div class="wfmode">${chips(['5', '8'], String(L), 'data-wflen', v => t('wf_' + v))}</div>` : ''}
+      <h2 class="title">${free ? 'Слово без лимита' : dayTitle}</h2>
+      <div class="wfmode">${chips(['ru', 'en'], WL, 'data-wlang', v => v === 'ru' ? '🇷🇺 Русский' : '🇬🇧 English')}</div>
+      ${free && !EN ? `<div class="wfmode">${chips(['5', '8'], String(L), 'data-wflen', v => t('wf_' + v))}</div>` : ''}
       ${legend}
       <div class="wlay"><div class="grid ${L === 8 ? 'w8' : ''}">${rows}</div>
       ${st.done ? '' : `<div class="kb"><div class="wacts"><button class="key wide wok" data-key="enter">${t('w_check')} ✓</button></div>${kb}</div>`}</div>`;
@@ -1031,7 +1050,7 @@ function renderWord(free) {
     const icons = { correct: '🟩', present: '🟨', absent: '⬛' };
     const pic = st.guesses.map(g => scoreGuess(g, answer).map(s => icons[s]).join('')).join('\n');
     const rows = st.guesses.map(g => scoreGuess(g, answer).map(s => ({ correct: 'g', present: 'y', absent: 'x' })[s]).join(''));
-    const card = { icon: 'abc', game: free ? (L === 8 ? 'Слово без лимита · 8' : 'Слово без лимита') : `Слово дня №${issueNo()}`, score: st.won ? `${st.guesses.length} из 6` : 'X из 6',
+    const card = { icon: 'abc', game: free ? (L === 8 ? 'Слово без лимита · 8' : EN ? 'Слово без лимита · EN' : 'Слово без лимита') : dayTitle, score: st.won ? `${st.guesses.length} из 6` : 'X из 6',
       rank: st.won ? wordTitle(st).replace(/[^\p{L}\p{N} !?.,-]/gu, '').trim() : 'Не сдаюсь!', rows, accent: '#5FE0B0' };
     if (free) card.words = st.guesses.map(g => g.toUpperCase()); // в «Слове без лимита» — с буквами (в «Слове дня» не раскрываем ответ)
     if (free) return resultScreen({
@@ -1047,8 +1066,11 @@ function renderWord(free) {
       score: st.won ? `${st.guesses.length} из 6` : 'X из 6',
       title: st.won ? wordTitle(st) : 'Слово было: <b>' + esc(answer.toUpperCase()) + '</b>',
       tiles: rows, earned: st.won ? 9 - st.guesses.length : 0, good: st.won,
-      shareText: `Briz · Слово дня №${issueNo()}: ${st.won ? st.guesses.length : 'X'}/6\n${pic}`, card,
+      shareText: `Briz · ${dayTitle}: ${st.won ? st.guesses.length : 'X'}/6\n${pic}`, card,
+      actions: `${nextButton()}<button class="secondary" id="wother">${EN ? '🇷🇺 Слово дня на русском' : '🇬🇧 Word of the day in English'}</button>`,
     });
+    const wo = document.getElementById('wother');
+    if (wo) wo.onclick = () => { tap(); S.wordLang = EN ? 'ru' : 'en'; save(); go('word'); };
   }
 
   function press(k) {
@@ -1066,7 +1088,7 @@ function renderWord(free) {
       if (row) { row.classList.remove('shake'); void row.offsetWidth; row.classList.add('shake'); }
       return;
     }
-    if (cur !== answer && (L === 8 ? !WORDS8X.has(cur) : typeof WORDS5 !== 'undefined' && !WORDS5.has(cur) && !(typeof WORDS5X !== 'undefined' && WORDS5X.has(cur)))) {
+    if (cur !== answer && (EN ? !WORDS_EN_X.has(cur) : L === 8 ? !WORDS8X.has(cur) : typeof WORDS5 !== 'undefined' && !WORDS5.has(cur) && !(typeof WORDS5X !== 'undefined' && WORDS5X.has(cur)))) {
       toast('Такого слова нет в словаре');
       haptic('warning');
       const row = document.getElementById('currow');
@@ -1095,6 +1117,8 @@ function renderWord(free) {
   }
 
   const onClick = e => {
+    const wl = e.target.closest('[data-wlang]');
+    if (wl) { tap(); S.wordLang = wl.dataset.wlang === 'en' ? 'en' : 'ru'; save(); return go(myScreen); }
     const m = e.target.closest('[data-wflen]');
     if (m && !m.disabled) { tap(); S.wfLen = +m.dataset.wflen === 8 ? 8 : 5; save(); return go(myScreen); }
     const b = e.target.closest('[data-key]'); if (b) press(b.dataset.key);
@@ -1104,7 +1128,7 @@ function renderWord(free) {
     if (e.key === 'Enter') return press('enter');
     if (e.key === 'Backspace') return press('back');
     const ch = e.key.toLowerCase().replace('ё', 'е');
-    if (/^[а-я]$/.test(ch)) press(ch);
+    if (EN ? /^[a-z]$/.test(ch) : /^[а-я]$/.test(ch)) press(ch);
   };
   $app.addEventListener('click', onClick);
   document.addEventListener('keydown', onKey);
