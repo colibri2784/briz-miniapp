@@ -399,7 +399,7 @@ async def health(request):
 # ---------- Мультиплеер ----------
 FRAME_RE = re.compile(r"^[a-z]{1,16}$")
 FREE_COS = {"heart": "red", "bomb": "classic", "boom": "boom", "tile": "base"}
-CLIENT_MIN_VER = 3  # старые копии приложения (без «Математики») сами перезагрузятся
+CLIENT_MIN_VER = 4  # старые копии (темы викторины по одной) сами перезагрузятся
 SHOP_FRAMES = {"ice", "sakura", "toxic", "space", "rainbow"}
 ADMIN_FRAMES = {"fog"}  # «Туман» — только у организатора
 

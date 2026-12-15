@@ -1719,7 +1719,7 @@ function renderRoom() {
 }
 
 // Версия приложения: сервер сообщает минимальную нужную; старая копия из кэша Telegram просит обновиться
-const APP_VER = 3;
+const APP_VER = 4;
 function hardReload() { // перезагрузка в обход кэша
   try { const u = new URL(location.href); u.searchParams.set('r', Date.now()); location.replace(u.toString()); } catch (e) { location.reload(); }
 }
