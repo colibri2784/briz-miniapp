@@ -58,7 +58,7 @@ TRIPLES = ((3, 4, 5), (5, 12, 13), (8, 15, 17), (7, 24, 25), (6, 8, 10), (9, 12,
 def math_hard(lang="ru"):
     """Сложный уровень: формулы, уравнения, степени, корни, проценты, производные. Ответ — целое ≥ 0."""
     r, ru = random.randint, lang == "ru"
-    kind = random.choice(("lin", "quad", "pow", "root", "pct", "fact", "comb", "pyth", "func", "deriv", "sys", "sum", "log", "frac"))
+    kind = random.choice(("lin", "quad", "pow", "root", "pct", "fact", "pyth", "func", "deriv", "sys", "sum", "log", "frac"))
     if kind == "lin":  # a·x + b = c
         x, a, b = r(2, 25), r(2, 12), r(1, 60)
         return f"{a}x + {b} = {a * x + b}\nx = ?", x
@@ -157,6 +157,19 @@ def math_problem(level, lang="ru"):
     c = r(5, min(60, a * b - 1))  # ответ всегда положительный (на цифровой клавиатуре нет минуса)
     return f"{a} × {b} − {c} = ?", a * b - c
 AVA_SIG = lambda uid: ""  # подпись ссылки на аватарку (задаёт сервер)
+CHAT_KEEP, CHAT_MAX = 40, 150   # чат комнаты: сколько хранить, длина сообщения
+CHAT_LINK = re.compile(r"(https?://|www\.|t\.me/|telegram\.me|@[A-Za-z0-9_]{4,}|\b[\w-]+\.(?:ru|com|net|org|me|io|gg|xyz|ly|su|рф)\b)", re.I)
+
+
+def clean_chat(text):
+    """Текст сообщения: без управляющих символов, без ссылок и @username (против спама), до CHAT_MAX символов."""
+    if not isinstance(text, str):
+        return ""
+    text = "".join(ch for ch in text if ch.isprintable() or ch == " ")
+    text = re.sub(r"\s+", " ", text).strip()[:CHAT_MAX]
+    return "" if CHAT_LINK.search(text) else text
+
+
 QTOPICS = ("all", "sci", "chem", "phys", "hist", "geo", "art", "film", "music", "sport", "nature", "tech", "food", "games", "health")
 def parse_topic(v):
     """Темы «Викторины»: 'all' или несколько через запятую ('sci,hist'). Неизвестные отбрасываем."""
@@ -251,6 +264,7 @@ class Room:
     def __init__(self, code, host, mode, public, lang):
         self.code, self.host, self.mode, self.public, self.lang = code, host, mode, public, lang
         self.topic = "all"         # тема «Викторины»
+        self.chat = []             # последние сообщения чата комнаты (до CHAT_KEEP)
         self.draw_offer = None     # кто предложил ничью в шахматах
         self.bot = None            # уровень шахматного бота, если играем против него
         self.bot_busy = False
@@ -329,6 +343,7 @@ class Hub:
         self.sending = set()
         self.queues = {}
         self.senders = {}
+        self.chat_times = {}  # uid -> время последних сообщений в чат (антиспам)
         self.hidden = set()   # uid, у кого приложение свёрнуто (приглашение тогда шлёт бот)
 
     # ----- отправка -----
@@ -373,6 +388,25 @@ class Hub:
         for p in room.players:
             if p.ws is not None:
                 self.send(p.ws, msg)
+
+    def on_chat(self, room, uid, text):
+        """Сообщение в чат комнаты: не чаще раза в секунду и не больше 8 за 15 секунд."""
+        p = room.get(uid)
+        if not p or room.bot:
+            return None
+        now = time.time()
+        times = [x for x in self.chat_times.get(uid, []) if now - x < 15]
+        if (times and now - times[-1] < 1.0) or len(times) >= 8:
+            return {"t": "error", "code": "chatfast"}
+        text = clean_chat(text)
+        if not text:
+            return {"t": "error", "code": "chatbad"} if isinstance(text, str) else None
+        times.append(now)
+        self.chat_times[uid] = times
+        m = {"id": uid, "n": p.name, "x": text, "ts": int(now)}
+        room.chat = (room.chat + [m])[-CHAT_KEEP:]
+        self.broadcast(room, {"t": "chat", "code": room.code, "m": m})
+        return None
 
     def push_room(self, room):
         room.touched = time.time()
@@ -1033,6 +1067,10 @@ class Hub:
             return None  # в рейтинговой партии всё решает сервер
         elif room is None:
             return None
+        elif t == "chat":
+            return self.on_chat(room, uid, msg.get("text"))
+        elif t == "chathist":
+            return {"t": "chathist", "code": room.code, "list": room.chat}
         elif t == "start":
             err = await self.start(room, uid)
         elif t == "again" and room.state == "over":

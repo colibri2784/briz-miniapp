@@ -1000,3 +1000,23 @@ body.inroom .bombzone, body.inroom .scored { cursor: text; }
 .wfmode { display: flex; justify-content: center; margin: -4px 0 8px; }
 .grid.w8 .row { gap: 4px; }
 .grid.w8 .cell { --size: max(26px, min(10.4vw, 44px, calc((var(--tg-viewport-stable-height, 100vh) - 400px) / 6 - 5px))); font-size: calc(var(--size) * .5); }
+/* ---------- Чат комнаты ---------- */
+.gbright { display: flex; align-items: center; gap: 8px; }
+.chatbtn { position: relative; width: 40px; height: 36px; border-radius: 12px; background: rgb(255 255 255 / .08); font-size: 18px; }
+.chatbtn i { position: absolute; top: -5px; right: -5px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: #ff4d6d;
+  color: #fff; font: 800 11px/18px system-ui, sans-serif; font-style: normal; }
+.chatlist { max-height: 42vh; min-height: 120px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding: 4px 2px 8px; }
+.cmsg { align-self: flex-start; max-width: 85%; padding: 7px 11px; border-radius: 14px 14px 14px 4px; background: rgb(255 255 255 / .08); line-height: 1.3; word-break: break-word; }
+.cmsg b { display: block; font-size: 12px; color: #7fb4ff; margin-bottom: 1px; }
+.cmsg.me { align-self: flex-end; border-radius: 14px 14px 4px 14px; background: rgb(61 139 255 / .28); }
+.cmsg.me b { display: none; }
+.chatquick { display: flex; gap: 6px; overflow-x: auto; padding: 6px 0; }
+.chatquick .cq { flex: none; min-width: 42px; height: 36px; padding: 0 10px; border-radius: 12px; background: rgb(255 255 255 / .08); font-weight: 800; font-size: 16px; }
+.chatform { display: flex; gap: 8px; margin-top: 4px; }
+.chatform input { flex: 1; min-width: 0; height: 44px; border-radius: 14px; padding: 0 14px; font-size: 16px; }
+.chatform .primary { width: 52px; height: 44px; padding: 0; margin: 0; flex: none; }
+.chatoff { display: flex; gap: 8px; align-items: center; margin-top: 10px; font-size: 13px; opacity: .75; }
+.chatbubble { position: fixed; left: 50%; top: calc(var(--tg-safe-area-inset-top, 0px) + 64px); transform: translate(-50%, -20px); opacity: 0; pointer-events: none;
+  z-index: 60; max-width: min(90vw, 420px); transition: .25s; }
+.chatbubble.on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+.chatbubble .cmsg { box-shadow: 0 6px 24px rgb(0 0 0 / .35); background: #23365c; border: 1px solid rgb(120 180 255 / .35); }

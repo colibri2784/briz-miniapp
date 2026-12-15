@@ -1646,7 +1646,7 @@ function onNet(m) {
     if (wantRoom && wantCode && m.room.code !== wantCode) return; // это старая комната, ждём нужную
     const prev = R;
     R = m.room; roomAt = Date.now();
-    if (screen === 'room') updateRoom(prev);
+    if (screen === 'room') { updateRoom(prev); chatSync(); }
     if (wantRoom) {
       wantRoom = false; wantCode = null;
       if (callFriend && R.host === myId) { send({ t: 'invite', id: callFriend }); callFriend = null; autoInvite = false; }
@@ -1686,6 +1686,8 @@ function onNet(m) {
     });
   }
   else if (m.t === 'invite_sent') toast(t(m.how === 'app' ? 'inv_app' : m.how === 'bot' ? 'inv_bot' : 'inv_none'));
+  else if (m.t === 'chat') onChat(m);
+  else if (m.t === 'chathist') { if (R && m.code === R.code) { CHAT = { code: m.code, list: m.list || [], seen: (m.list || []).length }; drawChat(); } }
   else if (m.t === 'word') onWord(m);
   else if (m.t === 'boom') onBoom(m);
   else if (m.t === 'error') {
@@ -1735,14 +1737,70 @@ const pcos = p => (p && p.cos) || {};
 const hearts = p => cosIcon('hearts', pcos(p).heart).repeat(Math.max(0, p.lives)) + '🖤'.repeat(Math.max(0, 3 - p.lives));
 const promptText = r => r.mode === 'chain' ? t('on_letter', { p: r.prompt.toUpperCase() }) : r.prompt.toUpperCase();
 
+// ---------- Чат комнаты ----------
+let CHAT = { code: null, list: [], seen: 0 };
+const QUICK = ['👍', '😂', '🔥', 'GG', '😮', '👏', '😭', '🤝'];
+// кнопка 💬 и счётчик непрочитанных; при входе в комнату просим историю
+function chatSync() {
+  const btn = document.getElementById('chatbtn');
+  if (!btn) return;
+  const ok = !!(R && !R.bot);
+  btn.hidden = !ok;
+  if (!ok) return;
+  if (CHAT.code !== R.code) { CHAT = { code: R.code, list: [], seen: 0 }; send({ t: 'chathist' }); }
+  const n = CHAT.list.length - CHAT.seen, b = document.getElementById('chatn');
+  if (b) { b.hidden = n <= 0 || S.chatOff; b.textContent = n > 9 ? '9+' : n; }
+}
+const chatLine = m => `<div class="cmsg ${m.id === myId ? 'me' : ''}"><b>${esc(m.n)}</b><span>${esc(m.x)}</span></div>`;
+function drawChat() {
+  const box = document.getElementById('chatlist');
+  if (box) {
+    box.innerHTML = CHAT.list.length ? CHAT.list.map(chatLine).join('') : `<p class="small center">${t('chat_empty')}</p>`;
+    box.scrollTop = box.scrollHeight;
+    CHAT.seen = CHAT.list.length;
+  }
+  chatSync();
+}
+function openChat() {
+  openSheet(`💬 ${t('chat')}`, `<div class="chatlist" id="chatlist"></div>
+    <div class="chatquick">${QUICK.map(q => `<button class="cq" data-q="${q}">${q}</button>`).join('')}</div>
+    <form class="chatform" id="chatform"><input id="chatin" maxlength="150" autocomplete="off" placeholder="${t('chat_ph')}" aria-label="${t('chat_ph')}"><button class="primary" aria-label="${t('chat_send')}">➤</button></form>
+    <label class="chatoff"><input type="checkbox" id="chatoff" ${S.chatOff ? 'checked' : ''}> ${t('chat_off')}</label>`, el => {
+    const sendMsg = x => { x = x.trim(); if (!x) return; if (!(ws && ws.readyState === 1)) return toast(t('send_offline')); send({ t: 'chat', text: x }); tap(); };
+    el.querySelectorAll('[data-q]').forEach(b => b.onclick = () => sendMsg(b.dataset.q));
+    el.querySelector('#chatform').onsubmit = e => { e.preventDefault(); const i = el.querySelector('#chatin'); sendMsg(i.value); i.value = ''; };
+    el.querySelector('#chatoff').onchange = e => { S.chatOff = e.target.checked; save(); chatSync(); };
+  });
+  drawChat();
+}
+function onChat(m) {
+  if (!R || m.code !== R.code || !m.m) return;
+  if (CHAT.code !== R.code) CHAT = { code: R.code, list: [], seen: 0 };
+  CHAT.list = [...CHAT.list, m.m].slice(-40);
+  if (document.getElementById('chatlist')) return drawChat();
+  chatSync();
+  if (m.m.id !== myId && !S.chatOff && screen === 'room') chatBubble(m.m);
+}
+// новое сообщение коротко показываем поверх игры
+function chatBubble(m) {
+  let b = document.getElementById('chatbubble');
+  if (!b) { b = document.createElement('div'); b.id = 'chatbubble'; b.className = 'chatbubble'; document.body.appendChild(b); b.onclick = () => { b.classList.remove('on'); openChat(); }; }
+  b.innerHTML = chatLine(m);
+  b.classList.add('on');
+  clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove('on'), 3500);
+}
+
 function renderRoom() {
   if (!R) net();
   document.body.classList.add('inroom');
   $app.innerHTML = `<div class="gamebar">
       ${nativeBack ? '<span></span>' : `<button class="back" data-go="home">${t('exit')}</button>`}
-      <span class="pill" id="rcode">${R ? t('room', { c: R.code }) : '…'}</span></div>
+      <span class="gbright"><button class="chatbtn" id="chatbtn" aria-label="${t('chat')}" hidden>💬<i id="chatn" hidden></i></button>
+      <span class="pill" id="rcode">${R ? t('room', { c: R.code }) : '…'}</span></span></div>
     <div id="rbody">${R ? '' : `<div class="rwait">${t('connecting')}</div>`}</div>`;
   if (R) updateRoom(null);
+  document.getElementById('chatbtn').onclick = () => { tap(); openChat(); };
+  chatSync();
   const iv = setInterval(() => {
     const el = document.getElementById('rauto');
     if (el && R && R.autostartIn != null) el.textContent = Math.max(0, R.autostartIn - Math.floor((Date.now() - roomAt) / 1000));
