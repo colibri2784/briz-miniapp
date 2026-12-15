@@ -401,7 +401,7 @@ function dayChanged() {
 document.addEventListener('visibilitychange', () => { if (!document.hidden) dayChanged(); });
 // Вкладки внизу и куда ведёт «Назад» из каждой игры
 const TABS = [['home', '🎮', 'tab_play'], ['friends', '👥', 'tab_friends'], ['top', '🏆', 'tab_top'], ['shop', '🛒', 'tab_shop'], ['profile', '👤', 'tab_profile']]; // конкурсы — баннер на главной и кнопка в профиле
-const PARENT = { quiz: 'home', word: 'home', emoji: 'home', blitz: 'home', wordfree: 'home', tquiz: 'home', emojifree: 'home', contests: 'profile', room: 'home', lies: 'home', groups: 'home' };
+const PARENT = { quiz: 'home', word: 'home', emoji: 'home', blitz: 'home', wordfree: 'home', tquiz: 'home', emojifree: 'home', contests: 'profile', mod: 'profile', room: 'home', lies: 'home', groups: 'home' };
 const $tabs = document.getElementById('tabs');
 // Значки вкладок: «Друзья» — цветная плитка, «Профиль» — твоя аватарка в рамке
 function tabIcon(id, ic) {
@@ -434,7 +434,7 @@ function go(name) {
   setBack(!!PARENT[name]);
   if (!same) { window.scrollTo(0, 0); $app.classList.remove('enter'); void $app.offsetWidth; $app.classList.add('enter'); }
   if (name === 'arcade') name = screen = 'home'; // старое имя вкладки
-  ({ home: renderHome, contests: renderContests, lies: renderLies, tquiz: renderTquiz, emojifree: renderEmojiFree, groups: renderGroups, friends: renderFriends, shop: renderShop, top: renderTop, room: renderRoom, profile: renderProfile, quiz: renderQuiz, emoji: renderEmoji, blitz: renderBlitz,
+  ({ home: renderHome, contests: renderContests, lies: renderLies, tquiz: renderTquiz, emojifree: renderEmojiFree, mod: renderMod, groups: renderGroups, friends: renderFriends, shop: renderShop, top: renderTop, room: renderRoom, profile: renderProfile, quiz: renderQuiz, emoji: renderEmoji, blitz: renderBlitz,
      word: () => renderWord(false), wordfree: () => renderWord(true) })[name]();
   renderTabs(name);
   if (same) window.scrollTo(0, y);
@@ -1558,6 +1558,7 @@ function renderProfile() {
       ${WAVE}
     </section>
     <button class="secondary plink" data-go="contests">🎁 ${t('contests')} →</button>
+    ${isAdmin ? `<button class="secondary plink" data-go="mod">🛡 ${t('mod_title')} →</button>` : ''}
 
     <div class="pstats">
       ${stat('🪙', coins(), 'Briz')}
@@ -1771,6 +1772,9 @@ function onNet(m) {
   else if (m.t === 'nick_ok') {
     myNick = m.name; try { localStorage.setItem('briz-nick', myNick); } catch (e) {}
     closeSheet(); toast(t('nick_ok')); haptic('success'); if (screen === 'profile') go('profile');
+  } else if (m.t === 'report_ok') { closeSheet(); toast(t('rep_ok')); haptic('success');
+  } else if (m.t === 'mod') { MOD = m.list || []; if (screen === 'mod') drawMod();
+  } else if (m.t === 'mod_games') { showModGames(m);
   } else if (m.t === 'cc') { myCcHide = m.hide; if (screen === 'profile') go('profile');
   } else if (m.t === 'profile' && m.p) {
     if (m.p.h2h) { const was = JSON.stringify(H2H[m.p.id]); H2H[m.p.id] = m.p.h2h; if (was !== JSON.stringify(m.p.h2h) && screen === 'room' && R && R.game && R.state === 'play') updateRoom(R); }
@@ -1800,6 +1804,7 @@ function onNet(m) {
   else if (m.t === 'boom') onBoom(m);
   else if (m.t === 'error') {
     toast(t('e_' + m.code));
+    if (m.code === 'rkban' && rankedWait) { rankedWait = null; closeSheet(); }
     if (!wantRoom && ['nouser', 'toomany', 'notfriend', 'busy', 'slow', 'notfound'].includes(m.code)) return;
     callFriend = null;
     if (screen === 'room' && (!R || wantCode)) { wantRoom = false; wantCode = null; R = null; go('home'); }
@@ -1889,6 +1894,60 @@ function drawRoomSettings() { // перерисовка при каждом об
   const rp = el.querySelector('#rpub');
   if (rp) rp.onclick = () => { tap(); send({ t: 'public', on: !R.public }); };
   el.querySelector('#rsetok').onclick = () => { tap(); closeSheet(); };
+}
+
+// ---------- Жалоба на игрока (после игры) ----------
+function openReport() {
+  const pn = id => { const p = (R.players || []).find(x => x.id === id); return p ? p.name : (R.pnames || {})[id] || '?'; };
+  const others = Object.keys(R.pnames || {}).map(Number).filter(id => id !== myId);
+  let who = others.length === 1 ? others[0] : null, why = null;
+  const draw = el => {
+    el.querySelector('.sheet-body').innerHTML = `
+      ${others.length > 1 ? `<div class="setrow"><span class="small">${t('rep_who')}</span>${chips(others.map(String), String(who), 'data-rw', id => esc(pn(+id)))}</div>` : `<p class="center"><b>${esc(pn(who))}</b></p>`}
+      <div class="setrow"><span class="small">${t('rep_why')}</span>${chips(['engine', 'chat', 'other'], why, 'data-ry', v => t('rep_' + v))}</div>
+      <p class="small">${t('rep_note')}</p>
+      <button class="primary" id="repgo" ${who && why ? '' : 'disabled'}>${t('rep_send')}</button>`;
+    el.querySelectorAll('[data-rw]').forEach(b => b.onclick = () => { tap(); who = +b.dataset.rw; draw(el); });
+    el.querySelectorAll('[data-ry]').forEach(b => b.onclick = () => { tap(); why = b.dataset.ry; draw(el); });
+    el.querySelector('#repgo').onclick = () => { if (!who || !why) return; tap(); send({ t: 'report', id: who, reason: why }); };
+  };
+  openSheet('🚩 ' + t('rep_btn'), '', draw);
+}
+
+// ---------- Модерация (только для организатора) ----------
+let MOD = null;
+function renderMod() {
+  if (!isAdmin) return go('profile');
+  $app.innerHTML = `${gameBar()}<h2 class="h">🛡 ${t('mod_title')}</h2><p class="small sub">${t('mod_sub')}</p><div id="modlist"><p class="small center">${t('loading')}</p></div>`;
+  send({ t: 'mod' });
+  drawMod();
+}
+function drawMod() {
+  const el = document.getElementById('modlist');
+  if (!el || !MOD) return;
+  el.innerHTML = MOD.length ? MOD.map(u => `<div class="modrow">
+      <div class="modinfo"><b>${esc(u.name)}</b>${u.ban ? ' <span class="tag">⛔</span>' : ''}
+        <small>🚩 ${u.rep} (🤖 ${u.eng}) · 👀 ${u.away} · 💣 ${u.bomb} · ♟️ ${u.chess}</small></div>
+      <button class="secondary" data-mg="${u.id}">${t('mod_open')}</button></div>`).join('')
+    : `<p class="small center">${t('mod_empty')}</p>`;
+  el.querySelectorAll('[data-mg]').forEach(b => b.onclick = () => { tap(); send({ t: 'mod_games', id: +b.dataset.mg }); });
+}
+function showModGames(m) {
+  const u = (MOD || []).find(x => x.id === m.id) || {};
+  const day = ts => new Date(ts * 1000).toLocaleString(LANG === 'ru' ? 'ru' : 'en', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  openSheet('🛡 ' + esc(m.name), `
+    <div class="mp-row">
+      <button class="secondary" data-mr="chess">${t('mod_reset')}: ${t('mode_chess')}</button>
+      <button class="secondary" data-mr="bomb">${t('mod_reset')}: ${t('mode_bomb')}</button></div>
+    <button class="${u.ban ? 'secondary' : 'primary'}" id="mban">${u.ban ? t('mod_unban') : t('mod_ban')}</button>
+    <h3 class="h">${t('mod_reports')}</h3>
+    ${m.reports.length ? m.reports.map(r => `<div class="small">${day(r.ts)} · ${esc(r.from)} · ${t('rep_' + r.reason)} · ${esc(r.game)}</div>`).join('') : `<p class="small">—</p>`}
+    <h3 class="h">${t('mod_games')}</h3>
+    ${m.games.length ? m.games.map(g => `<details class="modgame"><summary>${day(g.ts)} · ${g.game === 'chess' ? '♟️' : '💣'} ${g.won ? '✅' : '❌'} vs ${esc(g.opp)} · 👀 ${g.away[0]}× / ${g.away[1]} ${t('b_sec')}</summary>
+      ${g.moves.length ? `<div class="small mono">${g.moves.map((mv, i) => `${i % 2 ? '' : (i / 2 + 1) + '.'} ${mv[0]} <i>${mv[1]}s</i>`).join(' ')}</div>` : ''}</details>`).join('') : `<p class="small">—</p>`}`, el => {
+    el.querySelectorAll('[data-mr]').forEach(b => b.onclick = () => { if (!confirm(t('mod_sure'))) return; tap(); send({ t: 'mod_reset', id: m.id, game: b.dataset.mr }); closeSheet(); });
+    el.querySelector('#mban').onclick = () => { if (!confirm(t('mod_sure'))) return; tap(); send({ t: 'mod_ban', id: m.id, on: !u.ban }); closeSheet(); };
+  });
 }
 
 // ---------- Чат комнаты ----------
@@ -2059,7 +2118,10 @@ function updateRoom(prev) {
       ${R.ranked ? rankDeltaHtml() + `<button class="primary" id="rkagain">${t('rk_again')}</button>`
         : `${isHost ? `<button class="primary" id="again">${t('again')}</button>` : `<p class="small">${t('wait_again')}</p>`}
       ${R.players.length < roomCap() ? `<button class="secondary" id="invite">${t('invite_more')}</button>` : ''}`}
-      <button class="secondary" data-go="home">${t('exit')}</button></div>`;
+      <button class="secondary" data-go="home">${t('exit')}</button>
+      ${!R.bot && Object.keys(R.pnames || {}).some(id => +id !== myId) ? `<button class="linkbtn" id="rreport">🚩 ${t('rep_btn')}</button>` : ''}</div>`;
+    const rr = document.getElementById('rreport');
+    if (rr) rr.onclick = () => { tap(); openReport(); };
     const ag = document.getElementById('again');
     if (ag) ag.onclick = () => { tap(); send({ t: 'again' }); };
     const inv = document.getElementById('invite');

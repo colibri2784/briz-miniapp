@@ -234,6 +234,7 @@ class Chess:
         self.last = None
         self.check = False
         self.plies = 0  # сколько ходов сделано (для защиты рейтинга от мгновенных сдач)
+        self.log = []   # [ход, секунд на ход] — для проверки подозрительных партий
 
     @property
     def turn(self):
@@ -255,6 +256,7 @@ class Chess:
             if self.clock[uid] <= 0:
                 return self._flag(uid)
             self.clock[uid] += self.inc  # добавка за ход (например, 3+2)
+        self.log.append([mv_str(mv), round(now - self.turn_started, 1)])
         self.turn_started = now
         self.pos = self.pos.play(mv)
         self.plies += 1

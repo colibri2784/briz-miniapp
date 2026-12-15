@@ -489,7 +489,98 @@ def on_ranked(game, players, winner, early=False):
     return out
 
 
-hub = rooms.Hub(record_win, on_ranked, get_rating)
+# ---------- Защита от подсказок: журнал рейтинговых партий, жалобы, модерация ----------
+db.execute("""CREATE TABLE IF NOT EXISTS game_log (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER, game TEXT,
+              a INTEGER, b INTEGER, winner INTEGER, away TEXT, moves TEXT)""")
+db.execute("""CREATE TABLE IF NOT EXISTS reports (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER, reporter INTEGER,
+              target INTEGER, game TEXT, reason TEXT, log_id INTEGER, UNIQUE (reporter, target, log_id))""")
+db.execute("CREATE TABLE IF NOT EXISTS ranked_ban (user_id INTEGER PRIMARY KEY, ts INTEGER)")
+db.commit()
+AWAY_FLAG = 3  # свернул приложение на своём ходу 3+ раза за рейтинговую партию — партия помечается
+REPORT_REASONS = ("engine", "chat", "other")
+
+
+def on_log(game, players, winner, away, moves):
+    a, b = players
+    cur = db.execute("INSERT INTO game_log (ts, game, a, b, winner, away, moves) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                     (int(time.time()), game, a, b, winner, json.dumps(away), json.dumps(moves[:400])))
+    db.execute("DELETE FROM game_log WHERE ts < ?", (int(time.time()) - 90 * 86400,))  # храним 90 дней
+    db.commit()
+    return cur.lastrowid
+
+
+def ranked_banned(uid):
+    return bool(db.execute("SELECT 1 FROM ranked_ban WHERE user_id = ?", (uid,)).fetchone())
+
+
+def name_of(uid):
+    r = db.execute("SELECT COALESCE(nick, first_name) FROM users WHERE id = ?", (uid,)).fetchone()
+    return (r and r[0]) or str(uid)
+
+
+def moderation(uid, msg):
+    t = msg.get("t")
+    now = int(time.time())
+    if t == "report":  # жалоба на соперника из последней игры
+        target, reason = msg.get("id"), msg.get("reason")
+        room = hub.rooms.get(hub.user_room.get(uid))
+        if not room or reason not in REPORT_REASONS or not isinstance(target, int) or isinstance(target, bool) or target == uid \
+                or not any(p[0] == target for p in (room.participants or [])) or not any(p[0] == uid for p in (room.participants or [])):
+            return {"t": "error", "code": "badreport"}
+        if db.execute("SELECT COUNT(*) FROM reports WHERE reporter = ? AND ts > ?", (uid, now - 86400)).fetchone()[0] >= 10:
+            return {"t": "error", "code": "slow"}
+        db.execute("INSERT OR IGNORE INTO reports (ts, reporter, target, game, reason, log_id) VALUES (?, ?, ?, ?, ?, ?)",
+                   (now, uid, target, room.mode, reason, room.log_id or -room.turn_no - 1))
+        db.commit()
+        return {"t": "report_ok"}
+    if uid not in ADMIN_IDS:
+        return None
+    if t == "mod":  # подозрительные игроки за 30 дней: жалобы и партии, где часто сворачивал приложение
+        since = now - 30 * 86400
+        sus = {}
+        for target, n, eng in db.execute("""SELECT target, COUNT(DISTINCT reporter), SUM(reason = 'engine') FROM reports
+                                             WHERE ts > ? GROUP BY target""", (since,)):
+            sus.setdefault(target, {"rep": 0, "eng": 0, "away": 0})
+            sus[target]["rep"], sus[target]["eng"] = n, eng or 0
+        for a, b, away in db.execute("SELECT a, b, away FROM game_log WHERE ts > ?", (since,)):
+            for u, (n, sec) in json.loads(away or "{}").items():
+                if n >= AWAY_FLAG:
+                    sus.setdefault(int(u), {"rep": 0, "eng": 0, "away": 0})["away"] += 1
+        out = []
+        for u, v in sus.items():
+            out.append(dict(v, id=u, name=name_of(u), ban=ranked_banned(u),
+                            bomb=get_rating(u, "bomb"), chess=get_rating(u, "chess")))
+        out.sort(key=lambda x: -(x["eng"] * 3 + x["rep"] + x["away"] * 2))
+        return {"t": "mod", "list": out[:50]}
+    target = msg.get("id")
+    if not isinstance(target, int) or isinstance(target, bool):
+        return None
+    if t == "mod_games":
+        rows = db.execute("""SELECT id, ts, game, a, b, winner, away, moves FROM game_log WHERE a = ? OR b = ?
+                              ORDER BY id DESC LIMIT 15""", (target, target)).fetchall()
+        games = [{"id": r[0], "ts": r[1], "game": r[2], "opp": name_of(r[4] if r[3] == target else r[3]),
+                  "won": r[5] == target, "away": json.loads(r[6] or "{}").get(str(target), [0, 0]),
+                  "moves": json.loads(r[7] or "[]")} for r in rows]
+        reps = [{"ts": r[0], "from": name_of(r[1]), "reason": r[2], "game": r[3]} for r in db.execute(
+            "SELECT ts, reporter, reason, game FROM reports WHERE target = ? ORDER BY id DESC LIMIT 20", (target,))]
+        return {"t": "mod_games", "id": target, "name": name_of(target), "games": games, "reports": reps}
+    if t == "mod_reset":  # сбросить рейтинг к стартовому
+        game = msg.get("game") if msg.get("game") in ("bomb", "chess") else None
+        if game:
+            db.execute("UPDATE ratings SET rating = ? WHERE user_id = ? AND game = ?", (START_RATING, target, game))
+            db.commit()
+        return moderation(uid, {"t": "mod"})
+    if t == "mod_ban":  # запретить/разрешить рейтинговые игры
+        if msg.get("on"):
+            db.execute("INSERT OR REPLACE INTO ranked_ban (user_id, ts) VALUES (?, ?)", (target, now))
+        else:
+            db.execute("DELETE FROM ranked_ban WHERE user_id = ?", (target,))
+        db.commit()
+        return moderation(uid, {"t": "mod"})
+    return None
+
+
+hub = rooms.Hub(record_win, on_ranked, get_rating, on_log)
 
 
 def clean_name(user):
@@ -620,6 +711,10 @@ async def ws_handler(request):
                 out = await contests_msg(uid, msg)
             elif str(msg.get("t", "")).startswith(("friend", "invite")):
                 out = await social(uid, name, frame, msg)
+            elif msg.get("t") in ("report", "mod", "mod_games", "mod_reset", "mod_ban"):
+                out = moderation(uid, msg)
+            elif msg.get("t") == "rq_join" and ranked_banned(uid):
+                out = {"t": "error", "code": "rkban"}
             else:
                 out = await hub.handle(uid, name, frame, msg)
             if out:
@@ -744,6 +839,7 @@ async def social(uid, name, frame, msg):
         return friends_view(uid)
     if t == "friend_vis":  # приложение свернули/развернули
         (hub.hidden.add if msg.get("hidden") else hub.hidden.discard)(uid)
+        hub.on_vis(uid, bool(msg.get("hidden")))  # рейтинговая игра: свернул на своём ходу?
         return None
     if t == "friend_add":
         if not db.execute("SELECT 1 FROM users WHERE id = ?", (other,)).fetchone():

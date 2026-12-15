@@ -280,6 +280,10 @@ class Room:
         self.tc = "5+0"            # контроль времени в шахматах
         self.ranked = False        # рейтинговая партия (только случайные соперники, 1 на 1)
         self.rating_delta = {}     # uid -> {"old": ..., "new": ...} после рейтинговой партии
+        self.away = {}             # uid -> сколько раз сворачивал приложение на своём ходу (рейтинговая игра)
+        self.away_since = {}       # uid -> когда свернул
+        self.away_secs = {}        # uid -> сколько секунд был вне приложения на своём ходу
+        self.log_id = None         # номер записи партии в журнале (для жалоб)
         self.auto = False          # автостарт — только у комнат «быстрой игры»; свою комнату ведущий запускает сам
         self.players = []          # порядок = очередь хода
         self.state = "lobby"       # lobby | play | over
@@ -338,12 +342,13 @@ class Room:
 class Hub:
     """Все комнаты и подключения. Живёт в памяти процесса (после перезапуска комнаты пропадают)."""
 
-    def __init__(self, on_win, on_ranked=None, get_rating=None):
+    def __init__(self, on_win, on_ranked=None, get_rating=None, on_log=None):
         self.rooms = {}
         self.user_room = {}   # uid -> code
         self.conns = {}       # uid -> ws
         self.on_win = on_win  # колбэк: запись результата в базу (обычная функция)
         self.on_ranked = on_ranked    # колбэк: пересчёт рейтинга после рейтинговой партии
+        self.on_log = on_log          # колбэк: записать рейтинговую партию в журнал (защита от подсказок)
         self.get_rating = get_rating  # колбэк: текущий рейтинг игрока
         self.queue = {}               # (игра, язык) -> [(uid, имя, рамка, рейтинг, когда встал)] — очередь рейтинговой игры
         self.cos = {}         # uid -> украшения (присылает клиент при подключении)
@@ -577,6 +582,7 @@ class Hub:
             p.spectator = p not in playing
             p.alive, p.lives, p.words = not p.spectator, LIVES, 0
         room.participants = [(p.id, p.name, p.frame) for p in playing]
+        room.away, room.away_since, room.away_secs, room.log_id = {}, {}, {}, None
         random.shuffle(room.players)
         room.state, room.used, room.winner, room.last_word = "play", set(), None, None
         room.bomb_no, room.autostart_at, room.started_with = 0, None, len(room.alive())
@@ -824,6 +830,26 @@ class Hub:
             # «быстрая» партия: сдался/вышел почти сразу — победителю не начисляем (защита от накрутки вторым аккаунтом)
             early = (room.game.plies < 4) if room.mode in BOARD and room.game else (len(room.used) < 2)
             room.rating_delta = self.on_ranked(room.mode, [p[0] for p in room.participants], winner, early)
+            if self.on_log:
+                now = time.time()
+                for u, since in room.away_since.items():  # всё ещё свёрнуто на момент конца
+                    room.away_secs[u] = room.away_secs.get(u, 0) + now - since
+                room.away_since = {}
+                moves = room.game.log if room.mode in BOARD and room.game else []
+                room.log_id = self.on_log(room.mode, [p[0] for p in room.participants], winner,
+                                          {str(u): [n, round(room.away_secs.get(u, 0))] for u, n in room.away.items()}, moves)
+
+    def on_vis(self, uid, hidden):
+        """Приложение свернули/развернули. В рейтинговой игре считаем, сколько раз — на своём ходу."""
+        room = self.rooms.get(self.user_room.get(uid))
+        if not room or not room.ranked or room.state != "play":
+            return
+        now = time.time()
+        if hidden and room.turn == uid and uid not in room.away_since:
+            room.away[uid] = room.away.get(uid, 0) + 1
+            room.away_since[uid] = now
+        elif not hidden and uid in room.away_since:
+            room.away_secs[uid] = room.away_secs.get(uid, 0) + now - room.away_since.pop(uid)
 
     # ----- рейтинговая игра: очередь и подбор соперника -----
     def rq_join(self, uid, name, frame, game, lang):
