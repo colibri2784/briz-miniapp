@@ -58,7 +58,7 @@ TRIPLES = ((3, 4, 5), (5, 12, 13), (8, 15, 17), (7, 24, 25), (6, 8, 10), (9, 12,
 def math_hard(lang="ru"):
     """Сложный уровень: формулы, уравнения, степени, корни, проценты, производные. Ответ — целое ≥ 0."""
     r, ru = random.randint, lang == "ru"
-    kind = random.choice(("lin", "quad", "pow", "root", "pct", "fact", "comb", "pyth", "func", "deriv", "sys", "gcd", "lcm", "sum", "log", "frac"))
+    kind = random.choice(("lin", "quad", "pow", "root", "pct", "fact", "comb", "pyth", "func", "deriv", "sys", "sum", "log", "frac"))
     if kind == "lin":  # a·x + b = c
         x, a, b = r(2, 25), r(2, 12), r(1, 60)
         return f"{a}x + {b} = {a * x + b}\nx = ?", x
