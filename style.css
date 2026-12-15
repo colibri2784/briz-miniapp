@@ -992,3 +992,7 @@ body.inroom .bombzone, body.inroom .scored { cursor: text; }
 .startbtn:disabled { opacity: .5; filter: grayscale(.6); box-shadow: none; }
 .g-tquiz { --c: #ff9ec7; }
 .qmulti { font-style: normal; opacity: .7; font-weight: 500; }
+.mathq.long { font-size: 26px; line-height: 1.35; max-width: 380px; letter-spacing: 0; }
+.mathq.long > div + div { margin-top: 4px; }
+.mathq.long > .msub { font-size: .8em; font-weight: 800; opacity: .9; }
+.mathq.long > .msub:last-child { font-size: .62em; font-weight: 700; opacity: .75; }

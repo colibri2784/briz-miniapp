@@ -1719,7 +1719,14 @@ function renderRoom() {
 }
 
 // Версия приложения: сервер сообщает минимальную нужную; старая копия из кэша Telegram просит обновиться
-const APP_VER = 4;
+const APP_VER = 5;
+// Пример «Математики»: сервер присылает готовую строку с «?» (может быть в несколько строк: уравнения, функции)
+const mathPrompt = p => {
+  p = String(p || ''); if (!p.includes('?')) p += ' = ?'; // старый сервер присылал без «= ?»
+  const lines = p.split('\n');
+  const long = p.length > 14 || lines.length > 1;
+  return `<div class="mathq ${long ? 'long' : ''}">${lines.map(l => `<div class="${l.includes('?') ? 'mq' : 'msub'}">${esc(l).replace('?', '<span>?</span>')}</div>`).join('')}</div>`;
+};
 function hardReload() { // перезагрузка в обход кэша
   try { const u = new URL(location.href); u.searchParams.set('r', Date.now()); location.replace(u.toString()); } catch (e) { location.reload(); }
 }
@@ -2088,7 +2095,7 @@ function updateScored(prev, body, meP) {
     const fuse = `<div class="fusebar"><i id="rfusebar"></i></div><div class="sfuse"><b id="rfusen">${Math.ceil(R.left || 0)}</b> ${t('time_left')}</div>`;
     const tile = esc(pcos(meP).tile || 'base');
     center = R.mode === 'math'
-      ? `${head}${fuse}<div class="mathq">${esc(R.prompt)} = <span>?</span></div>`
+      ? `${head}${fuse}${mathPrompt(R.prompt)}`
       : R.mode === 'anagram'
       ? `${head}${fuse}<div class="letters">${[...R.prompt].map(ch => `<span class="ptile tile-${tile}">${esc(ch.toUpperCase())}</span>`).join('')}</div>`
       : `${head}${fuse}<div class="twords">${words.map((w, k) => `<span class="tw ${k < mine ? 'done' : k === mine ? 'cur' : ''}">${esc(w)}</span>`).join('')}</div>`;

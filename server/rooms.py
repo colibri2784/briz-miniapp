@@ -46,41 +46,114 @@ ROUNDS = {"type": 3, "anagram": 7, "quiz": 8, "math": 10}
 ROUND_TIME = {"type": 45.0, "anagram": 30.0, "quiz": 15.0, "math": 25.0}
 LEVEL_TIME = {"anagram": {"easy": 45.0, "normal": 30.0, "hard": 20.0},   # время раунда по уровню
               "quiz": {"easy": 20.0, "normal": 15.0, "hard": 10.0},
-              "math": {"easy": 25.0, "normal": 25.0, "hard": 30.0}}
+              "math": {"easy": 25.0, "normal": 35.0, "hard": 60.0}}
 
 
-def math_problem(level):
-    """Пример и ответ. Лёгкий: ± до 20; средний: двузначные ± и таблица умножения; сложный: ×, ÷ без остатка, скобки."""
+SUP = str.maketrans("0123456789", "⁰¹²³⁴⁵⁶⁷⁸⁹")
+TRIPLES = ((3, 4, 5), (5, 12, 13), (8, 15, 17), (7, 24, 25), (6, 8, 10), (9, 12, 15), (12, 16, 20), (20, 21, 29), (9, 40, 41))
+
+
+def math_hard(lang="ru"):
+    """Сложный уровень: формулы, уравнения, степени, корни, проценты, производные. Ответ — целое ≥ 0."""
+    r, ru = random.randint, lang == "ru"
+    kind = random.choice(("lin", "quad", "pow", "root", "pct", "fact", "comb", "pyth", "func", "deriv", "sys", "gcd", "lcm", "sum", "log", "frac"))
+    if kind == "lin":  # a·x + b = c
+        x, a, b = r(2, 25), r(2, 12), r(1, 60)
+        return f"{a}x + {b} = {a * x + b}\nx = ?", x
+    if kind == "quad":  # x² − (p+q)x + pq = 0, больший корень
+        p, q = sorted(random.sample(range(1, 13), 2))  # два разных корня
+        return f"x² − {p + q}x + {p * q} = 0\n{'больший корень' if ru else 'larger root'}: x = ?", q
+    if kind == "pow":
+        a, n = random.choice(((2, r(6, 12)), (3, r(3, 6)), (4, r(3, 5)), (5, r(3, 4)), (r(11, 25), 2), (r(6, 12), 3)))
+        return f"{a}{str(n).translate(SUP)} = ?", a ** n
+    if kind == "root":
+        if random.random() < .6:
+            a = r(11, 40)
+            return f"√{a * a} = ?", a
+        a = r(3, 12)
+        return f"∛{a ** 3} = ?", a
+    if kind == "pct":
+        p, n = random.choice((5, 12, 15, 25, 35, 40, 75, 120, 150)), r(2, 40) * 20
+        while p * n % 100:
+            n += 20
+        return f"{p}% {'от' if ru else 'of'} {n} = ?", p * n // 100
+    if kind == "fact":
+        n = r(4, 8)
+        if random.random() < .5:
+            return f"{n}! = ?", __import__("math").factorial(n)
+        k = r(2, n - 1)
+        m = __import__("math")
+        return f"{n}! ÷ {k}! = ?", m.factorial(n) // m.factorial(k)
+    if kind == "comb":
+        m = __import__("math")
+        n = r(5, 10); k = r(2, 3)
+        return (f"C({n}, {k}) = ?\n{'способов выбрать' if ru else 'ways to choose'} {k} {'из' if ru else 'of'} {n}"), m.comb(n, k)
+    if kind == "pyth":
+        a, b, c = random.choice(TRIPLES)
+        if random.random() < .5:
+            return f"{'катеты' if ru else 'legs'} {a}, {b}\n{'гипотенуза' if ru else 'hypotenuse'} = ?", c
+        return f"{'гипотенуза' if ru else 'hypotenuse'} {c}, {'катет' if ru else 'leg'} {a}\n{'другой катет' if ru else 'other leg'} = ?", b
+    if kind == "func":  # f(x) = ax² + bx + c
+        a, b, c, x = r(1, 5), r(1, 9), r(1, 20), r(2, 6)
+        return re.sub(r"(?<![\d])1x", "x", f"f(x) = {a}x² + {b}x + {c}\nf({x}) = ?"), a * x * x + b * x + c
+    if kind == "deriv":  # f(x) = a·xⁿ + bx, f'(x0)
+        a, n, b, x = r(1, 4), r(2, 3), r(1, 9), r(1, 4)
+        f = re.sub(r"(?<![\d])1x", "x", f"{a}x{str(n).translate(SUP)} + {b}x")
+        return f"f(x) = {f}\nf′({x}) = ?", a * n * x ** (n - 1) + b
+    if kind == "sys":
+        x, y = r(5, 30), r(1, 20)
+        x, y = max(x, y), min(x, y)
+        return f"x + y = {x + y}\nx − y = {x - y}\nx = ?", x
+    if kind in ("gcd", "lcm"):
+        m = __import__("math")
+        g = r(2, 12)
+        a, b = g * r(2, 9), g * r(2, 9)
+        while a == b:
+            b = g * r(2, 9)
+        if kind == "gcd":
+            return f"{'НОД' if ru else 'GCD'}({a}, {b}) = ?", m.gcd(a, b)
+        a, b = r(4, 15), r(4, 15)
+        while a == b:
+            b = r(4, 15)
+        return f"{'НОК' if ru else 'LCM'}({a}, {b}) = ?", a * b // m.gcd(a, b)
+    if kind == "sum":
+        n = r(10, 50)
+        return f"1 + 2 + 3 + … + {n} = ?", n * (n + 1) // 2
+    if kind == "log":
+        b, k = random.choice(((2, r(3, 10)), (3, r(2, 5)), (5, r(2, 4)), (10, r(2, 6))))
+        return f"log{str(b).translate(str.maketrans('0123456789', '₀₁₂₃₄₅₆₇₈₉'))} {b ** k} = ?", k
+    # frac: a/b · n
+    b = random.choice((3, 4, 5, 6, 8)); a = r(1, b - 1); n = b * r(3, 20)
+    return f"{a}/{b} · {n} = ?", a * n // b
+
+
+def math_problem(level, lang="ru"):
+    """Пример и ответ. Лёгкий: ± до 20; средний: ×, ÷, скобки; сложный: формулы и уравнения (math_hard)."""
     r = random.randint
     if level == "easy":
         a, b = r(1, 20), r(1, 20)
         if random.random() < .5:
-            return f"{a} + {b}", a + b
+            return f"{a} + {b} = ?", a + b
         a, b = max(a, b), min(a, b)
-        return f"{a} − {b}", a - b
+        return f"{a} − {b} = ?", a - b
     if level == "hard":
-        kind = random.choice(("mul", "div", "paren", "mix"))
-        if kind == "mul":
-            a, b = r(6, 19), r(6, 19)
-            return f"{a} × {b}", a * b
-        if kind == "div":
-            b, q = r(3, 15), r(3, 15)
-            return f"{b * q} ÷ {b}", q
-        if kind == "paren":
-            a, b, c = r(2, 20), r(2, 20), r(2, 9)
-            return f"({a} + {b}) × {c}", (a + b) * c
-        a, b = r(3, 12), r(3, 12)
-        c = r(5, min(60, a * b - 1))  # ответ всегда положительный (на цифровой клавиатуре нет минуса)
-        return f"{a} × {b} − {c}", a * b - c
-    kind = random.choice(("add", "sub", "mul"))  # средний
+        return math_hard(lang)
+    kind = random.choice(("mul", "div", "paren", "mix", "add"))  # средний
     if kind == "mul":
-        a, b = r(2, 12), r(2, 12)
-        return f"{a} × {b}", a * b
-    a, b = r(10, 99), r(10, 99)
+        a, b = r(6, 19), r(6, 19)
+        return f"{a} × {b} = ?", a * b
+    if kind == "div":
+        b, q = r(3, 15), r(3, 15)
+        return f"{b * q} ÷ {b} = ?", q
+    if kind == "paren":
+        a, b, c = r(2, 20), r(2, 20), r(2, 9)
+        return f"({a} + {b}) × {c} = ?", (a + b) * c
     if kind == "add":
-        return f"{a} + {b}", a + b
-    a, b = max(a, b), min(a, b)
-    return f"{a} − {b}", a - b
+        a, b = r(100, 999), r(10, 99)
+        return f"{a} + {b} = ?", a + b
+    a, b = r(3, 12), r(3, 12)
+    c = r(5, min(60, a * b - 1))  # ответ всегда положительный (на цифровой клавиатуре нет минуса)
+    return f"{a} × {b} − {c} = ?", a * b - c
 AVA_SIG = lambda uid: ""  # подпись ссылки на аватарку (задаёт сервер)
 QTOPICS = ("all", "sci", "hist", "geo", "art", "film", "music", "sport", "nature", "tech", "food", "games", "health")
 def parse_topic(v):
@@ -480,7 +553,7 @@ class Hub:
         room.answers, room.gains = {}, {}
         pool = COMMON[room.lang]
         if room.mode == "math":  # пример одинаковый для всех; кто первый впишет ответ — берёт раунд
-            room.prompt, ans = math_problem(room.level)
+            room.prompt, ans = math_problem(room.level, room.lang)
             room.answer = str(ans)
         elif room.mode == "quiz":  # вопросы есть на русском и английском
             qs = QUIZ.get(room.lang) or QUIZ["en"]
