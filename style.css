@@ -1020,3 +1020,8 @@ body.inroom .bombzone, body.inroom .scored { cursor: text; }
   z-index: 60; max-width: min(90vw, 420px); transition: .25s; }
 .chatbubble.on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
 .chatbubble .cmsg { box-shadow: 0 6px 24px rgb(0 0 0 / .35); background: #23365c; border: 1px solid rgb(120 180 255 / .35); }
+/* Число раундов: − N + */
+.rndrow { align-items: center; }
+.rndrow .stp { width: 44px; height: 38px; padding: 0; font-size: 22px; }
+.rndrow .rndn { min-width: 34px; text-align: center; font-size: 20px; font-variant-numeric: tabular-nums; }
+.rndrow .stp:disabled { opacity: .4; }

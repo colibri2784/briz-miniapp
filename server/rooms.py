@@ -44,7 +44,12 @@ COMMON = {}  # язык -> частые слова (для «Гонки» и «�
 BOARD = board.GAMES                           # настольные: шахматы, шашки, 4 в ряд, точки и квадраты
 MODES = ("bomb", "chain", "anagram", "quiz", "math") + tuple(BOARD)  # «Гонку» (type) убрали по решению владельца
 SCORED = ("type", "anagram", "quiz", "math")          # режимы с раундами и очками (без бомбы)
-ROUNDS = {"type": 3, "anagram": 7, "quiz": 8, "math": 10}
+ROUNDS = {"type": 3, "anagram": 7, "quiz": 8, "math": 10}  # по умолчанию; хозяин может выбрать 5–20
+
+
+def parse_rounds(v):
+    """Число раундов, выбранное игроком: 5–20, или None (как по умолчанию)."""
+    return v if isinstance(v, int) and not isinstance(v, bool) and 5 <= v <= 20 else None
 ROUND_TIME = {"type": 45.0, "anagram": 30.0, "quiz": 15.0, "math": 25.0}
 LEVEL_TIME = {"anagram": {"easy": 45.0, "normal": 30.0, "hard": 20.0},   # время раунда по уровню
               "quiz": {"easy": 20.0, "normal": 15.0, "hard": 10.0},
@@ -265,7 +270,8 @@ class Room:
         self.code, self.host, self.mode, self.public, self.lang = code, host, mode, public, lang
         self.topic = "all"         # тема «Викторины»
         self.chat = []             # последние сообщения чата комнаты (до CHAT_KEEP)
-        self.chat_seq = 0          # номер сообщения (клиент по нему убирает дубли)
+        self.chat_seq = 0
+        self.rounds = None         # своё число раундов (5–20) или None — по умолчанию для режима          # номер сообщения (клиент по нему убирает дубли)
         self.draw_offer = None     # кто предложил ничью в шахматах
         self.bot = None            # уровень шахматного бота, если играем против него
         self.bot_busy = False
@@ -317,7 +323,7 @@ class Room:
             "autostartIn": max(0, round(self.autostart_at - time.time())) if self.autostart_at else None,
             "used": len(self.used), "turnNo": self.turn_no,
             "scores": {str(k): v for k, v in self.scores.items()}, "progress": {str(k): v for k, v in self.progress.items()},
-            "round": self.round, "rounds": ROUNDS.get(self.mode, 0), "between": self.between_until > time.time(),
+            "round": self.round, "rounds": self.rounds or ROUNDS.get(self.mode, 0), "roundsSet": self.rounds, "between": self.between_until > time.time(),
             "answer": self.answer if self.between_until > time.time() or self.state == "over" else "",
             "roundWinner": self.round_winner,
             "game": self.game.view() if self.game and self.mode in BOARD else None,
@@ -1000,7 +1006,9 @@ class Hub:
                     elif room.state == "play" and room.mode in SCORED:
                         if room.between_until and now >= room.between_until:
                             top = max(room.scores.values(), default=0)
-                            if room.round >= ROUNDS[room.mode] or (room.mode in ("anagram", "math") and top > ROUNDS[room.mode] // 2):
+                            total = room.rounds or ROUNDS[room.mode]
+                            # своё число раундов играем до конца; по умолчанию — досрочно, если победитель уже ясен
+                            if room.round >= total or (not room.rounds and room.mode in ("anagram", "math") and top > total // 2):
                                 await self.finish_scored(room)
                             else:
                                 self.start_round(room)
@@ -1049,6 +1057,10 @@ class Hub:
             new = self.rooms.get(self.user_room.get(uid))
             if new and not err and parse_topic(msg.get("topic")):
                 new.topic = parse_topic(msg.get("topic"))
+            if new and not err and not new.ranked:
+                new.rounds = parse_rounds(msg.get("rounds"))
+            if new and not err:
+                self.push_room(new)  # тема и раунды — уже в комнате
         elif t == "join":
             err = await self.join(uid, name, frame, msg.get("code"))
         elif t == "quick":
@@ -1097,6 +1109,8 @@ class Hub:
                 room.tc = tc
             if parse_topic(msg.get("topic")):
                 room.topic = parse_topic(msg.get("topic"))
+            if "rounds" in msg:
+                room.rounds = parse_rounds(msg.get("rounds"))
             self.push_room(room)
         elif t == "public" and uid == room.host and room.state != "play":  # открыть/закрыть комнату
             room.public = bool(msg.get("on"))

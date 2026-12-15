@@ -671,6 +671,7 @@ function renderHome() {
       ${modeChips(mpMode, 'data-mode')}
       ${mpMode === 'math' ? '' : `<label class="wlang">🌐 ${t('words_lang')}: ${langSelect(wordLang(), 'wlangsel')}</label>`}
       ${mpMode === 'quiz' ? topicChips(myTopic(), 'data-qtopic') : ''}
+      ${['anagram', 'quiz', 'math'].includes(mpMode) ? roundsRow(myRounds(), mpMode, 'data-rnd') : ''}
       ${WORD_MODES.includes(mpMode) ? `<div class="setrow"><span class="small">${t('lvl_label')}</span>${chips(LEVELS, myLevel(), 'data-lvl', v => t('lvl_' + v))}</div>` : ''}
       <p class="mp-rule">${m.rule}</p>
       <button class="primary big" id="mpfriend">${t('mp_friend')}</button>
@@ -742,6 +743,7 @@ function renderHome() {
   document.getElementById('chfriend').onclick = () => { tap(); playWithFriend('chess'); };
   document.getElementById('chcreate').onclick = () => { tap(); createOpenRoom('chess'); };
   document.getElementById('chquick').onclick = () => { tap(); quickPlay('chess'); };
+  $app.querySelectorAll('[data-rnd]').forEach(b => b.onclick = () => { tap(); S.rounds = stepRounds(myRounds(), mpMode, +b.dataset.rnd); save(); go('home'); });
   $app.querySelectorAll('[data-qtopic]').forEach(b => b.onclick = () => { S.qtopic = toggleTopic(myTopic(), b.dataset.qtopic); save(); tap(); go('home'); });
   $app.querySelectorAll('[data-botlv]').forEach(b => b.onclick = () => { S.botLevel = b.dataset.botlv; save(); tap(); go('home'); });
   document.getElementById('chbot').onclick = () => { tap(); botGame(); };
@@ -1572,7 +1574,14 @@ const myTopic = () => normTopic(S.qtopic);
 // нажали на тему: «Все» сбрасывает выбор, остальные включаются/выключаются
 const toggleTopic = (cur, v) => { if (v === 'all') return 'all'; const s = new Set(cur === 'all' ? [] : cur.split(',')); s.has(v) ? s.delete(v) : s.add(v); return normTopic([...s].join(',')); };
 const inTopic = (topic, c) => topic === 'all' || topic.split(',').includes(c);
-const roomOpts = mode => ({ mode, lang: mode === 'math' ? (LANG === 'ru' ? 'ru' : 'en') : wordLang(), level: myLevel(), tc: myTc(), topic: myTopic() });
+// Число раундов (5–20) для режимов на очки; null — как по умолчанию
+const ROUNDS_DEF = { type: 3, anagram: 7, quiz: 8, math: 10 };
+const myRounds = () => Number.isInteger(S.rounds) && S.rounds >= 5 && S.rounds <= 20 ? S.rounds : null;
+const roundsRow = (cur, mode, attr, disabled) => `<div class="setrow rndrow"><span class="small">${t('rounds_label')}</span>
+  <button class="stp" ${attr}="-1" ${disabled ? 'disabled' : ''} aria-label="−">−</button><b class="rndn">${cur || ROUNDS_DEF[mode] || 10}</b>
+  <button class="stp" ${attr}="1" ${disabled ? 'disabled' : ''} aria-label="+">+</button></div>`;
+const stepRounds = (cur, mode, d) => Math.max(5, Math.min(20, (cur || ROUNDS_DEF[mode] || 10) + d));
+const roomOpts = mode => ({ mode, rounds: myRounds(), lang: mode === 'math' ? (LANG === 'ru' ? 'ru' : 'en') : wordLang(), level: myLevel(), tc: myTc(), topic: myTopic() });
 const topicChips = (cur, attr, disabled) => { cur = normTopic(cur); const on = v => v === 'all' ? cur === 'all' : inTopic(cur, v) && cur !== 'all';
   return `<div class="setrow"><span class="small">${t('qc_label')} <em class="qmulti">${t('qc_multi')}</em></span><div class="modes setchips" role="group">${['all', ...QCATS].map(v =>
     `<button class="mchip lvlchip ${on(v) ? 'on' : ''}" ${attr}="${v}" aria-pressed="${on(v)}" ${disabled ? 'disabled' : ''}>${t('qc_' + v)}</button>`).join('')}</div></div>`; };
@@ -1936,7 +1945,7 @@ function updateRoom(prev) {
   body.innerHTML = `<section class="lobby">
       ${R.mode === 'chess' ? `<div class="mp-head"><span class="mp-icon">♟️</span><div><b>${t('mode_chess')}</b></div></div>
         <div class="setrow"><span class="small">${t('tc_label')}</span>${tcChips(R.tc, 'data-rtc', !isHost)}</div>`
-      : modeChips(R.mode, 'data-rmode', !isHost) + (R.mode === 'quiz' ? topicChips(R.topic || 'all', 'data-rtopic', !isHost) : '') + (WORD_MODES.includes(R.mode)
+      : modeChips(R.mode, 'data-rmode', !isHost) + (R.mode === 'quiz' ? topicChips(R.topic || 'all', 'data-rtopic', !isHost) : '') + (SCORED.includes(R.mode) && !R.ranked ? roundsRow(R.roundsSet, R.mode, 'data-rrnd', !isHost) : '') + (WORD_MODES.includes(R.mode)
         ? `<div class="setrow"><span class="small">${t('lvl_label')}</span>${chips(LEVELS, R.level, 'data-rlvl', v => t('lvl_' + v), !isHost)}</div>` : '')}
       ${BOARD_MODES.includes(R.mode) || R.mode === 'math' ? '' : `<label class="wlang">🌐 ${t('words_lang')}: ${langSelect(R.lang, 'rlangsel', !isHost)}</label>`}
       ${R.auto ? '' : `<button class="pubtoggle ${R.public ? 'on' : ''}" id="rpub" ${isHost ? '' : 'disabled'}>${R.public ? t('room_public') : t('room_private')}</button>`}
@@ -1946,13 +1955,14 @@ function updateRoom(prev) {
         ${R.players.length < roomCap() ? `<button class="pl add" id="invite2"><span class="mava big"><span>＋</span></span><b>${t('add')}</b><small>${t('friend')}</small></button>` : ''}</div>
       ${R.public && R.auto ? (R.autostartIn != null ? `<p class="center">${t('autostart')} <b id="rauto">${R.autostartIn}</b> ${t('sec')}</p>`
         : `<p class="small center">${t('searching')}</p>`) : R.public && online < 2 ? `<p class="small center">${t('waiting_players')}</p>` : ''}
-      ${isHost ? `<button class="primary big startbtn" id="start" ${online < 2 ? 'disabled' : ''}>${online < 2 ? t('need2') : '▶ ' + t('start')}</button>`
+      ${isHost ? `<button class="primary big startbtn" id="start" ${online < 2 ? 'disabled' : ''}>${online < 2 ? t('need2') : t('start')}</button>`
         : `<p class="small center">${t('wait_host')}</p>`}
       ${R.players.length < roomCap() ? `<button class="secondary" id="invite">${t('invite')}</button>` : ''}
     </section>`;
   body.querySelectorAll('[data-rmode]').forEach(b => b.onclick = () => { tap(); send({ t: 'mode', mode: b.dataset.rmode }); });
   if (isHost) {
     body.querySelectorAll('[data-rlvl]').forEach(b => b.onclick = () => { tap(); send({ t: 'set', level: b.dataset.rlvl }); });
+    body.querySelectorAll('[data-rrnd]').forEach(b => b.onclick = () => { tap(); send({ t: 'set', rounds: stepRounds(R.roundsSet, R.mode, +b.dataset.rrnd) }); });
     body.querySelectorAll('[data-rtopic]').forEach(b => b.onclick = () => { tap(); send({ t: 'set', topic: toggleTopic(normTopic(R.topic), b.dataset.rtopic) }); });
     body.querySelectorAll('[data-rtc]').forEach(b => b.onclick = () => { tap(); send({ t: 'set', tc: b.dataset.rtc }); });
     body.querySelectorAll('[data-tccustom]').forEach(b => b.onclick = () => { tap(); pickCustomTc(R.tc, v => send({ t: 'set', tc: v })); });
