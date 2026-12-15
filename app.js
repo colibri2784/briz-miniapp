@@ -662,16 +662,8 @@ function openFind() {
   const m = MODES[mpMode];
   openSheet('🔎 ' + t('find_game'), `
     <button class="primary big" id="fquick">⚡ ${t('find_quick', { g: m.icon + ' ' + m.title })}</button>
-    <div class="sec-head"><h3 class="h">🏆 ${t('ranked')}</h3></div>
-    <p class="small">${t('ranked_sub')}</p>
-    <div class="rkrow">
-      <button class="rkbtn" id="rkbomb"><span>💣</span><b>${t('mode_bomb')}</b><small>${t('rating')}: ${myRatings.bomb}</small></button>
-      <button class="rkbtn" id="rkchess"><span>♟️</span><b>${t('mode_chess')}</b><small>${t('rating')}: ${myRatings.chess}</small></button>
-    </div>
     <div id="openrooms"></div>`, el => {
     el.querySelector('#fquick').onclick = () => { tap(); closeSheet(); quickPlay(mpMode); };
-    el.querySelector('#rkbomb').onclick = () => { tap(); rankedSearch('bomb'); };
-    el.querySelector('#rkchess').onclick = () => { tap(); rankedSearch('chess'); };
   });
   drawOpenRooms();
   if (inTelegram) send({ t: 'rooms' });
@@ -751,6 +743,15 @@ function renderHome() {
       <p class="small center mphint">${t('mp_hint')}</p>
     </section>
 
+    <section class="mp rankcard">
+      <div class="mp-head"><span class="mp-icon" aria-hidden="true">🏆</span>
+        <div><b>${t('ranked')}</b><small>${t('ranked_sub')}</small></div></div>
+      <div class="rkrow">
+        <button class="rkbtn" id="rkbomb"><span>💣</span><b>${t('mode_bomb')}</b><small>${t('rating')}: ${myRatings.bomb}</small></button>
+        <button class="rkbtn" id="rkchess"><span>♟️</span><b>${t('mode_chess')}</b><small>${t('rating')}: ${myRatings.chess}</small></button>
+      </div>
+    </section>
+
     <h3 class="h">${t('solo')}</h3>
     <div class="sologrid">${solo.map(([id, ic, title, sub]) => `<button class="stile g-${id} press" ${id === 'botchess' ? 'id="botchess"' : `data-go="${id}"`}>
       <span class="sti" aria-hidden="true">${ic}</span><b>${title}</b><small>${sub}</small></button>`).join('')}</div>
@@ -763,6 +764,8 @@ function renderHome() {
   document.getElementById('mpfriend').onclick = () => { tap(); playWithFriend(); };
   document.getElementById('mpfind').onclick = () => { tap(); openFind(); };
   document.getElementById('botchess').onclick = () => { tap(); openBotSheet(); };
+  document.getElementById('rkbomb').onclick = () => { tap(); rankedSearch('bomb'); };
+  document.getElementById('rkchess').onclick = () => { tap(); rankedSearch('chess'); };
   const cf = document.getElementById('codeform'), ci = document.getElementById('codein');
   document.getElementById('mpcode').onclick = () => { tap(); cf.hidden = !cf.hidden; if (!cf.hidden) ci.focus(); };
   ci.oninput = () => { ci.value = ci.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); };
