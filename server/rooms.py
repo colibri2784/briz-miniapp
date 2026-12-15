@@ -158,7 +158,7 @@ def math_problem(level, lang="ru"):
     return f"{a} × {b} − {c} = ?", a * b - c
 AVA_SIG = lambda uid: ""  # подпись ссылки на аватарку (задаёт сервер)
 CHAT_KEEP, CHAT_MAX = 40, 150   # чат комнаты: сколько хранить, длина сообщения
-CHAT_LINK = re.compile(r"(https?://|www\.|t\.me/|telegram\.me|@[A-Za-z0-9_]{4,}|\b[\w-]+\.(?:ru|com|net|org|me|io|gg|xyz|ly|su|рф)\b)", re.I)
+CHAT_LINK = re.compile(r"(https?://|www\.|t\.me/|telegram\.me|@[A-Za-z0-9_]{4,}|\b[a-z0-9-]+\s?\.\s?(?:[a-z]{2,}|рф)\b)", re.I)
 
 
 def clean_chat(text):
@@ -265,6 +265,7 @@ class Room:
         self.code, self.host, self.mode, self.public, self.lang = code, host, mode, public, lang
         self.topic = "all"         # тема «Викторины»
         self.chat = []             # последние сообщения чата комнаты (до CHAT_KEEP)
+        self.chat_seq = 0          # номер сообщения (клиент по нему убирает дубли)
         self.draw_offer = None     # кто предложил ничью в шахматах
         self.bot = None            # уровень шахматного бота, если играем против него
         self.bot_busy = False
@@ -395,6 +396,8 @@ class Hub:
         if not p or room.bot:
             return None
         now = time.time()
+        if len(self.chat_times) > 500:  # забываем тех, кто давно не писал
+            self.chat_times = {u: v for u, v in self.chat_times.items() if v and now - v[-1] < 15}
         times = [x for x in self.chat_times.get(uid, []) if now - x < 15]
         if (times and now - times[-1] < 1.0) or len(times) >= 8:
             return {"t": "error", "code": "chatfast"}
@@ -403,7 +406,9 @@ class Hub:
             return {"t": "error", "code": "chatbad"} if isinstance(text, str) else None
         times.append(now)
         self.chat_times[uid] = times
-        m = {"id": uid, "n": p.name, "x": text, "ts": int(now)}
+        room.chat_seq += 1
+        room.touched = now  # переписка тоже держит комнату живой
+        m = {"id": uid, "n": p.name, "x": text, "ts": int(now), "s": room.chat_seq}
         room.chat = (room.chat + [m])[-CHAT_KEEP:]
         self.broadcast(room, {"t": "chat", "code": room.code, "m": m})
         return None

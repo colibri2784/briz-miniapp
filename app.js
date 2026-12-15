@@ -1687,7 +1687,15 @@ function onNet(m) {
   }
   else if (m.t === 'invite_sent') toast(t(m.how === 'app' ? 'inv_app' : m.how === 'bot' ? 'inv_bot' : 'inv_none'));
   else if (m.t === 'chat') onChat(m);
-  else if (m.t === 'chathist') { if (R && m.code === R.code) { CHAT = { code: m.code, list: m.list || [], seen: (m.list || []).length }; drawChat(); } }
+  else if (m.t === 'chathist') {
+    if (R && m.code === R.code) {
+      const first = CHAT.code !== m.code || !CHAT.list.length;
+      if (CHAT.code !== m.code) CHAT = { code: m.code, list: [], seen: 0, ws };
+      chatMerge(m.list || []);
+      if (first && CHAT.list.length) CHAT.seen = CHAT.list[CHAT.list.length - 1].s; // старое при входе — не «новое»
+      drawChat();
+    }
+  }
   else if (m.t === 'word') onWord(m);
   else if (m.t === 'boom') onBoom(m);
   else if (m.t === 'error') {
@@ -1738,7 +1746,9 @@ const hearts = p => cosIcon('hearts', pcos(p).heart).repeat(Math.max(0, p.lives)
 const promptText = r => r.mode === 'chain' ? t('on_letter', { p: r.prompt.toUpperCase() }) : r.prompt.toUpperCase();
 
 // ---------- Чат комнаты ----------
-let CHAT = { code: null, list: [], seen: 0 };
+let CHAT = { code: null, list: [], seen: 0, ws: null }; // seen — номер последнего прочитанного сообщения
+// добавить сообщения без дублей (история и живые сообщения могут прийти в любом порядке)
+const chatMerge = ms => { const by = new Map(CHAT.list.map(m => [m.s, m])); for (const m of ms) if (m && m.s) by.set(m.s, m); CHAT.list = [...by.values()].sort((a, b) => a.s - b.s).slice(-40); };
 const QUICK = ['👍', '😂', '🔥', 'GG', '😮', '👏', '😭', '🤝'];
 // кнопка 💬 и счётчик непрочитанных; при входе в комнату просим историю
 function chatSync() {
@@ -1747,8 +1757,9 @@ function chatSync() {
   const ok = !!(R && !R.bot);
   btn.hidden = !ok;
   if (!ok) return;
-  if (CHAT.code !== R.code) { CHAT = { code: R.code, list: [], seen: 0 }; send({ t: 'chathist' }); }
-  const n = CHAT.list.length - CHAT.seen, b = document.getElementById('chatn');
+  if (CHAT.code !== R.code) CHAT = { code: R.code, list: [], seen: 0, ws: null };
+  if (CHAT.ws !== ws && ws && ws.readyState === 1) { CHAT.ws = ws; send({ t: 'chathist' }); } // и после переподключения
+  const n = CHAT.list.filter(m => m.s > CHAT.seen).length, b = document.getElementById('chatn');
   if (b) { b.hidden = n <= 0 || S.chatOff; b.textContent = n > 9 ? '9+' : n; }
 }
 const chatLine = m => `<div class="cmsg ${m.id === myId ? 'me' : ''}"><b>${esc(m.n)}</b><span>${esc(m.x)}</span></div>`;
@@ -1757,11 +1768,12 @@ function drawChat() {
   if (box) {
     box.innerHTML = CHAT.list.length ? CHAT.list.map(chatLine).join('') : `<p class="small center">${t('chat_empty')}</p>`;
     box.scrollTop = box.scrollHeight;
-    CHAT.seen = CHAT.list.length;
+    CHAT.seen = CHAT.list.length ? CHAT.list[CHAT.list.length - 1].s : 0;
   }
   chatSync();
 }
 function openChat() {
+  if (screen !== 'room' || !R || CHAT.code !== R.code) return;
   openSheet(`💬 ${t('chat')}`, `<div class="chatlist" id="chatlist"></div>
     <div class="chatquick">${QUICK.map(q => `<button class="cq" data-q="${q}">${q}</button>`).join('')}</div>
     <form class="chatform" id="chatform"><input id="chatin" maxlength="150" autocomplete="off" placeholder="${t('chat_ph')}" aria-label="${t('chat_ph')}"><button class="primary" aria-label="${t('chat_send')}">➤</button></form>
@@ -1775,8 +1787,8 @@ function openChat() {
 }
 function onChat(m) {
   if (!R || m.code !== R.code || !m.m) return;
-  if (CHAT.code !== R.code) CHAT = { code: R.code, list: [], seen: 0 };
-  CHAT.list = [...CHAT.list, m.m].slice(-40);
+  if (CHAT.code !== R.code) CHAT = { code: R.code, list: [], seen: 0, ws: null };
+  chatMerge([m.m]);
   if (document.getElementById('chatlist')) return drawChat();
   chatSync();
   if (m.m.id !== myId && !S.chatOff && screen === 'room') chatBubble(m.m);
@@ -1818,6 +1830,7 @@ function renderRoom() {
     clearInterval(iv);
     $app.removeEventListener('click', tapFocus);
     if (next === 'room') return; // перерисовка той же комнаты — не выходим
+    const cb = document.getElementById('chatbubble'); if (cb) cb.remove();
     document.body.classList.remove('inroom');
     wsQueue = []; send({ t: 'leave' }); R = null; wantRoom = false; autoInvite = false; callFriend = null;
   };
