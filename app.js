@@ -218,7 +218,7 @@ for (const k of Object.keys(S.days)) {
   if (d.solo !== undefined) d.solo = Math.min(int(d.solo), 20);
   for (const x of Object.keys(d)) if (!['quiz', 'emoji', 'word', 'worden', 'bonus', 'solo'].includes(x)) delete d[x];
 }
-S.arcade = isObj(S.arcade) ? { blitz: int(S.arcade.blitz), wordWins: int(S.arcade.wordWins), tquiz: Math.min(int(S.arcade.tquiz), 10) } : { blitz: 0, wordWins: 0, tquiz: 0 };
+S.arcade = isObj(S.arcade) ? { blitz: int(S.arcade.blitz), wordWins: int(S.arcade.wordWins), tquiz: Math.min(int(S.arcade.tquiz), 10), emoji: Math.min(int(S.arcade.emoji), 10) } : { blitz: 0, wordWins: 0, tquiz: 0, emoji: 0 };
 S.bestStreak = int(S.bestStreak);
 S.updatedAt = ms(S.updatedAt);
 // Поля, появившиеся позже: аркада, лучшая серия, достижения для рамок профиля
@@ -292,6 +292,7 @@ function mergeState(a, b) {
   a.arcade.blitz = Math.max(a.arcade.blitz, b.arcade.blitz);
   a.arcade.wordWins = Math.max(a.arcade.wordWins, b.arcade.wordWins);
   a.arcade.tquiz = Math.max(a.arcade.tquiz || 0, b.arcade.tquiz || 0);
+  a.arcade.emoji = Math.max(a.arcade.emoji || 0, b.arcade.emoji || 0);
   for (const f of ['perfectQuiz', 'onboarded', 'wordTutorial', 'bestStreakFixed']) a[f] = !!(a[f] || b[f]);
   for (const f of ['frame', 'lang', 'wlang']) if (b[f] && (b.updatedAt > a.updatedAt || !a[f])) a[f] = b[f];
 }
@@ -390,8 +391,8 @@ function dayChanged() {
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) dayChanged(); });
 // Вкладки внизу и куда ведёт «Назад» из каждой игры
-const TABS = [['home', '🎮', 'tab_play'], ['friends', '👥', 'tab_friends'], ['contests', '🎁', 'tab_contests'], ['shop', '🛒', 'tab_shop'], ['top', '🏆', 'tab_top'], ['profile', '👤', 'tab_profile']];
-const PARENT = { quiz: 'home', word: 'home', emoji: 'home', blitz: 'home', wordfree: 'home', tquiz: 'home', room: 'home', lies: 'home', groups: 'home' };
+const TABS = [['home', '🎮', 'tab_play'], ['friends', '👥', 'tab_friends'], ['top', '🏆', 'tab_top'], ['shop', '🛒', 'tab_shop'], ['profile', '👤', 'tab_profile']]; // конкурсы — баннер на главной и кнопка в профиле
+const PARENT = { quiz: 'home', word: 'home', emoji: 'home', blitz: 'home', wordfree: 'home', tquiz: 'home', emojifree: 'home', contests: 'profile', room: 'home', lies: 'home', groups: 'home' };
 const $tabs = document.getElementById('tabs');
 // Значки вкладок: «Друзья» — цветная плитка, «Профиль» — твоя аватарка в рамке
 function tabIcon(id, ic) {
@@ -424,7 +425,7 @@ function go(name) {
   setBack(!!PARENT[name]);
   if (!same) { window.scrollTo(0, 0); $app.classList.remove('enter'); void $app.offsetWidth; $app.classList.add('enter'); }
   if (name === 'arcade') name = screen = 'home'; // старое имя вкладки
-  ({ home: renderHome, contests: renderContests, lies: renderLies, tquiz: renderTquiz, groups: renderGroups, friends: renderFriends, shop: renderShop, top: renderTop, room: renderRoom, profile: renderProfile, quiz: renderQuiz, emoji: renderEmoji, blitz: renderBlitz,
+  ({ home: renderHome, contests: renderContests, lies: renderLies, tquiz: renderTquiz, emojifree: renderEmojiFree, groups: renderGroups, friends: renderFriends, shop: renderShop, top: renderTop, room: renderRoom, profile: renderProfile, quiz: renderQuiz, emoji: renderEmoji, blitz: renderBlitz,
      word: () => renderWord(false), wordfree: () => renderWord(true) })[name]();
   renderTabs(name);
   if (same) window.scrollTo(0, y);
@@ -548,7 +549,7 @@ const MODES = {
   math: { icon: '🧮', get title() { return t('mode_math'); }, get rule() { return t('rule_math'); } },
   chess: { icon: '♟️', get title() { return t('mode_chess'); }, get rule() { return t('rule_chess'); } },
 };
-let mpMode = 'bomb';
+let mpMode = ['bomb', 'chain', 'anagram', 'quiz', 'math', 'chess'].includes(S.mpMode) ? S.mpMode : 'bomb';
 const WORD_MODES = ['bomb', 'chain', 'anagram', 'quiz', 'math'];   // словесные режимы (карточка «Бомба»)
 const LEVELS = ['easy', 'normal', 'hard'];                // уровень «Бомбы» и «Цепочки»
 const TCS = ['1+0', '3+2', '5+0', '10+0'];                // время шахматной партии
@@ -633,6 +634,42 @@ let openRooms = [];
 const modeChips = (cur, attr, disabled) => `<div class="modes-lbl small">${t('pick_game')}</div><div class="modes gamegrid" role="radiogroup" aria-label="${t('pick_game')}">${Object.entries(MODES).filter(([id]) => WORD_MODES.includes(id)).map(([id, m]) =>
   `<button class="mchip ${id === cur ? 'on' : ''}" ${attr}="${id}" role="radio" aria-checked="${id === cur}" ${disabled ? 'disabled' : ''}><span class="mci">${m.icon}</span><span>${m.title}</span></button>`).join('')}</div>`;
 
+// Игры с друзьями на главной: выбрал игру — и одна кнопка. Настройки — в комнате у ведущего
+const HOME_MODES = ['bomb', 'chain', 'anagram', 'quiz', 'math', 'chess'];
+// «Найти игру»: быстрый поиск, рейтинговая игра и открытые комнаты — в одной шторке
+function openFind() {
+  const m = MODES[mpMode];
+  openSheet('🔎 ' + t('find_game'), `
+    <button class="primary big" id="fquick">⚡ ${t('find_quick', { g: m.icon + ' ' + m.title })}</button>
+    <div class="sec-head"><h3 class="h">🏆 ${t('ranked')}</h3></div>
+    <p class="small">${t('ranked_sub')}</p>
+    <div class="rkrow">
+      <button class="rkbtn" id="rkbomb"><span>💣</span><b>${t('mode_bomb')}</b><small>${t('rating')}: ${myRatings.bomb}</small></button>
+      <button class="rkbtn" id="rkchess"><span>♟️</span><b>${t('mode_chess')}</b><small>${t('rating')}: ${myRatings.chess}</small></button>
+    </div>
+    <div id="openrooms"></div>`, el => {
+    el.querySelector('#fquick').onclick = () => { tap(); closeSheet(); quickPlay(mpMode); };
+    el.querySelector('#rkbomb').onclick = () => { tap(); rankedSearch('bomb'); };
+    el.querySelector('#rkchess').onclick = () => { tap(); rankedSearch('chess'); };
+  });
+  drawOpenRooms();
+  if (inTelegram) send({ t: 'rooms' });
+}
+// Шахматы с ботом: уровень и время — в шторке
+function openBotSheet() {
+  const draw = el => {
+    el.querySelector('.sheet-body').innerHTML = `
+      <div class="setrow"><span class="small">🤖 ${t('bot_lvl')}</span>${chips(LEVELS, myBotLv(), 'data-botlv', v => t('lvl_' + v))}</div>
+      <div class="setrow"><span class="small">${t('tc_label')}</span>${tcChips(myTc(), 'data-tc')}</div>
+      <button class="primary big" id="botgo">▶ ${t('vs_bot')}</button>`;
+    el.querySelectorAll('[data-botlv]').forEach(b => b.onclick = () => { tap(); S.botLevel = b.dataset.botlv; save(); draw(el); });
+    el.querySelectorAll('[data-tc]').forEach(b => b.onclick = () => { tap(); S.chessTc = b.dataset.tc; save(); draw(el); });
+    el.querySelectorAll('[data-tccustom]').forEach(b => b.onclick = () => { tap(); pickCustomTc(myTc(), v => { S.chessTc = v; save(); openBotSheet(); }); });
+    el.querySelector('#botgo').onclick = () => { tap(); closeSheet(); botGame(); };
+  };
+  openSheet('♟️ ' + t('vs_bot'), '', draw);
+}
+
 function renderHome() {
   currentDay = dayKey(); // главный экран и так рисует новый день — без повторного перехода
   const d = Object.assign({}, today(), { word: dayGame(today(), 'word') });
@@ -643,67 +680,27 @@ function renderHome() {
   };
   const doneCount = GAMES.filter(g => isDone(g.id)).length;
   const firstVisit = !S.onboarded;
-  if (!WORD_MODES.includes(mpMode)) mpMode = 'bomb';
+  if (!HOME_MODES.includes(mpMode)) mpMode = 'bomb';
   const m = MODES[mpMode];
+  const nextDaily = GAMES.find(g => !isDone(g.id));
+  const solo = [
+    ['blitz', '⚡', t('blitz'), S.arcade.blitz ? '🏆 ' + S.arcade.blitz : t('solo_bz')],
+    ['wordfree', '🔤', t('wordfree'), S.arcade.wordWins ? '✓ ' + S.arcade.wordWins : t('solo_wf_s')],
+    ['tquiz', '🧠', t('tquiz'), S.arcade.tquiz ? '🏆 ' + S.arcade.tquiz + '/10' : t('solo_810')],
+    ['emojifree', '🎬', t('emojifree'), S.arcade.emoji ? '🏆 ' + S.arcade.emoji + '/10' : t('solo_810')],
+    ['lies', '🕵️', t('lies'), t('solo_45')],
+    ['botchess', '♟️', t('vs_bot'), '🤖 ' + t('lvl_' + myBotLv())],
+  ];
 
   $app.innerHTML = `${topBar()}
     ${firstVisit ? `<section class="onboard">
       <b>${t('on_hi')}</b>
-      <div>${t('on_1')}</div>
-      <div>${t('on_2')}</div>
-      <div>${t('on_3')}</div>
-      <button class="primary" id="gotit">${t('on_go')}</button>
+      <div>${t('on_short')}</div>
+      <button class="primary" id="gotit">▶ ${nextDaily ? nextDaily.title : t('on_go')}</button>
     </section>` : ''}
-
     <div id="cbanner"></div>
-    <section class="mp rankcard">
-      <div class="mp-head"><span class="mp-icon" aria-hidden="true">🏆</span>
-        <div><b>${t('ranked')}</b><small>${t('ranked_sub')}</small></div></div>
-      <div class="rkrow">
-        <button class="rkbtn" id="rkbomb"><span>💣</span><b>${t('mode_bomb')}</b><small>${t('rating')}: ${myRatings.bomb}</small></button>
-        <button class="rkbtn" id="rkchess"><span>♟️</span><b>${t('mode_chess')}</b><small>${t('rating')}: ${myRatings.chess}</small></button>
-      </div>
-    </section>
-
-    <section class="mp">
-      <div class="mp-head"><span class="mp-icon" aria-hidden="true">${m.icon}</span>
-        <div><b>${m.title}</b><small>${t('mp_sub')}</small></div></div>
-      ${modeChips(mpMode, 'data-mode')}
-      ${mpMode === 'math' ? '' : `<label class="wlang">🌐 ${t('words_lang')}: ${langSelect(wordLang(), 'wlangsel')}</label>`}
-      ${mpMode === 'quiz' ? topicChips(myTopic(), 'data-qtopic') : ''}
-      ${['anagram', 'quiz', 'math'].includes(mpMode) ? roundsRow(myRounds(), mpMode, 'data-rnd') : ''}
-      ${WORD_MODES.includes(mpMode) ? `<div class="setrow"><span class="small">${t('lvl_label')}</span>${chips(LEVELS, myLevel(), 'data-lvl', v => t('lvl_' + v))}</div>` : ''}
-      <p class="mp-rule">${m.rule}</p>
-      <button class="primary big" id="mpfriend">${t('mp_friend')}</button>
-      <div class="mp-row">
-        <button class="secondary" id="mpcreate">${t('mp_create')}</button>
-        <button class="secondary" id="mpquick">${t('mp_quick')}</button>
-      </div>
-      <button class="secondary" id="mpcode">${t('mp_code')}</button>
-      <form class="codeform" id="codeform" hidden>
-        <input id="codein" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${t('code_ph')}" aria-label="${t('code_ph')}">
-        <button class="primary">${t('code_go')}</button>
-      </form>
-    </section>
-
-    <section class="mp chesscard">
-      <div class="mp-head"><span class="mp-icon" aria-hidden="true">♟️</span>
-        <div><b>${t('mode_chess')}</b><small>${t('chess_sub')}</small></div></div>
-      <div class="setrow"><span class="small">${t('tc_label')}</span>${tcChips(myTc(), 'data-tc')}</div>
-      <button class="primary big" id="chfriend">${t('mp_friend')}</button>
-      <div class="mp-row">
-        <button class="secondary" id="chcreate">${t('mp_create')}</button>
-        <button class="secondary" id="chquick">${t('chess_quick')}</button>
-      </div>
-      <div class="botrow">
-        <div class="setrow"><span class="small">🤖 ${t('bot_lvl')}</span>${chips(LEVELS, myBotLv(), 'data-botlv', v => t('lvl_' + v))}</div>
-        <button class="secondary big" id="chbot">🤖 ${t('vs_bot')}</button>
-      </div>
-    </section>
-    <div id="openrooms"></div>
 
     <div class="sec-head"><h3 class="h">${t('daily')}</h3><span class="small">${t('daily_meta', { n: issueNo(), d: doneCount })}</span></div>
-    ${LANG !== 'ru' ? `<p class="small ruonly">🇷🇺 ${t('ru_only')}</p>` : ''}
     <div class="tiles" style="--n:3">
       ${GAMES.map(g => `
         <button class="tile g-${g.id} press ${isDone(g.id) ? 'done' : ''}" data-go="${g.id}">
@@ -714,42 +711,35 @@ function renderHome() {
     </div>
     <div class="nextline">${doneCount === 3 ? t('all_done') : ''}${t('new_in')} <b id="cd">--:--:--</b></div>
 
+    <section class="mp homemp">
+      <div class="mp-head"><span class="mp-icon" aria-hidden="true">👥</span>
+        <div><b>${t('with_friends')}</b><small>${t('mp_sub')}</small></div></div>
+      <div class="modes gamegrid" role="radiogroup" aria-label="${t('pick_game')}">${HOME_MODES.map(id =>
+        `<button class="mchip ${id === mpMode ? 'on' : ''}" data-mode="${id}" role="radio" aria-checked="${id === mpMode}"><span class="mci">${MODES[id].icon}</span><span>${MODES[id].title}</span></button>`).join('')}</div>
+      <p class="mp-rule small">${m.rule}</p>
+      <button class="primary big" id="mpfriend">${t('mp_friend')}</button>
+      <div class="mp-row">
+        <button class="secondary" id="mpfind">🔎 ${t('find_game')}</button>
+        <button class="secondary" id="mpcode">🔑 ${t('by_code')}</button>
+      </div>
+      <form class="codeform" id="codeform" hidden>
+        <input id="codein" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${t('code_ph')}" aria-label="${t('code_ph')}">
+        <button class="primary">${t('code_go')}</button>
+      </form>
+      <p class="small center mphint">${t('mp_hint')}</p>
+    </section>
+
     <h3 class="h">${t('solo')}</h3>
-    <div class="games">
-      <button class="game g-blitz press" data-go="blitz"><span class="gicon">⚡</span>
-        <span class="gtext"><b>${t('blitz')}</b><small>${t('blitz_sub')} · ${t('solo_bz')}</small></span>
-        <span class="gstatus">${S.arcade.blitz ? '🏆 ' + S.arcade.blitz : t('new_badge')}</span></button>
-      <button class="game g-wordfree press" data-go="wordfree"><span class="gicon">🔤</span>
-        <span class="gtext"><b>${t('wordfree')}</b><small>${t('solo_wf')}</small></span>
-        <span class="gstatus">${S.arcade.wordWins ? '✓ ' + S.arcade.wordWins : t('new_badge')}</span></button>
-      <button class="game g-tquiz press" data-go="tquiz"><span class="gicon">🧠</span>
-        <span class="gtext"><b>${t('tquiz')}</b><small>${t('tquiz_sub')} · ${t('solo_810')}</small></span>
-        <span class="gstatus">${S.arcade.tquiz ? '🏆 ' + S.arcade.tquiz : t('new_badge')}</span></button>
-      <button class="game g-lies press" data-go="lies"><span class="gicon">🕵️</span>
-        <span class="gtext"><b>${t('lies')}</b><small>${t('lies_sub')} · ${t('solo_45')}</small></span>
-        <span class="gstatus">${t('new_badge')}</span></button>
-    </div>
+    <div class="sologrid">${solo.map(([id, ic, title, sub]) => `<button class="stile g-${id} press" ${id === 'botchess' ? 'id="botchess"' : `data-go="${id}"`}>
+      <span class="sti" aria-hidden="true">${ic}</span><b>${title}</b><small>${sub}</small></button>`).join('')}</div>
     <p class="note">${t('money')}</p>`;
 
   const gotit = document.getElementById('gotit');
-  if (gotit) gotit.onclick = () => { S.onboarded = true; save(); go('home'); };
-  $app.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { mpMode = b.dataset.mode; tap(); go('home'); });
+  if (gotit) gotit.onclick = () => { S.onboarded = true; save(); tap(); go(nextDaily ? nextDaily.id : 'home'); };
+  $app.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { mpMode = b.dataset.mode; S.mpMode = mpMode; save(); tap(); go('home'); });
   document.getElementById('mpfriend').onclick = () => { tap(); playWithFriend(); };
-  document.getElementById('mpquick').onclick = () => { tap(); quickPlay(); };
-  document.getElementById('mpcreate').onclick = () => { tap(); createOpenRoom(); };
-  $app.querySelectorAll('[data-lvl]').forEach(b => b.onclick = () => { S.level = b.dataset.lvl; save(); tap(); go('home'); });
-  $app.querySelectorAll('[data-tc]').forEach(b => b.onclick = () => { S.chessTc = b.dataset.tc; save(); tap(); go('home'); });
-  $app.querySelectorAll('[data-tccustom]').forEach(b => b.onclick = () => { tap(); pickCustomTc(myTc(), v => { S.chessTc = v; save(); go('home'); }); });
-  document.getElementById('chfriend').onclick = () => { tap(); playWithFriend('chess'); };
-  document.getElementById('chcreate').onclick = () => { tap(); createOpenRoom('chess'); };
-  document.getElementById('chquick').onclick = () => { tap(); quickPlay('chess'); };
-  $app.querySelectorAll('[data-rnd]').forEach(b => b.onclick = () => { tap(); S.rounds = stepRounds(myRounds(), mpMode, +b.dataset.rnd); save(); go('home'); });
-  $app.querySelectorAll('[data-qtopic]').forEach(b => b.onclick = () => { S.qtopic = toggleTopic(myTopic(), b.dataset.qtopic); save(); tap(); go('home'); });
-  $app.querySelectorAll('[data-botlv]').forEach(b => b.onclick = () => { S.botLevel = b.dataset.botlv; save(); tap(); go('home'); });
-  document.getElementById('chbot').onclick = () => { tap(); botGame(); };
-  document.getElementById('rkbomb').onclick = () => { tap(); rankedSearch('bomb'); };
-  document.getElementById('rkchess').onclick = () => { tap(); rankedSearch('chess'); };
-  bindLang('wlangsel', v => { S.wlang = v; save(); go('home'); });
+  document.getElementById('mpfind').onclick = () => { tap(); openFind(); };
+  document.getElementById('botchess').onclick = () => { tap(); openBotSheet(); };
   const cf = document.getElementById('codeform'), ci = document.getElementById('codein');
   document.getElementById('mpcode').onclick = () => { tap(); cf.hidden = !cf.hidden; if (!cf.hidden) ci.focus(); };
   ci.oninput = () => { ci.value = ci.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); };
@@ -1223,6 +1213,54 @@ const pickFresh = (all, n, key, keyOf) => {
   return [...shuffled(fresh, Math.random), ...old].slice(0, n);
 };
 
+// ---------- Эмодзи-кино без лимита: раунды по 10 загадок, можно выбрать категорию ----------
+let efGen = 0;
+function renderEmojiFree() {
+  const gen = ++efGen, cats = [...new Set(EALL.map(x => x.c))].filter(c => EALL.filter(x => x.c === c).length >= 10); // категории, где хватает на раунд
+  const cur = cats.includes(S.ecat) ? S.ecat : 'all';
+  $app.innerHTML = `${gameBar()}
+    <h2 class="title">🎬 ${t('emojifree')}</h2>
+    <section class="mp"><div class="setrow"><span class="small">${t('qc_label')}</span>${chips(['all', ...cats], cur, 'data-ec', v => v === 'all' ? t('qc_all') : esc(v))}</div>
+      <button class="primary big" id="efgo">▶ ${t('tquiz_go')}</button></section>`;
+  $app.querySelectorAll('[data-ec]').forEach(b => b.onclick = () => { tap(); S.ecat = b.dataset.ec; save(); renderEmojiFree(); });
+  document.getElementById('efgo').onclick = () => {
+    tap();
+    const pool = EALL.filter(x => cur === 'all' || x.c === cur);
+    play(shuffled(pickFresh(pool, 10, 'emo', x => hashStr(x.e + x.a)), Math.random));
+  };
+  function play(sets) {
+    let i = 0, correct = 0;
+    const marks = [];
+    const draw = () => {
+      const p = sets[i], opts = emojiOptions(p, Math.random);
+      $app.innerHTML = `${gameBar()}
+        <div class="progress"><div style="width:${i * 10}%"></div></div>
+        <div class="meta"><span class="tag">${esc(p.c)}</span><span>${i + 1} / ${sets.length}</span></div>
+        <div class="emoji-big">${p.e}</div>
+        <div class="options">${opts.map((o, k) => `<button class="opt" data-k="${k}">${esc(o)}</button>`).join('')}</div>`;
+      answerButtons(opts, p.a, ok => {
+        seenAdd('emo', hashStr(p.e + p.a), 1000);
+        if (ok) correct++;
+        marks.push(ok ? 1 : 0);
+        setTimeout(() => { if (screen !== 'emojifree' || gen !== efGen) return; i++; i < sets.length ? draw() : finish(); }, ok ? 900 : 1600);
+      });
+    };
+    const finish = () => {
+      const n = sets.length, good = correct >= Math.ceil(n * 0.8);
+      const earned = good ? soloAward(1) : 0;
+      if (good && !earned) setTimeout(() => toast(t('solo_cap')), 1600);
+      if (n === 10) { S.arcade.emoji = Math.max(S.arcade.emoji || 0, correct); save(); }
+      const bar = marks.map(m => (m ? '🟩' : '🟥')).join('');
+      resultScreen({
+        emoji: good ? '🍿' : '🤔', score: t('res_of', { n: correct, m: n }), title: t('emojifree'), bar, earned: earned || null, good,
+        shareText: `Briz · ${t('emojifree')}: ${correct}/${n}\n${bar}`,
+        actions: `<button class="secondary" data-go="emojifree">${t('again')}</button><button class="secondary" data-go="home">${t('to_games')}</button>`,
+      });
+    };
+    draw();
+  }
+}
+
 // ---------- Викторина по темам: сколько угодно раундов по 10 вопросов ----------
 const quizPool = () => LANG === 'en' && typeof QDB_EN !== 'undefined' && QDB_EN.length ? QDB_EN : QALL;
 let tqGen = 0;
@@ -1491,6 +1529,7 @@ function renderProfile() {
       </div>
       ${WAVE}
     </section>
+    <button class="secondary plink" data-go="contests">🎁 ${t('contests')} →</button>
 
     <div class="pstats">
       ${stat('🪙', coins(), 'Briz')}
@@ -1679,7 +1718,7 @@ function onNet(m) {
     if (wantRoom && wantCode && m.room.code !== wantCode) return; // это старая комната, ждём нужную
     const prev = R;
     R = m.room; roomAt = Date.now();
-    if (screen === 'room') { updateRoom(prev); chatSync(); }
+    if (screen === 'room') { updateRoom(prev); chatSync(); drawRoomSettings(); }
     if (wantRoom) {
       wantRoom = false; wantCode = null;
       if (callFriend && R.host === myId) { send({ t: 'invite', id: callFriend }); callFriend = null; autoInvite = false; }
@@ -1777,6 +1816,52 @@ const ava = (p, cls) => `<span class="mava fr-${esc(p.frame || 'breeze')} ${cls 
 const pcos = p => (p && p.cos) || {};
 const hearts = p => cosIcon('hearts', pcos(p).heart).repeat(Math.max(0, p.lives)) + '🖤'.repeat(Math.max(0, 3 - p.lives));
 const promptText = r => r.mode === 'chain' ? t('on_letter', { p: r.prompt.toUpperCase() }) : r.prompt.toUpperCase();
+
+// ---------- Лобби: кратко что выбрано + настройки ведущего в шторке ----------
+function lobbySummary() {
+  const p = [];
+  if (R.mode === 'chess') p.push('⏱ ' + tcLabel(R.tc));
+  else {
+    if (R.mode !== 'math') p.push(langFlag(R.lang));
+    p.push(t('lvl_' + R.level).replace(/^\S+\s/, ''));
+    if (R.mode === 'quiz') { const tp = normTopic(R.topic); p.push(tp === 'all' ? t('qc_all').replace(/^\S+\s/, '') : tp.split(',').map(x => t('qc_' + x).replace(/^\S+\s/, '')).join(', ')); }
+    if (SCORED.includes(R.mode)) p.push(t('rounds_n', { n: R.rounds }));
+  }
+  if (!R.auto) p.push(R.public ? '🌍 ' + t('r_open') : '🔒 ' + t('r_closed'));
+  return p.join(' · ');
+}
+function openRoomSettings() {
+  if (!R || R.host !== myId) return;
+  openSheet('⚙️ ' + t('r_settings'), '<div id="rset"></div>');
+  drawRoomSettings();
+}
+function drawRoomSettings() { // перерисовка при каждом обновлении комнаты, если шторка открыта
+  const el = document.getElementById('rset');
+  if (!el) return;
+  if (!R || R.host !== myId || R.state !== 'lobby') return closeSheet();
+  el.innerHTML = (R.mode === 'chess'
+    ? `<div class="setrow"><span class="small">${t('tc_label')}</span>${tcChips(R.tc, 'data-rtc')}</div>`
+    : `${modeChips(R.mode, 'data-rmode')}
+      ${R.mode === 'quiz' ? topicChips(R.topic || 'all', 'data-rtopic') : ''}
+      ${SCORED.includes(R.mode) ? roundsRow(R.roundsSet, R.mode, 'data-rrnd') : ''}
+      <div class="setrow"><span class="small">${t('lvl_label')}</span>${chips(LEVELS, R.level, 'data-rlvl', v => t('lvl_' + v))}</div>
+      ${R.mode === 'math' ? '' : `<div class="setrow"><span class="small">🌐 ${t('words_lang')}:</span>${chips(LANGS.map(l => l[0]).filter(l => R.mode !== 'quiz' || LANGS_ON.includes(l)), R.lang, 'data-rlang', v => langFlag(v) + ' ' + (LANGS.find(l => l[0] === v) || ['', '', v])[2])}</div>`}`)
+    + (R.auto ? '' : `<button class="pubtoggle ${R.public ? 'on' : ''}" id="rpub">${R.public ? t('room_public') : t('room_private')}</button>`)
+    + `<button class="primary" id="rsetok">✓ ${t('tc_ok')}</button>`;
+  el.querySelectorAll('[data-rmode]').forEach(b => b.onclick = () => { tap(); send({ t: 'mode', mode: b.dataset.rmode }); });
+  // выбор ведущего запоминаем — следующая комната и быстрый поиск будут с теми же настройками
+  const keep = (k, v) => { S[k] = v; save(); };
+  el.querySelectorAll('[data-rlvl]').forEach(b => b.onclick = () => { tap(); keep('level', b.dataset.rlvl); send({ t: 'set', level: b.dataset.rlvl }); });
+  el.querySelectorAll('[data-rrnd]').forEach(b => b.onclick = () => { tap(); const v = stepRounds(R.roundsSet, R.mode, +b.dataset.rrnd); keep('rounds', v); send({ t: 'set', rounds: v }); });
+  el.querySelectorAll('[data-rtopic]').forEach(b => b.onclick = () => { tap(); const v = toggleTopic(normTopic(R.topic), b.dataset.rtopic); keep('qtopic', v); send({ t: 'set', topic: v }); });
+  el.querySelectorAll('[data-rtc]').forEach(b => b.onclick = () => { tap(); keep('chessTc', b.dataset.rtc); send({ t: 'set', tc: b.dataset.rtc }); });
+  el.querySelectorAll('[data-tccustom]').forEach(b => b.onclick = () => { tap(); pickCustomTc(R.tc, v => { keep('chessTc', v); send({ t: 'set', tc: v }); }); });
+  el.querySelectorAll('[data-rlang]').forEach(b => b.onclick = () => { tap(); keep('wlang', b.dataset.rlang); send({ t: 'lang', lang: b.dataset.rlang }); });
+  el.querySelectorAll('[data-rmode]').forEach(b => b.addEventListener('click', () => keep('mpMode', mpMode = b.dataset.rmode)));
+  const rp = el.querySelector('#rpub');
+  if (rp) rp.onclick = () => { tap(); send({ t: 'public', on: !R.public }); };
+  el.querySelector('#rsetok').onclick = () => { tap(); closeSheet(); };
+}
 
 // ---------- Чат комнаты ----------
 let CHAT = { code: null, list: [], seen: 0, ws: null }; // seen — номер последнего прочитанного сообщения
@@ -1965,36 +2050,24 @@ function updateRoom(prev) {
       <p class="center">${t('autostart')} <b id="rauto">${R.autostartIn != null ? R.autostartIn : 0}</b> ${t('sec')}</p></section>`;
     return;
   }
-  const online = R.players.filter(p => p.online).length;
+  const online = R.players.filter(p => p.online).length, canInvite = R.players.length < roomCap();
   body.innerHTML = `<section class="lobby">
-      ${R.mode === 'chess' ? `<div class="mp-head"><span class="mp-icon">♟️</span><div><b>${t('mode_chess')}</b></div></div>
-        <div class="setrow"><span class="small">${t('tc_label')}</span>${tcChips(R.tc, 'data-rtc', !isHost)}</div>`
-      : modeChips(R.mode, 'data-rmode', !isHost) + (R.mode === 'quiz' ? topicChips(R.topic || 'all', 'data-rtopic', !isHost) : '') + (SCORED.includes(R.mode) && !R.ranked ? roundsRow(R.roundsSet, R.mode, 'data-rrnd', !isHost) : '') + (WORD_MODES.includes(R.mode)
-        ? `<div class="setrow"><span class="small">${t('lvl_label')}</span>${chips(LEVELS, R.level, 'data-rlvl', v => t('lvl_' + v), !isHost)}</div>` : '')}
-      ${BOARD_MODES.includes(R.mode) || R.mode === 'math' ? '' : `<label class="wlang">🌐 ${t('words_lang')}: ${langSelect(R.lang, 'rlangsel', !isHost)}</label>`}
-      ${R.auto ? '' : `<button class="pubtoggle ${R.public ? 'on' : ''}" id="rpub" ${isHost ? '' : 'disabled'}>${R.public ? t('room_public') : t('room_private')}</button>`}
-      <p class="mp-rule">${MODES[R.mode].rule}</p>
+      <div class="lhead"><span class="mp-icon" aria-hidden="true">${MODES[R.mode].icon}</span>
+        <div class="lsum"><b>${MODES[R.mode].title}</b><small>${esc(lobbySummary())}</small></div>
+        ${isHost ? `<button class="secondary lset" id="rsetbtn">⚙️ ${t('r_settings')}</button>` : ''}</div>
+      <p class="mp-rule small">${MODES[R.mode].rule}</p>
       <div class="plist">${R.players.map(p => `<div class="pl ${p.online ? '' : 'off'}" data-uid="${p.id}">${ava(p, 'big')}
         <b>${esc(p.name)}${p.id === R.host ? ' 👑' : ''}</b><small>${p.id === myId ? t('it_you') : p.online ? t('in_room') : t('reconnecting')}</small></div>`).join('')}
-        ${R.players.length < roomCap() ? `<button class="pl add" id="invite2"><span class="mava big"><span>＋</span></span><b>${t('add')}</b><small>${t('friend')}</small></button>` : ''}</div>
+        ${canInvite ? `<button class="pl add" id="invite2"><span class="mava big"><span>＋</span></span><b>${t('add')}</b><small>${t('friend')}</small></button>` : ''}</div>
       ${R.public && R.auto ? (R.autostartIn != null ? `<p class="center">${t('autostart')} <b id="rauto">${R.autostartIn}</b> ${t('sec')}</p>`
-        : `<p class="small center">${t('searching')}</p>`) : R.public && online < 2 ? `<p class="small center">${t('waiting_players')}</p>` : ''}
-      ${isHost ? `<button class="primary big startbtn" id="start" ${online < 2 ? 'disabled' : ''}>${online < 2 ? t('need2') : t('start')}</button>`
-        : `<p class="small center">${t('wait_host')}</p>`}
-      ${R.players.length < roomCap() ? `<button class="secondary" id="invite">${t('invite')}</button>` : ''}
+        : `<p class="small center">${t('searching')}</p>`) : online < 2 ? `<p class="small center">${t(R.public ? 'waiting_players' : 'wait_friend')}</p>` : ''}
+      ${isHost && online >= 2 ? `<button class="primary big startbtn" id="start">${t('start')}</button>` : ''}
+      ${canInvite ? `<button class="${online < 2 ? 'primary big' : 'secondary'}" id="invite">${t('invite')}</button>` : ''}
+      ${!isHost ? `<p class="small center">${t('wait_host')}</p>` : ''}
     </section>`;
-  body.querySelectorAll('[data-rmode]').forEach(b => b.onclick = () => { tap(); send({ t: 'mode', mode: b.dataset.rmode }); });
-  if (isHost) {
-    body.querySelectorAll('[data-rlvl]').forEach(b => b.onclick = () => { tap(); send({ t: 'set', level: b.dataset.rlvl }); });
-    body.querySelectorAll('[data-rrnd]').forEach(b => b.onclick = () => { tap(); send({ t: 'set', rounds: stepRounds(R.roundsSet, R.mode, +b.dataset.rrnd) }); });
-    body.querySelectorAll('[data-rtopic]').forEach(b => b.onclick = () => { tap(); send({ t: 'set', topic: toggleTopic(normTopic(R.topic), b.dataset.rtopic) }); });
-    body.querySelectorAll('[data-rtc]').forEach(b => b.onclick = () => { tap(); send({ t: 'set', tc: b.dataset.rtc }); });
-    body.querySelectorAll('[data-tccustom]').forEach(b => b.onclick = () => { tap(); pickCustomTc(R.tc, v => send({ t: 'set', tc: v })); });
-  }
-  const rp = document.getElementById('rpub');
-  if (rp && isHost) rp.onclick = () => { tap(); send({ t: 'public', on: !R.public }); };
-  const rl = document.getElementById('rlangsel');
-  if (rl && isHost) bindLang('rlangsel', v => send({ t: 'lang', lang: v }));
+  const rs = document.getElementById('rsetbtn');
+  if (rs) rs.onclick = () => { tap(); openRoomSettings(); };
+  drawRoomSettings();
   const invb = document.getElementById('invite');
   if (invb) invb.onclick = () => { tap(); inviteFriends(); };
   const inv2 = document.getElementById('invite2');
@@ -2318,8 +2391,7 @@ function drawContestBanner() {
     <span><b>${esc(open[0].prize)}</b><small>${t('c_banner', { n: open.length })}</small></span><span>→</span></button>` : '';
 }
 function renderContests() {
-  $app.innerHTML = `${topBar()}<h2 class="h">${t('contests')}</h2><p class="small sub">${t('c_sub')}</p><div id="cbody"><p class="small center">${inTelegram ? t('loading') : t('need_tg')}</p></div>`;
-  afterTop();
+  $app.innerHTML = `${gameBar()}<h2 class="h">${t('contests')}</h2><p class="small sub">${t('c_sub')}</p><div id="cbody"><p class="small center">${inTelegram ? t('loading') : t('need_tg')}</p></div>`;
   send({ t: 'contests' });
   drawContests();
 }
@@ -2609,7 +2681,7 @@ function renderTop() {
 }
 
 // Открыть экран по ссылке (#word, #profile…) или комнату по приглашению (?startapp=r_КОД)
-const START = [...GAMES.map(g => g.id), 'contests', 'friends', 'shop', 'top', 'profile', 'blitz', 'wordfree', 'lies', 'tquiz'];
+const START = [...GAMES.map(g => g.id), 'contests', 'friends', 'shop', 'top', 'profile', 'blitz', 'wordfree', 'lies', 'tquiz', 'emojifree'];
 // комната приходит либо в start_param (прямая ссылка), либо в ?room= (кнопка от бота)
 const startParam = inTelegram && tg.initDataUnsafe && tg.initDataUnsafe.start_param || '';
 const roomParam = (new URLSearchParams(location.search).get('room') || '').toUpperCase();
