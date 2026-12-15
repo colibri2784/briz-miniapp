@@ -726,7 +726,7 @@ function renderHome() {
     <div class="nextline">${doneCount === 3 ? t('all_done') : ''}${t('new_in')} <b id="cd">--:--:--</b></div>
 
     <section class="mp homemp">
-      <div class="mp-head"><span class="mp-icon" aria-hidden="true">👥</span>
+      <div class="mp-head"><span class="mp-icon noico" aria-hidden="true">${ico('friends', 'orange', 44)}</span>
         <div><b>${t('with_friends')}</b><small>${t('mp_sub')}</small></div></div>
       <div class="modes gamegrid" role="radiogroup" aria-label="${t('pick_game')}">${HOME_MODES.map(id =>
         `<button class="mchip ${id === mpMode ? 'on' : ''}" data-mode="${id}" role="radio" aria-checked="${id === mpMode}"><span class="mci">${MODES[id].icon}</span><span>${MODES[id].title}</span></button>`).join('')}</div>
