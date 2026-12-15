@@ -25,6 +25,20 @@ en_p = os.path.join(Q, "out", "quiz_en.json")
 qen = json.load(open(en_p, encoding="utf-8")) if os.path.exists(en_p) else []
 cp_en_p = os.path.join(Q, "out", "cp_en.json")
 qen += json.load(open(cp_en_p, encoding="utf-8")) if os.path.exists(cp_en_p) else []
+# Вопросов «угадай год» слишком много — оставляем примерно треть (в каждой сложности), стабильно по хешу
+import hashlib
+YEAR = re.compile(r"^(в\s)?\d{3,4}(\s?(год|году|г\.?|year|гг?\.?))?(\s?\(.*\))?$", re.I)
+def is_year_q(x):
+    return all(YEAR.match(a.strip()) for a in x["a"])
+def thin_years(lst):
+    out = []
+    for x in lst:
+        if is_year_q(x) and int(hashlib.md5(x["q"].encode()).hexdigest(), 16) % 3:
+            continue
+        out.append(x)
+    return out
+qs = thin_years(qs)
+qen = thin_years(qen)
 open(os.path.join(APP, "qdb.js"), "w", encoding="utf-8").write(
     "// База вопросов викторины: c — тема, d — сложность 1–3, a[0] — верный ответ. QDB — русские, QDB_EN — английские.\n"
     "// Составлено DeepSeek V3.2, каждый вопрос вслепую проверен второй моделью (Qwen3 / GLM) и GPT.\n"
