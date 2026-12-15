@@ -209,7 +209,7 @@ for (const k of Object.keys(S.days)) {
   if (d.solo !== undefined) d.solo = Math.min(int(d.solo), 20);
   for (const x of Object.keys(d)) if (!['quiz', 'emoji', 'word', 'bonus', 'solo'].includes(x)) delete d[x];
 }
-S.arcade = isObj(S.arcade) ? { blitz: int(S.arcade.blitz), wordWins: int(S.arcade.wordWins) } : { blitz: 0, wordWins: 0 };
+S.arcade = isObj(S.arcade) ? { blitz: int(S.arcade.blitz), wordWins: int(S.arcade.wordWins), tquiz: Math.min(int(S.arcade.tquiz), 10) } : { blitz: 0, wordWins: 0, tquiz: 0 };
 S.bestStreak = int(S.bestStreak);
 S.updatedAt = ms(S.updatedAt);
 // Поля, появившиеся позже: аркада, лучшая серия, достижения для рамок профиля
@@ -282,6 +282,7 @@ function mergeState(a, b) {
   a.bestStreak = Math.max(a.bestStreak, b.bestStreak);
   a.arcade.blitz = Math.max(a.arcade.blitz, b.arcade.blitz);
   a.arcade.wordWins = Math.max(a.arcade.wordWins, b.arcade.wordWins);
+  a.arcade.tquiz = Math.max(a.arcade.tquiz || 0, b.arcade.tquiz || 0);
   for (const f of ['perfectQuiz', 'onboarded', 'wordTutorial', 'bestStreakFixed']) a[f] = !!(a[f] || b[f]);
   for (const f of ['frame', 'lang', 'wlang']) if (b[f] && (b.updatedAt > a.updatedAt || !a[f])) a[f] = b[f];
 }
@@ -379,7 +380,7 @@ function dayChanged() {
 document.addEventListener('visibilitychange', () => { if (!document.hidden) dayChanged(); });
 // Вкладки внизу и куда ведёт «Назад» из каждой игры
 const TABS = [['home', '🎮', 'tab_play'], ['friends', '👥', 'tab_friends'], ['contests', '🎁', 'tab_contests'], ['shop', '🛒', 'tab_shop'], ['top', '🏆', 'tab_top'], ['profile', '👤', 'tab_profile']];
-const PARENT = { quiz: 'home', word: 'home', emoji: 'home', blitz: 'home', wordfree: 'home', room: 'home', lies: 'home', groups: 'home' };
+const PARENT = { quiz: 'home', word: 'home', emoji: 'home', blitz: 'home', wordfree: 'home', tquiz: 'home', room: 'home', lies: 'home', groups: 'home' };
 const $tabs = document.getElementById('tabs');
 // Значки вкладок: «Друзья» — цветная плитка, «Профиль» — твоя аватарка в рамке
 function tabIcon(id, ic) {
@@ -412,7 +413,7 @@ function go(name) {
   setBack(!!PARENT[name]);
   if (!same) { window.scrollTo(0, 0); $app.classList.remove('enter'); void $app.offsetWidth; $app.classList.add('enter'); }
   if (name === 'arcade') name = screen = 'home'; // старое имя вкладки
-  ({ home: renderHome, contests: renderContests, lies: renderLies, groups: renderGroups, friends: renderFriends, shop: renderShop, top: renderTop, room: renderRoom, profile: renderProfile, quiz: renderQuiz, emoji: renderEmoji, blitz: renderBlitz,
+  ({ home: renderHome, contests: renderContests, lies: renderLies, tquiz: renderTquiz, groups: renderGroups, friends: renderFriends, shop: renderShop, top: renderTop, room: renderRoom, profile: renderProfile, quiz: renderQuiz, emoji: renderEmoji, blitz: renderBlitz,
      word: () => renderWord(false), wordfree: () => renderWord(true) })[name]();
   renderTabs(name);
   if (same) window.scrollTo(0, y);
@@ -618,8 +619,8 @@ let myAv = (() => { try { return localStorage.getItem('briz-av') || ''; } catch 
 const IOS = (tg && tg.platform === 'ios') || /iPhone|iPad|iPod/.test(navigator.userAgent);
 const myTgId = inTelegram && tg.initDataUnsafe.user ? tg.initDataUnsafe.user.id : null;
 let openRooms = [];
-const modeChips = (cur, attr, disabled) => `<div class="modes" role="radiogroup">${Object.entries(MODES).filter(([id]) => WORD_MODES.includes(id)).map(([id, m]) =>
-  `<button class="mchip ${id === cur ? 'on' : ''}" ${attr}="${id}" role="radio" aria-checked="${id === cur}" ${disabled ? 'disabled' : ''}>${m.icon} ${m.title}</button>`).join('')}</div>`;
+const modeChips = (cur, attr, disabled) => `<div class="modes-lbl small">${t('pick_game')}</div><div class="modes gamegrid" role="radiogroup" aria-label="${t('pick_game')}">${Object.entries(MODES).filter(([id]) => WORD_MODES.includes(id)).map(([id, m]) =>
+  `<button class="mchip ${id === cur ? 'on' : ''}" ${attr}="${id}" role="radio" aria-checked="${id === cur}" ${disabled ? 'disabled' : ''}><span class="mci">${m.icon}</span><span>${m.title}</span></button>`).join('')}</div>`;
 
 function renderHome() {
   currentDay = dayKey(); // главный экран и так рисует новый день — без повторного перехода
@@ -709,6 +710,9 @@ function renderHome() {
       <button class="game g-wordfree press" data-go="wordfree"><span class="gicon">🔤</span>
         <span class="gtext"><b>${t('wordfree')}</b><small>${t('solo_wf')}</small></span>
         <span class="gstatus">${S.arcade.wordWins ? '✓ ' + S.arcade.wordWins : t('new_badge')}</span></button>
+      <button class="game g-tquiz press" data-go="tquiz"><span class="gicon">🧠</span>
+        <span class="gtext"><b>${t('tquiz')}</b><small>${t('tquiz_sub')} · ${t('solo_810')}</small></span>
+        <span class="gstatus">${S.arcade.tquiz ? '🏆 ' + S.arcade.tquiz : t('new_badge')}</span></button>
       <button class="game g-lies press" data-go="lies"><span class="gicon">🕵️</span>
         <span class="gtext"><b>${t('lies')}</b><small>${t('lies_sub')} · ${t('solo_45')}</small></span>
         <span class="gstatus">${t('new_badge')}</span></button>
@@ -986,7 +990,7 @@ function renderWord(free) {
     }
     const ks = revealRow >= 0 ? keyStatesBefore() : keyStates();
     const kb = KB.map((line, li) => `<div class="krow">
-        ${[...line].map(ch => `<button class="key ${ks[ch] || ''}" data-key="${ch}">${ch}</button>`).join('')}
+        ${[...line].map(ch => `<button class="key ${ks[ch] || ''}" data-key="${ch}">${ch}</button>`).join('')}${li === KB.length - 1 ? `<button class="key wback" data-key="back" aria-label="${t('w_erase')}">⌫</button>` : ''}
       </div>`).join('');
     const legend = !S.wordTutorial
       ? '<div class="legend"><span><i class="lg correct"></i>на месте</span><span><i class="lg present"></i>есть в слове</span><span><i class="lg absent"></i>нет</span></div>'
@@ -996,7 +1000,7 @@ function renderWord(free) {
       <h2 class="title">${free ? 'Слово без лимита' : 'Слово дня №' + issueNo()}</h2>
       ${legend}
       <div class="wlay"><div class="grid">${rows}</div>
-      ${st.done ? '' : `<div class="kb"><div class="wacts"><button class="key wide wback" data-key="back" aria-label="⌫">⌫ ${t('w_erase')}</button><button class="key wide wok" data-key="enter">${t('w_check')} ✓</button></div>${kb}</div>`}</div>`;
+      ${st.done ? '' : `<div class="kb"><div class="wacts"><button class="key wide wok" data-key="enter">${t('w_check')} ✓</button></div>${kb}</div>`}</div>`;
   }
 
   // Пока строка переворачивается, клавиатура показывает старые цвета — без спойлеров
@@ -1133,6 +1137,71 @@ function renderEmoji() {
   });
 }
 
+// Что уже показывали в одиночных играх — только на этом устройстве (на сервер не уходит)
+const seenGet = k => { try { return new Set(JSON.parse(localStorage.getItem('briz_seen_' + k) || '[]')); } catch (e) { return new Set(); } };
+function seenAdd(k, h, max) {
+  const a = [...seenGet(k)].filter(x => x !== h); a.push(h);
+  try { localStorage.setItem('briz_seen_' + k, JSON.stringify(a.slice(-max))); } catch (e) {}
+}
+// Сначала новые, потом (если не хватает) давно виденные
+const pickFresh = (all, n, key, keyOf) => {
+  const seen = seenGet(key), fresh = all.filter(x => !seen.has(keyOf(x))), old = all.filter(x => seen.has(keyOf(x)));
+  const pos = new Map([...seen].map((h, i) => [h, i])); old.sort((a, b) => pos.get(keyOf(a)) - pos.get(keyOf(b)));
+  return [...shuffled(fresh, Math.random), ...old].slice(0, n);
+};
+
+// ---------- Викторина по темам: сколько угодно раундов по 10 вопросов ----------
+const quizPool = () => LANG === 'en' && typeof QDB_EN !== 'undefined' && QDB_EN.length ? QDB_EN : QALL;
+let tqGen = 0;
+function renderTquiz() {
+  const gen = ++tqGen, lvD = { easy: 1, normal: 2, hard: 3 };
+  $app.innerHTML = `${gameBar()}
+    <h2 class="title">🧠 ${t('tquiz')}</h2>
+    <section class="mp">${topicChips(myTopic(), 'data-tq')}
+      <div class="setrow"><span class="small">${t('lvl_label')}</span>${chips(LEVELS, myLevel(), 'data-tl', v => t('lvl_' + v))}</div>
+      <button class="primary big" id="tqgo">▶ ${t('tquiz_go')}</button></section>`;
+  $app.querySelectorAll('[data-tq]').forEach(b => b.onclick = () => { tap(); S.qtopic = b.dataset.tq; save(); renderTquiz(); });
+  $app.querySelectorAll('[data-tl]').forEach(b => b.onclick = () => { tap(); S.level = b.dataset.tl; save(); renderTquiz(); });
+  document.getElementById('tqgo').onclick = () => {
+    tap();
+    const topic = myTopic(), d = lvD[myLevel()];
+    let pool = quizPool().filter(q => (topic === 'all' || q.c === topic) && q.d === d);
+    if (pool.length < 10) pool = quizPool().filter(q => topic === 'all' || q.c === topic);
+    play(shuffled(pickFresh(pool, 10, 'tq', q => hashStr(q.q)), Math.random));
+  };
+  function play(sets) {
+    let i = 0, correct = 0;
+    const marks = [];
+    const draw = () => {
+      const q = sets[i], opts = shuffled(q.a, Math.random);
+      $app.innerHTML = `${gameBar()}
+        <div class="progress"><div style="width:${i * 10}%"></div></div>
+        <div class="meta"><span class="tag">${esc(qcat(q.c))}</span><span>${i + 1} / ${sets.length}</span></div>
+        <h2 class="question">${esc(q.q)}</h2>
+        <div class="options">${opts.map((o, k) => `<button class="opt" data-k="${k}">${esc(o)}</button>`).join('')}</div>`;
+      answerButtons(opts, q.a[0], ok => {
+        seenAdd('tq', hashStr(q.q), 3000);
+        if (ok) correct++;
+        marks.push(ok ? 1 : 0);
+        setTimeout(() => { if (screen !== 'tquiz' || gen !== tqGen) return; i++; i < sets.length ? draw() : finish(); }, ok ? 900 : 1600);
+      });
+    };
+    const finish = () => {
+      const n = sets.length, good = correct >= Math.ceil(n * 0.8);
+      const earned = good ? soloAward(1) : 0;
+      if (good && !earned) setTimeout(() => toast(t('solo_cap')), 1600);
+      S.arcade.tquiz = Math.max(S.arcade.tquiz || 0, correct); save();
+      const bar = marks.map(m => (m ? '🟩' : '🟥')).join('');
+      resultScreen({
+        emoji: good ? '🧠' : '🤔', score: t('res_of', { n: correct, m: n }), title: t('tquiz'), bar, earned: earned || null, good,
+        shareText: `Briz · ${t('tquiz')}: ${correct}/${n}\n${bar}`,
+        actions: `<button class="secondary" data-go="tquiz">${t('again')}</button><button class="secondary" data-go="home">${t('to_games')}</button>`,
+      });
+    };
+    draw();
+  }
+}
+
 // ---------- Блиц: 60 секунд, вопросы и эмодзи вперемешку ----------
 const BLITZ_MS = 60000;
 function renderBlitz() {
@@ -1194,7 +1263,9 @@ function renderBlitz() {
 
 // ---------- Правда или ложь (одному): из трёх фактов найди ложный ----------
 function renderLies() {
-  const sets = shuffled(LIES[LANG === 'en' ? 'en' : 'ru'], Math.random).slice(0, 5);
+  const lg = LANG === 'en' ? 'en' : 'ru';
+  const all = [...LIES[lg], ...(typeof LIES2 !== 'undefined' && LIES2[lg] ? LIES2[lg] : [])];
+  const sets = shuffled(pickFresh(all, 5, 'lies', x => hashStr(x.f)), Math.random); // сначала ещё не виденные
   let i = 0, correct = 0;
   const marks = [];
   function draw() {
@@ -1207,6 +1278,7 @@ function renderLies() {
       <div class="options">${opts.map((o, k) => `<button class="opt" data-k="${k}">${esc(o)}</button>`).join('')}</div>
       <div id="why"></div>`;
     answerButtons(opts, set.f, ok => {
+      seenAdd('lies', hashStr(set.f), 2000);
       if (ok) correct++;
       marks.push(ok ? 1 : 0);
       document.getElementById('why').innerHTML = `<div class="whybox"><b>${ok ? t('right') : t('wrong')}</b> ${esc(set.why)}</div>
@@ -1742,9 +1814,9 @@ function updateRoom(prev) {
         ${R.players.length < roomCap() ? `<button class="pl add" id="invite2"><span class="mava big"><span>＋</span></span><b>${t('add')}</b><small>${t('friend')}</small></button>` : ''}</div>
       ${R.public && R.auto ? (R.autostartIn != null ? `<p class="center">${t('autostart')} <b id="rauto">${R.autostartIn}</b> ${t('sec')}</p>`
         : `<p class="small center">${t('searching')}</p>`) : R.public && online < 2 ? `<p class="small center">${t('waiting_players')}</p>` : ''}
-      ${R.players.length < roomCap() ? `<button class="primary big" id="invite">${t('invite')}</button>` : ''}
-      ${isHost ? `<button class="secondary" id="start" ${online < 2 ? 'disabled' : ''}>${online < 2 ? t('need2') : t('start')}</button>`
+      ${isHost ? `<button class="primary big startbtn" id="start" ${online < 2 ? 'disabled' : ''}>${online < 2 ? t('need2') : '▶ ' + t('start')}</button>`
         : `<p class="small center">${t('wait_host')}</p>`}
+      ${R.players.length < roomCap() ? `<button class="secondary" id="invite">${t('invite')}</button>` : ''}
     </section>`;
   body.querySelectorAll('[data-rmode]').forEach(b => b.onclick = () => { tap(); send({ t: 'mode', mode: b.dataset.rmode }); });
   if (isHost) {
@@ -2371,7 +2443,7 @@ function renderTop() {
 }
 
 // Открыть экран по ссылке (#word, #profile…) или комнату по приглашению (?startapp=r_КОД)
-const START = [...GAMES.map(g => g.id), 'contests', 'friends', 'shop', 'top', 'profile', 'blitz', 'wordfree', 'lies'];
+const START = [...GAMES.map(g => g.id), 'contests', 'friends', 'shop', 'top', 'profile', 'blitz', 'wordfree', 'lies', 'tquiz'];
 // комната приходит либо в start_param (прямая ссылка), либо в ?room= (кнопка от бота)
 const startParam = inTelegram && tg.initDataUnsafe && tg.initDataUnsafe.start_param || '';
 const roomParam = (new URLSearchParams(location.search).get('room') || '').toUpperCase();
