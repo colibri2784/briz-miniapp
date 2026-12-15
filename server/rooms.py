@@ -272,7 +272,8 @@ class Room:
         self.last_word = None
         self.autostart_at = None
         self.started_with = 0
-        self.bomb_moves = 0        # сколько ходов с бомбой прошло (для ускорения по кругам)
+        self.bomb_moves = 0        # ходов в текущем круге
+        self.bomb_lap = 0          # номер круга: каждый круг время на ход на 1 сек меньше
         self.turn_no = 0           # номер хода: слово от прошлого хода не засчитывается
         self.participants = []     # (id, имя, рамка) — кто начал партию, для рейтинга
         self.scores, self.progress = {}, {}  # очки и прогресс в режимах с раундами
@@ -545,7 +546,7 @@ class Hub:
             self.start_round(room)
         else:
             room.turn = room.alive()[0].id
-            room.bomb_moves = 0
+            room.bomb_moves = room.bomb_lap = 0
             self.new_bomb(room)
         self.push_room(room)
         return None
@@ -690,8 +691,13 @@ class Hub:
     def turn_time(self, room):
         """Сколько секунд на ход: круг = все живые игроки сходили по разу."""
         start, low = TURN.get(room.level, TURN["normal"])
-        lap = room.bomb_moves // max(1, len(room.alive()))
-        return max(low, start - lap)
+        return max(low, start - room.bomb_lap)
+
+    def count_move(self, room):
+        """Ход сделан (слово или взрыв). Круг закончен, когда сходили столько раз, сколько живых игроков."""
+        room.bomb_moves += 1
+        if room.bomb_moves >= max(1, len(room.alive())):
+            room.bomb_lap, room.bomb_moves = room.bomb_lap + 1, 0
 
     def new_bomb(self, room):
         room.round_len = self.turn_time(room)
@@ -711,7 +717,7 @@ class Hub:
 
     async def pass_bomb(self, room):
         room.turn = self.next_alive(room, room.turn)
-        room.bomb_moves += 1
+        self.count_move(room)
         room.round_len = self.turn_time(room)
         room.deadline = time.time() + room.round_len
         room.typing = ""
@@ -764,7 +770,7 @@ class Hub:
         if await self.check_winner(room):
             return
         room.turn = self.next_alive(room, room.turn)
-        room.bomb_moves += 1
+        self.count_move(room)
         self.new_bomb(room)
         self.push_room(room)
 

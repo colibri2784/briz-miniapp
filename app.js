@@ -370,7 +370,9 @@ const GAMES = [
   { id: 'word', icon: '🔤', get title() { return t('g_word'); }, get sub() { return t('g_word_sub'); }, max: 8 },
   { id: 'emoji', icon: '🎬', get title() { return t('g_emoji'); }, get sub() { return t('g_emoji_sub'); }, max: 5 },
 ];
-const isDone = id => !!(today()[id] && today()[id].done);
+// «Слово дня» — на выбранном языке (word или worden)
+const dayGame = (d, id) => d[id === 'word' && myWordLang() === 'en' ? 'worden' : id];
+const isDone = id => !!(dayGame(today(), id) && dayGame(today(), id).done);
 
 let screen = 'home';
 let cleanup = null;
@@ -633,7 +635,7 @@ const modeChips = (cur, attr, disabled) => `<div class="modes-lbl small">${t('pi
 
 function renderHome() {
   currentDay = dayKey(); // главный экран и так рисует новый день — без повторного перехода
-  const d = today();
+  const d = Object.assign({}, today(), { word: dayGame(today(), 'word') });
   const status = {
     quiz: d.quiz && d.quiz.done ? `${d.quiz.correct}/10` : d.quiz && d.quiz.i ? `${d.quiz.i}/10` : null,
     word: d.word && d.word.done ? (d.word.won ? `${d.word.guesses.length}/6` : 'мимо') : d.word && d.word.guesses.length ? `${d.word.guesses.length}/6` : null,
@@ -963,14 +965,14 @@ function loadWords8(done) {
   let sc = document.getElementById('w8');
   if (!sc) { sc = document.createElement('script'); sc.id = 'w8'; sc.src = 'words8.js?v=1'; document.head.appendChild(sc); }
   sc.addEventListener('load', done, { once: true });
-  sc.addEventListener('error', () => toast(t('send_offline')), { once: true });
+  sc.addEventListener('error', () => { sc.remove(); toast(t('send_offline')); }, { once: true });
 }
 function loadWordsEn(done) {
   if (typeof WORDS_EN !== 'undefined') return done();
   let sc = document.getElementById('wen');
   if (!sc) { sc = document.createElement('script'); sc.id = 'wen'; sc.src = 'wordsen.js?v=1'; document.head.appendChild(sc); }
   sc.addEventListener('load', done, { once: true });
-  sc.addEventListener('error', () => toast(t('send_offline')), { once: true });
+  sc.addEventListener('error', () => { sc.remove(); toast(t('send_offline')); }, { once: true });
 }
 function renderWord(free) {
   const WL = myWordLang(), EN = WL === 'en';
@@ -1113,13 +1115,15 @@ function renderWord(free) {
       if (screen !== myScreen) return;
       if (st.done) { haptic(st.won ? 'success' : 'error'); timers.push(setTimeout(finish, st.won ? 700 : 300)); }
       else draw();
-    }, calm ? 0 : REVEAL_MS));
+    }, calm ? 0 : REVEAL_MS + (L - 5) * 250));
   }
 
   const onClick = e => {
     const wl = e.target.closest('[data-wlang]');
+    if (wl && wl.dataset.wlang === WL) return;
     if (wl) { tap(); S.wordLang = wl.dataset.wlang === 'en' ? 'en' : 'ru'; save(); return go(myScreen); }
     const m = e.target.closest('[data-wflen]');
+    if (m && +m.dataset.wflen === L) return;
     if (m && !m.disabled) { tap(); S.wfLen = +m.dataset.wflen === 8 ? 8 : 5; save(); return go(myScreen); }
     const b = e.target.closest('[data-key]'); if (b) press(b.dataset.key);
   };
@@ -1430,7 +1434,7 @@ function profileStats() {
   return {
     best: Math.max(S.bestStreak || 0, streakNow()),
     daysPlayed: days.filter(d => d && Object.values(d).some(g => g && g.done)).length,
-    wordsWon: days.filter(d => d && d.word && d.word.won).length + (S.arcade.wordWins || 0),
+    wordsWon: days.filter(d => d && d.word && d.word.won).length + days.filter(d => d && d.worden && d.worden.won).length + (S.arcade.wordWins || 0),
     blitz: S.arcade.blitz || 0,
   };
 }
@@ -1568,7 +1572,7 @@ const myTopic = () => normTopic(S.qtopic);
 // нажали на тему: «Все» сбрасывает выбор, остальные включаются/выключаются
 const toggleTopic = (cur, v) => { if (v === 'all') return 'all'; const s = new Set(cur === 'all' ? [] : cur.split(',')); s.has(v) ? s.delete(v) : s.add(v); return normTopic([...s].join(',')); };
 const inTopic = (topic, c) => topic === 'all' || topic.split(',').includes(c);
-const roomOpts = mode => ({ mode, lang: wordLang(), level: myLevel(), tc: myTc(), topic: myTopic() });
+const roomOpts = mode => ({ mode, lang: mode === 'math' ? (LANG === 'ru' ? 'ru' : 'en') : wordLang(), level: myLevel(), tc: myTc(), topic: myTopic() });
 const topicChips = (cur, attr, disabled) => { cur = normTopic(cur); const on = v => v === 'all' ? cur === 'all' : inTopic(cur, v) && cur !== 'all';
   return `<div class="setrow"><span class="small">${t('qc_label')} <em class="qmulti">${t('qc_multi')}</em></span><div class="modes setchips" role="group">${['all', ...QCATS].map(v =>
     `<button class="mchip lvlchip ${on(v) ? 'on' : ''}" ${attr}="${v}" aria-pressed="${on(v)}" ${disabled ? 'disabled' : ''}>${t('qc_' + v)}</button>`).join('')}</div></div>`; };
