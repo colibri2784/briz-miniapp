@@ -731,7 +731,7 @@ function renderHome() {
   document.getElementById('chfriend').onclick = () => { tap(); playWithFriend('chess'); };
   document.getElementById('chcreate').onclick = () => { tap(); createOpenRoom('chess'); };
   document.getElementById('chquick').onclick = () => { tap(); quickPlay('chess'); };
-  $app.querySelectorAll('[data-qtopic]').forEach(b => b.onclick = () => { S.qtopic = b.dataset.qtopic; save(); tap(); go('home'); });
+  $app.querySelectorAll('[data-qtopic]').forEach(b => b.onclick = () => { S.qtopic = toggleTopic(myTopic(), b.dataset.qtopic); save(); tap(); go('home'); });
   $app.querySelectorAll('[data-botlv]').forEach(b => b.onclick = () => { S.botLevel = b.dataset.botlv; save(); tap(); go('home'); });
   document.getElementById('chbot').onclick = () => { tap(); botGame(); };
   document.getElementById('rkbomb').onclick = () => { tap(); rankedSearch('bomb'); };
@@ -1160,13 +1160,13 @@ function renderTquiz() {
     <section class="mp">${topicChips(myTopic(), 'data-tq')}
       <div class="setrow"><span class="small">${t('lvl_label')}</span>${chips(LEVELS, myLevel(), 'data-tl', v => t('lvl_' + v))}</div>
       <button class="primary big" id="tqgo">▶ ${t('tquiz_go')}</button></section>`;
-  $app.querySelectorAll('[data-tq]').forEach(b => b.onclick = () => { tap(); S.qtopic = b.dataset.tq; save(); renderTquiz(); });
+  $app.querySelectorAll('[data-tq]').forEach(b => b.onclick = () => { tap(); S.qtopic = toggleTopic(myTopic(), b.dataset.tq); save(); renderTquiz(); });
   $app.querySelectorAll('[data-tl]').forEach(b => b.onclick = () => { tap(); S.level = b.dataset.tl; save(); renderTquiz(); });
   document.getElementById('tqgo').onclick = () => {
     tap();
     const topic = myTopic(), d = lvD[myLevel()];
-    let pool = quizPool().filter(q => (topic === 'all' || q.c === topic) && q.d === d);
-    if (pool.length < 10) pool = quizPool().filter(q => topic === 'all' || q.c === topic);
+    let pool = quizPool().filter(q => inTopic(topic, q.c) && q.d === d);
+    if (pool.length < 10) pool = quizPool().filter(q => inTopic(topic, q.c));
     play(shuffled(pickFresh(pool, 10, 'tq', q => hashStr(q.q)), Math.random));
   };
   function play(sets) {
@@ -1519,9 +1519,16 @@ function rankedSearch(game) {
     const iv = setInterval(() => { const x = document.getElementById('rkt'); if (!x || !rankedWait) return clearInterval(iv); x.textContent = Math.floor((Date.now() - t0) / 1000); }, 1000);
   });
 }
-const myTopic = () => ['all', ...QCATS].includes(S.qtopic) ? S.qtopic : 'all';
+// Темы викторины: 'all' или несколько через запятую ('sci,hist')
+const normTopic = v => { const ts = [...new Set(String(v || '').split(','))].filter(x => QCATS.includes(x)).sort(); return ts.length && ts.length < QCATS.length ? ts.join(',') : 'all'; };
+const myTopic = () => normTopic(S.qtopic);
+// нажали на тему: «Все» сбрасывает выбор, остальные включаются/выключаются
+const toggleTopic = (cur, v) => { if (v === 'all') return 'all'; const s = new Set(cur === 'all' ? [] : cur.split(',')); s.has(v) ? s.delete(v) : s.add(v); return normTopic([...s].join(',')); };
+const inTopic = (topic, c) => topic === 'all' || topic.split(',').includes(c);
 const roomOpts = mode => ({ mode, lang: wordLang(), level: myLevel(), tc: myTc(), topic: myTopic() });
-const topicChips = (cur, attr, disabled) => `<div class="setrow"><span class="small">${t('qc_label')}</span>${chips(['all', ...QCATS], cur, attr, v => t('qc_' + v), disabled)}</div>`;
+const topicChips = (cur, attr, disabled) => { cur = normTopic(cur); const on = v => v === 'all' ? cur === 'all' : inTopic(cur, v) && cur !== 'all';
+  return `<div class="setrow"><span class="small">${t('qc_label')} <em class="qmulti">${t('qc_multi')}</em></span><div class="modes setchips" role="group">${['all', ...QCATS].map(v =>
+    `<button class="mchip lvlchip ${on(v) ? 'on' : ''}" ${attr}="${v}" aria-pressed="${on(v)}" ${disabled ? 'disabled' : ''}>${t('qc_' + v)}</button>`).join('')}</div></div>`; };
 function playWithFriend(mode) {
   if (needTelegram()) return;
   wantRoom = true; autoInvite = true; R = null; wantCode = null;
@@ -1821,7 +1828,7 @@ function updateRoom(prev) {
   body.querySelectorAll('[data-rmode]').forEach(b => b.onclick = () => { tap(); send({ t: 'mode', mode: b.dataset.rmode }); });
   if (isHost) {
     body.querySelectorAll('[data-rlvl]').forEach(b => b.onclick = () => { tap(); send({ t: 'set', level: b.dataset.rlvl }); });
-    body.querySelectorAll('[data-rtopic]').forEach(b => b.onclick = () => { tap(); send({ t: 'set', topic: b.dataset.rtopic }); });
+    body.querySelectorAll('[data-rtopic]').forEach(b => b.onclick = () => { tap(); send({ t: 'set', topic: toggleTopic(normTopic(R.topic), b.dataset.rtopic) }); });
     body.querySelectorAll('[data-rtc]').forEach(b => b.onclick = () => { tap(); send({ t: 'set', tc: b.dataset.rtc }); });
     body.querySelectorAll('[data-tccustom]').forEach(b => b.onclick = () => { tap(); pickCustomTc(R.tc, v => send({ t: 'set', tc: v })); });
   }

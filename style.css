@@ -991,3 +991,4 @@ body.inroom .bombzone, body.inroom .scored { cursor: text; }
 /* Лобби: «Начать игру» — главная кнопка */
 .startbtn:disabled { opacity: .5; filter: grayscale(.6); box-shadow: none; }
 .g-tquiz { --c: #ff9ec7; }
+.qmulti { font-style: normal; opacity: .7; font-weight: 500; }

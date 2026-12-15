@@ -83,6 +83,14 @@ def math_problem(level):
     return f"{a} − {b}", a - b
 AVA_SIG = lambda uid: ""  # подпись ссылки на аватарку (задаёт сервер)
 QTOPICS = ("all", "sci", "hist", "geo", "art", "film", "music", "sport", "nature", "tech", "food", "games", "health")
+def parse_topic(v):
+    """Темы «Викторины»: 'all' или несколько через запятую ('sci,hist'). Неизвестные отбрасываем."""
+    if not isinstance(v, str) or len(v) > 120:
+        return None
+    ts = sorted({x for x in v.split(",") if x in QTOPICS and x != "all"})
+    return ",".join(ts) if ts and len(ts) < len(QTOPICS) - 1 else "all"
+
+
 QUIZ = {}  # язык -> вопросы викторины-битвы (content/quiz.json; первый вариант — верный)
 BETWEEN = 3.0                              # пауза между раундами — показать ответ
 
@@ -477,9 +485,10 @@ class Hub:
         elif room.mode == "quiz":  # вопросы есть на русском и английском
             qs = QUIZ.get(room.lang) or QUIZ["en"]
             want = {"easy": (1,), "normal": (1, 2), "hard": (2, 3)}.get(room.level, (1, 2))  # сложность по уровню
-            fit = [i for i, q in enumerate(qs) if q.get("d", 1) in want and room.topic in ("all", q.get("c"))]
+            tset = None if room.topic == "all" else set(room.topic.split(","))
+            fit = [i for i, q in enumerate(qs) if q.get("d", 1) in want and (tset is None or q.get("c") in tset)]
             if len(fit) < 10:  # мало вопросов такой темы/сложности — берём тему целиком, потом все
-                fit = [i for i, q in enumerate(qs) if room.topic in ("all", q.get("c"))] or list(range(len(qs)))
+                fit = [i for i, q in enumerate(qs) if tset is None or q.get("c") in tset] or list(range(len(qs)))
             free = [i for i in fit if i not in room.asked] or fit
             i = random.choice(free)
             room.asked.add(i)
@@ -906,8 +915,8 @@ class Hub:
         if t == "create":
             err = await self.create(uid, name, frame, mode, bool(msg.get("public")), lang, level, tc)
             new = self.rooms.get(self.user_room.get(uid))
-            if new and not err and msg.get("topic") in QTOPICS:
-                new.topic = msg["topic"]
+            if new and not err and parse_topic(msg.get("topic")):
+                new.topic = parse_topic(msg.get("topic"))
         elif t == "join":
             err = await self.join(uid, name, frame, msg.get("code"))
         elif t == "quick":
@@ -950,8 +959,8 @@ class Hub:
                 room.level = level
             if "tc" in msg:
                 room.tc = tc
-            if msg.get("topic") in QTOPICS:
-                room.topic = msg["topic"]
+            if parse_topic(msg.get("topic")):
+                room.topic = parse_topic(msg.get("topic"))
             self.push_room(room)
         elif t == "public" and uid == room.host and room.state != "play":  # открыть/закрыть комнату
             room.public = bool(msg.get("on"))
