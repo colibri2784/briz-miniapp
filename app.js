@@ -976,18 +976,42 @@ function loadWordsEn(done) {
   sc.addEventListener('load', done, { once: true });
   sc.addEventListener('error', () => { sc.remove(); toast(t('send_offline')); }, { once: true });
 }
+function loadWords8En(done) {
+  if (typeof WORDS8_EN !== 'undefined') return done();
+  let sc = document.getElementById('w8en');
+  if (!sc) { sc = document.createElement('script'); sc.id = 'w8en'; sc.src = 'words8en.js?v=1'; document.head.appendChild(sc); }
+  sc.addEventListener('load', done, { once: true });
+  sc.addEventListener('error', () => { sc.remove(); toast(t('send_offline')); }, { once: true });
+}
+let wfReady = false; // «Слово без лимита»: сначала экран выбора языка и сложности, потом игра
+function wordSetup() {
+  const WL = myWordLang(), L = wfHard() ? 8 : 5;
+  $app.innerHTML = `${gameBar()}
+    <h2 class="title">🔤 ${t('wordfree')}</h2>
+    <section class="mp wsetup">
+      <div class="setrow"><span class="small">${t('words_lang')}:</span>${chips(['ru', 'en'], WL, 'data-wlang', v => v === 'ru' ? '🇷🇺 Русский' : '🇬🇧 English')}</div>
+      <div class="setrow"><span class="small">${t('lvl_label')}</span>${chips(['5', '8'], String(L), 'data-wflen', v => t('wf_' + v))}</div>
+      <button class="primary big" id="wfgo">▶ ${t('tquiz_go')}</button>
+    </section>`;
+  $app.querySelectorAll('[data-wlang]').forEach(b => b.onclick = () => { tap(); S.wordLang = b.dataset.wlang === 'en' ? 'en' : 'ru'; save(); wordSetup(); });
+  $app.querySelectorAll('[data-wflen]').forEach(b => b.onclick = () => { tap(); S.wfLen = +b.dataset.wflen === 8 ? 8 : 5; save(); wordSetup(); });
+  document.getElementById('wfgo').onclick = () => { tap(); wfReady = true; go('wordfree'); };
+}
 function renderWord(free) {
+  if (free && !wfReady) { cleanup = next => { if (next !== 'wordfree') wfReady = false; }; return wordSetup(); }
   const WL = myWordLang(), EN = WL === 'en';
   if (!EN) loadWords5x();
   const myScreen = free ? 'wordfree' : 'word';
-  const L = free && wfHard() && !EN ? 8 : 5;
+  const L = free && wfHard() ? 8 : 5;
   const loading = () => { $app.innerHTML = `${gameBar()}<h2 class="title">${free ? t('wordfree') : t('g_word')}</h2><p class="center small">⏳</p>`; };
-  if (EN && typeof WORDS_EN === 'undefined') { loading(); return loadWordsEn(() => { if (screen === myScreen) renderWord(free); }); }
-  if (L === 8 && typeof WORDS8 === 'undefined') { loading(); return loadWords8(() => { if (screen === myScreen) renderWord(free); }); }
+  const again = () => { if (screen === myScreen) renderWord(free); };
+  if (EN && typeof WORDS_EN === 'undefined') { loading(); return loadWordsEn(again); }
+  if (L === 8 && !EN && typeof WORDS8 === 'undefined') { loading(); return loadWords8(again); }
+  if (L === 8 && EN && typeof WORDS8_EN === 'undefined') { loading(); return loadWords8En(again); }
   const KEYS = EN ? KB_EN : KB;
   let st, answer;
   if (free) {
-    const pool = (EN ? WORDS_EN : L === 8 ? WORDS8 : WORDS).filter(w => w !== (EN ? dailyWordEn() : dailyWord()) && w !== lastFreeWord); // без слова дня и без повтора
+    const pool = (L === 8 ? (EN ? WORDS8_EN : WORDS8) : EN ? WORDS_EN : WORDS).filter(w => w !== (EN ? dailyWordEn() : dailyWord()) && w !== lastFreeWord); // без слова дня и без повтора
     st = { guesses: [], done: false, won: false };
     answer = lastFreeWord = pool[Math.floor(Math.random() * pool.length)];
   } else {
@@ -1034,8 +1058,8 @@ function renderWord(free) {
 
     $app.innerHTML = `${gameBar()}
       <h2 class="title">${free ? 'Слово без лимита' : dayTitle}</h2>
-      <div class="wfmode">${chips(['ru', 'en'], WL, 'data-wlang', v => v === 'ru' ? '🇷🇺 Русский' : '🇬🇧 English')}</div>
-      ${free && !EN ? `<div class="wfmode">${chips(['5', '8'], String(L), 'data-wflen', v => t('wf_' + v))}</div>` : ''}
+      ${free ? `<div class="wfinfo small">${EN ? '🇬🇧 English' : '🇷🇺 Русский'} · ${t('wf_' + L)}</div>`
+        : !st.guesses.length && !st.done ? `<div class="wfmode">${chips(['ru', 'en'], WL, 'data-wlang', v => v === 'ru' ? '🇷🇺 Русский' : '🇬🇧 English')}</div>` : ''}
       ${legend}
       <div class="wlay"><div class="grid ${L === 8 ? 'w8' : ''}">${rows}</div>
       ${st.done ? '' : `<div class="kb"><div class="wacts"><button class="key wide wok" data-key="enter">${t('w_check')} ✓</button></div>${kb}</div>`}</div>`;
@@ -1054,7 +1078,7 @@ function renderWord(free) {
     const icons = { correct: '🟩', present: '🟨', absent: '⬛' };
     const pic = st.guesses.map(g => scoreGuess(g, answer).map(s => icons[s]).join('')).join('\n');
     const rows = st.guesses.map(g => scoreGuess(g, answer).map(s => ({ correct: 'g', present: 'y', absent: 'x' })[s]).join(''));
-    const card = { icon: 'abc', game: free ? (L === 8 ? 'Слово без лимита · 8' : EN ? 'Слово без лимита · EN' : 'Слово без лимита') : dayTitle, score: st.won ? `${st.guesses.length} из 6` : 'X из 6',
+    const card = { icon: 'abc', game: free ? 'Слово без лимита' + (EN ? ' · EN' : '') + (L === 8 ? ' · 8' : '') : dayTitle, score: st.won ? `${st.guesses.length} из 6` : 'X из 6',
       rank: st.won ? wordTitle(st).replace(/[^\p{L}\p{N} !?.,-]/gu, '').trim() : 'Не сдаюсь!', rows, accent: '#5FE0B0' };
     if (free) card.words = st.guesses.map(g => g.toUpperCase()); // в «Слове без лимита» — с буквами (в «Слове дня» не раскрываем ответ)
     if (free) return resultScreen({
@@ -1092,7 +1116,7 @@ function renderWord(free) {
       if (row) { row.classList.remove('shake'); void row.offsetWidth; row.classList.add('shake'); }
       return;
     }
-    if (cur !== answer && (EN ? !WORDS_EN_X.has(cur) : L === 8 ? !WORDS8X.has(cur) : typeof WORDS5 !== 'undefined' && !WORDS5.has(cur) && !(typeof WORDS5X !== 'undefined' && WORDS5X.has(cur)))) {
+    if (cur !== answer && (EN ? !(L === 8 ? WORDS8_EN_X : WORDS_EN_X).has(cur) : L === 8 ? !WORDS8X.has(cur) : typeof WORDS5 !== 'undefined' && !WORDS5.has(cur) && !(typeof WORDS5X !== 'undefined' && WORDS5X.has(cur)))) {
       toast('Такого слова нет в словаре');
       haptic('warning');
       const row = document.getElementById('currow');
@@ -1138,7 +1162,7 @@ function renderWord(free) {
   };
   $app.addEventListener('click', onClick);
   document.addEventListener('keydown', onKey);
-  cleanup = () => { timers.forEach(clearTimeout); $app.removeEventListener('click', onClick); document.removeEventListener('keydown', onKey); };
+  cleanup = next => { timers.forEach(clearTimeout); $app.removeEventListener('click', onClick); document.removeEventListener('keydown', onKey); if (next !== 'wordfree') wfReady = false; };
 
   if (st.done) finish(); else draw();
 }
