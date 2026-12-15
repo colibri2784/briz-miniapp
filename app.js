@@ -141,21 +141,29 @@ function dailyWordEn() {
   const order = shuffled(WORDS_EN, rng(hashStr('word-order-en')));
   return order[mod(issueNo(), order.length)];
 }
+// короткий текст на двух языках (остальные языки интерфейса — английский)
+const L2 = (ru, en) => (LANG === 'ru' ? ru : en);
+const ptsWord = n => LANG === 'ru' ? plural(n, 'очко', 'очка', 'очков') : (n === 1 ? 'point' : 'points');
 const myWordLang = () => S.wordLang === 'en' || S.wordLang === 'ru' ? S.wordLang : (LANG === 'ru' ? 'ru' : 'en');
 const KB_EN = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
 // Эмодзи-кино: старые загадки + новая база (по сложности); каждый день 5 новых, от простого к сложному
-const EALL = (() => {
+// Эмодзи-кино на языке интерфейса: английские загадки — EMOJI_EN (emojidb.js), иначе русские
+const EALL_RU = (() => {
   const seen = new Set(), out = [];
   for (const x of [...EMOJI.map(e => Object.assign({ d: 1 }, e)), ...(typeof EMOJI2 !== 'undefined' ? EMOJI2 : [])]) {
     const k = x.a.toLowerCase(); if (!seen.has(k)) { seen.add(k); out.push(x); }
   }
   return out;
 })();
+const EMOJI_EN_SET = typeof EMOJI_EN !== 'undefined' ? new Set(EMOJI_EN) : null;
+const emojiAll = () => (LANG !== 'ru' && typeof EMOJI_EN !== 'undefined' && EMOJI_EN.length >= 50 ? EMOJI_EN : EALL_RU);
+const emojiHasLang = () => LANG === 'ru' || emojiAll() !== EALL_RU;
 function dailyEmoji() {
   const plan = [[1, 2], [2, 2], [3, 1]], out = [];
   for (const [d, n] of plan) {
-    let pool = EALL.filter(q => q.d === d);
-    if (pool.length < n * 3) pool = EALL;
+    const all = emojiAll();
+    let pool = all.filter(q => q.d === d);
+    if (pool.length < n * 3) pool = all;
     const order = shuffled(pool.map((_, i) => i), rng(hashStr('emoji-order-' + d)));
     for (let k = 0; k < n; k++) {
       let x = pool[order[mod(issueNo() * n + k, order.length)]];
@@ -242,7 +250,7 @@ let saveWarned = false;
 function save() {
   S.updatedAt = Date.now();
   try { localStorage.setItem(KEY, JSON.stringify(S)); }
-  catch (e) { if (!saveWarned) { saveWarned = true; toast('⚠️ Не получается сохранить прогресс'); } }
+  catch (e) { if (!saveWarned) { saveWarned = true; toast(L2('⚠️ Не получается сохранить прогресс', '⚠️ Can\'t save progress')); } }
   schedulePush();
 }
 
@@ -362,7 +370,7 @@ function markPlayed() { // вызывается, когда доиграна л�
   S.streak = S.lastPlayed === dayKey(y) ? S.streak + 1 : 1;
   S.lastPlayed = k;
   S.bestStreak = Math.max(S.bestStreak || 0, S.streak);
-  if (S.streak % 7 === 0) { S.balance += 15; today().bonus = 15; setTimeout(() => toast(`🔥 ${S.streak} дней подряд! +15 Briz`, 'gold'), 600); }
+  if (S.streak % 7 === 0) { S.balance += 15; today().bonus = 15; setTimeout(() => toast(L2(`🔥 ${S.streak} дней подряд! +15 Briz`, `🔥 ${S.streak} days in a row! +15 Briz`), 'gold'), 600); }
   save();
 }
 
@@ -688,7 +696,7 @@ function renderHome() {
   const d = Object.assign({}, today(), { word: dayGame(today(), 'word') });
   const status = {
     quiz: d.quiz && d.quiz.done ? `${d.quiz.correct}/10` : d.quiz && d.quiz.i ? `${d.quiz.i}/10` : null,
-    word: d.word && d.word.done ? (d.word.won ? `${d.word.guesses.length}/6` : 'мимо') : d.word && d.word.guesses.length ? `${d.word.guesses.length}/6` : null,
+    word: d.word && d.word.done ? (d.word.won ? `${d.word.guesses.length}/6` : L2('мимо', 'miss')) : d.word && d.word.guesses.length ? `${d.word.guesses.length}/6` : null,
     emoji: d.emoji && d.emoji.done ? `${d.emoji.correct}/5` : d.emoji && d.emoji.i ? `${d.emoji.i}/5` : null,
   };
   const doneCount = GAMES.filter(g => isDone(g.id)).length;
@@ -719,7 +727,7 @@ function renderHome() {
       ${GAMES.map(g => `
         <button class="tile g-${g.id} press ${isDone(g.id) ? 'done' : ''}" data-go="${g.id}">
           <span class="ticon" aria-hidden="true">${g.icon}</span>
-          <b>${g.title}${g.id === 'emoji' && LANG !== 'ru' ? ' 🇷🇺' : ''}</b>
+          <b>${g.title}${g.id === 'emoji' && !emojiHasLang() ? ' 🇷🇺' : ''}</b>
           <span class="tstatus">${isDone(g.id) ? '✓ ' + status[g.id] : status[g.id] ? '▶ ' + status[g.id] : '+' + g.max + ' 🪙'}</span>
         </button>`).join('')}
     </div>
@@ -887,7 +895,7 @@ function timedAnswers(st, opts, correct, onAnswer) {
   const next = fn => { pending = setTimeout(() => { if (!dayChanged()) fn(); }, 1100); };
   const reveal = answerButtons(opts, correct, (ok, btn) => {
     stop();
-    if (!btn) toast('⏰ Время вышло');
+    if (!btn) toast(L2('⏰ Время вышло', '⏰ Time\'s up'));
     onAnswer(ok, btn, next);
   }, () => {
     if (Date.now() < st.deadline) return true;
@@ -900,7 +908,8 @@ function timedAnswers(st, opts, correct, onAnswer) {
 
 // ---------- Викторина ----------
 function quizTitle(n) {
-  return n === 10 ? 'Живая Википедия 🧠' : n >= 8 ? 'Мозг чата' : n >= 5 ? 'Крепкий игрок' : n >= 3 ? 'Есть куда расти' : 'Угадывал на вайбе 😅';
+  return LANG === 'ru' ? (n === 10 ? 'Живая Википедия 🧠' : n >= 8 ? 'Мозг чата' : n >= 5 ? 'Крепкий игрок' : n >= 3 ? 'Есть куда расти' : 'Угадывал на вайбе 😅')
+    : (n === 10 ? 'Walking Wikipedia 🧠' : n >= 8 ? 'Big brain' : n >= 5 ? 'Solid player' : n >= 3 ? 'Room to grow' : 'Pure vibes 😅');
 }
 
 function renderQuiz() {
@@ -910,10 +919,10 @@ function renderQuiz() {
   if (st.done) {
     const bar = st.marks.map(m => (m ? '🟩' : '🟥')).join('');
     return resultScreen({
-      emoji: st.correct >= 8 ? '🏆' : st.correct >= 5 ? '👏' : '💪', score: `${st.correct} из 10`,
+      emoji: st.correct >= 8 ? '🏆' : st.correct >= 5 ? '👏' : '💪', score: t('res_of', { n: st.correct, m: 10 }),
       title: quizTitle(st.correct), bar, earned: st.correct + 2, good: st.correct >= 7,
-      card: { game: `Викторина №${issueNo()}`, icon: 'brain', score: `${st.correct} из 10`, rank: quizTitle(st.correct), rows: [st.marks.map(m => (m ? 'g' : 'r')).join('')], accent: '#B49AFF' },
-      shareText: `Briz · Викторина №${issueNo()}: ${st.correct}/10 — ${quizTitle(st.correct)}\n${bar}`,
+      card: { game: `${L2('Викторина', 'Quiz')} №${issueNo()}`, icon: 'brain', score: t('res_of', { n: st.correct, m: 10 }), rank: quizTitle(st.correct), rows: [st.marks.map(m => (m ? 'g' : 'r')).join('')], accent: '#B49AFF' },
+      shareText: `Briz · ${L2('Викторина', 'Quiz')} №${issueNo()}: ${st.correct}/10 — ${quizTitle(st.correct)}\n${bar}`,
     });
   }
 
@@ -921,11 +930,11 @@ function renderQuiz() {
   const opts = shuffled(q.a, rng(hashStr(dayKey() + '|q|' + st.i)));
   $app.innerHTML = `${gameBar()}
     <div class="progress"><div style="width:${st.i * 10}%"></div></div>
-    <div class="meta"><span class="tag">${esc(qcat(q.c))}</span><span>Вопрос ${st.i + 1} из 10</span></div>
+    <div class="meta"><span class="tag">${esc(qcat(q.c))}</span><span>${L2('Вопрос', 'Question')} ${t('res_of', { n: st.i + 1, m: 10 })}</span></div>
     ${timerBar(Q_TIME + ' ' + t('b_sec'))}
     <h2 class="question">${esc(q.q)}</h2>
     <div class="options">${opts.map((o, k) => `<button class="opt" data-k="${k}">${esc(o)}</button>`).join('')}</div>
-    <div class="score">Правильных: ${st.correct}</div>`;
+    <div class="score">${L2('Правильных', 'Correct')}: ${st.correct}</div>`;
 
   timedAnswers(st, opts, q.a[0], (ok, btn, next) => {
     st.marks.push(ok ? 1 : 0);
@@ -954,8 +963,8 @@ function scoreGuess(guess, answer) { // correct — на месте, present —
 }
 
 function wordTitle(st) {
-  if (!st.won) return 'В следующий раз получится 💪';
-  return ['', 'Читер? 👀', 'Гений', 'Мастер слов', 'Уверенно', 'На грани', 'Фух! 😮‍💨'][st.guesses.length];
+  if (!st.won) return L2('В следующий раз получится 💪', 'Next time for sure 💪');
+  return (LANG === 'ru' ? ['', 'Читер? 👀', 'Гений', 'Мастер слов', 'Уверенно', 'На грани', 'Фух! 😮‍💨'] : ['', 'Cheater? 👀', 'Genius', 'Word master', 'Confident', 'Close call', 'Phew! 😮‍💨'])[st.guesses.length];
 }
 
 let lastFreeWord = null;
@@ -1025,7 +1034,7 @@ function renderWord(free) {
     st = d[key];
     answer = EN ? dailyWordEn() : dailyWord();
   }
-  const dayTitle = `${EN ? 'Word of the day' : 'Слово дня'} №${issueNo()}`;
+  const dayTitle = `${t('g_word')}${EN && LANG === 'ru' ? ' (EN)' : !EN && LANG !== 'ru' ? ' (RU)' : ''} №${issueNo()}`;
   let cur = '';
   let revealRow = -1; // строка, которую сейчас переворачиваем
   let busy = false;   // во время переворота ввод заблокирован
@@ -1058,11 +1067,11 @@ function renderWord(free) {
         ${[...line].map(ch => `<button class="key ${ks[ch] || ''}" data-key="${ch}">${ch}</button>`).join('')}${li === KEYS.length - 1 ? `<button class="key wback" data-key="back" aria-label="${t('w_erase')}">⌫</button>` : ''}
       </div>`).join('');
     const legend = !S.wordTutorial
-      ? '<div class="legend"><span><i class="lg correct"></i>на месте</span><span><i class="lg present"></i>есть в слове</span><span><i class="lg absent"></i>нет</span></div>'
+      ? `<div class="legend"><span><i class="lg correct"></i>${L2('на месте', 'right spot')}</span><span><i class="lg present"></i>${L2('есть в слове', 'in the word')}</span><span><i class="lg absent"></i>${L2('нет', 'not in word')}</span></div>`
       : '';
 
     $app.innerHTML = `${gameBar()}
-      <h2 class="title">${free ? 'Слово без лимита' : dayTitle}</h2>
+      <h2 class="title">${free ? t('wordfree') : dayTitle}</h2>
       ${free ? `<div class="wfinfo small">${EN ? '🇬🇧 English' : '🇷🇺 Русский'} · ${t('wf_' + L)}</div>`
         : !st.guesses.length && !st.done ? `<div class="wfmode">${chips(['ru', 'en'], WL, 'data-wlang', v => v === 'ru' ? '🇷🇺 Русский' : '🇬🇧 English')}</div>` : ''}
       ${legend}
@@ -1083,24 +1092,24 @@ function renderWord(free) {
     const icons = { correct: '🟩', present: '🟨', absent: '⬛' };
     const pic = st.guesses.map(g => scoreGuess(g, answer).map(s => icons[s]).join('')).join('\n');
     const rows = st.guesses.map(g => scoreGuess(g, answer).map(s => ({ correct: 'g', present: 'y', absent: 'x' })[s]).join(''));
-    const card = { icon: 'abc', game: free ? 'Слово без лимита' + (EN ? ' · EN' : '') + (L === 8 ? ' · 8' : '') : dayTitle, score: st.won ? `${st.guesses.length} из 6` : 'X из 6',
-      rank: st.won ? wordTitle(st).replace(/[^\p{L}\p{N} !?.,-]/gu, '').trim() : 'Не сдаюсь!', rows, accent: '#5FE0B0' };
+    const card = { icon: 'abc', game: free ? t('wordfree') + (EN ? ' · EN' : '') + (L === 8 ? ' · 8' : '') : dayTitle, score: t('res_of', { n: st.won ? st.guesses.length : 'X', m: 6 }),
+      rank: st.won ? wordTitle(st).replace(/[^\p{L}\p{N} !?.,-]/gu, '').trim() : L2('Не сдаюсь!', 'Not giving up!'), rows, accent: '#5FE0B0' };
     if (free) card.words = st.guesses.map(g => g.toUpperCase()); // в «Слове без лимита» — с буквами (в «Слове дня» не раскрываем ответ)
     if (free) return resultScreen({
       emoji: st.won ? '🎉' : '🤔',
-      score: st.won ? `${st.guesses.length} из 6` : 'X из 6',
-      title: st.won ? wordTitle(st) : 'Слово было: <b>' + esc(answer.toUpperCase()) + '</b>',
+      score: t('res_of', { n: st.won ? st.guesses.length : 'X', m: 6 }),
+      title: st.won ? wordTitle(st) : L2('Слово было: ', 'The word was: ') + '<b>' + esc(answer.toUpperCase()) + '</b>',
       tiles: rows, earned: st.earned || null, good: st.won,
-      shareText: `Briz · Слово без лимита${L === 8 ? ' (8 букв)' : ''}: ${st.won ? st.guesses.length : 'X'}/6\n${pic}`, card,
+      shareText: `Briz · ${t('wordfree')}${L === 8 ? ' (8)' : ''}: ${st.won ? st.guesses.length : 'X'}/6\n${pic}`, card,
       actions: `<button class="secondary" data-go="wordfree">🔤 ${t('again')}</button><button class="secondary" data-go="home">${t('to_games')}</button>`,
     });
     resultScreen({
       emoji: st.won ? '🎉' : '🤔',
-      score: st.won ? `${st.guesses.length} из 6` : 'X из 6',
-      title: st.won ? wordTitle(st) : 'Слово было: <b>' + esc(answer.toUpperCase()) + '</b>',
+      score: t('res_of', { n: st.won ? st.guesses.length : 'X', m: 6 }),
+      title: st.won ? wordTitle(st) : L2('Слово было: ', 'The word was: ') + '<b>' + esc(answer.toUpperCase()) + '</b>',
       tiles: rows, earned: st.won ? 9 - st.guesses.length : 0, good: st.won,
       shareText: `Briz · ${dayTitle}: ${st.won ? st.guesses.length : 'X'}/6\n${pic}`, card,
-      actions: `${nextButton()}<button class="secondary" id="wother">${EN ? '🇷🇺 Слово дня на русском' : '🇬🇧 Word of the day in English'}</button>`,
+      actions: `${nextButton()}<button class="secondary" id="wother">${EN ? L2('🇷🇺 Слово дня на русском', '🇷🇺 Word of the day in Russian') : L2('🇬🇧 Слово дня на английском', '🇬🇧 Word of the day in English')}</button>`,
     });
     const wo = document.getElementById('wother');
     if (wo) wo.onclick = () => { tap(); S.wordLang = EN ? 'ru' : 'en'; save(); go('word'); };
@@ -1115,14 +1124,14 @@ function renderWord(free) {
 
   function submit() {
     if (cur.length < L) {
-      toast(`Нужно ${L} букв`);
+      toast(L2(`Нужно ${L} букв`, `Need ${L} letters`));
       haptic('warning');
       const row = document.getElementById('currow');
       if (row) { row.classList.remove('shake'); void row.offsetWidth; row.classList.add('shake'); }
       return;
     }
     if (cur !== answer && (EN ? !(L === 8 ? WORDS8_EN_X : WORDS_EN_X).has(cur) : L === 8 ? !WORDS8X.has(cur) : typeof WORDS5 !== 'undefined' && !WORDS5.has(cur) && !(typeof WORDS5X !== 'undefined' && WORDS5X.has(cur)))) {
-      toast('Такого слова нет в словаре');
+      toast(L2('Такого слова нет в словаре', 'Not in the word list'));
       haptic('warning');
       const row = document.getElementById('currow');
       if (row) { row.classList.remove('shake'); void row.offsetWidth; row.classList.add('shake'); }
@@ -1174,12 +1183,13 @@ function renderWord(free) {
 
 // ---------- Эмодзи-кино ----------
 function emojiOptions(p, r) { // правильный ответ + 3 неправильных, лучше из той же категории
-  let wrong = shuffled(EALL.filter(x => x.c === p.c && x.a !== p.a).map(x => x.a), r).slice(0, 3);
-  if (wrong.length < 3) wrong = wrong.concat(shuffled(EALL.filter(x => x.c !== p.c).map(x => x.a), r).slice(0, 3 - wrong.length));
+  const all = EMOJI_EN_SET && EMOJI_EN_SET.has(p) ? EMOJI_EN : EALL_RU; // варианты — из той же базы, что и загадка
+  let wrong = shuffled(all.filter(x => x.c === p.c && x.a !== p.a).map(x => x.a), r).slice(0, 3);
+  if (wrong.length < 3) wrong = wrong.concat(shuffled(all.filter(x => x.c !== p.c).map(x => x.a), r).slice(0, 3 - wrong.length));
   return shuffled([p.a, ...wrong], r);
 }
 
-function emojiTitle(n) { return n === 5 ? 'Киноман 🍿' : n >= 3 ? 'Насмотренный' : 'Пора в кино 🎟️'; }
+function emojiTitle(n) { return LANG === 'ru' ? (n === 5 ? 'Киноман 🍿' : n >= 3 ? 'Насмотренный' : 'Пора в кино 🎟️') : (n === 5 ? 'Movie buff 🍿' : n >= 3 ? 'Well-watched' : 'Time for the cinema 🎟️'); }
 
 function renderEmoji() {
   const d = today();
@@ -1188,10 +1198,10 @@ function renderEmoji() {
   if (st.done) {
     const bar = st.marks.map(m => (m ? '🟩' : '🟥')).join('');
     return resultScreen({
-      emoji: '🎬', score: `${st.correct} из 5`, title: emojiTitle(st.correct), bar,
+      emoji: '🎬', score: t('res_of', { n: st.correct, m: 5 }), title: emojiTitle(st.correct), bar,
       earned: st.correct, good: st.correct >= 4,
-      card: { game: `Эмодзи-кино №${issueNo()}`, icon: 'clapper', score: `${st.correct} из 5`, rank: emojiTitle(st.correct), rows: [st.marks.map(m => (m ? 'g' : 'r')).join('')], accent: '#FFB36B' },
-      shareText: `Briz · Эмодзи-кино №${issueNo()}: ${st.correct}/5 — ${emojiTitle(st.correct)}\n${bar}`,
+      card: { game: `${t('emojifree')} №${issueNo()}`, icon: 'clapper', score: t('res_of', { n: st.correct, m: 5 }), rank: emojiTitle(st.correct), rows: [st.marks.map(m => (m ? 'g' : 'r')).join('')], accent: '#FFB36B' },
+      shareText: `Briz · ${t('emojifree')} №${issueNo()}: ${st.correct}/5 — ${emojiTitle(st.correct)}\n${bar}`,
     });
   }
 
@@ -1200,7 +1210,7 @@ function renderEmoji() {
 
   $app.innerHTML = `${gameBar()}
     <div class="progress"><div style="width:${st.i * 20}%"></div></div>
-    <div class="meta"><span class="tag">${esc(p.c)}</span><span>${st.i + 1} из 5</span></div>
+    <div class="meta"><span class="tag">${esc(p.c)}</span><span>${t('res_of', { n: st.i + 1, m: 5 })}</span></div>
     ${timerBar(Q_TIME + ' ' + t('b_sec'))}
     <div class="emoji-big">${p.e}</div>
     <div class="options">${opts.map((o, k) => `<button class="opt" data-k="${k}">${esc(o)}</button>`).join('')}</div>`;
@@ -1231,7 +1241,7 @@ const pickFresh = (all, n, key, keyOf) => {
 // ---------- Эмодзи-кино без лимита: раунды по 10 загадок, можно выбрать категорию ----------
 let efGen = 0;
 function renderEmojiFree() {
-  const gen = ++efGen, cats = [...new Set(EALL.map(x => x.c))].filter(c => EALL.filter(x => x.c === c).length >= 10); // категории, где хватает на раунд
+  const EA = emojiAll(), gen = ++efGen, cats = [...new Set(EA.map(x => x.c))].filter(c => EA.filter(x => x.c === c).length >= 10); // категории, где хватает на раунд
   const cur = cats.includes(S.ecat) ? S.ecat : 'all';
   $app.innerHTML = `${gameBar()}
     <h2 class="title">🎬 ${t('emojifree')}</h2>
@@ -1240,7 +1250,7 @@ function renderEmojiFree() {
   $app.querySelectorAll('[data-ec]').forEach(b => b.onclick = () => { tap(); S.ecat = b.dataset.ec; save(); renderEmojiFree(); });
   document.getElementById('efgo').onclick = () => {
     tap();
-    const pool = EALL.filter(x => cur === 'all' || x.c === cur);
+    const pool = EA.filter(x => cur === 'all' || x.c === cur);
     play(shuffled(pickFresh(pool, 10, 'emo', x => hashStr(x.e + x.a)), Math.random));
   };
   function play(sets) {
@@ -1333,7 +1343,7 @@ const BLITZ_MS = 60000;
 function renderBlitz() {
   const pool = [
     ...quizPool().map(q => ({ c: qcat(q.c), q: q.q, a: q.a[0], opts: () => shuffled(q.a, Math.random) })),
-    ...(LANG === 'ru' ? EALL : []).map(p => ({ c: p.c, e: p.e, a: p.a, opts: () => emojiOptions(p, Math.random) })), // фильмы — только русские названия
+    ...(emojiHasLang() ? emojiAll() : []).map(p => ({ c: p.c, e: p.e, a: p.a, opts: () => emojiOptions(p, Math.random) })), // фильмы — только русские названия
   ];
   const order = shuffled(pool, Math.random);
   const end = Date.now() + BLITZ_MS;
@@ -1374,11 +1384,11 @@ function renderBlitz() {
     if (isRec) { S.arcade.blitz = score; save(); }
     haptic(isRec ? 'success' : 'warning');
     resultScreen({
-      emoji: isRec && score ? '🏆' : '⚡', score: `${score} ${plural(score, 'очко', 'очка', 'очков')}`,
-      title: isRec && score ? 'Новый рекорд!' : `Рекорд: ${rec}`,
+      emoji: isRec && score ? '🏆' : '⚡', score: `${score} ${ptsWord(score)}`,
+      title: isRec && score ? L2('Новый рекорд!', 'New record!') : `${L2('Рекорд', 'Record')}: ${rec}`,
       bar: `<span class="small">${miss ? '✗ ' + miss : '✓'}</span>`, earned: earned || null, good: isRec && score > 0,
-      shareText: `Briz · Блиц ⚡ ${score} ${plural(score, 'очко', 'очка', 'очков')} за 60 секунд. Побьёшь?`,
-      card: { game: 'Блиц · 60 секунд', icon: 'bolt', score: `${score} ${plural(score, 'очко', 'очка', 'очков')}`, rank: isRec && score ? 'Новый рекорд!' : 'Побьёшь?', rows: [], accent: '#FFD166' },
+      shareText: `Briz · Блиц ⚡ ${score} ${ptsWord(score)} ${L2('за 60 секунд. Побьёшь?', 'in 60 seconds. Can you beat it?')}`,
+      card: { game: L2('Блиц · 60 секунд', 'Blitz · 60 seconds'), icon: 'bolt', score: `${score} ${ptsWord(score)}`, rank: isRec && score ? L2('Новый рекорд!', 'New record!') : 'Побьёшь?', rows: [], accent: '#FFD166' },
       actions: `<button class="secondary" data-go="blitz">${t('again')}</button><button class="secondary" data-go="home">${t('to_games')}</button>`,
     });
   }
@@ -2640,7 +2650,7 @@ function drawShop() {
   document.getElementById('sgrid').innerHTML = items.map(i => `
     <button class="sitem ${i.id === pick.id ? 'pick' : ''} ${i.on ? 'on' : ''}" data-item="${i.id}">
       ${shopCat === 'frames' ? `<i class="sring fr-${i.id}" style="--ring:${i.ring}"></i>`
-        : shopCat === 'tiles' ? `<span class="ptile small tile-${i.id}">АБ</span>` : `<span class="sicon noico">${i.icon}</span>`}
+        : shopCat === 'tiles' ? `<span class="ptile small tile-${i.id}">${L2('АБ', 'AB')}</span>` : `<span class="sicon noico">${i.icon}</span>`}
       <small>${i.on ? t('equipped') : i.owned ? t('equip') : i.earn ? '🏆' : i.price + ' 🪙'}</small></button>`).join('');
   document.querySelectorAll('[data-item]').forEach(b => b.onclick = () => { shopPick = b.dataset.item; tap(); drawShop(); });
   const btn = document.getElementById('sact');

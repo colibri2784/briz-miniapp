@@ -62,7 +62,8 @@ emo_p = os.path.join(Q, "out", "emoji_ru.json")
 emo = json.load(open(emo_p, encoding="utf-8")) if os.path.exists(emo_p) else []
 open(os.path.join(APP, "emojidb.js"), "w", encoding="utf-8").write(
     "// Дополнительные эмодзи-загадки: c — категория, d — сложность 1–3. Проверены второй моделью на угадываемость.\n"
-    "const EMOJI2 = " + json.dumps(emo, ensure_ascii=False, separators=(",", ":")) + ";\n")
+    "const EMOJI2 = " + json.dumps(emo, ensure_ascii=False, separators=(",", ":")) + ";\n"
+    "const EMOJI_EN = " + json.dumps(json.load(open(os.path.join(Q, "out", "emoji_en.json"), encoding="utf-8")) if os.path.exists(os.path.join(Q, "out", "emoji_en.json")) else [], ensure_ascii=False, separators=(",", ":")) + ";\n")
 from collections import Counter
 print("quiz", len(qs), Counter(x["d"] for x in qs), Counter(x["c"] for x in qs))
 print("emoji", len(emo), Counter(x["c"] for x in emo))
