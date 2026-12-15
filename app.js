@@ -579,7 +579,7 @@ const myBotLv = () => LEVELS.includes(S.botLevel) ? S.botLevel : 'easy';
 // своё фото — прямо из данных Telegram (быстрее и работает, даже если сервер не смог его взять)
 const myPhoto = (() => { try { const u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user; return u && /^https:\/\/t\.me\/i\/userpic\//.test(u.photo_url || '') ? u.photo_url : ''; } catch (e) { return ''; } })();
 // своё фото из Telegram; если не загрузилось — пробуем фото с сервера, потом буква
-const myPhotoImg = sig => `<img class="avimg" src="${esc(myPhoto)}" alt="" referrerpolicy="no-referrer" data-alt="${sig && myTgId ? esc(`${API_URL}/avatar/${encodeURIComponent(myTgId)}?s=${encodeURIComponent(sig)}&v=2`) : ''}" onerror="if(this.dataset.alt){this.src=this.dataset.alt;this.dataset.alt=''}else this.remove()">`;
+const myPhotoImg = sig => `<img class="avimg" src="${esc(myPhoto)}" alt="" referrerpolicy="no-referrer" data-alt="${sig && myTgId ? esc(`${API_URL}/avatar/${encodeURIComponent(myTgId)}?s=${encodeURIComponent(sig)}&v=3`) : ''}" onerror="if(this.dataset.alt){this.src=this.dataset.alt;this.dataset.alt=''}else this.remove()">`;
 // Флаг страны из кода (RU → 🇷🇺)
 const flagOf = cc => /^[A-Z]{2}$/.test(cc || '') ? String.fromCodePoint(...[...cc].map(c => 0x1F1A5 + c.charCodeAt(0))) : '';
 let myCc = '', myCcHide = false, myCcManual = false;
@@ -646,7 +646,7 @@ function closeSheet() {
 }
 
 // Аватарка из Telegram (сервер берёт её у бота); если фото нет — остаётся буква
-const avaImg = (id, sig) => inTelegram && id && sig ? `<img class="avimg" src="${API_URL}/avatar/${encodeURIComponent(id)}?s=${encodeURIComponent(sig)}&v=2" alt="" loading="lazy" onerror="this.remove()">` : '';
+const avaImg = (id, sig) => inTelegram && id && sig ? `<img class="avimg" src="${API_URL}/avatar/${encodeURIComponent(id)}?s=${encodeURIComponent(sig)}&v=3" alt="" loading="lazy" onerror="this.remove()">` : '';
 let myNick = (() => { try { return localStorage.getItem('briz-nick') || ''; } catch (e) { return ''; } })(); // ник в игре
 let myAv = (() => { try { return localStorage.getItem('briz-av') || ''; } catch (e) { return ''; } })(); // подпись ссылки на мою аватарку
 const IOS = (tg && tg.platform === 'ios') || /iPhone|iPad|iPod/.test(navigator.userAgent);
@@ -2766,8 +2766,8 @@ function drawShop() {
 }
 
 // ---------- Вкладка «Рейтинг»: три таблицы ----------
-const BOARDS = [['rating_bomb', '💣'], ['rating_chess', '♟️'], ['streak', '🔥'], ['briz', '🪙']];
-let topBoard = 'rating_bomb';
+const BOARDS = [['briz', '🪙'], ['streak', '🔥'], ['rating_bomb', '💣'], ['rating_chess', '♟️']];
+let topBoard = 'briz';
 function renderTop() {
   $app.innerHTML = `${topBar()}
     <h2 class="h">${t('top')}</h2>

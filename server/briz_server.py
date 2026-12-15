@@ -1111,6 +1111,8 @@ async def fetch_small(url):
                 if not CDN_RE.match(loc):
                     return None
                 url = loc
+            elif r.status == 200 and (r.content_type or "").startswith("image/svg"):
+                return b""  # Telegram отдал букву вместо фото — фото нет
             elif r.status != 200:
                 return None
         async with session.get(url, timeout=ClientTimeout(total=10), allow_redirects=False) as r:
@@ -1181,8 +1183,11 @@ async def avatar(request):
                         log.warning("avatar download failed: %s", type(e).__name__)
             if not data:  # бот не видит профиль (человек не писал боту) — берём фото из данных Telegram
                 row = db.execute("SELECT photo FROM users WHERE id = ?", (uid,)).fetchone()
-                if row and row[0] and PHOTO_RE.match(row[0]) and not row[0].endswith(".svg"):
+                # ссылка из Telegram оканчивается на .svg, но если фото есть — ведёт на обычное .jpg в CDN
+                if row and row[0] and PHOTO_RE.match(row[0]):
                     data = await fetch_small(row[0])  # при сбое не запоминаем «нет фото» — попробуем позже
+                    if data == b"":
+                        data, empty = None, True  # вместо фото — буква (SVG): фото нет или скрыто
             if data:
                 tmp = f.with_suffix(".tmp")
                 tmp.write_bytes(data)
