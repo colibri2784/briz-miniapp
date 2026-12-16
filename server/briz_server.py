@@ -513,7 +513,7 @@ async def health(request):
 # ---------- Мультиплеер ----------
 FRAME_RE = re.compile(r"^[a-z]{1,16}$")
 FREE_COS = {"heart": "red", "bomb": "classic", "boom": "boom", "tile": "base"}
-CLIENT_MIN_VER = 7  # старые копии (Briz считали сами) обязаны обновиться
+CLIENT_MIN_VER = 8  # старые копии (Briz считали сами) обязаны обновиться
 SHOP_FRAMES = {"ice", "sakura", "toxic", "space", "rainbow"}
 ADMIN_FRAMES = {"fog"}  # «Туман» — только у организатора
 
