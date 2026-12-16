@@ -840,16 +840,23 @@ function drawOpenRooms() {
 }
 
 // ---------- Общий экран результата ----------
+const CARD_EMO = { abc: '🔤', brain: '🧠', clapper: '🎬', bolt: '⚡', magnifier: '🕵️', puzzle: '🧩' };
+// отметки верно/неверно → строки по 5 квадратиков (как сетка в «Слове»)
+const marksRows = marks => { const s = marks.map(m => (m ? 'g' : 'r')).join(''), out = []; for (let i = 0; i < s.length; i += 5) out.push(s.slice(i, i + 5)); return out; };
+// звание по доле верных (для режимов без своего)
+const scoreTitle = (c, n) => quizTitle(Math.round(c / Math.max(n, 1) * 10)).replace(/[^\p{L}\p{N} !?.,-]/gu, '').trim();
 function resultScreen({ emoji, score, title, bar, earned, good, shareText, actions, card, tiles }) {
-  // tiles — сетка «Слова»: показываем как карточку (в стиле картинки, которой делятся)
-  const top = tiles ? `<section class="rcard ${good ? 'won' : 'lost'}">
-      <div class="rc-head"><span class="rc-logo"><img src="icon.svg" alt=""> Briz</span><span class="rc-game">🔤 ${esc(card.game)}</span></div>
-      <div class="rc-body"><div class="rc-text"><b class="rc-score">${esc(score)}</b><span class="rc-rank">${title}</span></div>
-      <div class="wres">${tiles.map(r => `<div class="wrow">${[...r].map(c => `<i class="wt ${c}"></i>`).join('')}</div>`).join('')}</div></div>
+  // карточка в стиле картинки, которой делятся: сетка «Слова» или квадратики верно/неверно
+  tiles = tiles || (card && card.rows) || [];
+  const top = card ? `<section class="rcard ${good ? 'won' : 'lost'}">
+      <div class="rc-head"><span class="rc-logo"><img src="icon.svg" alt=""> Briz</span><span class="rc-game">${CARD_EMO[card.icon] || '🎮'} ${esc(card.game)}</span></div>
+      <div class="rc-body"><div class="rc-text"><b class="rc-score">${esc(card.score || score)}</b><span class="rc-rank">${title}</span></div>
+      ${tiles.length ? `<div class="wres">${tiles.map(r => `<div class="wrow">${[...r].map(c => `<i class="wt ${c}"></i>`).join('')}</div>`).join('')}</div>` : ''}</div>
+      ${bar && !tiles.length ? `<div class="rc-extra">${bar}</div>` : ''}
     </section>` : '';
   $app.innerHTML = `${gameBar()}
     <div class="result">${top}
-      ${tiles ? '' : `<div class="result-emoji">${emoji}</div>
+      ${card ? '' : `<div class="result-emoji">${emoji}</div>
       <h2>${score}</h2>
       <div class="rank">${title}</div>
       ${bar ? `<div class="bar">${bar}</div>` : ''}`}
@@ -950,7 +957,7 @@ function renderQuiz() {
     return resultScreen({
       emoji: st.correct >= 8 ? '🏆' : st.correct >= 5 ? '👏' : '💪', score: t('res_of', { n: st.correct, m: 10 }),
       title: quizTitle(st.correct), bar, earned: st.correct + 2, good: st.correct >= 7,
-      card: { game: `${L2('Викторина', 'Quiz')} №${issueNo()}`, icon: 'brain', score: t('res_of', { n: st.correct, m: 10 }), rank: quizTitle(st.correct), rows: [st.marks.map(m => (m ? 'g' : 'r')).join('')], accent: '#B49AFF' },
+      card: { game: `${L2('Викторина', 'Quiz')} №${issueNo()}`, icon: 'brain', score: t('res_of', { n: st.correct, m: 10 }), rank: quizTitle(st.correct), rows: marksRows(st.marks), accent: '#B49AFF' },
       shareText: `Briz · ${L2('Викторина', 'Quiz')} №${issueNo()}: ${st.correct}/10 — ${quizTitle(st.correct)}\n${bar}`,
     });
   }
@@ -1229,7 +1236,7 @@ function renderEmoji() {
     return resultScreen({
       emoji: '🎬', score: t('res_of', { n: st.correct, m: 5 }), title: emojiTitle(st.correct), bar,
       earned: st.correct, good: st.correct >= 4,
-      card: { game: `${t('emojifree')} №${issueNo()}`, icon: 'clapper', score: t('res_of', { n: st.correct, m: 5 }), rank: emojiTitle(st.correct), rows: [st.marks.map(m => (m ? 'g' : 'r')).join('')], accent: '#FFB36B' },
+      card: { game: `${t('emojifree')} №${issueNo()}`, icon: 'clapper', score: t('res_of', { n: st.correct, m: 5 }), rank: emojiTitle(st.correct), rows: marksRows(st.marks), accent: '#FFB36B' },
       shareText: `Briz · ${t('emojifree')} №${issueNo()}: ${st.correct}/5 — ${emojiTitle(st.correct)}\n${bar}`,
     });
   }
@@ -1306,7 +1313,8 @@ function renderEmojiFree() {
       if (n === 10) { S.arcade.emoji = Math.max(S.arcade.emoji || 0, correct); save(); }
       const bar = marks.map(m => (m ? '🟩' : '🟥')).join('');
       resultScreen({
-        emoji: good ? '🍿' : '🤔', score: t('res_of', { n: correct, m: n }), title: t('emojifree'), bar, earned: earned || null, good,
+        emoji: good ? '🍿' : '🤔', score: t('res_of', { n: correct, m: n }), title: scoreTitle(correct, n), bar, earned: earned || null, good,
+        card: { game: t('emojifree'), icon: 'clapper', score: t('res_of', { n: correct, m: n }), rank: scoreTitle(correct, n), rows: marksRows(marks), accent: '#FFB36B' },
         shareText: `Briz · ${t('emojifree')}: ${correct}/${n}\n${bar}`,
         actions: `<button class="secondary" data-go="emojifree">${t('again')}</button><button class="secondary" data-go="home">${t('to_games')}</button>`,
       });
@@ -1358,7 +1366,8 @@ function renderTquiz() {
       S.arcade.tquiz = Math.max(S.arcade.tquiz || 0, correct); save();
       const bar = marks.map(m => (m ? '🟩' : '🟥')).join('');
       resultScreen({
-        emoji: good ? '🧠' : '🤔', score: t('res_of', { n: correct, m: n }), title: t('tquiz'), bar, earned: earned || null, good,
+        emoji: good ? '🧠' : '🤔', score: t('res_of', { n: correct, m: n }), title: scoreTitle(correct, n), bar, earned: earned || null, good,
+        card: { game: t('tquiz'), icon: 'brain', score: t('res_of', { n: correct, m: n }), rank: scoreTitle(correct, n), rows: marksRows(marks), accent: '#B49AFF' },
         shareText: `Briz · ${t('tquiz')}: ${correct}/${n}\n${bar}`,
         actions: `<button class="secondary" data-go="tquiz">${t('again')}</button><button class="secondary" data-go="home">${t('to_games')}</button>`,
       });
@@ -1456,7 +1465,8 @@ function renderLies() {
     if (correct >= 4 && !earned) setTimeout(() => toast(t('solo_cap')), 1600);
     const bar = marks.map(m => (m ? '🟩' : '🟥')).join('');
     resultScreen({
-      emoji: correct >= 4 ? '🕵️' : '🤔', score: t('res_of', { n: correct, m: 5 }), title: t('lies'), bar, earned: earned || null, good: correct >= 4,
+      emoji: correct >= 4 ? '🕵️' : '🤔', score: t('res_of', { n: correct, m: 5 }), title: scoreTitle(correct, 5), bar, earned: earned || null, good: correct >= 4,
+      card: { game: t('lies'), icon: 'magnifier', score: t('res_of', { n: correct, m: 5 }), rank: scoreTitle(correct, 5), rows: marksRows(marks), accent: '#7FD6FF' },
       shareText: `Briz · ${t('lies')}: ${correct}/5\n${bar}`,
       actions: `<button class="secondary" data-go="lies">${t('again')}</button><button class="secondary" data-go="home">${t('to_games')}</button>`,
     });
@@ -1511,6 +1521,7 @@ function renderGroups() {
       emoji: won ? '🧩' : '😅', score: won ? t('groups_win') : t('groups_lose'), title: t('mistakes', { n: mistakes }),
       bar: `<div class="gsolved">${puzzle.map((g, k) => `<div class="gs" style="--gc:${COLORS[k]}"><b>${esc(g[0])}</b><small>${g[1].map(esc).join(', ')}</small></div>`).join('')}</div>`,
       earned: earned || null, good: won,
+      card: { game: t('groups'), icon: 'puzzle', score: won ? '4 / 4' : '😅', rank: (won ? t('groups_win') : t('groups_lose')).replace(/[^\p{L}\p{N} !?.,-]/gu, '').trim(), rows: [], accent: '#FF8FD0' },
       shareText: `Briz · ${t('groups')}: ${won ? '🧩 ' + t('mistakes', { n: mistakes }) : '😅'}`,
       actions: `<button class="secondary" data-go="groups">${t('again')}</button><button class="secondary" data-go="home">${t('to_games')}</button>`,
     });
@@ -2152,7 +2163,7 @@ function renderRoom() {
 }
 
 // Версия приложения: сервер сообщает минимальную нужную; старая копия из кэша Telegram просит обновиться
-const APP_VER = 7;
+const APP_VER = 8;
 // Пример «Математики»: сервер присылает готовую строку с «?» (может быть в несколько строк: уравнения, функции)
 const mathPrompt = p => {
   p = String(p || ''); if (!p.includes('?')) p += ' = ?'; // старый сервер присылал без «= ?»

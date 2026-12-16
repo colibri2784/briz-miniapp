@@ -974,7 +974,8 @@ body.inroom .bombzone, body.inroom .scored { cursor: text; }
 .wrow { display: flex; gap: 5px; }
 .wt { width: 26px; height: 26px; border-radius: 7px; display: block;
   box-shadow: inset 0 -3px 0 rgb(0 0 0 / .22), inset 0 2px 0 rgb(255 255 255 / .35), 0 2px 4px rgb(0 0 0 / .3); }
-.wt.g { background: linear-gradient(#8ff0bd, #4fd394); } .wt.y { background: linear-gradient(#ffe48a, #f6c94c); } .wt.x { background: linear-gradient(#7b8394, #5c6475); }
+.wt.g { background: linear-gradient(#8ff0bd, #4fd394); } .wt.y { background: linear-gradient(#ffe48a, #f6c94c); } .wt.x { background: linear-gradient(#7b8394, #5c6475); } .wt.r { background: linear-gradient(#ff9aa2, #f2606d); }
+.rc-extra { margin-top: 12px; }
 @media (max-width: 360px) { .wt { width: 22px; height: 22px; } .rc-score { font-size: 36px; } }
 /* Wordle: «Проверить» во всю ширину, стереть — справа снизу, как на обычной клавиатуре */
 .wacts { grid-template-columns: 1fr; }

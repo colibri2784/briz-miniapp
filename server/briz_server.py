@@ -341,6 +341,116 @@ def draw_card(game, score, rank, rows, accent, icon=None, cta="Сыграй и �
     return name
 
 
+INVITE_ICON = {"bomb": "bomb", "chain": "abc", "anagram": "puzzle", "quiz": "brain", "math": "bolt",
+               "chess": "pawn", "checkers": "pawn", "c4": "puzzle", "dots": "puzzle"}
+
+
+def _fit(d, text, path, size, width, min_size=24):
+    """Самый крупный шрифт (не больше size), при котором текст влезает в width."""
+    while size > min_size and d.textlength(text, font=font(path, size)) > width:
+        size -= 2
+    return font(path, size)
+
+
+def draw_invite(file, head, sub, line2, cta, icons, pill=None, accent=(255, 179, 107)):
+    """Картинка-приглашение (в друзья или в комнату) в стиле карточки результата.
+    icons — 1 иконка (большая) или 4 (сетка 2×2) справа; pill — плашка сверху справа (код комнаты)."""
+    from PIL import Image as _I, ImageFilter
+    W, H = 1000, 560
+    img = _I.new("RGBA", (W, H))
+    d = ImageDraw.Draw(img)
+    for y in range(H):
+        k = y / H
+        d.line([(0, y), (W, y)], fill=(int(40 - 26 * k), int(20 - 2 * k), int(78 - 40 * k), 255))
+    glow = _I.new("RGBA", (W, H), (0, 0, 0, 0))
+    gd = ImageDraw.Draw(glow)
+    gd.ellipse([560, -220, 1180, 330], fill=accent + (120,))
+    gd.ellipse([-260, 280, 380, 820], fill=(31, 95, 255, 110))
+    gd.ellipse([380, 420, 760, 760], fill=(22, 242, 226, 60))
+    img = _I.alpha_composite(img, glow.filter(ImageFilter.GaussianBlur(90)))
+    ov = _I.new("RGBA", (W, H), (0, 0, 0, 0))
+    od = ImageDraw.Draw(ov)
+    od.rounded_rectangle([26, 26, W - 26, H - 26], 40, fill=(255, 255, 255, 16), outline=(255, 255, 255, 46), width=2)
+    # стеклянные плитки под иконки
+    if len(icons) >= 4:
+        cells = [(600 + (i % 2) * 170, 140 + (i // 2) * 170, 150) for i in range(4)]
+    else:
+        cells = [(640, 150, 280)]
+    for x, y, sz in cells:
+        od.rounded_rectangle([x, y, x + sz, y + sz], 34, fill=(255, 255, 255, 26), outline=(255, 255, 255, 60), width=2)
+    if pill:
+        pw = int(d.textlength(pill, font=font(FONT_BOLD, 26))) + 48
+        od.rounded_rectangle([W - 54 - pw, 50, W - 54, 112], 31, fill=(255, 255, 255, 34), outline=(255, 255, 255, 70), width=2)
+    img = _I.alpha_composite(img, ov)
+    for (x, y, sz), ic in zip(cells, icons):
+        if ic in CARD_ICONS:
+            isz = int(sz * .74)
+            img.alpha_composite(_asset(f"fx_{ic}.png", isz), (x + (sz - isz) // 2, y + (sz - isz) // 2))
+    d = ImageDraw.Draw(img)
+    img.alpha_composite(_asset("logo.png", 76), (54, 46))
+    _grad_text(img, (142, 52), "Briz", font(FONT_BOLD, 54), (61, 139, 255), (22, 230, 242))
+    if pill:
+        d.text((W - 54 - 24, 81), pill, font=font(FONT_BOLD, 26), fill=(235, 240, 255), anchor="rm")
+    # заголовок со свечением
+    hf = _fit(d, head, FONT_BOLD, 76, 520, 40)
+    gl = _I.new("RGBA", (W, H), (0, 0, 0, 0))
+    ImageDraw.Draw(gl).text((56, 170), head, font=hf, fill=accent + (200,))
+    img = _I.alpha_composite(img, gl.filter(ImageFilter.GaussianBlur(14)))
+    d = ImageDraw.Draw(img)
+    d.text((56, 170), head, font=hf, fill="white")
+    d.text((60, 268), sub, font=_fit(d, sub, FONT_BOLD, 34, 520), fill=accent)
+    if line2:
+        d.text((60, 318), line2, font=_fit(d, line2, FONT, 26, 520, 18), fill=(205, 214, 240))
+    # кнопка (как на карточке результата)
+    bx0, by0, bx1, by1 = 56, 384, 500, 458
+    gl = _I.new("RGBA", (W, H), (0, 0, 0, 0))
+    ImageDraw.Draw(gl).rounded_rectangle([bx0, by0 + 8, bx1, by1 + 8], 37, fill=(22, 200, 255, 150))
+    img = _I.alpha_composite(img, gl.filter(ImageFilter.GaussianBlur(16)))
+    btn = _I.new("RGBA", (bx1 - bx0, by1 - by0))
+    bd = ImageDraw.Draw(btn)
+    for x in range(bx1 - bx0):
+        k = x / (bx1 - bx0)
+        bd.line([(x, 0), (x, by1 - by0)], fill=(int(31 - 9 * k), int(95 + 147 * k), int(255 - 29 * k), 255))
+    m = _I.new("L", btn.size, 0)
+    ImageDraw.Draw(m).rounded_rectangle([0, 0, btn.size[0] - 1, btn.size[1] - 1], 37, fill=255)
+    img.paste(btn, (bx0, by0), m)
+    ov = _I.new("RGBA", (W, H), (0, 0, 0, 0))
+    ImageDraw.Draw(ov).rounded_rectangle([bx0 + 14, by0 + 5, bx1 - 14, by0 + 26], 12, fill=(255, 255, 255, 46))
+    img = _I.alpha_composite(img, ov)
+    d = ImageDraw.Draw(img)
+    d.text(((bx0 + bx1) // 2, (by0 + by1) // 2 + 1), cta, font=_fit(d, cta, FONT_BOLD, 32, bx1 - bx0 - 40, 20), fill="white", anchor="mm")
+    d.text((W - 60, H - 64), "@brizgames_bot", font=font(FONT, 24), fill=(200, 210, 240), anchor="rm")
+    tmp = CARDS / f".{file}.{secrets.token_hex(4)}.part"  # пишем во временный файл и переименовываем — никто не увидит недописанный JPEG
+    img.convert("RGB").save(tmp, "JPEG", quality=90)
+    os.replace(tmp, CARDS / file)
+    return file
+
+
+INV_SALT = secrets.token_hex(8)  # имена картинок-приглашений нельзя угадать по имени игрока/коду комнаты
+
+
+def inv_key(*parts):
+    return hashlib.sha256("|".join([INV_SALT, *map(str, parts)]).encode()).hexdigest()[:16]
+
+
+def invite_photo(file, *args, **kw):
+    """Готовая картинка-приглашение (рисуем один раз, потом берём из папки). None — если не вышло (тогда шлём текстом)."""
+    if not PUBLIC_URL:
+        return None
+    f = CARDS / file
+    try:
+        if not f.exists() and sum(1 for _ in CARDS.iterdir()) >= MAX_CARDS:
+            return None
+        if f.exists():
+            os.utime(f)  # чтобы чистка старых картинок её не удалила
+        else:
+            draw_invite(file, *args, **kw)
+        return f"{PUBLIC_URL}/cards/{file}"
+    except Exception as e:
+        log.warning("invite card failed: %s", e)
+        return None
+
+
 share_hits = {}  # user_id -> [время запросов] — не больше 30 картинок в час
 render_slots = asyncio.Semaphore(2)  # одновременно рисуем не больше 2 картинок
 MAX_CARDS = 3000  # общий потолок файлов (~60 КБ каждый ≈ 180 МБ) — чтобы не забить общий диск
@@ -1323,16 +1433,23 @@ async def api_friendlink(request):
         return reply(request, {"error": "limit"}, 429)
     invite_hits[user["id"]] = hits + [now]
     lc = user.get("language_code")
+    name = clean_name(user)
+    text = tx(lc, "frcard", name=name)
+    markup = {"inline_keyboard": [[{"text": tx(lc, "frbtn"), "url": app_link(f"f_{user['id']}")}]]}
     async with invite_slots:
-        result = await tg("savePreparedInlineMessage", {
-            "user_id": user["id"],
-            "result": {
-                "type": "article", "id": f"fr{user['id']}{int(now)}", "title": "Briz",
-                "input_message_content": {"message_text": tx(lc, "frcard", name=clean_name(user))},
-                "reply_markup": {"inline_keyboard": [[{"text": tx(lc, "frbtn"), "url": app_link(f"f_{user['id']}")}]]},
-            },
-            "allow_user_chats": True, "allow_bot_chats": False, "allow_group_chats": True, "allow_channel_chats": False,
-        }, timeout=10)
+        photo = await asyncio.to_thread(invite_photo, f"inv_fr_{inv_key(user['id'], name, tx(lc, 'fr_head'))}_v1.jpg", tx(lc, "fr_head"), tx(lc, "fr_sub", name=name),
+                                        tx(lc, "fr_line"), tx(lc, "frbtn").lstrip("➕ "), ["bomb", "brain", "abc", "pawn"])
+        article = {"type": "article", "id": f"fr{user['id']}{int(now)}", "title": "Briz",
+                   "input_message_content": {"message_text": text}, "reply_markup": markup}
+        result = None
+        for res in ([{"type": "photo", "id": f"fr{user['id']}{int(now)}", "photo_url": photo, "thumbnail_url": photo, "caption": text,
+                      "reply_markup": markup}] if photo else []) + [article]:  # картинка не прошла — отправим текстом
+            result = await tg("savePreparedInlineMessage", {
+                "user_id": user["id"], "result": res,
+                "allow_user_chats": True, "allow_bot_chats": False, "allow_group_chats": True, "allow_channel_chats": False,
+            }, timeout=10)
+            if result:
+                break
     if not result:
         return reply(request, {"error": "telegram"}, 502)
     return reply(request, {"id": result["id"]})
@@ -1356,19 +1473,26 @@ async def api_invite(request):
     title = tx(room.lang, room.mode)
     text = tx(room.lang, "invite", name=clean_name(user), game=title, code=code)
     async with invite_slots:
-        result = await tg_invite(user, code, tx(room.lang, "join"), text)
+        name = clean_name(user)
+        photo = await asyncio.to_thread(invite_photo, f"inv_r_{inv_key(code, user['id'], name, room.mode, room.lang)}_v1.jpg", title, tx(room.lang, "inv_sub", name=name),
+                                        tx(room.lang, "inv_line"), tx(room.lang, "join").lstrip("🎮 "), [INVITE_ICON.get(room.mode, "trophy")],
+                                        pill=tx(room.lang, "inv_pill", code=code))
+        result = await tg_invite(user, code, tx(room.lang, "join"), text, photo)
+        if not result and photo:  # картинка не прошла — отправим текстом
+            result = await tg_invite(user, code, tx(room.lang, "join"), text)
     if not result:
         return reply(request, {"error": "telegram"}, 502)
     return reply(request, {"id": result["id"]})
 
 
-async def tg_invite(user, code, join_text, text):
+async def tg_invite(user, code, join_text, text, photo=None):
+    markup = {"inline_keyboard": [[{"text": join_text, "url": app_link(f"r_{code}")}]]}
+    rid = f"inv{code}{int(time.time())}"
     return await tg("savePreparedInlineMessage", {
         "user_id": user["id"],
-        "result": {
-            "type": "article", "id": f"inv{code}{int(time.time())}", "title": f"Briz · {code}",
-            "input_message_content": {"message_text": text},
-            "reply_markup": {"inline_keyboard": [[{"text": join_text, "url": app_link(f"r_{code}")}]]},
+        "result": {"type": "photo", "id": rid, "photo_url": photo, "thumbnail_url": photo, "caption": text, "reply_markup": markup} if photo else {
+            "type": "article", "id": rid, "title": f"Briz · {code}",
+            "input_message_content": {"message_text": text}, "reply_markup": markup,
         },
         "allow_user_chats": True, "allow_bot_chats": False, "allow_group_chats": True, "allow_channel_chats": False,
     }, timeout=10)
@@ -1425,8 +1549,8 @@ async def tg(method, payload, timeout=None):
 
 # Тексты бота на 10 языках (по языку Telegram игрока / языку комнаты)
 TXT = {
-  "ru": {"n_muted": "🔕 Напоминания выключены. Включить снова можно в профиле.", "math": "Математика", "cta": "Сыграй и побей!", "cwin": "🎉 Ты победил в конкурсе «{title}»! Приз: {prize}. Организатор скоро свяжется с тобой.", "chess": "Шахматы", "checkers": "Шашки", "c4": "4 в ряд", "dots": "Точки и квадраты", "frcard": "👋 {name} зовёт тебя в друзья в Briz — играть вместе в «Бомбу», викторину и другие игры!", "frbtn": "➕ Добавить в друзья", "quiz": "Викторина", "addfr": "👋 Тебя зовут в друзья в Briz! Открой игру — заявка добавится сама.", "type": "Гонка", "anagram": "Анаграммы", "welcome": "👋 Привет! Это <b>Briz</b> — игры со словами и друзьями.\n\n💣 Бомба и 🔗 Цепочка — играй с друзьями.\n📅 Каждый день — новые игры.\n\nЖми кнопку и погнали!", "play": "🎮 Играть", "called": "💣 Тебя позвали в комнату <b>{code}</b>!\nЖми кнопку — и ты сразу в игре.", "enter": "🎮 Войти в комнату", "invite": "💣 {name} зовёт тебя играть: «{game}» — словесная игра на скорость!\nЖми кнопку — и ты сразу в комнате {code}.", "join": "🎮 Присоединиться", "bomb": "Бомба", "chain": "Цепочка", "card": "🎮 Играть в Briz"},
-  "en": {"n_muted": "🔕 Reminders are off. You can turn them back on in your profile.", "math": "Math", "cta": "Beat my score!", "cwin": "🎉 You won the contest “{title}”! Prize: {prize}. The organizer will contact you soon.", "chess": "Chess", "checkers": "Checkers", "c4": "Four in a row", "dots": "Dots and boxes", "frcard": "👋 {name} wants to be your friend in Briz — play Bomb, Quiz and more together!", "frbtn": "➕ Add friend", "quiz": "Quiz", "addfr": "👋 You've got a friend request in Briz! Open the game and it will be added.", "type": "Type race", "anagram": "Anagrams", "welcome": "👋 Hi! This is <b>Briz</b> — word games with friends.\n\n💣 Bomb and 🔗 Chain — play with friends.\n📅 New games every day.\n\nTap the button and let's go!", "play": "🎮 Play", "called": "💣 You're invited to room <b>{code}</b>!\nTap the button to jump right in.", "enter": "🎮 Enter room", "invite": "💣 {name} invites you to “{game}” — a fast word game!\nTap the button to join room {code}.", "join": "🎮 Join", "bomb": "Bomb", "chain": "Chain", "card": "🎮 Play Briz"},
+  "ru": {"n_muted": "🔕 Напоминания выключены. Включить снова можно в профиле.", "math": "Математика", "cta": "Сыграй и побей!", "cwin": "🎉 Ты победил в конкурсе «{title}»! Приз: {prize}. Организатор скоро свяжется с тобой.", "chess": "Шахматы", "checkers": "Шашки", "c4": "4 в ряд", "dots": "Точки и квадраты", "frcard": "👋 {name} зовёт тебя в друзья в Briz — играть вместе в «Бомбу», викторину и другие игры!", "frbtn": "➕ Добавить в друзья", "fr_head": "Го в друзья!", "fr_sub": "{name} зовёт тебя", "fr_line": "Бомба, викторина, слова и шахматы — вместе", "inv_sub": "{name} зовёт играть", "inv_line": "Жми кнопку — и ты сразу в комнате", "inv_pill": "Комната {code}", "quiz": "Викторина", "addfr": "👋 Тебя зовут в друзья в Briz! Открой игру — заявка добавится сама.", "type": "Гонка", "anagram": "Анаграммы", "welcome": "👋 Привет! Это <b>Briz</b> — игры со словами и друзьями.\n\n💣 Бомба и 🔗 Цепочка — играй с друзьями.\n📅 Каждый день — новые игры.\n\nЖми кнопку и погнали!", "play": "🎮 Играть", "called": "💣 Тебя позвали в комнату <b>{code}</b>!\nЖми кнопку — и ты сразу в игре.", "enter": "🎮 Войти в комнату", "invite": "💣 {name} зовёт тебя играть: «{game}» — словесная игра на скорость!\nЖми кнопку — и ты сразу в комнате {code}.", "join": "🎮 Присоединиться", "bomb": "Бомба", "chain": "Цепочка", "card": "🎮 Играть в Briz"},
+  "en": {"n_muted": "🔕 Reminders are off. You can turn them back on in your profile.", "math": "Math", "cta": "Beat my score!", "cwin": "🎉 You won the contest “{title}”! Prize: {prize}. The organizer will contact you soon.", "chess": "Chess", "checkers": "Checkers", "c4": "Four in a row", "dots": "Dots and boxes", "frcard": "👋 {name} wants to be your friend in Briz — play Bomb, Quiz and more together!", "frbtn": "➕ Add friend", "fr_head": "Let's be friends!", "fr_sub": "{name} invites you", "fr_line": "Bomb, quiz, words and chess — together", "inv_sub": "{name} invites you to play", "inv_line": "Tap the button to jump right in", "inv_pill": "Room {code}", "quiz": "Quiz", "addfr": "👋 You've got a friend request in Briz! Open the game and it will be added.", "type": "Type race", "anagram": "Anagrams", "welcome": "👋 Hi! This is <b>Briz</b> — word games with friends.\n\n💣 Bomb and 🔗 Chain — play with friends.\n📅 New games every day.\n\nTap the button and let's go!", "play": "🎮 Play", "called": "💣 You're invited to room <b>{code}</b>!\nTap the button to jump right in.", "enter": "🎮 Enter room", "invite": "💣 {name} invites you to “{game}” — a fast word game!\nTap the button to join room {code}.", "join": "🎮 Join", "bomb": "Bomb", "chain": "Chain", "card": "🎮 Play Briz"},
   "es": {"quiz": "Quiz", "addfr": "👋 Briz: friend request! Open the game.", "type": "Carrera", "anagram": "Anagramas", "welcome": "👋 ¡Hola! Esto es <b>Briz</b>: juegos de palabras con amigos.\n\n💣 Bomba y 🔗 Cadena: juega con amigos.\n📅 Juegos nuevos cada día.\n\n¡Pulsa el botón y a jugar!", "play": "🎮 Jugar", "called": "💣 ¡Te invitaron a la sala <b>{code}</b>!\nPulsa el botón para entrar.", "enter": "🎮 Entrar a la sala", "invite": "💣 {name} te invita a «{game}», ¡un juego de palabras rápido!\nPulsa el botón para entrar a la sala {code}.", "join": "🎮 Unirse", "bomb": "Bomba", "chain": "Cadena", "card": "🎮 Jugar a Briz"},
   "pt": {"quiz": "Quiz", "addfr": "👋 Briz: friend request! Open the game.", "type": "Corrida", "anagram": "Anagramas", "welcome": "👋 Olá! Este é o <b>Briz</b> — jogos de palavras com amigos.\n\n💣 Bomba e 🔗 Corrente — jogue com amigos.\n📅 Jogos novos todo dia.\n\nToque no botão e bora!", "play": "🎮 Jogar", "called": "💣 Você foi convidado para a sala <b>{code}</b>!\nToque no botão para entrar.", "enter": "🎮 Entrar na sala", "invite": "💣 {name} te chamou para «{game}» — um jogo de palavras rápido!\nToque no botão para entrar na sala {code}.", "join": "🎮 Entrar", "bomb": "Bomba", "chain": "Corrente", "card": "🎮 Jogar Briz"},
   "fr": {"quiz": "Quiz", "addfr": "👋 Briz: friend request! Open the game.", "type": "Course", "anagram": "Anagrammes", "welcome": "👋 Salut ! Voici <b>Briz</b> — des jeux de mots entre amis.\n\n💣 Bombe et 🔗 Chaîne — joue avec tes amis.\n📅 De nouveaux jeux chaque jour.\n\nAppuie sur le bouton et c'est parti !", "play": "🎮 Jouer", "called": "💣 Tu es invité dans le salon <b>{code}</b> !\nAppuie sur le bouton pour entrer.", "enter": "🎮 Entrer dans le salon", "invite": "💣 {name} t'invite à « {game} » — un jeu de mots rapide !\nAppuie sur le bouton pour rejoindre le salon {code}.", "join": "🎮 Rejoindre", "bomb": "Bombe", "chain": "Chaîne", "card": "🎮 Jouer à Briz"},
