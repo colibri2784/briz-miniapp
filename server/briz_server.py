@@ -18,6 +18,7 @@ import json
 import logging
 import math
 import os
+import random
 import re
 import secrets
 import sqlite3
@@ -102,7 +103,7 @@ db.execute("""CREATE TABLE IF NOT EXISTS users (
   id INTEGER PRIMARY KEY, first_name TEXT, username TEXT,
   state TEXT, updated_at INTEGER, created_at INTEGER)""")
 for col, decl in (("frame", "TEXT"), ("lang", "TEXT"), ("seen_at", "INTEGER"), ("nick", "TEXT"),
-                  ("briz", "INTEGER DEFAULT 0"), ("best_streak", "INTEGER DEFAULT 0"), ("photo", "TEXT"), ("country", "TEXT"), ("hide_cc", "INTEGER DEFAULT 0"), ("cc_seen", "TEXT"), ("cc_manual", "INTEGER DEFAULT 0")):
+                  ("briz", "INTEGER DEFAULT 0"), ("best_streak", "INTEGER DEFAULT 0"), ("photo", "TEXT"), ("country", "TEXT"), ("hide_cc", "INTEGER DEFAULT 0"), ("cc_seen", "TEXT"), ("cc_manual", "INTEGER DEFAULT 0"), ("can_write", "INTEGER DEFAULT 0"), ("notify", "INTEGER DEFAULT 0"), ("tz", "INTEGER"), ("notif_day", "TEXT"), ("notif_ignored", "INTEGER DEFAULT 0"), ("overtake_day", "TEXT")):
     if col not in [c[1] for c in db.execute("PRAGMA table_info(users)")]:
         db.execute(f"ALTER TABLE users ADD COLUMN {col} {decl}")
 # Друзья: строка (from_id, to_id). status: pending — заявка, ok — дружба (хранится в обе стороны)
@@ -736,6 +737,19 @@ async def ws_handler(request):
                 out = await social(uid, name, frame, msg)
             elif msg.get("t") == "earn":
                 out = on_earn(uid, msg.get("list"))
+                if out and out.get("done"):
+                    check_overtake(uid)
+            elif msg.get("t") == "notify":  # разрешение писать (из приложения), часовой пояс, вкл/выкл напоминаний
+                tz = msg.get("tz")
+                if isinstance(tz, int) and not isinstance(tz, bool) and -720 <= tz <= 840:
+                    db.execute("UPDATE users SET tz = ? WHERE id = ?", (tz, uid))
+                if msg.get("granted") is True:
+                    db.execute("UPDATE users SET can_write = 1 WHERE id = ?", (uid,))
+                if isinstance(msg.get("on"), bool):
+                    db.execute("UPDATE users SET notify = ?, notif_ignored = 0 WHERE id = ?", (1 if msg["on"] else 0, uid))
+                db.commit()
+                r = db.execute("SELECT can_write, notify FROM users WHERE id = ?", (uid,)).fetchone() or (0, 1)
+                out = {"t": "notify", "canWrite": bool(r[0]), "on": bool(r[1])}
             elif msg.get("t") in ("report", "mod", "mod_games", "mod_reset", "mod_ban"):
                 out = moderation(uid, msg)
             elif msg.get("t") == "rq_join" and ranked_banned(uid):
@@ -783,6 +797,7 @@ db.execute("""CREATE TABLE IF NOT EXISTS briz_log (uid INTEGER, eid TEXT, day TE
               PRIMARY KEY (uid, eid))""")
 db.execute("CREATE INDEX IF NOT EXISTS briz_log_ts ON briz_log (ts)")
 db.execute("CREATE INDEX IF NOT EXISTS briz_log_day ON briz_log (uid, day, src)")
+db.execute("CREATE INDEX IF NOT EXISTS briz_log_week ON briz_log (day)")
 db.commit()
 EARN_CAP = {"quiz": 12, "word": 8, "worden": 8, "emoji": 5, "solo": 20, "wordfree": 30, "day": 0}  # бонус за серию начисляет сам сервер
 DAILY_SRC = ("quiz", "word", "worden", "emoji", "day")  # сыграл игру дня — день идёт в серию
@@ -853,6 +868,7 @@ def on_earn(uid, items):
             db.execute("INSERT OR IGNORE INTO briz_log (uid, eid, day, src, amount, ts) VALUES (?, ?, ?, ?, ?, ?)",
                        (uid, eid, day, src, n, int(time.time())))
         if src in DAILY_SRC:
+            db.execute("UPDATE users SET notif_ignored = 0 WHERE id = ?", (uid,))  # снова играет — напоминания снова работают
             st = streak_at(uid, day)
             best = max(best or 0, st)
             if st and st % 7 == 0:  # 7, 14, 21… дней подряд — бонус +15, один раз за день
@@ -1409,8 +1425,8 @@ async def tg(method, payload, timeout=None):
 
 # Тексты бота на 10 языках (по языку Telegram игрока / языку комнаты)
 TXT = {
-  "ru": {"math": "Математика", "cta": "Сыграй и побей!", "cwin": "🎉 Ты победил в конкурсе «{title}»! Приз: {prize}. Организатор скоро свяжется с тобой.", "chess": "Шахматы", "checkers": "Шашки", "c4": "4 в ряд", "dots": "Точки и квадраты", "frcard": "👋 {name} зовёт тебя в друзья в Briz — играть вместе в «Бомбу», викторину и другие игры!", "frbtn": "➕ Добавить в друзья", "quiz": "Викторина", "addfr": "👋 Тебя зовут в друзья в Briz! Открой игру — заявка добавится сама.", "type": "Гонка", "anagram": "Анаграммы", "welcome": "👋 Привет! Это <b>Briz</b> — игры со словами и друзьями.\n\n💣 Бомба и 🔗 Цепочка — играй с друзьями.\n📅 Каждый день — новые игры.\n\nЖми кнопку и погнали!", "play": "🎮 Играть", "called": "💣 Тебя позвали в комнату <b>{code}</b>!\nЖми кнопку — и ты сразу в игре.", "enter": "🎮 Войти в комнату", "invite": "💣 {name} зовёт тебя играть: «{game}» — словесная игра на скорость!\nЖми кнопку — и ты сразу в комнате {code}.", "join": "🎮 Присоединиться", "bomb": "Бомба", "chain": "Цепочка", "card": "🎮 Играть в Briz"},
-  "en": {"math": "Math", "cta": "Beat my score!", "cwin": "🎉 You won the contest “{title}”! Prize: {prize}. The organizer will contact you soon.", "chess": "Chess", "checkers": "Checkers", "c4": "Four in a row", "dots": "Dots and boxes", "frcard": "👋 {name} wants to be your friend in Briz — play Bomb, Quiz and more together!", "frbtn": "➕ Add friend", "quiz": "Quiz", "addfr": "👋 You've got a friend request in Briz! Open the game and it will be added.", "type": "Type race", "anagram": "Anagrams", "welcome": "👋 Hi! This is <b>Briz</b> — word games with friends.\n\n💣 Bomb and 🔗 Chain — play with friends.\n📅 New games every day.\n\nTap the button and let's go!", "play": "🎮 Play", "called": "💣 You're invited to room <b>{code}</b>!\nTap the button to jump right in.", "enter": "🎮 Enter room", "invite": "💣 {name} invites you to “{game}” — a fast word game!\nTap the button to join room {code}.", "join": "🎮 Join", "bomb": "Bomb", "chain": "Chain", "card": "🎮 Play Briz"},
+  "ru": {"n_muted": "🔕 Напоминания выключены. Включить снова можно в профиле.", "math": "Математика", "cta": "Сыграй и побей!", "cwin": "🎉 Ты победил в конкурсе «{title}»! Приз: {prize}. Организатор скоро свяжется с тобой.", "chess": "Шахматы", "checkers": "Шашки", "c4": "4 в ряд", "dots": "Точки и квадраты", "frcard": "👋 {name} зовёт тебя в друзья в Briz — играть вместе в «Бомбу», викторину и другие игры!", "frbtn": "➕ Добавить в друзья", "quiz": "Викторина", "addfr": "👋 Тебя зовут в друзья в Briz! Открой игру — заявка добавится сама.", "type": "Гонка", "anagram": "Анаграммы", "welcome": "👋 Привет! Это <b>Briz</b> — игры со словами и друзьями.\n\n💣 Бомба и 🔗 Цепочка — играй с друзьями.\n📅 Каждый день — новые игры.\n\nЖми кнопку и погнали!", "play": "🎮 Играть", "called": "💣 Тебя позвали в комнату <b>{code}</b>!\nЖми кнопку — и ты сразу в игре.", "enter": "🎮 Войти в комнату", "invite": "💣 {name} зовёт тебя играть: «{game}» — словесная игра на скорость!\nЖми кнопку — и ты сразу в комнате {code}.", "join": "🎮 Присоединиться", "bomb": "Бомба", "chain": "Цепочка", "card": "🎮 Играть в Briz"},
+  "en": {"n_muted": "🔕 Reminders are off. You can turn them back on in your profile.", "math": "Math", "cta": "Beat my score!", "cwin": "🎉 You won the contest “{title}”! Prize: {prize}. The organizer will contact you soon.", "chess": "Chess", "checkers": "Checkers", "c4": "Four in a row", "dots": "Dots and boxes", "frcard": "👋 {name} wants to be your friend in Briz — play Bomb, Quiz and more together!", "frbtn": "➕ Add friend", "quiz": "Quiz", "addfr": "👋 You've got a friend request in Briz! Open the game and it will be added.", "type": "Type race", "anagram": "Anagrams", "welcome": "👋 Hi! This is <b>Briz</b> — word games with friends.\n\n💣 Bomb and 🔗 Chain — play with friends.\n📅 New games every day.\n\nTap the button and let's go!", "play": "🎮 Play", "called": "💣 You're invited to room <b>{code}</b>!\nTap the button to jump right in.", "enter": "🎮 Enter room", "invite": "💣 {name} invites you to “{game}” — a fast word game!\nTap the button to join room {code}.", "join": "🎮 Join", "bomb": "Bomb", "chain": "Chain", "card": "🎮 Play Briz"},
   "es": {"quiz": "Quiz", "addfr": "👋 Briz: friend request! Open the game.", "type": "Carrera", "anagram": "Anagramas", "welcome": "👋 ¡Hola! Esto es <b>Briz</b>: juegos de palabras con amigos.\n\n💣 Bomba y 🔗 Cadena: juega con amigos.\n📅 Juegos nuevos cada día.\n\n¡Pulsa el botón y a jugar!", "play": "🎮 Jugar", "called": "💣 ¡Te invitaron a la sala <b>{code}</b>!\nPulsa el botón para entrar.", "enter": "🎮 Entrar a la sala", "invite": "💣 {name} te invita a «{game}», ¡un juego de palabras rápido!\nPulsa el botón para entrar a la sala {code}.", "join": "🎮 Unirse", "bomb": "Bomba", "chain": "Cadena", "card": "🎮 Jugar a Briz"},
   "pt": {"quiz": "Quiz", "addfr": "👋 Briz: friend request! Open the game.", "type": "Corrida", "anagram": "Anagramas", "welcome": "👋 Olá! Este é o <b>Briz</b> — jogos de palavras com amigos.\n\n💣 Bomba e 🔗 Corrente — jogue com amigos.\n📅 Jogos novos todo dia.\n\nToque no botão e bora!", "play": "🎮 Jogar", "called": "💣 Você foi convidado para a sala <b>{code}</b>!\nToque no botão para entrar.", "enter": "🎮 Entrar na sala", "invite": "💣 {name} te chamou para «{game}» — um jogo de palavras rápido!\nToque no botão para entrar na sala {code}.", "join": "🎮 Entrar", "bomb": "Bomba", "chain": "Corrente", "card": "🎮 Jogar Briz"},
   "fr": {"quiz": "Quiz", "addfr": "👋 Briz: friend request! Open the game.", "type": "Course", "anagram": "Anagrammes", "welcome": "👋 Salut ! Voici <b>Briz</b> — des jeux de mots entre amis.\n\n💣 Bombe et 🔗 Chaîne — joue avec tes amis.\n📅 De nouveaux jeux chaque jour.\n\nAppuie sur le bouton et c'est parti !", "play": "🎮 Jouer", "called": "💣 Tu es invité dans le salon <b>{code}</b> !\nAppuie sur le bouton pour entrer.", "enter": "🎮 Entrer dans le salon", "invite": "💣 {name} t'invite à « {game} » — un jeu de mots rapide !\nAppuie sur le bouton pour rejoindre le salon {code}.", "join": "🎮 Rejoindre", "bomb": "Bombe", "chain": "Chaîne", "card": "🎮 Jouer à Briz"},
@@ -1431,7 +1447,7 @@ def tx(lang, key, **kw):
 async def bot_loop():
     offset = 0
     while True:
-        updates = await tg("getUpdates", {"offset": offset, "timeout": 50, "allowed_updates": ["message", "inline_query", "pre_checkout_query"]})
+        updates = await tg("getUpdates", {"offset": offset, "timeout": 50, "allowed_updates": ["message", "inline_query", "pre_checkout_query", "callback_query"]})
         if updates is None:
             await asyncio.sleep(5)
             continue
@@ -1439,6 +1455,18 @@ async def bot_loop():
             offset = u["update_id"] + 1
             if u.get("inline_query"):
                 await on_inline(u["inline_query"])
+                continue
+            if u.get("callback_query"):  # кнопка «Не напоминать» под напоминанием
+                cq = u["callback_query"]
+                if cq.get("data") == "mute":
+                    db.execute("UPDATE users SET notify = 0 WHERE id = ?", (cq["from"]["id"],))
+                    db.commit()
+                    lc = cq["from"].get("language_code")
+                    await tg("answerCallbackQuery", {"callback_query_id": cq["id"], "text": tx(lc, "n_muted")})
+                    m = cq.get("message") or {}
+                    if m.get("chat"):
+                        await tg("editMessageReplyMarkup", {"chat_id": m["chat"]["id"], "message_id": m["message_id"],
+                                                             "reply_markup": {"inline_keyboard": [[{"text": tx(lc, "play"), "web_app": {"url": WEBAPP_URL}}]]}})
                 continue
             if u.get("pre_checkout_query"):  # оплата звёздами: пополнение баланса бота организатором
                 q = u["pre_checkout_query"]
@@ -1462,6 +1490,9 @@ async def bot_loop():
             if msg.get("chat", {}).get("type") != "private":
                 continue
             cmd, _, arg = text.partition(" ")
+            if (msg.get("from") or {}).get("id"):  # человек написал боту — теперь бот может ему писать и дарить подарки
+                db.execute("UPDATE users SET can_write = 1 WHERE id = ?", (msg["from"]["id"],))
+                db.commit()
             m = re.fullmatch(r"r_([A-Z0-9]{5})", arg.strip())
             mf = re.fullmatch(r"f_([0-9]{1,15})", arg.strip())
             lc = (msg.get("from") or {}).get("language_code")
@@ -1487,6 +1518,141 @@ async def bot_loop():
 
 db.execute("CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT)")
 db.commit()
+
+
+# ---------- Напоминания (как в Duolingo): не больше одного сообщения в день ----------
+REMIND = {
+    "ru": {"streak": ["🔥 Твоя серия {n} {d} сгорит в полночь! Слово дня ждёт — пара минут.",
+                      "🧸 Мишка грустит: ты сегодня ещё не играл. Серия {n} {d} — не теряй!",
+                      "⏳ До конца дня осталось несколько часов, а серия {n} {d} ещё не продлена.",
+                      "🧠 Викторина дня скучает. Сохрани серию {n} {d} — это быстро!"],
+           "back": ["👋 Новые игры дня уже ждут: викторина, слово и эмодзи-кино!"],
+           "morning": ["☀️ Новые игры дня готовы! Серия {n} {d} — так держать 🔥"],
+           "overtake": ["⚡ Тебя обогнали в топе недели! Ты сейчас на {place} месте. Отыграешься?"],
+           "days": ("день", "дня", "дней"), "play": "▶ Играть", "mute": "🔕 Не напоминать"},
+    "en": {"streak": ["🔥 Your {n}-day streak ends at midnight! The word of the day is waiting.",
+                      "🧸 The bear is sad: you haven't played today. Keep your {n}-day streak!",
+                      "⏳ A few hours left today and your {n}-day streak isn't extended yet.",
+                      "🧠 The daily quiz misses you. Save your {n}-day streak — it's quick!"],
+           "back": ["👋 New daily games are waiting: quiz, word and emoji movies!"],
+           "morning": ["☀️ New daily games are ready! {n}-day streak — keep it up 🔥"],
+           "overtake": ["⚡ Someone passed you in this week's top! You're now #{place}. Win it back?"],
+           "days": ("day", "days", "days"), "play": "▶ Play", "mute": "🔕 Stop reminders"},
+}
+
+
+def _plural_ru(n, forms):
+    n = abs(n) % 100
+    if 10 < n < 20:
+        return forms[2]
+    return forms[0] if n % 10 == 1 else forms[1] if 2 <= n % 10 <= 4 else forms[2]
+
+
+def local_now(tz):
+    return datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(minutes=tz if tz is not None else 180)  # по умолчанию — Москва
+
+
+def played_on(uid, day):
+    return bool(db.execute(f"SELECT 1 FROM briz_log WHERE uid = ? AND day = ? AND src IN ({','.join('?' * len(DAILY_SRC))}) LIMIT 1",
+                           (uid, day, *DAILY_SRC)).fetchone())
+
+
+async def send_reminder(uid, lang, kind, **kw):
+    L = REMIND["ru" if lang in ("ru", "uk", "be", "kk", "uz", "ky", "tg") else "en"]
+    if "n" in kw:
+        kw["d"] = _plural_ru(kw["n"], L["days"]) if L is REMIND["ru"] else ""
+    text = random.choice(L[kind]).format(**kw).replace(" ,", ",")
+    payload = {"chat_id": uid, "text": text, "reply_markup": {"inline_keyboard": [
+        [{"text": L["play"], "web_app": {"url": WEBAPP_URL}}], [{"text": L["mute"], "callback_data": "mute"}]]}}
+    try:
+        async with session.post(API + "sendMessage", json=payload, timeout=ClientTimeout(total=15)) as r:
+            data = await r.json(content_type=None)
+    except Exception as e:  # сеть — просто попробуем в другой раз
+        log.warning("reminder failed: %s", type(e).__name__)
+        return False
+    if data.get("ok"):
+        return True
+    if data.get("error_code") in (400, 403):  # заблокировал бота / нет чата — не пишем, пока снова не разрешит
+        db.execute("UPDATE users SET can_write = 0 WHERE id = ?", (uid,))
+    return False
+
+
+async def reminders_loop():
+    """Раз в 10 минут: утром (9:00) — «новые игры» тем, у кого серия от 3 дней; вечером (19:00) — «серия сгорит».
+    Не больше одного сообщения в день; кто 3 раза подряд не отреагировал — молчим, пока не сыграет."""
+    await asyncio.sleep(60)
+    while True:
+        try:
+            rows = db.execute("""SELECT id, lang, tz, notif_day, notif_ignored FROM users
+                                 WHERE can_write = 1 AND notify = 1 AND notif_ignored < 3""").fetchall()
+            for uid, lang, tz, nday, ignored in rows:
+                now = local_now(tz)
+                day, yday = now.date().isoformat(), (now.date() - datetime.timedelta(days=1)).isoformat()
+                if nday == day or now.hour not in (9, 19):
+                    continue
+                if nday == yday and not played_on(uid, yday):
+                    ignored += 1  # вчерашнее напоминание не сработало
+                if played_on(uid, day):
+                    db.execute("UPDATE users SET notif_ignored = 0 WHERE id = ?", (uid,))
+                    continue  # уже играл сегодня — не беспокоим
+                streak = streak_at(uid, yday)
+                if now.hour == 9 and streak >= 3:
+                    kind = "morning"
+                elif now.hour == 19 and streak >= 1:
+                    kind = "streak"
+                elif now.hour == 19 and db.execute("SELECT 1 FROM briz_log WHERE uid = ? AND day >= ? LIMIT 1",
+                                                   (uid, (now.date() - datetime.timedelta(days=3)).isoformat())).fetchone():
+                    kind = "back"  # серии нет, но играл недавно
+                else:
+                    continue
+                if ignored >= 3:
+                    db.execute("UPDATE users SET notif_ignored = ? WHERE id = ?", (ignored, uid))
+                    continue
+                fresh = db.execute("SELECT notify, can_write, notif_day FROM users WHERE id = ?", (uid,)).fetchone()
+                if not fresh or not fresh[0] or not fresh[1] or fresh[2] == day or played_on(uid, day):
+                    continue  # пока шла рассылка, выключил напоминания или уже сыграл
+                db.execute("UPDATE users SET notif_day = ? WHERE id = ?", (day, uid))  # сначала отмечаем — не больше одного в день
+                db.commit()
+                if await send_reminder(uid, lang, kind, n=streak):
+                    db.execute("UPDATE users SET notif_ignored = ? WHERE id = ?", (ignored, uid))
+                db.commit()
+                await asyncio.sleep(0.1)  # не больше ~10 сообщений в секунду
+            db.commit()
+        except Exception as e:
+            log.warning("reminders: %s", type(e).__name__)
+        await asyncio.sleep(600)
+
+
+def week_top(limit=3):
+    mon, nxt = week_days()
+    return db.execute(f"""SELECT uid, SUM(amount) AS v FROM briz_log WHERE day >= ? AND day < ? AND src != 'migrate'
+                          GROUP BY uid HAVING v > 0 ORDER BY v DESC LIMIT {int(limit)}""", (mon, nxt)).fetchall()
+
+
+week_top_cache = {"top": [], "week": None}
+
+
+def check_overtake(uid):
+    """Кто-то поднялся в топ-3 недели и вытеснил другого — тому напоминание «тебя обогнали» (раз в день)."""
+    top = [r[0] for r in week_top(3)]
+    wk = week_days()[0]
+    before = week_top_cache["top"] if week_top_cache["week"] == wk else []  # новая неделя — без ложных «обогнали»
+    week_top_cache["top"], week_top_cache["week"] = top, wk
+    if uid not in top or not before:
+        return
+    for i, other in enumerate(before):
+        if other != uid and other in top and top.index(other) > i or (other != uid and other not in top):
+            row = db.execute("SELECT lang, tz, can_write, notify, notif_day FROM users WHERE id = ?", (other,)).fetchone()
+            if not row or not row[2] or not row[3]:
+                continue
+            now = local_now(row[1])
+            day = now.date().isoformat()
+            if row[4] == day or not 10 <= now.hour < 22:  # одно сообщение в день на всё и не ночью
+                continue
+            db.execute("UPDATE users SET notif_day = ? WHERE id = ?", (day, other))
+            db.commit()
+            place = top.index(other) + 1 if other in top else 4
+            asyncio.ensure_future(send_reminder(other, row[0], "overtake", place=place))
 
 
 async def bear_gift_id():
@@ -1584,7 +1750,8 @@ async def on_start(app):
     rooms.load_words(BASE / "words")
     log.info("dictionaries: %s", {k: len(v) for k, v in rooms.WORDS.items()})
     app["tasks"] = [asyncio.create_task(bot_loop()), asyncio.create_task(cleanup_cards()), asyncio.create_task(hub.tick()),
-                   asyncio.create_task(watch_main_app()), asyncio.create_task(contests_loop())]
+                   asyncio.create_task(watch_main_app()), asyncio.create_task(contests_loop()),
+                    asyncio.create_task(reminders_loop())]
 
 
 async def on_stop(app):

@@ -854,8 +854,10 @@ function resultScreen({ emoji, score, title, bar, earned, good, shareText, actio
       ${earned != null ? `<div class="earned">+${earned} 🪙 Briz</div>` : ''}
       <button class="primary" id="share">${t('share')}</button>
       ${actions || nextButton()}
+      ${notifyAskHtml()}
     </div>`;
   document.getElementById('share').onclick = () => share(shareText, card);
+  bindNotifyAsk();
   if (good) confetti();
 }
 
@@ -1592,6 +1594,7 @@ function renderProfile() {
     </div>
 
     <label class="uilang"><span>🌐 ${t('ui_lang')}</span>${langSelect(LANG, 'uilangsel')}</label>
+    ${inTelegram ? `<button class="uilang cctoggle" id="ntog"><span>🔔 ${t('n_toggle')}</span><i class="sw ${NOTIFY.canWrite && NOTIFY.on ? 'on' : ''}"></i></button>` : ''}
     ${inTelegram ? `<button class="uilang" id="ccpick"><span>${myCc ? flagOf(myCc) : '🏳️'} ${t('cc_country')}: <b>${myCc ? esc(ccName(myCc)) : '—'}</b>${myCcManual ? '' : ` <small>(${t('cc_auto')})</small>`}</span><span>›</span></button>` : ''}
     ${inTelegram && myCc ? `<button class="uilang cctoggle" id="cctog"><span>${flagOf(myCc)} ${t('cc_show')}</span><i class="sw ${myCcHide ? '' : 'on'}"></i></button>` : ''}
 
@@ -1610,6 +1613,13 @@ function renderProfile() {
     if (S.frame === f.id) return renderProfile();
     S.frame = f.id; save(); haptic('success'); renderProfile();
   });
+  const nt = document.getElementById('ntog');
+  if (nt) nt.onclick = () => {
+    if (!(wsOpen && ws && ws.readyState === 1)) return toast(t('connecting'));
+    tap();
+    if (NOTIFY.canWrite && NOTIFY.on) return sendNotify({ on: false });
+    askWrite(ok => ok && sendNotify({ granted: true, on: true }));
+  };
   const cp = document.getElementById('ccpick');
   if (cp) cp.onclick = () => { tap(); openCountryPick(); };
   const ct = document.getElementById('cctog');
@@ -1738,6 +1748,7 @@ function onNet(m) {
   if (m.t === 'hello') {
     wsOpen = true; wsRetry = 0; myId = m.me;
     if (typeof m.earned === 'number') applyEarned(m.earned);
+    sendNotify({}); // часовой пояс (и разрешение, если Telegram его уже дал)
     flushEarn();
     if (m.minv && APP_VER < m.minv && !sessionStorage.getItem('briz-reloaded')) { // сервер требует новую версию — обновляемся сами
       sessionStorage.setItem('briz-reloaded', '1'); hardReload(); return;
@@ -1799,6 +1810,7 @@ function onNet(m) {
   else if (m.t === 'nick_ok') {
     myNick = m.name; try { localStorage.setItem('briz-nick', myNick); } catch (e) {}
     closeSheet(); toast(t('nick_ok')); haptic('success'); if (screen === 'profile') go('profile');
+  } else if (m.t === 'notify') { NOTIFY = { canWrite: !!m.canWrite, on: !!m.on }; if (screen === 'profile') go('profile');
   } else if (m.t === 'bal') {
     const done = new Set(m.done || []);
     S.earnQ = (S.earnQ || []).filter(x => !done.has(x.e));
@@ -2002,6 +2014,32 @@ function openCountryPick() {
       bind();
     };
   });
+}
+
+// ---------- Напоминания о серии (бот пишет в Telegram) ----------
+let NOTIFY = { canWrite: false, on: true };
+function sendNotify(extra) {
+  if (!(wsOpen && ws && ws.readyState === 1)) return;
+  const u = tg.initDataUnsafe && tg.initDataUnsafe.user;
+  ws.send(JSON.stringify(Object.assign({ t: 'notify', tz: -new Date().getTimezoneOffset() }, u && u.allows_write_to_pm ? { granted: true } : {}, extra)));
+}
+// Telegram спрашивает: «Разрешить боту писать вам?» (Bot API 6.9+). Если уже разрешено — сразу ok
+function askWrite(cb) {
+  if (NOTIFY.canWrite) return cb(true);
+  if (!(tg.requestWriteAccess && tg.isVersionAtLeast && tg.isVersionAtLeast('6.9'))) { toast(t('n_old')); return cb(false); }
+  try { tg.requestWriteAccess(ok => { if (ok) { toast(t('n_on')); haptic('success'); } cb(!!ok); }); } catch (e) { cb(false); }
+}
+// Предложение после игры: не чаще раза в 3 дня, только если бот ещё не может писать
+function notifyAskHtml() {
+  if (!inTelegram || NOTIFY.canWrite || !wsOpen || Date.now() - (S.notifyAsked || 0) < 3 * 86400000) return '';
+  return `<div class="nask"><b>🔔 ${t('n_ask')}</b><small>${t('n_ask_sub')}</small>
+    <div class="mp-row"><button class="primary" id="nyes">${t('n_yes')}</button><button class="secondary" id="nno">${t('n_no')}</button></div></div>`;
+}
+function bindNotifyAsk() {
+  const y = document.getElementById('nyes'), n = document.getElementById('nno');
+  const hide = () => { S.notifyAsked = Date.now(); save(); const b = document.querySelector('.nask'); if (b) b.remove(); };
+  if (y) y.onclick = () => { tap(); askWrite(ok => { hide(); if (ok) sendNotify({ granted: true, on: true }); }); };
+  if (n) n.onclick = () => { tap(); hide(); };
 }
 
 // ---------- Чат комнаты ----------
