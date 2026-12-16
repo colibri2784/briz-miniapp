@@ -103,7 +103,8 @@ db.execute("""CREATE TABLE IF NOT EXISTS users (
   id INTEGER PRIMARY KEY, first_name TEXT, username TEXT,
   state TEXT, updated_at INTEGER, created_at INTEGER)""")
 for col, decl in (("frame", "TEXT"), ("lang", "TEXT"), ("seen_at", "INTEGER"), ("nick", "TEXT"),
-                  ("briz", "INTEGER DEFAULT 0"), ("best_streak", "INTEGER DEFAULT 0"), ("photo", "TEXT"), ("country", "TEXT"), ("hide_cc", "INTEGER DEFAULT 0"), ("cc_seen", "TEXT"), ("cc_manual", "INTEGER DEFAULT 0"), ("can_write", "INTEGER DEFAULT 0"), ("notify", "INTEGER DEFAULT 0"), ("tz", "INTEGER"), ("notif_day", "TEXT"), ("notif_ignored", "INTEGER DEFAULT 0"), ("overtake_day", "TEXT")):
+                  ("briz", "INTEGER DEFAULT 0"), ("best_streak", "INTEGER DEFAULT 0"), ("photo", "TEXT"), ("country", "TEXT"), ("hide_cc", "INTEGER DEFAULT 0"), ("cc_seen", "TEXT"), ("cc_manual", "INTEGER DEFAULT 0"), ("can_write", "INTEGER DEFAULT 0"), ("notify", "INTEGER DEFAULT 0"), ("tz", "INTEGER"), ("notif_day", "TEXT"), ("notif_ignored", "INTEGER DEFAULT 0"), ("overtake_day", "TEXT"),
+                  ("streak_base", "INTEGER DEFAULT 0"), ("streak_base_day", "TEXT"), ("cur_streak", "INTEGER DEFAULT 0"), ("streak_day", "TEXT")):
     if col not in [c[1] for c in db.execute("PRAGMA table_info(users)")]:
         db.execute(f"ALTER TABLE users ADD COLUMN {col} {decl}")
 # Друзья: строка (from_id, to_id). status: pending — заявка, ok — дружба (хранится в обе стороны)
@@ -945,15 +946,73 @@ def earned_total(uid):
     return db.execute("SELECT COALESCE(SUM(amount), 0) FROM briz_log WHERE uid = ?", (uid,)).fetchone()[0]
 
 
+LEDGER_START = "2026-12-16"  # день перехода на серверный учёт: старая серия могла кончаться не позже него
+
+
+def streak_base(uid, from_state=False):
+    """Серия, накопленная до серверного учёта: (длина, день, которым она заканчивалась).
+    Из сохранения игрока берём только при разовой миграции (from_state) — иначе её можно было бы подделать."""
+    row = db.execute("SELECT streak_base, streak_base_day, state FROM users WHERE id = ?", (uid,)).fetchone()
+    if not row:
+        return 0, ""
+    if row[1] is None and not from_state:
+        db.execute("UPDATE users SET streak_base = 0, streak_base_day = '' WHERE id = ?", (uid,))
+        return 0, ""
+    if row[1] is None:
+        n, day = 0, ""
+        try:
+            st = json.loads(row[2] or "{}")
+            if isinstance(st.get("streak"), int) and isinstance(st.get("lastPlayed"), str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", st["lastPlayed"]):
+                datetime.date.fromisoformat(st["lastPlayed"])  # настоящая дата
+                if st["lastPlayed"] <= LEDGER_START:
+                    n, day = max(0, min(st["streak"], 365)), st["lastPlayed"]
+        except (ValueError, TypeError, AttributeError):
+            pass
+        db.execute("UPDATE users SET streak_base = ?, streak_base_day = ? WHERE id = ?", (n, day, uid))
+        return n, day
+    return int(row[0] or 0), row[1]
+
+
 def streak_at(uid, day):
-    """Серия дней подряд с играми дня, заканчивающаяся днём day (по журналу сервера)."""
+    """Серия дней подряд с играми дня, заканчивающаяся днём day: журнал сервера + серия, накопленная до него."""
     days = {r[0] for r in db.execute(f"SELECT DISTINCT day FROM briz_log WHERE uid = ? AND src IN ({','.join('?' * len(DAILY_SRC))})",
                                      (uid, *DAILY_SRC))}
+    base_n, base_day = streak_base(uid)
     n, d = 0, datetime.date.fromisoformat(day)
-    while d.isoformat() in days:
+    for _ in range(4000):
+        if base_n and d.isoformat() == base_day:  # дошли до дня, где кончалась старая серия, — она продолжается
+            return n + base_n
+        if d.isoformat() not in days:
+            break
         n += 1
         d -= datetime.timedelta(days=1)
     return n
+
+
+def note_streak(uid, day):
+    """Запомнить текущую серию (для топа) после игры дня. Считаем от самого позднего сыгранного дня —
+    так запоздавшее событие за вчера тоже продлит серию. Возвращает серию на день day."""
+    st = streak_at(uid, day)
+    sd = (db.execute("SELECT streak_day FROM users WHERE id = ?", (uid,)).fetchone() or [""])[0] or ""
+    last = max(day, sd)
+    cur = st if last == day else streak_at(uid, last)
+    if cur:  # день без записи в журнале (0 Briz) серию не трогает
+        db.execute("UPDATE users SET cur_streak = ?, streak_day = ?, best_streak = MAX(COALESCE(best_streak, 0), ?) WHERE id = ?",
+                   (cur, last, max(cur, st), uid))
+    return st
+
+
+def migrate_streaks():
+    """Один раз: посчитать текущую серию всем, у кого её ещё нет (после перехода на серверный учёт)."""
+    for (uid,) in db.execute("SELECT id FROM users WHERE streak_day IS NULL").fetchall():
+        last = db.execute(f"SELECT MAX(day) FROM briz_log WHERE uid = ? AND src IN ({','.join('?' * len(DAILY_SRC))})", (uid, *DAILY_SRC)).fetchone()[0]
+        base_n, base_day = streak_base(uid, from_state=True)
+        day = max(filter(None, [last, base_day if base_n else None]), default=None)
+        if day:
+            note_streak(uid, day)
+        else:
+            db.execute("UPDATE users SET streak_day = '' WHERE id = ?", (uid,))
+    db.commit()
 
 
 def on_earn(uid, items):
@@ -979,7 +1038,7 @@ def on_earn(uid, items):
                        (uid, eid, day, src, n, int(time.time())))
         if src in DAILY_SRC:
             db.execute("UPDATE users SET notif_ignored = 0 WHERE id = ?", (uid,))  # снова играет — напоминания снова работают
-            st = streak_at(uid, day)
+            st = note_streak(uid, day)
             best = max(best or 0, st)
             if st and st % 7 == 0:  # 7, 14, 21… дней подряд — бонус +15, один раз за день
                 cur = db.execute("INSERT OR IGNORE INTO briz_log (uid, eid, day, src, amount, ts) VALUES (?, ?, ?, 'streak', 15, ?)",
@@ -1515,9 +1574,11 @@ async def api_top(request):
         mon, nxt = week_days()
         q = f"""SELECT u.id, COALESCE(u.nick, u.first_name), u.frame, SUM(b.amount) AS v FROM briz_log b JOIN users u ON u.id = b.uid
                 WHERE b.day >= '{mon}' AND b.day < '{nxt}' AND b.src != 'migrate' GROUP BY u.id HAVING v > 0"""
+    elif board == "streak":  # текущая серия: живая, если играл сегодня или вчера по своему местному времени
+        q = """SELECT id, COALESCE(nick, first_name), frame, cur_streak AS v FROM users
+               WHERE cur_streak > 0 AND streak_day >= date('now', printf('%+d minutes', COALESCE(tz, 180) - 1440))"""
     else:
-        col = "best_streak" if board == "streak" else "briz"
-        q = f"SELECT id, COALESCE(nick, first_name), frame, {col} AS v FROM users WHERE {col} > 0"
+        q = "SELECT id, COALESCE(nick, first_name), frame, briz AS v FROM users WHERE briz > 0"
     top = db.execute(q + " ORDER BY v DESC LIMIT 30").fetchall()
     mine = db.execute(f"SELECT v FROM ({q}) WHERE id = ?" if board != "points" else f"SELECT v FROM ({q}) WHERE id = ?", (uid,)).fetchone()
     my_v = mine[0] if mine else 0
@@ -1873,6 +1934,7 @@ async def on_start(app):
     session = ClientSession(timeout=ClientTimeout(total=70))
     rooms.load_words(BASE / "words")
     log.info("dictionaries: %s", {k: len(v) for k, v in rooms.WORDS.items()})
+    migrate_streaks()
     app["tasks"] = [asyncio.create_task(bot_loop()), asyncio.create_task(cleanup_cards()), asyncio.create_task(hub.tick()),
                    asyncio.create_task(watch_main_app()), asyncio.create_task(contests_loop()),
                     asyncio.create_task(reminders_loop())]

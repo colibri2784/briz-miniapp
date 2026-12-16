@@ -15,6 +15,7 @@ import random
 import re
 import secrets
 import time
+import zlib
 
 import math
 
@@ -615,7 +616,8 @@ class Hub:
             qs = QUIZ.get(room.lang) or QUIZ["en"]
             want = {"easy": (1,), "normal": (1, 2), "hard": (2, 3)}.get(room.level, (1, 2))  # сложность по уровню
             tset = None if room.topic == "all" else set(room.topic.split(","))
-            fit = [i for i, q in enumerate(qs) if q.get("d", 1) in want and (tset is None or q.get("c") in tset)]
+            fit = [i for i, q in enumerate(qs) if q.get("d", 1) in want and (tset is None or q.get("c") in tset)
+                   and (tset is not None or q.get("c") != "games" or zlib.crc32(q["q"].encode()) % 3 == 0)]  # «Игр» в базе в разы больше — в общей теме берём треть
             if len(fit) < 10:  # мало вопросов такой темы/сложности — берём тему целиком, потом все
                 fit = [i for i, q in enumerate(qs) if tset is None or q.get("c") in tset] or list(range(len(qs)))
             free = [i for i in fit if i not in room.asked] or fit

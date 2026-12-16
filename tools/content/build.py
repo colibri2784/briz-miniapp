@@ -17,6 +17,8 @@ new = json.load(open(os.path.join(Q, "out", "quiz_ru.json"), encoding="utf-8"))
 qs, seen = [], set()
 cp_ru_p = os.path.join(Q, "out", "cp_ru.json")  # химия и физика (темы уже кодами chem/phys)
 new += json.load(open(cp_ru_p, encoding="utf-8")) if os.path.exists(cp_ru_p) else []
+gm_ru_p = os.path.join(Q, "out", "games_ru.json")  # тема «Игры», дополнительный набор
+new += json.load(open(gm_ru_p, encoding="utf-8")) if os.path.exists(gm_ru_p) else []
 for x in old + [{"c": CAT.get(x["c"], x["c"]), "d": x["d"], "q": x["q"], "a": x["a"]} for x in new]:
     k = re.sub(r"[^а-яёa-z0-9]", "", x["q"].lower())
     if k not in seen:
@@ -25,6 +27,8 @@ en_p = os.path.join(Q, "out", "quiz_en.json")
 qen = json.load(open(en_p, encoding="utf-8")) if os.path.exists(en_p) else []
 cp_en_p = os.path.join(Q, "out", "cp_en.json")
 qen += json.load(open(cp_en_p, encoding="utf-8")) if os.path.exists(cp_en_p) else []
+gm_en_p = os.path.join(Q, "out", "games_en.json")
+qen += json.load(open(gm_en_p, encoding="utf-8")) if os.path.exists(gm_en_p) else []
 # Вопросов «угадай год» слишком много — оставляем примерно треть (в каждой сложности), стабильно по хешу
 import hashlib
 YEAR = re.compile(r"^(в\s)?\d{3,4}(\s?(год|году|г\.?|year|гг?\.?))?(\s?\(.*\))?$", re.I)

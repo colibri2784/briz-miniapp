@@ -121,10 +121,12 @@ const QCATS = ['sci', 'chem', 'phys', 'hist', 'geo', 'art', 'film', 'music', 'sp
 const qcat = c => QCATS.includes(c) ? t('qc_' + c) : c;
 const QALL = typeof QDB !== 'undefined' && QDB.length ? QDB : QUIZ.map(q => Object.assign({ d: 1 }, q));
 // Викторина дня: 4 лёгких, 4 средних, 2 сложных — от простого к сложному, каждый день новые
+// В смешанных подборках «Игр» берём примерно треть — их в базе в разы больше, чем в других темах
+const qBalanced = qs => qs.filter(q => q.c !== 'games' || hashStr(q.q) % 3 === 0);
 function dailyQuiz() {
   const plan = [[1, 4], [2, 4], [3, 2]], out = [];
   for (const [d, n] of plan) {
-    const all = quizPool(); // на языке интерфейса (русская или английская база)
+    const all = qBalanced(quizPool()); // на языке интерфейса (русская или английская база)
     let pool = all.filter(q => q.d === d);
     if (pool.length < n) pool = all;
     const order = shuffled(pool.map((_, i) => i), rng(hashStr('quiz-order-' + d)));
@@ -1338,8 +1340,9 @@ function renderTquiz() {
   document.getElementById('tqgo').onclick = () => {
     tap();
     const topic = myTopic(), d = lvD[myLevel()];
-    let pool = quizPool().filter(q => inTopic(topic, q.c) && q.d === d);
-    if (pool.length < 10) pool = quizPool().filter(q => inTopic(topic, q.c));
+    const base = topic === 'all' ? qBalanced(quizPool()) : quizPool();
+    let pool = base.filter(q => inTopic(topic, q.c) && q.d === d);
+    if (pool.length < 10) pool = base.filter(q => inTopic(topic, q.c));
     play(shuffled(pickFresh(pool, 10, 'tq', q => hashStr(q.q)), Math.random));
   };
   function play(sets) {
@@ -2163,7 +2166,7 @@ function renderRoom() {
 }
 
 // Версия приложения: сервер сообщает минимальную нужную; старая копия из кэша Telegram просит обновиться
-const APP_VER = 8;
+const APP_VER = 9;
 // Пример «Математики»: сервер присылает готовую строку с «?» (может быть в несколько строк: уравнения, функции)
 const mathPrompt = p => {
   p = String(p || ''); if (!p.includes('?')) p += ' = ?'; // старый сервер присылал без «= ?»
