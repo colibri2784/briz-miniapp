@@ -1069,3 +1069,9 @@ body.inroom .bombzone, body.inroom .scored { cursor: text; }
 .nask { margin-top: 14px; padding: 14px; border-radius: 18px; background: linear-gradient(160deg, rgb(255 179 107 / .18), rgb(255 255 255 / .04)); border: 1px solid rgb(255 179 107 / .35); text-align: left; display: flex; flex-direction: column; gap: 6px; }
 .nask small { opacity: .75; }
 .nask .mp-row { margin-top: 4px; }
+
+.gask { text-align: center; display: flex; flex-direction: column; gap: 10px; padding: 4px 4px 8px; }
+.gask-ico { font-size: 54px; line-height: 1.1; animation: gaskpop .6s ease; }
+.gask p { margin: 0; opacity: .85; line-height: 1.4; }
+.gask .primary { font-size: 17px; padding: 15px; }
+@keyframes gaskpop { 0% { transform: scale(.4); opacity: 0; } 70% { transform: scale(1.12); } 100% { transform: scale(1); opacity: 1; } }

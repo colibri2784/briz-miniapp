@@ -460,6 +460,7 @@ function go(name) {
      word: () => renderWord(false), wordfree: () => renderWord(true) })[name]();
   renderTabs(name);
   if (same) window.scrollTo(0, y);
+  if (name === 'home' && !same) { giftAskHold = false; setTimeout(maybeGiftAsk, 900); } // вернулись на главную после игры — можно предложить
 }
 $app.addEventListener('click', e => {
   const b = e.target.closest('[data-go]');
@@ -665,6 +666,7 @@ function closeSheet() {
   if (rankedWait && d.querySelector('#rkcancel')) { send({ t: 'rq_leave' }); rankedWait = null; } // закрыли поиск — выходим из очереди
   d.remove();
   setBack(!!PARENT[screen]); // вернуть кнопку «Назад» как была
+  if (screen === 'home' && !giftAskHold) setTimeout(maybeGiftAsk, 700); // окно подарков ждало, пока закроют другую шторку
 }
 
 // Аватарка из Telegram (сервер берёт её у бота); если фото нет — остаётся буква
@@ -1810,7 +1812,7 @@ function onNet(m) {
   else if (m.t === 'nick_ok') {
     myNick = m.name; try { localStorage.setItem('briz-nick', myNick); } catch (e) {}
     closeSheet(); toast(t('nick_ok')); haptic('success'); if (screen === 'profile') go('profile');
-  } else if (m.t === 'notify') { NOTIFY = { canWrite: !!m.canWrite, on: !!m.on }; if (screen === 'profile') go('profile');
+  } else if (m.t === 'notify') { NOTIFY = { canWrite: !!m.canWrite, on: !!m.on, known: true }; if (screen === 'profile') go('profile'); setTimeout(maybeGiftAsk, 1200);
   } else if (m.t === 'bal') {
     const done = new Set(m.done || []);
     S.earnQ = (S.earnQ || []).filter(x => !done.has(x.e));
@@ -2017,17 +2019,33 @@ function openCountryPick() {
 }
 
 // ---------- Напоминания о серии (бот пишет в Telegram) ----------
-let NOTIFY = { canWrite: false, on: true };
+let NOTIFY = { canWrite: false, on: true, known: false };
 function sendNotify(extra) {
   if (!(wsOpen && ws && ws.readyState === 1)) return;
   const u = tg.initDataUnsafe && tg.initDataUnsafe.user;
-  ws.send(JSON.stringify(Object.assign({ t: 'notify', tz: -new Date().getTimezoneOffset() }, u && u.allows_write_to_pm ? { granted: true } : {}, extra)));
+  let g = false; try { g = localStorage.getItem('briz-wgrant') === '1'; } catch (e) {} // разрешил, но сокет мог быть закрыт — шлём при каждом входе
+  ws.send(JSON.stringify(Object.assign({ t: 'notify', tz: -new Date().getTimezoneOffset() }, (u && u.allows_write_to_pm) || g ? { granted: true } : {}, extra)));
 }
 // Telegram спрашивает: «Разрешить боту писать вам?» (Bot API 6.9+). Если уже разрешено — сразу ok
-function askWrite(cb) {
+function askWrite(cb, okMsg) {
   if (NOTIFY.canWrite) return cb(true);
   if (!(tg.requestWriteAccess && tg.isVersionAtLeast && tg.isVersionAtLeast('6.9'))) { toast(t('n_old')); return cb(false); }
-  try { tg.requestWriteAccess(ok => { if (ok) { toast(t('n_on')); haptic('success'); } cb(!!ok); }); } catch (e) { cb(false); }
+  try { tg.requestWriteAccess(ok => { if (ok) { try { localStorage.setItem('briz-wgrant', '1'); } catch (e) {} toast(okMsg || t('n_on')); haptic('success'); } cb(!!ok); }); } catch (e) { cb(false); }
+}
+// Окно «Подарки от Briz»: без разрешения писать бот не может прислать подарок (Telegram: «user not found»).
+// Показываем на главной при каждом запуске, пока не разрешат («Позже» — до следующего запуска)
+var giftAskDone = false, giftAskHold = false; // var: closeSheet() может вызваться раньше этой строки
+// Done — ответил («Хочу»/«Позже») до следующего запуска; Hold — окно уже было на этом заходе на главную (закрыл свайпом — покажем при следующем)
+function maybeGiftAsk() {
+  if (!inTelegram || NOTIFY.canWrite || !NOTIFY.known || giftAskDone || giftAskHold || screen !== 'home' || document.getElementById('sheet')) return;
+  const ae = document.activeElement; if (ae && /INPUT|TEXTAREA/.test(ae.tagName)) return; // человек что-то вводит (код комнаты) — не мешаем
+  if (!(tg.requestWriteAccess && tg.isVersionAtLeast && tg.isVersionAtLeast('6.9'))) return;
+  giftAskHold = true;
+  openSheet(t('g_ask_t'), `<div class="gask"><div class="gask-ico">🎁🧸</div><p>${t('g_ask_sub')}</p>
+    <button class="primary" id="gyes">${t('g_ask_yes')}</button><button class="linkbtn" id="gno">${t('g_ask_no')}</button></div>`, el => {
+    el.querySelector('#gyes').onclick = () => { tap(); giftAskDone = true; askWrite(ok => { if (document.getElementById('sheet') === el) closeSheet(); if (ok) sendNotify({ granted: true }); }, t('g_ask_ok')); };
+    el.querySelector('#gno').onclick = () => { tap(); giftAskDone = true; closeSheet(); };
+  });
 }
 // Предложение после игры: не чаще раза в 3 дня, только если бот ещё не может писать
 function notifyAskHtml() {
@@ -2134,7 +2152,7 @@ function renderRoom() {
 }
 
 // Версия приложения: сервер сообщает минимальную нужную; старая копия из кэша Telegram просит обновиться
-const APP_VER = 6;
+const APP_VER = 7;
 // Пример «Математики»: сервер присылает готовую строку с «?» (может быть в несколько строк: уравнения, функции)
 const mathPrompt = p => {
   p = String(p || ''); if (!p.includes('?')) p += ' = ?'; // старый сервер присылал без «= ?»
