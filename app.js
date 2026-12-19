@@ -327,7 +327,7 @@ function syncFromServer() {
     applyRemote(data.state);
     serverRev = data.rev; synced = true;
     pushNow(); // отправляем объединённую версию
-  }).catch(() => { syncing = false; setTimeout(syncFromServer, 20000); });
+  }).catch(st => { syncing = false; if (st === 401) return authExpired(); setTimeout(syncFromServer, 20000); });
 }
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { if (pushTimer) pushNow(true); }
@@ -1669,8 +1669,19 @@ let pendingWord = null;    // слово, отправленное без свя
 let autoInvite = false;    // после создания сразу открыть «позвать друзей»
 let roomAt = 0;            // когда пришло состояние (для обратного отсчёта)
 
+// Telegram отдаёт подпись при запуске; если приложение держали открытым очень долго, сервер её не примет.
+// Помогает только перезапуск мини-приложения (новая подпись) — просим об этом, а не показываем пустые списки
+var authBad = false;
+function authExpired() {
+  if (authBad) return;
+  authBad = true;
+  if (screen === 'friends') drawFriends();
+  setTimeout(() => openSheet(t('auth_t'), `<p class="center">${t('auth_sub')}</p><button class="primary" id="authre">${t('auth_btn')}</button>`, el => {
+    el.querySelector('#authre').onclick = () => { tap(); try { tg.close(); } catch (e) { location.reload(); } };
+  }), 400); // после первой отрисовки экрана (переход между экранами закрывает шторки)
+}
 function net() {
-  if (!inTelegram) return false;
+  if (!inTelegram || authBad) return false;
   if (ws && ws.readyState <= 1) return true;
   ws = new WebSocket(WS_URL);
   ws.onopen = () => ws.send(JSON.stringify({ initData: tg.initData, frame: S.frame || 'breeze', cos: myCos() }));
@@ -1678,6 +1689,7 @@ function net() {
   ws.onclose = e => {
     wsOpen = false; ws = null;
     if (e && e.code === 4000) { if (screen === 'room') { toast('📱 ' + t('room_closed')); R = null; go('home'); } return; }
+    if (authBad) return; // подпись устарела — переподключаться бесполезно, ждём перезапуска
     // держим связь всегда — чтобы друзья могли позвать в игру
     setTimeout(() => { if (!document.hidden) net(); }, Math.min(15000, 700 * ++wsRetry));
   };
@@ -1815,7 +1827,7 @@ function onNet(m) {
     const el = document.getElementById('rtyping');
     if (el) el.textContent = m.text;
   } else if (m.t === 'friends') {
-    FR = { friends: m.friends || [], incoming: m.incoming || [], outgoing: m.outgoing || [] };
+    FR = { friends: m.friends || [], incoming: m.incoming || [], outgoing: m.outgoing || [], loaded: true };
     if (screen === 'friends') drawFriends();
     if (TABS.some(x => x[0] === screen)) renderTabs(screen);
   } else if (m.t === 'friend_req') { toast(t('fr_wants', { n: esc(m.from.name) })); haptic('success'); }
@@ -1862,6 +1874,7 @@ function onNet(m) {
   }
   else if (m.t === 'word') onWord(m);
   else if (m.t === 'boom') onBoom(m);
+  else if (m.t === 'error' && m.text === 'auth') authExpired();
   else if (m.t === 'error') {
     toast(t('e_' + m.code));
     if (m.code === 'rkban' && rankedWait) { rankedWait = null; closeSheet(); }
@@ -2166,7 +2179,7 @@ function renderRoom() {
 }
 
 // Версия приложения: сервер сообщает минимальную нужную; старая копия из кэша Telegram просит обновиться
-const APP_VER = 9;
+const APP_VER = 10;
 // Пример «Математики»: сервер присылает готовую строку с «?» (может быть в несколько строк: уравнения, функции)
 const mathPrompt = p => {
   p = String(p || ''); if (!p.includes('?')) p += ' = ?'; // старый сервер присылал без «= ?»
@@ -2656,7 +2669,7 @@ function drawContests() {
 }
 
 // ---------- Друзья ----------
-let FR = { friends: [], incoming: [], outgoing: [] };
+let FR = { friends: [], incoming: [], outgoing: [], loaded: false };
 let callFriend = null;        // кого позвать, как только создастся комната
 let pendingFriendAdd = null;  // заявка по ссылке «добавь меня» — отправим после подключения
 
@@ -2674,6 +2687,7 @@ function renderFriends() {
 function drawFriends() {
   const el = document.getElementById('frbody');
   if (!el || !inTelegram) return;
+  if (!FR.loaded) { el.innerHTML = `<p class="small center">${t(authBad ? 'auth_sub' : 'loading')}</p>`; return; }
   const row = (p, btns, sub) => `<div class="frow" data-fid="${p.id}">${ava(p, 'big')}
     <span class="sr-name"><b>${esc(p.name)}</b><small>${sub}</small></span><span class="fbtns">${btns}</span></div>`;
   const status = p => p.online ? `<span class="dot-on"></span>${t(p.inRoom ? 'fr_inroom' : 'fr_online')}` : t('fr_offline')
@@ -2888,9 +2902,10 @@ function renderTop() {
       ${rows || `<p class="small center">${t('top_empty')}</p>`}
       <button class="primary" id="topplay">${t('play_btn')}</button>`;
     document.getElementById('topplay').onclick = () => go('home');
-  }).catch(() => {
+  }).catch(st => {
+    if (st === 401) authExpired();
     const el = document.getElementById('toplist');
-    if (el) el.innerHTML = `<p class="small center">${t('load_fail')}</p>`;
+    if (el) el.innerHTML = `<p class="small center">${t(st === 401 ? 'auth_sub' : 'load_fail')}</p>`;
   });
 }
 

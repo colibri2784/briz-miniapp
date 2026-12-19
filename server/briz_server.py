@@ -72,8 +72,9 @@ log = logging.getLogger("briz")
 SECRET = hmac.new(b"WebAppData", BOT_TOKEN.encode(), hashlib.sha256).digest()
 
 
-def check_init_data(init_data, max_age=24 * 3600):
-    """Возвращает данные пользователя, если initData действительно от Telegram и не старше суток."""
+def check_init_data(init_data, max_age=7 * 24 * 3600):
+    """Возвращает данные пользователя, если initData действительно от Telegram и не старше недели
+    (Telegram не обновляет подпись, пока мини-приложение не перезапустят: свёрнутое держат открытым сутками)."""
     if not isinstance(init_data, str) or len(init_data) > 4096:
         return None
     pairs = dict(parse_qsl(init_data, keep_blank_values=True))
