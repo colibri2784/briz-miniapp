@@ -1560,6 +1560,8 @@ FRAMES.forEach(f => Object.defineProperties(f, {
   need: { get() { return f.price ? `🛒 ${f.price} 🪙` : t('nd_' + f.id); } },
 }));
 function owns(key) { return isAdmin || S.owned.includes(key); } // организатору открыто всё
+// Заработанную рамку можно и подарить: ключ frame:<id> в S.owned открывает её без условия
+FRAMES.forEach(f => { if (!f.price) { const t0 = f.test; f.test = s => owns('frame:' + f.id) || !!t0(s); } });
 
 function profileStats() {
   const days = Object.values(S.days);
