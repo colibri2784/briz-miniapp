@@ -560,6 +560,8 @@ function topBar() {
       </div>
     </header>
     <section class="week" id="week" ${weekOpen ? '' : 'hidden'}>
+      <b class="wk-title">${L2('🔥 Серия дней', '🔥 Day streak')}</b>
+      <p class="small wk-hint">${L2('Сыграй хотя бы одну игру дня — день засчитан. 7 дней подряд — подарок +15 Briz. Пропустил день — серия начинается заново.', 'Play at least one daily game — the day counts. 7 days in a row — a +15 Briz gift. Miss a day and the streak starts over.')}</p>
       <div class="dots">${Array.from({ length: 7 }, (_, i) =>
         `<span class="dot ${i < inWeek ? 'on' : ''}">${i === 6 ? '🎁' : ''}</span>`).join('')}</div>
       <div class="small">${t('streak_line', { n: st, days: t_n('days', st), rest: inWeek === 7 ? t('bonus_got') : t('bonus_left', { n: 7 - inWeek, days: t_n('days', 7 - inWeek) }) })}</div>

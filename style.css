@@ -1089,10 +1089,21 @@ body.fs #tabs { padding-bottom: calc(8px + var(--tg-safe-area-inset-bottom, 0px)
 @media (min-width: 900px) {
   #app { max-width: 760px; }
   #app[data-screen="home"], #app[data-screen="top"], #app[data-screen="shop"], #app[data-screen="friends"], #app[data-screen="profile"], #app[data-screen="contests"] { max-width: 1180px; padding-left: 32px; padding-right: 32px; }
-  .homecols { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); column-gap: 28px; align-items: start;
-    grid-template-areas: "daily friends" "solo friends" "solo rank"; }
-  .hc-daily { grid-area: daily; } .hc-friends { grid-area: friends; margin-top: 0 !important; } .hc-rank { grid-area: rank; } .hc-solo { grid-area: solo; }
+  .homecols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 24px; align-items: start;
+    grid-template-areas: "daily daily" "friends solo" "friends rank"; }
+  .hc-daily { grid-area: daily; margin-bottom: 18px; } .hc-friends { grid-area: friends; margin-top: 0 !important; }
+  .hc-rank { grid-area: rank; margin-top: 4px; } .hc-solo { grid-area: solo; }
+  .hc-solo > .h { margin-top: 0; }
   .hc-solo .sologrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .hc-solo .stile { min-height: 0; }
+  /* магазин: карточки не растягиваются на весь монитор */
+  .sgrid { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
+  .sitem { aspect-ratio: auto; min-height: 120px; }
+  .week { max-width: 620px; margin-left: auto; }
   #tabs { justify-content: center; }
   #tabs .tab { max-width: 160px; }
 }
+
+.week .dots { grid-template-columns: repeat(7, minmax(0, 1fr)); grid-template-rows: auto; width: auto; aspect-ratio: auto; } /* не путать с игрой «Точки» */
+.wk-title { display: block; margin-bottom: 2px; }
+.wk-hint { margin: 0 0 10px; }
