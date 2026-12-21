@@ -79,3 +79,20 @@ open(os.path.join(APP, "liesdb.js"), "w", encoding="utf-8").write(
     "// «Правда или ложь»: f — ложь, t — две правды, why — как на самом деле. Проверено второй моделью и GPT.\n"
     "const LIES2 = " + json.dumps(lies, ensure_ascii=False, separators=(",", ":")) + ";\n")
 print("quiz en", len(qen), "lies", {k: len(v) for k, v in lies.items()})
+# Загадываемые русские слова (ru5.py) и новые головоломки «Четыре группы» (groups.py) → extra.js
+def _bad(lg):
+    return set(open(os.path.join(APP, "server", "words", f"{lg}_bad.txt"), encoding="utf-8").read().split())
+def _en5():
+    import subprocess
+    return set(json.loads(subprocess.run(["node", "-e", "const s=require('fs').readFileSync(process.argv[1],'utf8');console.log(JSON.stringify(new Function(s+';return WORDS_EN')()))",
+                                          os.path.join(APP, "wordsen.js")], capture_output=True, text=True).stdout))
+def _ld(name, default):
+    p = os.path.join(Q, "out", name)
+    return json.load(open(p, encoding="utf-8")) if os.path.exists(p) else default
+open(os.path.join(APP, "extra.js"), "w", encoding="utf-8").write(
+    "// WORDS_RU — загадываемые слова «Слова дня» (ru, отобраны Qwen и GLM из частых существительных, источники — см. words5.js).\n"
+    "// GROUPS2 — «Четыре группы»: составил DeepSeek, вслепую решили Qwen/GLM, проверил GPT.\n"
+    "const WORDS_RU = " + json.dumps([w for w in _ld("ru5_answers.json", []) if w not in _bad("ru")], ensure_ascii=False) + ";\n"
+    "const WORDS_EN_BAD = " + json.dumps(sorted(_bad("en") & _en5()), ensure_ascii=False) + ";\n"
+    "const GROUPS2 = " + json.dumps({lg: _ld(f"groups_{lg}_ok.json", []) for lg in ("ru", "en")}, ensure_ascii=False, separators=(",", ":")) + ";\n")
+print("words ru", len(_ld("ru5_answers.json", [])), "groups", {lg: len(_ld(f"groups_{lg}_ok.json", [])) for lg in ("ru", "en")})

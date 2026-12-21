@@ -1076,3 +1076,12 @@ body.inroom .bombzone, body.inroom .scored { cursor: text; }
 .gask p { margin: 0; opacity: .85; line-height: 1.4; }
 .gask .primary { font-size: 17px; padding: 15px; }
 @keyframes gaskpop { 0% { transform: scale(.4); opacity: 0; } 70% { transform: scale(1.12); } 100% { transform: scale(1); opacity: 1; } }
+
+/* ---------- На весь экран: Telegram рисует свои кнопки поверх верха приложения ---------- */
+body.fs #app { padding-top: calc(16px + var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px)); }
+body.fs #toast { top: calc(16px + var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px)); }
+body.fs #tabs { padding-bottom: calc(8px + var(--tg-safe-area-inset-bottom, 0px)); }
+@media (min-width: 700px) { body.fs #app { max-width: 560px; } }
+
+/* ---------- Новогодний снег ---------- */
+#snow { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 30; }

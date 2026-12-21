@@ -1,0 +1,4170 @@
+[
+{
+"f": "Ostriches bury their heads in the sand when scared.",
+"t": [
+"Ostriches have only two toes on each foot.",
+"An ostrich can sprint at more than 40 miles per hour."
+],
+"why": "Ostriches may lower their heads to tend eggs in shallow nests, but they don't bury them."
+},
+{
+"f": "Bulls are enraged by the color red.",
+"t": [
+"Cattle have two types of color-sensitive cone cells.",
+"A bull's horns have a bony core covered in keratin."
+],
+"why": "It's the movement of the matador's cape that provokes a charge, regardless of its color."
+},
+{
+"f": "Goldfish have a three-second memory.",
+"t": [
+"Goldfish can learn to associate a sound with feeding.",
+"Goldfish can see ultraviolet light."
+],
+"why": "Goldfish can learn cues and remember them for much longer than three seconds."
+},
+{
+"f": "Lemmings deliberately jump off cliffs in mass suicides.",
+"t": [
+"Northern collared lemmings can turn white in winter.",
+"Some collared lemmings grow enlarged winter claws for digging through snow."
+],
+"why": "A Disney documentary staged the famous footage of lemmings going over a cliff."
+},
+{
+"f": "Cheese is a house mouse's natural staple food.",
+"t": [
+"House mice can squeeze through a hole about 6 millimeters wide.",
+"A mouse's front teeth keep growing throughout its life."
+],
+"why": "House mice are opportunistic eaters and commonly feed on seeds and grains."
+},
+{
+"f": "Bats are blind.",
+"t": [
+"All bat species can see.",
+"Bats are the only mammals capable of true flight."
+],
+"why": "Blindness is false; they use vision and echolocation. Flight capability is unique among mammals."
+},
+{
+"f": "Camels store water in their humps.",
+"t": [
+"Camels have a thin third eyelid that helps protect against sand.",
+"Camels can close their nostrils to keep sand out."
+],
+"why": "Camel humps store fat, which serves as an energy reserve."
+},
+{
+"f": "Dogs see only in black and white.",
+"t": [
+"Dogs can distinguish blue from yellow.",
+"Dogs have a reflective layer behind the retina that makes their eyes shine in dim light."
+],
+"why": "Dogs have two types of color-sensitive cone cells and can see some colors."
+},
+{
+"f": "Counting shell rings gives you a turtle's exact age.",
+"t": [
+"A turtle's ribs and backbone are built into its shell.",
+"Some freshwater turtles absorb oxygen through their cloaca while underwater."
+],
+"why": "Shell rings reflect growth, and turtles can form more than one ring in a year."
+},
+{
+"f": "Every shark can smell a single drop of blood from a mile away.",
+"t": [
+"Sharks can detect weak electric fields produced by prey.",
+"Shark skin is covered in tiny toothlike scales."
+],
+"why": "Detection depends on the species and how currents carry and dilute the scent."
+},
+{
+"f": "All bees die after they sting.",
+"t": [
+"A worker honeybee can leave its barbed stinger embedded in human skin.",
+"A honeybee has two compound eyes and three small simple eyes."
+],
+"why": "Worker honeybees often die after stinging humans, while bumblebees can sting repeatedly."
+},
+{
+"f": "An octopus has eight tentacles.",
+"t": [
+"Octopuses have three hearts.",
+"Octopus blood is blue."
+],
+"why": "They have arms, not tentacles. Three hearts and copper-based blue blood are biological facts."
+},
+{
+"f": "Sound waves can travel through a perfect vacuum.",
+"t": [
+"Sound travels about four times faster in water than in air.",
+"Apollo astronauts used radio waves to speak across the vacuum of space."
+],
+"why": "Sound is a mechanical vibration and needs matter to carry it."
+},
+{
+"f": "The Sun shines because its gases are on fire.",
+"t": [
+"The Sun is made mostly of hydrogen and helium.",
+"The Sun's core reaches about 15 million degrees Celsius."
+],
+"why": "Nuclear fusion powers the Sun by combining hydrogen nuclei to form helium."
+},
+{
+"f": "The Moon's far side never gets sunlight.",
+"t": [
+"Over time, we can see about 59% of the Moon's surface from Earth.",
+"A Soviet spacecraft took the first photos of the Moon's far side in 1959."
+],
+"why": "The far side gets sunlight as the Moon orbits. Around new moon, it faces the Sun."
+},
+{
+"f": "Mercury is the hottest planet because it's closest to the Sun.",
+"t": [
+"Mercury has a very thin exosphere.",
+"Mercury's nights can be colder than minus 170 degrees Celsius."
+],
+"why": "Venus is hottest because its thick carbon dioxide atmosphere traps heat."
+},
+{
+"f": "Comets are made entirely of rock and metal.",
+"t": [
+"A comet's ion tail points away from the Sun.",
+"Some meteor showers occur when Earth crosses a trail of comet debris."
+],
+"why": "Comets contain ice mixed with dust and rock. Near the Sun, some of that ice turns to gas."
+},
+{
+"f": "The Big Bang happened at one particular spot in space.",
+"t": [
+"The universe is about 13.8 billion years old.",
+"The early universe left behind a faint microwave glow we can still detect."
+],
+"why": "The Big Bang describes the expansion of space everywhere from a hot, dense state."
+},
+{
+"f": "You can clearly see Jupiter's Great Red Spot with ordinary 7× binoculars.",
+"t": [
+"The Great Red Spot is a giant storm in Jupiter's atmosphere.",
+"Even ordinary binoculars can reveal Jupiter's four largest moons."
+],
+"why": "The spot is too small to resolve at 7×. A telescope with higher magnification can show it."
+},
+{
+"f": "Outer space is completely empty.",
+"t": [
+"Light from the Sun takes about eight minutes to reach Earth.",
+"The solar wind carries charged particles out past Neptune's orbit."
+],
+"why": "Outer space contains matter, including thin gas and dust, as well as radiation."
+},
+{
+"f": "Saturn is the only planet with rings.",
+"t": [
+"Jupiter, Uranus, and Neptune also have rings.",
+"Saturn's rings are made mostly of water ice."
+],
+"why": "All four giant planets have rings. Saturn's are by far the easiest to see."
+},
+{
+"f": "A black hole pulls harder than an equally massive star at the same distance.",
+"t": [
+"Objects can stay in stable orbits around a black hole.",
+"Light cannot escape once it crosses a black hole's event horizon."
+],
+"why": "If the Sun became a black hole of the same mass, Earth's orbit would stay the same."
+},
+{
+"f": "You can see the Great Wall of China from the Moon with the naked eye.",
+"t": [
+"Astronauts in orbit can see city lights on Earth's night side.",
+"The Great Wall was built in sections over many centuries."
+],
+"why": "The wall is far too narrow to distinguish from the Moon without magnification."
+},
+{
+"f": "Sound waves cannot travel anywhere in outer space.",
+"t": [
+"Astronomers detected sound waves in the hot gas of the Perseus galaxy cluster.",
+"Those waves are far below the range of human hearing."
+],
+"why": "Most of space is nearly empty, but gas in a galaxy cluster can carry pressure waves."
+},
+{
+"f": "Spacecraft crossing the main asteroid belt have to dodge rocks constantly.",
+"t": [
+"The main asteroid belt lies between Mars and Jupiter.",
+"Ceres is the only dwarf planet in the main asteroid belt."
+],
+"why": "The belt occupies a vast volume. Spacecraft routinely cross it without hitting anything."
+},
+{
+"f": "Venus and Earth have nearly identical atmospheres.",
+"t": [
+"Venus is hot enough at the surface to melt lead.",
+"Venus takes longer to spin once than it takes to orbit the Sun."
+],
+"why": "Venus is close to Earth in size, but its much thicker air is mostly carbon dioxide."
+},
+{
+"f": "Mercury is the hottest planet in our solar system.",
+"t": [
+"A year on Mercury lasts about 88 Earth days.",
+"A sunrise-to-sunrise day on Mercury lasts about 176 Earth days."
+],
+"why": "Venus is farther from the Sun, but its thick atmosphere traps enough heat to make it hotter."
+},
+{
+"f": "The Moon has a permanent dark side.",
+"t": [
+"The Moon is tidally locked to Earth.",
+"All sides receive sunlight as it orbits."
+],
+"why": "It rotates, giving a 'far side' but not a dark one."
+},
+{
+"f": "Astronauts float in the space station because Earth's gravity can't reach it.",
+"t": [
+"Gravity at the space station is about 90% as strong as at Earth's surface.",
+"The space station circles Earth about once every 90 minutes."
+],
+"why": "The station and the astronauts inside it are falling around Earth together."
+},
+{
+"f": "The Big Bang was an explosion in space.",
+"t": [
+"The Big Bang was the expansion of space itself.",
+"It happened everywhere, not at a single point."
+],
+"why": "Space stretched, carrying matter apart from all locations."
+},
+{
+"f": "Jupiter is almost massive enough to shine like the Sun.",
+"t": [
+"Jupiter gives off more energy than it absorbs from sunlight.",
+"Jupiter spins once in about 10 hours."
+],
+"why": "Jupiter would need roughly 80 times its current mass to sustain hydrogen fusion."
+},
+{
+"f": "Cacti store water in their spines.",
+"t": [
+"Cacti store water in their thick, fleshy stems.",
+"A giant saguaro cactus can live for over 150 years."
+],
+"why": "Spines are for protection; stems store water."
+},
+{
+"f": "Venus flytraps get all their energy from insects.",
+"t": [
+"Venus flytraps grow wild only in North Carolina and South Carolina.",
+"A Venus flytrap can snap shut when its trigger hairs are touched twice in quick succession."
+],
+"why": "The plant gets its energy mainly from sunlight. Prey supplies nutrients such as nitrogen."
+},
+{
+"f": "Poinsettias are deadly poisonous to humans.",
+"t": [
+"The showy red parts of a poinsettia are modified leaves called bracts.",
+"Poinsettias are native to Mexico."
+],
+"why": "Poinsettia exposure typically causes little or no harm. The sap can irritate skin."
+},
+{
+"f": "Bonsai trees belong to a special dwarf species.",
+"t": [
+"Apple trees can be grown as bonsai and still produce fruit.",
+"Some bonsai trees are hundreds of years old."
+],
+"why": "Bonsai is a way of growing and shaping trees in containers through practices such as pruning."
+},
+{
+"f": "Mature sunflower heads follow the Sun across the sky.",
+"t": [
+"Young common sunflowers can turn from east to west during the day.",
+"A sunflower head contains many individual flowers called florets."
+],
+"why": "Young plants track the Sun as they grow. Mature heads usually settle facing east."
+},
+{
+"f": "All mosses need damp, shady habitats.",
+"t": [
+"Some mosses grow in deserts and resume activity after rain.",
+"Mosses anchor themselves with rootlike threads called rhizoids."
+],
+"why": "Desert mosses can dry out and become active again when they absorb water."
+},
+{
+"f": "Homegrown carrots give people with healthy eyes better night vision.",
+"t": [
+"Orange carrots get much of their color from beta-carotene.",
+"The familiar orange part of a carrot is a swollen taproot."
+],
+"why": "Carrots supply a vitamin A precursor. Extra carrots won't boost normal night vision."
+},
+{
+"f": "Bananas grow on woody trees.",
+"t": [
+"A banana plant's trunklike stalk is made of tightly wrapped leaf bases.",
+"Cavendish bananas are propagated from plant tissue instead of seeds."
+],
+"why": "Banana plants are giant herbs. Their apparent trunks are made of leaf tissue."
+},
+{
+"f": "Every part of a tomato plant, even the ripe fruit, is poisonous to eat.",
+"t": [
+"A tomato is botanically a berry.",
+"Tomato skins get much of their red color from a pigment called lycopene."
+],
+"why": "Ripe tomatoes are edible and usually contain much less tomatine than the leaves and stems."
+},
+{
+"f": "Eating a lot of carrots lets you see in total darkness.",
+"t": [
+"Carrots were cultivated in purple and yellow varieties before orange ones spread.",
+"Carrots belong to the same plant family as parsley."
+],
+"why": "Carrots supply a vitamin A precursor, but human eyes still need light to see."
+},
+{
+"f": "Eating cheese before bed is proven to cause nightmares.",
+"t": [
+"Bacteria release the gas that forms the holes in Emmental cheese.",
+"Parmigiano Reggiano is a protected cheese name in the European Union."
+],
+"why": "There is no reliable evidence that eating cheese before bed causes nightmares."
+},
+{
+"f": "Microwaving food removes all its nutritional value.",
+"t": [
+"Microwaving vegetables with little water can preserve more vitamin C than boiling.",
+"A popcorn kernel pops when steam builds up inside its hull."
+],
+"why": "Microwaving leaves most nutrients intact, and short cooking times can help preserve some."
+},
+{
+"f": "Spicy food is the usual cause of stomach ulcers.",
+"t": [
+"The hot sensation from chili peppers comes from capsaicin.",
+"Black pepper gets its pungency mainly from piperine."
+],
+"why": "The most common causes are H. pylori infection and medicines such as ibuprofen or aspirin."
+},
+{
+"f": "Brown eggs are naturally more nutritious than white eggs.",
+"t": [
+"Some chicken breeds lay blue eggs.",
+"Hard-boiled eggs usually peel more easily if they were a little older before cooking."
+],
+"why": "Shell color comes from pigments and doesn't indicate the egg's nutritional value."
+},
+{
+"f": "You must wait an hour after eating before it is safe to swim.",
+"t": [
+"People float more easily in seawater than in fresh water.",
+"Taking a deep breath can make you more buoyant in water."
+],
+"why": "Eating before swimming has not been shown to raise drowning risk or require a waiting period."
+},
+{
+"f": "MSG reliably causes headaches at typical serving sizes.",
+"t": [
+"Tomatoes and Parmesan cheese naturally contain glutamate.",
+"Glutamate is one of the compounds that give food its savory umami taste."
+],
+"why": "Controlled studies have not consistently reproduced headaches at typical food doses."
+},
+{
+"f": "It's always unsafe to refreeze thawed meat.",
+"t": [
+"Meat thawed safely in the refrigerator can be refrozen without cooking it first.",
+"Refreezing can make meat lose moisture and affect its texture."
+],
+"why": "Refrigerator-thawed meat can be refrozen safely if it has been kept cold and handled properly."
+},
+{
+"f": "All dietary fat is unhealthy.",
+"t": [
+"Avocados and olives both contain monounsaturated fat.",
+"The body must get the omega-3 fatty acid ALA from food."
+],
+"why": "Some fats are essential because the body cannot make them."
+},
+{
+"f": "Drinking milk makes your nose produce more mucus when you have a cold.",
+"t": [
+"Milk can temporarily leave a coating in the mouth that feels like mucus.",
+"Lactase splits milk sugar into glucose and galactose."
+],
+"why": "In a study of adults with colds, drinking milk did not increase nasal secretions."
+},
+{
+"f": "Searing meat seals in the juices.",
+"t": [
+"Searing meat creates a flavorful crust via the Maillard reaction.",
+"Searing actually causes moisture loss from the meat's surface."
+],
+"why": "Crust adds flavor. High heat drives surface moisture away."
+},
+{
+"f": "Plants get all their mass from the soil.",
+"t": [
+"The specks on a strawberry are tiny fruits that each hold a seed.",
+"The smell of freshly cut grass comes from chemicals released by damaged plant tissue."
+],
+"why": "Plants build sugars and other tissues using carbon dioxide from the air and water."
+},
+{
+"f": "Carrots give people with healthy eyes unusually sharp night vision.",
+"t": [
+"In 1893, the US Supreme Court treated tomatoes as vegetables for tariff purposes.",
+"A pineapple develops from many flowers whose fruits fuse together."
+],
+"why": "Vitamin A supports normal vision in dim light. Extra carrots won't give you exceptional vision."
+},
+{
+"f": "Venus flytraps are native to tropical rainforests.",
+"t": [
+"Wild Venus flytraps are native to a small area in the Carolinas.",
+"Chili heat can deter mammals while birds tolerate it."
+],
+"why": "Venus flytraps grow naturally in wet, sunny habitats in the coastal Carolinas."
+},
+{
+"f": "Moss only grows on the north side of trees.",
+"t": [
+"Some bamboo shoots can grow nearly a meter in a day.",
+"Fire scars preserved in tree rings can reveal when wildfires occurred."
+],
+"why": "Moss grows wherever conditions suit it. Shade and moisture matter more than compass direction."
+},
+{
+"f": "Peanuts grow on trees.",
+"t": [
+"A peanut plant flowers above ground and develops its pods below ground.",
+"An avocado is botanically a berry with one large seed."
+],
+"why": "Peanuts are legumes. After flowering, a stalk pushes the developing pod into the soil."
+},
+{
+"f": "All plants need direct sunlight to survive.",
+"t": [
+"Ghost pipe gets its carbon through fungi and lacks chlorophyll.",
+"Kiwifruit contains an enzyme that can tenderize meat by breaking down proteins."
+],
+"why": "Many plants grow in shade. Ghost pipe gets its carbon without photosynthesizing at all."
+},
+{
+"f": "Plants cannot send chemical signals to their neighbors.",
+"t": [
+"Cinnamon comes from the inner bark of cinnamon trees.",
+"Young sunflowers can turn back east overnight before sunrise."
+],
+"why": "Damaged plants can release airborne chemicals that trigger defenses in nearby plants."
+},
+{
+"f": "All algae are single-celled.",
+"t": [
+"Giant kelp can grow tens of meters long.",
+"A giant sequoia's thick bark helps protect it from fire."
+],
+"why": "Giant kelp is a multicellular brown alga with distinct blades, stalks, and a holdfast."
+},
+{
+"f": "Chocolate milk comes from brown cows.",
+"t": [
+"Honeybees fan their wings to help evaporate water from nectar.",
+"Cacao seeds are surrounded by a sweet white pulp inside the pod."
+],
+"why": "Chocolate milk gets its color and flavor from added cocoa or chocolate."
+},
+{
+"f": "Swallowed chewing gum stays in your stomach for seven years.",
+"t": [
+"Fresh pineapple contains an enzyme that breaks down proteins.",
+"Natural vanilla comes from the fruit of an orchid."
+],
+"why": "Your body cannot digest the gum base, but it normally passes through your digestive tract."
+},
+{
+"f": "Turkey is the only meat that contains the amino acid tryptophan.",
+"t": [
+"Chicken also contains tryptophan.",
+"Saffron threads are the dried stigmas of crocus flowers."
+],
+"why": "Tryptophan occurs in many foods, including other meats, eggs, cheese, and nuts."
+},
+{
+"f": "A brown shell makes an egg healthier than a white shell does.",
+"t": [
+"The little air pocket inside an egg is usually at its wider end.",
+"A large air pocket makes an older egg more likely to float in water."
+],
+"why": "Eggshell pigments affect appearance. Shell color alone tells you nothing about nutrition."
+},
+{
+"f": "Everyone must drink exactly eight glasses of plain water every day.",
+"t": [
+"Cucumber is more than 90% water by weight.",
+"Pound cake was named for using a pound each of flour, butter, sugar, and eggs."
+],
+"why": "Water needs vary, and both food and drinks contribute to your total intake."
+},
+{
+"f": "Microwaves heat food starting at the very center.",
+"t": [
+"The indentation in the bottom of a wine bottle is called a punt.",
+"Scallops can propel themselves by rapidly clapping their shells together."
+],
+"why": "Microwaves penetrate only to a limited depth. The center of thick food heats by conduction."
+},
+{
+"f": "All sushi contains raw fish.",
+"t": [
+"Many wasabi substitutes are made with horseradish and green coloring.",
+"The edible part of an almond is a seed inside a stone fruit."
+],
+"why": "Sushi is made with vinegared rice and can contain cooked ingredients or no fish at all."
+},
+{
+"f": "Carrots let you see in the dark without any light.",
+"t": [
+"The holes in Emmental cheese are called eyes.",
+"Pepperoni developed in the United States from Italian sausage traditions."
+],
+"why": "Vitamin A can support normal vision in dim light, but eyes still need light to form an image."
+},
+{
+"f": "Any food eaten after 8 p.m. automatically causes weight gain.",
+"t": [
+"Apples belong to the rose family.",
+"Bell peppers and jalapeños can belong to the same species."
+],
+"why": "There's no universal cutoff time. Weight change depends on patterns over time."
+},
+{
+"f": "Fluid from a poison ivy blister can give someone else a poison ivy rash.",
+"t": [
+"Poison ivy can grow as a climbing vine or a shrub.",
+"Poison ivy oil can remain on clothing, tools, and pet fur."
+],
+"why": "The rash comes from contact with urushiol oil. Blister fluid does not spread it."
+},
+{
+"f": "Cacti are only found in hot, dry deserts.",
+"t": [
+"Some rainforest cacti grow on tree branches.",
+"Some prickly pear cacti are native to Canada."
+],
+"why": "Cacti are adapted to a range of habitats, including rainforests and cold climates."
+},
+{
+"f": "Bamboo belongs to a family of trees.",
+"t": [
+"Moso bamboo shoots can grow more than 90 centimeters in a day.",
+"Many bamboo species have hollow stems between their joints."
+],
+"why": "Bamboo belongs to the grass family, even when it grows tall and develops woody stems."
+},
+{
+"f": "All plant parts grow toward light.",
+"t": [
+"Some roots can grow away from a light source.",
+"Some climbing vines grow toward shadows to find a tree trunk."
+],
+"why": "Plant responses to light vary by species and by which part of the plant is growing."
+},
+{
+"f": "Mosses can only grow in damp, shady places.",
+"t": [
+"Some desert moss shoots have revived after more than a decade of dry storage.",
+"Mosses reproduce using spores rather than seeds."
+],
+"why": "Some desert mosses tolerate severe drying and start growing again after rehydration."
+},
+{
+"f": "Rousseau named Marie Antoinette as the princess who said 'Let them eat cake'.",
+"t": [
+"Marie Antoinette was born an Austrian archduchess.",
+"She married the future Louis XVI at age 14."
+],
+"why": "Rousseau mentioned an unnamed princess, and there is no reliable evidence she said it."
+},
+{
+"f": "Horned helmets were standard battle gear for Viking warriors.",
+"t": [
+"Norse people established a settlement in what is now Newfoundland.",
+"Norse woodcutters were active at that settlement in 1021."
+],
+"why": "No confirmed Viking battle helmet has horns. Later art and opera popularized the image."
+},
+{
+"f": "Napoleon Bonaparte was less than five feet tall.",
+"t": [
+"Napoleon crowned himself Emperor of the French.",
+"His government sold the Louisiana Territory to the United States."
+],
+"why": "His recorded height works out to roughly five feet six inches in modern units."
+},
+{
+"f": "The Great Wall of China is easy to see from Earth orbit with the naked eye.",
+"t": [
+"The Great Wall includes parallel and branching stretches of fortification.",
+"Much of the wall that tourists visit today dates to the Ming dynasty."
+],
+"why": "The wall is narrow and often blends into the surrounding terrain."
+},
+{
+"f": "Columbus proved that Earth was round.",
+"t": [
+"Columbus never reached the land that is now the contiguous United States.",
+"Columbus made four voyages across the Atlantic to the Americas."
+],
+"why": "Educated Europeans already accepted a spherical Earth. The dispute was about its size."
+},
+{
+"f": "Thomas Edison built the world's first electric light bulb.",
+"t": [
+"Edison held more than 1,000 US patents.",
+"Edison's first phonograph recorded sound on tinfoil."
+],
+"why": "Electric lamps predated Edison. His team developed a practical incandescent lighting system."
+},
+{
+"f": "Salem witches were burned at the stake.",
+"t": [
+"The Salem witch trials occurred in colonial Massachusetts.",
+"Nineteen people were hanged as a result."
+],
+"why": "Hanging was the method; burning was a European practice."
+},
+{
+"f": "Van Gogh cut off his right ear.",
+"t": [
+"Van Gogh painted The Starry Night while staying at an asylum in Saint-Rémy.",
+"Van Gogh painted several versions of Sunflowers."
+],
+"why": "The injury was to his left ear, in Arles in 1888."
+},
+{
+"f": "Albert Einstein failed mathematics in school.",
+"t": [
+"Einstein published the theory of relativity.",
+"He won the Nobel Prize in Physics."
+],
+"why": "He was a top student; his early grades were excellent."
+},
+{
+"f": "Every Roman gladiator fight ended in death.",
+"t": [
+"Some Roman gladiators fought using a net and trident.",
+"A wooden sword could symbolize a gladiator's release from fighting."
+],
+"why": "A defeated gladiator could be spared, and experienced fighters were expensive to replace."
+},
+{
+"f": "The spiked iron maiden was a standard torture device in medieval Europe.",
+"t": [
+"Medieval European cities sometimes staged executions in public.",
+"The Tower of London held prisoners as early as the 12th century."
+],
+"why": "The familiar spiked cabinets were made much later, with no solid evidence of medieval use."
+},
+{
+"f": "Mount Everest rises farther from its base than Mauna Kea does from the seafloor.",
+"t": [
+"Mauna Kea rises more than 10 kilometers from its undersea base to its summit.",
+"Chimborazo's summit is farther from Earth's center than Everest's summit."
+],
+"why": "Everest is highest above sea level. Mauna Kea rises farther from its base on the ocean floor."
+},
+{
+"f": "All continents are moving apart from one another.",
+"t": [
+"Australia moves northward at roughly seven centimeters per year.",
+"Eastern Africa is slowly pulling away from the rest of the continent along a rift zone."
+],
+"why": "Some plates spread apart while others converge. India continues to push into Eurasia."
+},
+{
+"f": "Earth's highest air temperatures occur right on the equator.",
+"t": [
+"The equator gets about 12 hours of daylight year-round.",
+"Vostok Station in Antarctica recorded an air temperature of minus 89.2°C."
+],
+"why": "Some of the highest air temperatures occur in dry subtropical deserts away from the equator."
+},
+{
+"f": "All rivers flow from north to south.",
+"t": [
+"The Nile River flows south to north.",
+"Some rivers, like the Amazon, flow east."
+],
+"why": "Rivers flow downhill from source to mouth, regardless of cardinal direction."
+},
+{
+"f": "Iceland is mostly covered by glaciers, while Greenland has almost no ice.",
+"t": [
+"Iceland has natural geysers and geothermal hot springs.",
+"Greenland's ice sheet covers roughly four-fifths of the island."
+],
+"why": "Greenland is mostly ice-covered, while Iceland's glaciers cover only about a tenth of it."
+},
+{
+"f": "Humans only ever use 10% of their brains.",
+"t": [
+"The adult brain uses about a fifth of the body's energy at rest.",
+"The brain remains active during sleep."
+],
+"why": "Different regions are active at different times, and brain scans show activity across the brain."
+},
+{
+"f": "Chameleons change color only to camouflage themselves.",
+"t": [
+"Male panther chameleons change color during confrontations with rivals.",
+"Panther chameleons can shift color by changing the spacing of crystals in skin cells."
+],
+"why": "Color changes also let chameleons send signals to rivals and potential mates."
+},
+{
+"f": "A toilet's flush direction is dictated by which hemisphere it is in.",
+"t": [
+"The Coriolis effect helps shape the rotation of large weather systems.",
+"The angle of the water jets can set the direction of a toilet's swirl."
+],
+"why": "The bowl and jets dominate the flow on the scale of a toilet."
+},
+{
+"f": "The famous Viking helmet found at Gjermundbu has horns.",
+"t": [
+"The Gjermundbu helmet was discovered in Norway.",
+"Costumes for Wagner's operas helped popularize the image of horned Vikings."
+],
+"why": "The Gjermundbu helmet has a rounded iron cap and a face guard, with no horns."
+},
+{
+"f": "Gently waking a sleepwalker can cause brain damage.",
+"t": [
+"Sleepwalkers can have their eyes open while they are still asleep.",
+"Some sleepwalkers get dressed or leave the house without waking up."
+],
+"why": "Waking a sleepwalker can leave them confused or startled for a short time."
+},
+{
+"f": "Napoleon Bonaparte was unusually short for a man of his time.",
+"t": [
+"Napoleon's height was recorded as 5 feet 2 inches in old French units.",
+"Napoleon died in exile on the island of Saint Helena."
+],
+"why": "His recorded height converts to about 5 feet 7 inches in modern English units."
+},
+{
+"f": "Different parts of your tongue taste different flavors exclusively.",
+"t": [
+"You have taste buds on the roof of your mouth as well as on your tongue.",
+"The savory taste of glutamate is called umami."
+],
+"why": "Cells for different tastes are spread across the tongue."
+},
+{
+"f": "Lightning never strikes the same place twice.",
+"t": [
+"Lightning can hit the same skyscraper several times in one storm.",
+"A lightning strike can fuse sand into a glassy tube called a fulgurite."
+],
+"why": "Tall structures such as the Empire State Building are struck repeatedly."
+},
+{
+"f": "Humans have only five senses.",
+"t": [
+"You can sense where your limbs are even with your eyes closed.",
+"The balance organs in your inner ear can sense when your head turns."
+],
+"why": "The traditional five leave out senses such as balance and body position."
+},
+{
+"f": "Harvestmen, called daddy longlegs, have the world's deadliest spider venom.",
+"t": [
+"Harvestmen are arachnids, but they belong to a different order from spiders.",
+"Some harvestmen can drop a leg to escape a predator."
+],
+"why": "Harvestmen have no venom glands."
+},
+{
+"f": "It takes seven years for the body to digest swallowed chewing gum.",
+"t": [
+"Gum base is the part of chewing gum that resists digestion.",
+"The sweeteners in gum can dissolve while you chew, even as the gum stays intact."
+],
+"why": "The gum base passes through your digestive tract and leaves in your stool."
+},
+{
+"f": "You lose most body heat through your head even if your whole body is exposed.",
+"t": [
+"Shivering generates heat through rapid muscle contractions.",
+"Wet clothing can make you lose heat faster in the cold."
+],
+"why": "The amount of exposed skin helps determine where you lose the most heat."
+},
+{
+"f": "You can tell a turtle's age by counting rings on its shell.",
+"t": [
+"A turtle's shell is part of its skeleton.",
+"Some turtles can breathe through their rear ends."
+],
+"why": "Ring-counting is unreliable. Shell is fused bone; some species have cloacal respiration."
+},
+{
+"f": "All sea stars have five arms.",
+"t": [
+"A sunflower sea star can have up to 24 arms.",
+"Many sea stars can regrow a lost arm."
+],
+"why": "Arm counts vary by species, and some sea stars have far more than five."
+},
+{
+"f": "The ocean is blue only because it reflects the sky.",
+"t": [
+"Even pure water has a faint blue color when seen in large volumes.",
+"A bloom of microscopic algae can turn seawater green."
+],
+"why": "Water absorbs red light more readily than blue light, giving deep water a blue hue."
+},
+{
+"f": "The Dead Sea is the saltiest body of water on Earth.",
+"t": [
+"Antarctica's Don Juan Pond is saltier than the Dead Sea.",
+"Utah's Great Salt Lake is saltier at its north end than at its south end."
+],
+"why": "Don Juan Pond has reached over 40% salinity, higher than the Dead Sea."
+},
+{
+"f": "Average sea level is the same all over the planet.",
+"t": [
+"Satellites can measure sea surface height with radar.",
+"Onshore winds can pile seawater up against the coast."
+],
+"why": "Gravity and ocean circulation help make average sea level vary from place to place."
+},
+{
+"f": "The Sun is a giant ball of fire.",
+"t": [
+"The Sun is a massive sphere of superheated plasma.",
+"Its energy comes from nuclear fusion, not chemical combustion."
+],
+"why": "Fire requires oxygen; the Sun's process is nuclear, not chemical."
+},
+{
+"f": "Coral reefs are plants.",
+"t": [
+"Corals and jellyfish belong to the same animal group, the cnidarians.",
+"Many reef-building corals host algae inside their tissues."
+],
+"why": "Reef-building corals are animals whose hard skeletons build up into reefs."
+},
+{
+"f": "Every jellyfish species can give a human a painful sting.",
+"t": [
+"Moon jelly stings are usually mild for humans.",
+"Some box jellyfish can deliver a sting that is fatal to humans."
+],
+"why": "The effects vary by species, and some jellyfish stings barely register on human skin."
+},
+{
+"f": "Asteroids and comets are made of the same material.",
+"t": [
+"Asteroids are mostly rocky or metallic.",
+"Comets are icy 'dirty snowballs' that develop tails near the Sun."
+],
+"why": "Comets contain ices that vaporize; asteroids are drier and rockier."
+},
+{
+"f": "Each basic taste can be sensed in only one zone of the tongue.",
+"t": [
+"The surface cells lining your stomach renew every few days.",
+"The stapes in your middle ear is the smallest bone in your body."
+],
+"why": "Receptors for different tastes are found in multiple regions of the tongue."
+},
+{
+"f": "Hair and nails keep growing after death.",
+"t": [
+"You are usually slightly taller in the morning than in the evening.",
+"Babies have more bones than adults because some bones fuse as they grow."
+],
+"why": "Skin dries and retracts after death, making hair and nails look longer."
+},
+{
+"f": "Cracking knuckles causes arthritis.",
+"t": [
+"Your left lung has two lobes, while your right lung has three.",
+"On a typical day, your salivary glands can produce about a liter of saliva."
+],
+"why": "Studies have found no link between habitual knuckle cracking and hand osteoarthritis."
+},
+{
+"f": "Shaved hair grows back thicker.",
+"t": [
+"Goosebumps form when tiny muscles pull your hairs upright.",
+"Most of the muscles that bend your fingers are in your forearm."
+],
+"why": "Shaving leaves blunt ends that feel coarse. It leaves the hair's thickness unchanged."
+},
+{
+"f": "The average person swallows eight spiders a year in their sleep.",
+"t": [
+"Your skin is your body's largest organ.",
+"Your fingerprints start forming before you're born."
+],
+"why": "There is no evidence for the eight-spider figure. It's an urban legend."
+},
+{
+"f": "Reading in dim light permanently damages healthy eyes.",
+"t": [
+"The human body emits light too faint for our eyes to see.",
+"When your eyes are open, your corneas get oxygen from the air."
+],
+"why": "Dim light can make reading tiring, but the resulting eyestrain is temporary."
+},
+{
+"f": "You use only 10% of your brain.",
+"t": [
+"The brain uses about a fifth of an adult's energy at rest.",
+"Brain tissue itself has no pain receptors."
+],
+"why": "Different tasks activate different brain regions, and many are active even at rest."
+},
+{
+"f": "A dose of sugar reliably makes children hyperactive.",
+"t": [
+"The small intestine is longer than the large intestine.",
+"People tend to blink less often while reading."
+],
+"why": "Controlled trials have found no reliable rise in hyperactivity after children eat sugar."
+},
+{
+"f": "Urine in a healthy bladder is always sterile.",
+"t": [
+"Your eyebrows help keep sweat out of your eyes.",
+"A single kidney can contain about a million tiny filters called nephrons."
+],
+"why": "Even a healthy bladder can contain bacteria without an infection."
+},
+{
+"f": "Living human bones are pure white throughout.",
+"t": [
+"The two feet of a typical adult contain 52 bones, about a quarter of the total.",
+"Your kneecap forms inside a tendon."
+],
+"why": "Living bones contain blood vessels and red or yellow marrow."
+},
+{
+"f": "'Golf' stands for 'Gentlemen Only, Ladies Forbidden'.",
+"t": [
+"'Goodbye' comes from a shortened form of 'God be with ye'.",
+"'Robot' comes from a Czech word for forced labor."
+],
+"why": "'Golf' was used in Scotland centuries before the acronym story appeared."
+},
+{
+"f": "The word 'news' is an acronym for North, East, West, South.",
+"t": [
+"'Girl' once meant a young person of either sex.",
+"'Nickname' came from 'an eke-name', meaning an additional name."
+],
+"why": "'News' comes from a plural form of 'new', referring to new things or reports."
+},
+{
+"f": "The quick brown fox sentence is the shortest English pangram.",
+"t": [
+"'The quick brown fox jumps over the lazy dog' uses all 26 English letters.",
+"'Sphinx of black quartz, judge my vow' is a pangram with 29 letters."
+],
+"why": "The fox sentence uses 35 letters. A pangram can use as few as 26."
+},
+{
+"f": "Poinsettia plants are deadly poisonous to humans.",
+"t": [
+"Poinsettias are only mildly toxic, causing irritation.",
+"The colored parts are leaves, not flowers."
+],
+"why": "Toxicity is overstated; true flowers are small & yellow."
+},
+{
+"f": "'Kangaroo' is an Aboriginal word meaning 'I don't understand'.",
+"t": [
+"'Shampoo' comes from a Hindi word for pressing or massaging.",
+"'Avocado' entered English through Spanish from the Nahuatl word 'ahuacatl'."
+],
+"why": "'Kangaroo' comes from 'gangurru', a Guugu Yimithirr word for a type of kangaroo."
+},
+{
+"f": "Glass is a slow-moving liquid, which is why old windows are thicker at the bottom.",
+"t": [
+"Window glass is an amorphous solid with no repeating crystal structure.",
+"Some antique windowpanes are thicker at the top than at the bottom."
+],
+"why": "Early glassmaking left panes uneven. The variation was there when they were installed."
+},
+{
+"f": "Goldfish have a three-second memory span.",
+"t": [
+"Goldfish can learn to associate a signal with feeding time.",
+"Goldfish can be trained to distinguish between colors."
+],
+"why": "Goldfish remember learned cues well beyond three seconds."
+},
+{
+"f": "Bananas grow on trees.",
+"t": [
+"Bananas grow on giant herbaceous plants, not trees.",
+"Commercial bananas are seedless clones."
+],
+"why": "The plant is a herb; it has no woody trunk."
+},
+{
+"f": "Einstein failed mathematics in school.",
+"t": [
+"Einstein earned top marks in mathematics on his Swiss school-leaving exams.",
+"Einstein's Nobel Prize cited his work on the photoelectric effect."
+],
+"why": "Einstein excelled at school mathematics. On his Swiss report card, 6 was the top mark."
+},
+{
+"f": "The tongue has separate zones for sweet, sour, salty, and bitter tastes.",
+"t": [
+"The burning sensation from chili peppers comes from a chemical called capsaicin.",
+"A stuffy nose can make food seem bland even if your taste buds still work."
+],
+"why": "Multiple regions of the tongue can detect each of the basic tastes."
+},
+{
+"f": "Humans have only five senses.",
+"t": [
+"Sensors in your muscles help tell your brain where your limbs are.",
+"Your skin has sensory nerve endings that respond to warmth and cold."
+],
+"why": "Body position and temperature are two senses beyond the traditional five."
+},
+{
+"f": "Brown eggs are more nutritious than white eggs.",
+"t": [
+"Eggshell color is determined by the breed of the hen.",
+"You can peel a hard-boiled egg more easily if it's a bit older."
+],
+"why": "Genetics, not diet. Older eggs have a higher pH, loosening the membrane."
+},
+{
+"f": "The Great Wall is the only structure on Earth visible to the naked eye from the Moon.",
+"t": [
+"Astronauts in low Earth orbit can see city lights at night.",
+"The Great Wall has been photographed from orbit with a high-powered lens."
+],
+"why": "The Great Wall is far too narrow to make out with the naked eye from the Moon."
+},
+{
+"f": "Each basic taste has its own exclusive zone on the tongue.",
+"t": [
+"You can taste sweetness at the sides of your tongue as well as at the tip.",
+"Umami is the savory taste associated with foods like Parmesan and ripe tomatoes."
+],
+"why": "Receptors for different tastes are spread across several regions of the tongue."
+},
+{
+"f": "Humans use only 10% of their brains.",
+"t": [
+"Your brain stays active while you sleep.",
+"Reading a sentence involves brain regions that process both vision and language."
+],
+"why": "Different tasks recruit different networks, and activity spans the brain over time."
+},
+{
+"f": "Bulls charge a matador's cape because they hate the color red.",
+"t": [
+"Some sloths grow algae in their fur.",
+"A shrimp's heart sits in the body region where its head and thorax are fused."
+],
+"why": "A bull responds to the movement of the cape."
+},
+{
+"f": "Goldfish have a three-second memory.",
+"t": [
+"A woodpecker's tongue-supporting bones can curve around its skull.",
+"Octopuses have three hearts."
+],
+"why": "Goldfish can learn a feeding cue and respond to it long after training."
+},
+{
+"f": "Lemmings deliberately jump off cliffs in mass suicides.",
+"t": [
+"A ruby-throated hummingbird's egg is roughly the size of a jellybean.",
+"A blue whale's heart can weigh hundreds of pounds."
+],
+"why": "Disney staged the cliff footage in its 1958 lemming documentary 'White Wilderness'."
+},
+{
+"f": "Ostriches bury their heads in sand to hide from danger.",
+"t": [
+"A newborn red kangaroo is only about 2.5 centimeters long.",
+"Polar bears have black skin beneath their fur."
+],
+"why": "Ostriches tend eggs in shallow ground nests, where their lowered heads can vanish from view."
+},
+{
+"f": "Dogs sweat by salivating.",
+"t": [
+"Butterflies can taste with their feet.",
+"An elephant's trunk contains two nostrils all the way to its tip."
+],
+"why": "Dogs cool mainly by panting and have sweat glands in their paw pads."
+},
+{
+"f": "Cheese is the natural staple food of wild house mice.",
+"t": [
+"Male seahorses carry developing embryos in a brood pouch.",
+"Ravens can imitate sounds, including human speech."
+],
+"why": "Wild house mice commonly eat seeds and grains along with other available foods."
+},
+{
+"f": "Each ring on a turtle's shell marks exactly one year of its life.",
+"t": [
+"Cockroaches breathe through openings along the sides of their bodies.",
+"A group of porcupines can be called a prickle."
+],
+"why": "Shell rings reflect growth, which can vary with food, season, and other conditions."
+},
+{
+"f": "The Moon is what makes wolves howl.",
+"t": [
+"Researchers can tell individual gorillas apart by the patterns around their nostrils.",
+"Some sea stars feed by pushing part of their stomach outside their body."
+],
+"why": "Wolves howl to communicate with other wolves, including across long distances."
+},
+{
+"f": "Vincent van Gogh sold only one painting in his lifetime.",
+"t": [
+"Van Gogh painted 'The Starry Night' while staying at an asylum in France.",
+"Van Gogh's career as an artist lasted roughly a decade."
+],
+"why": "The Van Gogh Museum records sales of 'The Red Vineyard' and other works."
+},
+{
+"f": "All silent film actors failed the transition to talking pictures.",
+"t": [
+"Before 'The Jazz Singer', 'Don Juan' had recorded music and effects but no dialogue.",
+"Charlie Chaplin plays two roles in his 1940 sound film 'The Great Dictator'."
+],
+"why": "Silent stars such as Chaplin and Greta Garbo went on to make successful sound films."
+},
+{
+"f": "The filmmakers built a complete full-scale ship for the movie 'Titanic'.",
+"t": [
+"'Titanic' won 11 Academy Awards.",
+"James Cameron visited the real Titanic wreck before making the film."
+],
+"why": "The production combined a partial ship set with scale models and digital effects."
+},
+{
+"f": "Every early movie poster was painted by hand.",
+"t": [
+"The Lumière brothers screened films for a paying audience in Paris in 1895.",
+"Silent films were often shown with live musicians accompanying the action."
+],
+"why": "Studios distributed printed posters in batches, including illustrated designs."
+},
+{
+"f": "The Oscar statuette is made of solid gold.",
+"t": [
+"The Oscar statuette is 13.5 inches tall.",
+"For three years during World War II, Oscars were made of painted plaster."
+],
+"why": "The statuette is cast in bronze and plated with 24-karat gold."
+},
+{
+"f": "The 1970s 'Crying Indian' anti-litter ad starred a Native American chief.",
+"t": [
+"The ad first aired in 1971.",
+"Keep America Beautiful was behind the campaign."
+],
+"why": "The actor, Iron Eyes Cody, was born to Italian immigrants."
+},
+{
+"f": "The bullet-dodging scene in 'The Matrix' was made entirely with CGI.",
+"t": [
+"A rig of still cameras captured the bullet-dodging action from many angles.",
+"'The Matrix' won the Oscar for visual effects."
+],
+"why": "The effect combined live-action photography with digital processing."
+},
+{
+"f": "Lemmings deliberately jump off cliffs in mass suicides.",
+"t": [
+"Some sea stars push their stomach outside their body to feed.",
+"Butterflies have taste receptors on their feet."
+],
+"why": "The famous documentary footage of lemmings going over a cliff was staged."
+},
+{
+"f": "If you touch a baby bird, its parents will reject it because it smells human.",
+"t": [
+"A bee hummingbird can weigh less than a modern U.S. penny.",
+"Elephants can't jump."
+],
+"why": "A brief touch generally won't cause the parents to abandon the chick."
+},
+{
+"f": "Wild house mice need cheese as part of their diet.",
+"t": [
+"Some land snails seal their shell opening with dried mucus during drought.",
+"Mice use their whiskers to sense nearby objects in the dark."
+],
+"why": "Wild house mice can live on foods such as seeds, grains, and insects."
+},
+{
+"f": "Chameleons change color only to match their background.",
+"t": [
+"A group of rhinos can be called a crash.",
+"Some snails have thousands of tiny teeth on a ribbon-like organ called a radula."
+],
+"why": "Chameleons also change color to signal to rivals or potential mates."
+},
+{
+"f": "Porcupines can shoot their quills at predators.",
+"t": [
+"A group of ferrets can be called a business.",
+"A seahorse can wrap its tail around seagrass to hold itself in place."
+],
+"why": "Quills detach on contact and can lodge in an animal that brushes against them."
+},
+{
+"f": "The first motion picture was 'The Great Train Robbery' in 1903.",
+"t": [
+"'Wings' won Outstanding Picture at the first Academy Awards.",
+"'The Great Train Robbery' was filmed partly in New Jersey."
+],
+"why": "Surviving footage such as 'Roundhay Garden Scene' dates to 1888."
+},
+{
+"f": "Picasso painted 'Guernica' in bright primary colors.",
+"t": [
+"Leonardo da Vinci painted 'The Last Supper' on a dry wall.",
+"The ruby slippers in the 1939 'Wizard of Oz' were silver in the original book."
+],
+"why": "Picasso used a palette of black, white, and gray for 'Guernica'."
+},
+{
+"f": "The movie 'Titanic' used a full-scale, seaworthy replica of the ship.",
+"t": [
+"Andy Warhol's 'Campbell's Soup Cans' consists of 32 canvases.",
+"'Toy Story' was the first fully computer-animated feature film."
+],
+"why": "The large Titanic set was built beside a filming tank and could not sail."
+},
+{
+"f": "The Statue of Liberty was already green when France gave it to the United States.",
+"t": [
+"Chocolate syrup was used as blood in the black-and-white shower scene in 'Psycho'.",
+"Michelangelo worked on the Sistine Chapel ceiling from 1508 to 1512."
+],
+"why": "The statue's copper was brown at first and developed its green patina over time."
+},
+{
+"f": "A monkey in a mask played Yoda in the finished film 'The Empire Strikes Back'.",
+"t": [
+"The mechanical sharks in 'Jaws' were nicknamed Bruce.",
+"Frank Oz performed both Yoda and Miss Piggy."
+],
+"why": "Yoda was a puppet voiced and operated by Frank Oz, with help from a puppetry team."
+},
+{
+"f": "Disney's 'Frozen' keeps the main characters and plot of 'The Snow Queen'.",
+"t": [
+"'The Snow Queen' was written by Hans Christian Andersen.",
+"Kristen Bell voices Anna and Idina Menzel voices Elsa in 'Frozen'."
+],
+"why": "Disney borrowed the icy premise and developed a new story about two sisters."
+},
+{
+"f": "All of Shakespeare's plays were published during his lifetime.",
+"t": [
+"The 1623 First Folio collected 36 of Shakespeare's plays.",
+"'Pulp Fiction' never shows what's inside its glowing briefcase."
+],
+"why": "Plays such as 'Macbeth' first appeared in print after Shakespeare died."
+},
+{
+"f": "The 'Mona Lisa' is the largest painting in the Louvre.",
+"t": [
+"The Moroccan setting of 'Casablanca' was recreated on a California studio lot.",
+"Hokusai was around 70 when he made the woodblock print 'The Great Wave'."
+],
+"why": "Veronese's 'The Wedding Feast at Cana' hangs opposite it and is much larger."
+},
+{
+"f": "Wi-Fi is short for 'Wireless Fidelity'.",
+"t": [
+"The original iPhone launched without copy and paste.",
+"The H in CAPTCHA stands for 'Humans'."
+],
+"why": "Wi-Fi was coined as a brand name. 'Wireless Fidelity' appeared later in a tagline."
+},
+{
+"f": "Ctrl+Alt+Del was originally designed as a prank.",
+"t": [
+"The @ sign in email separates the user name from the host name.",
+"The first YouTube upload, 'Me at the zoo', was filmed at the San Diego Zoo."
+],
+"why": "IBM engineer David Bradley created the shortcut to reboot a PC during testing."
+},
+{
+"f": "Cloud computing got its name from a system for forecasting the weather.",
+"t": [
+"Kodak's 1975 digital camera prototype stored pictures on a cassette tape.",
+"Early touchscreens were developed for air traffic control."
+],
+"why": "The name comes from the cloud symbol used in diagrams to represent a network."
+},
+{
+"f": "All continents are moving apart from each other.",
+"t": [
+"Australia moves north ~7cm/year.",
+"Africa is splitting apart, creating a new ocean."
+],
+"why": "GPS confirms Australia's speed. East African Rift is a divergent plate boundary widening."
+},
+{
+"f": "Basketballs have always been orange.",
+"t": [
+"The first basketball game was played with a soccer ball.",
+"James Naismith used peach baskets as the original hoops."
+],
+"why": "Early basketballs were brown leather. Orange balls came later for visibility."
+},
+{
+"f": "Tennis balls have always been fluorescent yellow.",
+"t": [
+"White and black tennis balls both predate fluorescent yellow ones.",
+"Wimbledon switched from white to yellow tennis balls in 1986."
+],
+"why": "Yellow balls were introduced because they were easier to see on television."
+},
+{
+"f": "Golf holes are exactly four inches wide because they were cut with a soup can.",
+"t": [
+"The R&A standardized the golf hole at 4.25 inches in 1891.",
+"Golf's 'birdie' comes from American slang for something excellent."
+],
+"why": "The standard 4.25-inch diameter followed the size of an early hole cutter."
+},
+{
+"f": "The first Olympic marathon was run over today's standard distance.",
+"t": [
+"The 1908 Olympic marathon started at Windsor Castle.",
+"The 1896 Olympic marathon was about 40 kilometers long."
+],
+"why": "London used 42.195 kilometers in 1908, and that distance became standard in 1921."
+},
+{
+"f": "Soccer balls have always been made from 32 leather panels.",
+"t": [
+"Some early soccer balls used an inflated animal bladder inside a leather cover.",
+"The 1970 World Cup Telstar had 12 black pentagons and 20 white hexagons."
+],
+"why": "Earlier soccer balls used different panel counts, including 12 and 18."
+},
+{
+"f": "Olympic curling stones are made from lava that cooled above ground.",
+"t": [
+"The 2026 Olympic curling stones used two kinds of granite from Ailsa Craig.",
+"Only a narrow ring on the underside of a curling stone touches the ice."
+],
+"why": "The stones are made from granite that crystallized underground."
+},
+{
+"f": "All of Africa uses the same time zone.",
+"t": [
+"Kenya's clocks are one hour ahead of South Africa's.",
+"Easter Island lies more than 3,500 kilometers from mainland Chile."
+],
+"why": "Africa spans several time zones. Kenya and South Africa are in different ones."
+},
+{
+"f": "The Sahara is the world's largest desert.",
+"t": [
+"Antarctica is the world's largest desert.",
+"Istanbul straddles the Bosporus, with neighborhoods in Europe and Asia."
+],
+"why": "Deserts get very little precipitation. The Sahara is the largest hot desert."
+},
+{
+"f": "Texas is the largest US state by area.",
+"t": [
+"Alaska is more than twice the size of Texas.",
+"Russia uses eleven time zones."
+],
+"why": "Alaska ranks first by total area, followed by Texas."
+},
+{
+"f": "The capital of Australia is Sydney.",
+"t": [
+"Canberra is the capital of Australia.",
+"The Philippines consists of over 7,600 islands."
+],
+"why": "Canberra was built as a capital compromise. Philippine archipelago count is official."
+},
+{
+"f": "A magnetic compass always points to true north.",
+"t": [
+"Earth's magnetic north pole moves over time.",
+"The Pacific Ocean covers more area than all land on Earth combined."
+],
+"why": "A compass needle aligns with the local magnetic field, which can differ from true north."
+},
+{
+"f": "The Republic of Ireland is part of the United Kingdom.",
+"t": [
+"The UK comprises England, Scotland, Wales, and Northern Ireland.",
+"Vatican City is the world's smallest sovereign state by area."
+],
+"why": "Northern Ireland is part of the UK. The Republic of Ireland is a sovereign state."
+},
+{
+"f": "Mount Everest is Earth's highest point from its center.",
+"t": [
+"Chimborazo's peak is farthest from Earth's center due to equatorial bulge.",
+"The Danube River flows through four capital cities."
+],
+"why": "Earth's shape makes Chimborazo's summit more distant. Danube passes Vienna, Bratislava, Budapest, Belgrade."
+},
+{
+"f": "Every continent is completely surrounded by ocean.",
+"t": [
+"Europe and Asia share a continuous landmass.",
+"The Suez Canal forms part of the conventional boundary between Africa and Asia."
+],
+"why": "Continental boundaries can run across land, as they do between Europe and Asia."
+},
+{
+"f": "Abner Doubleday invented baseball in Cooperstown in 1839.",
+"t": [
+"An NBA basket is 10 feet above the court.",
+"A regulation table tennis ball is 40 mm in diameter and weighs 2.7 g."
+],
+"why": "Forms of baseball predate 1839, and Doubleday was a cadet at West Point that year."
+},
+{
+"f": "The ancient Greeks set the marathon distance at 26.2 miles.",
+"t": [
+"A regulation curling stone weighs between 38 and 44 pounds.",
+"A badminton smash has been measured at more than 350 mph."
+],
+"why": "The modern 26.2-mile distance comes from the course used at the 1908 London Olympics."
+},
+{
+"f": "A black belt is the final rank in every martial art that awards one.",
+"t": [
+"An American football field measures 100 yards between the goal lines.",
+"A regulation NBA basketball rim has an inside diameter of 18 inches."
+],
+"why": "Arts such as judo have several ranks within the black-belt system."
+},
+{
+"f": "Each color of the Olympic rings stands for a particular continent.",
+"t": [
+"A sumo wrestler can lose if his hand touches the ring floor.",
+"An NHL puck is made of vulcanized rubber and is one inch thick."
+],
+"why": "The five rings represent the union of five continents. No color is assigned to one."
+},
+{
+"f": "Dick Fosbury used the scissors technique to win Olympic high jump gold.",
+"t": [
+"Fosbury set an Olympic record of 2.24 meters at the 1968 Games.",
+"A regulation adult cricket wicket stands 28 inches high to the tops of the stumps."
+],
+"why": "Fosbury won by clearing the bar back-first with his signature Fosbury Flop."
+},
+{
+"f": "A soccer team can replace a player sent off after kickoff with a substitute.",
+"t": [
+"The 1,500 meters is the last event in an Olympic decathlon.",
+"The men's indoor volleyball net is 2.43 meters high at the center."
+],
+"why": "After a player is sent off during a match, the team plays with one fewer player."
+},
+{
+"f": "The term 'grand slam' in tennis originated at Wimbledon.",
+"t": [
+"Don Budge won all four major singles titles in 1938.",
+"The regulation men's shot weighs 7.26 kg."
+],
+"why": "Tennis borrowed the expression from bridge, where it means winning all 13 tricks."
+},
+{
+"f": "The first Ironman triathlon took place in England.",
+"t": [
+"Ski jumping judges score style as well as measuring jump distance.",
+"A men's competition javelin must be at least 2.60 meters long."
+],
+"why": "The first Ironman was held on Oahu, Hawaii, in 1978."
+},
+{
+"f": "Every animal called a daddy longlegs is a spider.",
+"t": [
+"Harvestmen are arachnids and have no venom glands.",
+"In Britain, crane flies are also called daddy longlegs."
+],
+"why": "The nickname is used for harvestmen, crane flies, and certain cellar spiders."
+},
+{
+"f": "Humans evolved from modern chimpanzees.",
+"t": [
+"Humans and chimpanzees share a common ancestor.",
+"Bonobos are as closely related to humans as chimpanzees are."
+],
+"why": "The lineages leading to humans and today's chimpanzees split millions of years ago."
+},
+{
+"f": "Genesis identifies the forbidden fruit as an apple.",
+"t": [
+"The Eden story names a tree of the knowledge of good and evil.",
+"Adam and Eve sew fig leaves together after eating the fruit."
+],
+"why": "Genesis leaves the type of forbidden fruit unspecified."
+},
+{
+"f": "You can see the Great Wall of China from the Moon with the naked eye.",
+"t": [
+"Astronauts can see city lights from low Earth orbit.",
+"The Great Wall has been photographed from the International Space Station."
+],
+"why": "The wall is far too narrow to resolve with the unaided eye from the Moon."
+},
+{
+"f": "One year of a dog's life always equals seven human years.",
+"t": [
+"Small dogs tend to live longer than large dogs.",
+"Dogs mature much faster than humans in their first year of life."
+],
+"why": "Dogs mature quickly, and the pace of aging varies with life stage and size."
+},
+{
+"f": "A placebo can relieve pain only if it contains an active painkiller.",
+"t": [
+"The brain can release its own opioids during placebo pain relief.",
+"Expecting side effects can make people feel them after taking a placebo."
+],
+"why": "Expectations can activate the brain's own pain-control systems."
+},
+{
+"f": "Food is safe to eat if you pick it up within five seconds of dropping it.",
+"t": [
+"Bacteria can transfer to dropped food in less than a second.",
+"In one test, dropped watermelon picked up more bacteria than gummy candy."
+],
+"why": "Bacteria can transfer on contact, so five seconds offers no safety guarantee."
+},
+{
+"f": "Human blood is blue until it comes into contact with air.",
+"t": [
+"Mature human red blood cells lack a nucleus.",
+"Bone marrow makes red blood cells."
+],
+"why": "Low-oxygen blood is dark red. Skin and light can make veins look blue."
+},
+{
+"f": "Identical twins have identical fingerprints.",
+"t": [
+"Fingerprints begin forming before birth.",
+"Koalas have ridged fingerprints that resemble human fingerprints."
+],
+"why": "Small differences during development give even identical twins distinct prints."
+},
+{
+"f": "Hair and fingernails continue to grow after you die.",
+"t": [
+"The left lung usually has two lobes, while the right has three.",
+"Skin is the largest organ in the human body."
+],
+"why": "Skin can dry and pull back after death, making hair and nails look longer."
+},
+{
+"f": "Shaving makes hair grow back thicker and darker.",
+"t": [
+"Hair color comes from pigments called melanins.",
+"The hair shaft above the skin consists of dead cells."
+],
+"why": "Shaving cuts the shaft bluntly, which can make regrowth feel coarser."
+},
+{
+"f": "Scientists have measured that people swallow eight spiders a year in their sleep.",
+"t": [
+"Spiders can sense vibrations through their legs.",
+"Jumping spiders actively hunt prey instead of catching it in webs."
+],
+"why": "The eight-spiders figure is an urban legend with no documented measurement behind it."
+},
+{
+"f": "Habitual knuckle cracking causes arthritis.",
+"t": [
+"The kneecap is the largest bone in the body embedded in a tendon.",
+"A knuckle crack is associated with a gas cavity forming in joint fluid."
+],
+"why": "Studies of habitual knuckle cracking have found no link to hand osteoarthritis."
+},
+{
+"f": "Fish have to surface to smell things.",
+"t": [
+"Sharks can detect chemicals dissolved in water through their nostrils.",
+"Snakes use their tongues to collect scent particles."
+],
+"why": "Fish can detect dissolved chemicals while underwater."
+},
+{
+"f": "An alcohol blackout always means the person has passed out.",
+"t": [
+"A person can speak and walk during an alcohol blackout.",
+"A person may remember fragments of an alcohol blackout after being reminded."
+],
+"why": "An alcohol blackout is a gap in memory caused by disrupted formation of new memories."
+},
+{
+"f": "Each basic taste can be detected only in one region of the tongue.",
+"t": [
+"The roof of the mouth also has taste buds.",
+"Your sense of smell helps you recognize the flavor of food."
+],
+"why": "Taste buds in multiple regions of the tongue can detect each of the five basic tastes."
+},
+{
+"f": "You always lose most of your body heat through your head.",
+"t": [
+"Sweat cools you as it evaporates.",
+"Goosebumps form when tiny muscles pull on hair follicles."
+],
+"why": "Heat loss depends on how much skin is exposed and how well it is insulated."
+},
+{
+"f": "The 'Rosebud' sleds in 'Citizen Kane' were genuine antiques.",
+"t": [
+"Orson Welles co-wrote, directed, and starred in 'Citizen Kane'.",
+"'Citizen Kane' won just one Oscar, for its original screenplay."
+],
+"why": "The production made multiple Rosebud sleds as props."
+},
+{
+"f": "The cantina music in the original 'Star Wars' is a recording by Benny Goodman.",
+"t": [
+"John Williams gave the cantina tunes a Benny Goodman-style swing sound.",
+"The cantina band is called Figrin D'an and the Modal Nodes."
+],
+"why": "John Williams wrote original swing-style tunes for the scene."
+},
+{
+"f": "The Eiffel Tower was built for the 1900 Paris World's Fair.",
+"t": [
+"The tower opened in 1889, the year of an earlier Paris World's Fair.",
+"Gustave Eiffel had private rooms near the top of the tower."
+],
+"why": "The Eiffel Tower was built for the 1889 Universal Exhibition."
+},
+{
+"f": "The crew of 'Jaws' nicknamed the mechanical shark 'Fluffy'.",
+"t": [
+"Mechanical shark failures led Spielberg to show the shark less often.",
+"The main 'Jaws' motif begins with two alternating notes."
+],
+"why": "The crew called the mechanical shark Bruce, after Spielberg's lawyer."
+},
+{
+"f": "Beethoven wrote all nine of his symphonies after becoming profoundly deaf.",
+"t": [
+"Beethoven was profoundly deaf by the time his Ninth Symphony premiered.",
+"Beethoven used notebooks so visitors could write down their side of conversations."
+],
+"why": "His hearing declined over years, and he wrote his early symphonies before profound deafness."
+},
+{
+"f": "Every magical effect in the 'Harry Potter' films was created entirely with CGI.",
+"t": [
+"Some floating candles in the Great Hall were suspended on wires.",
+"The enchanted ceiling over the Great Hall was created with visual effects."
+],
+"why": "The crew combined physical effects with digital work, including removing candle wires."
+},
+{
+"f": "Van Gogh painted 'The Starry Night' entirely from imagination.",
+"t": [
+"'The Starry Night' was inspired by the view from Van Gogh's asylum window.",
+"The village in 'The Starry Night' was invented for the painting."
+],
+"why": "Van Gogh combined features of the real view with invented details."
+},
+{
+"f": "'Pulp Fiction' shows viewers what is inside the glowing briefcase.",
+"t": [
+"Vincent and Mia dance to Chuck Berry's 'You Never Can Tell'.",
+"'Pulp Fiction' won the Palme d'Or at Cannes in 1994."
+],
+"why": "The film shows the glow and the characters' reactions while keeping the contents hidden."
+},
+{
+"f": "Sumo wrestlers traditionally eat their first big meal before morning practice.",
+"t": [
+"Chankonabe, a hearty stew, is a traditional meal in sumo stables.",
+"Yokozuna is the highest rank in professional sumo."
+],
+"why": "The first substantial meal traditionally comes after morning training."
+},
+{
+"f": "The first modern Olympics awarded gold, silver, and bronze medals.",
+"t": [
+"Winners at Athens 1896 received silver medals.",
+"The three-medal gold, silver, and bronze system began at St. Louis 1904."
+],
+"why": "At Athens 1896, first place earned silver, second earned bronze, and third got no medal."
+},
+{
+"f": "A batter is always out bowled when a legal delivery hits the stumps.",
+"t": [
+"The two wickets on a standard cricket pitch are 22 yards apart.",
+"A batter can be out leg before wicket without the ball ever reaching the stumps."
+],
+"why": "The wicket must be put down. A ball can touch the stumps and leave the bails in place."
+},
+{
+"f": "In tennis scoring, 'love' means the players are tied.",
+"t": [
+"A score of 40–40 in tennis is called deuce.",
+"The US Open used tiebreaks in its main draw in 1970."
+],
+"why": "'Love' means zero, so a player can lead 30–love."
+},
+{
+"f": "President William Howard Taft started baseball's seventh-inning stretch.",
+"t": [
+"The Giants and Phillies played a nine-inning game in 51 minutes in 1919.",
+"Major League baseballs are stitched by hand."
+],
+"why": "An 1869 letter describes fans stretching in the seventh inning, decades before Taft."
+},
+{
+"f": "The Tour de France always finishes on the Champs-Élysées.",
+"t": [
+"The Tour de France first finished on the Champs-Élysées in 1975.",
+"The Tour introduced its yellow leader's jersey in 1919."
+],
+"why": "The Tour finished in Nice in 2024 while Paris prepared to host the Olympics."
+},
+{
+"f": "Seawater looks blue solely because it reflects the sky.",
+"t": [
+"Water absorbs red light more strongly than blue light.",
+"Pure water has a faint blue tint when viewed through enough of it."
+],
+"why": "Water's selective absorption gives it a blue tint of its own."
+},
+{
+"f": "'The Seven Seas' has always referred to the same seven bodies of water.",
+"t": [
+"The meaning of 'the Seven Seas' has changed across cultures and eras.",
+"The modern five-ocean model includes an ocean surrounding Antarctica."
+],
+"why": "Different cultures and periods have applied the phrase to different bodies of water."
+},
+{
+"f": "Ocean tides are caused only by the Moon's gravity.",
+"t": [
+"The Sun's gravity also contributes to ocean tides.",
+"The shape of a coastline can change the size of its tides."
+],
+"why": "The Sun adds a tidal effect that reinforces the Moon's at new and full moon."
+},
+{
+"f": "The ocean floor is a flat, featureless plain.",
+"t": [
+"The ocean floor has mountain ranges, valleys, and plains.",
+"Challenger Deep lies in the Mariana Trench."
+],
+"why": "The seafloor has peaks, ridges, and trenches, including the ocean's deepest known point."
+},
+{
+"f": "The Caspian Sea has a natural outlet to an ocean.",
+"t": [
+"The Caspian Sea is the world's largest lake by surface area.",
+"Much of the Baltic Sea is brackish."
+],
+"why": "The Caspian occupies a landlocked basin with no natural outlet to the ocean."
+},
+{
+"f": "Reef-building corals are plants.",
+"t": [
+"Reef-building corals are animals that secrete hard limestone skeletons.",
+"Many reef-building corals host microscopic algae in their tissues."
+],
+"why": "Living coral polyps build much of a reef by depositing calcium carbonate."
+},
+{
+"f": "Land surrounds the Sargasso Sea.",
+"t": [
+"Ocean currents form the boundaries of the Sargasso Sea.",
+"Young sea turtles can shelter in floating mats of Sargassum seaweed."
+],
+"why": "The Sargasso Sea lies within an Atlantic gyre and has no coastline."
+},
+{
+"f": "Whales are fish.",
+"t": [
+"Whales are mammals, not fish.",
+"Whales breathe air through blowholes on top of their heads."
+],
+"why": "They are warm-blooded, give live birth, nurse young."
+},
+{
+"f": "Tsunamis are extreme tides caused by the Moon.",
+"t": [
+"Underwater earthquakes and landslides can both trigger tsunamis.",
+"In deep ocean water, a tsunami can travel as fast as a jet airliner."
+],
+"why": "Tsunamis begin when a large volume of water is suddenly displaced."
+},
+{
+"f": "A Dublin theater manager coined the word 'quiz' in 1791 to win a bet.",
+"t": [
+"An early printed use of 'OK' jokingly abbreviated 'oll korrect'.",
+"The word 'girl' once meant a young person of either sex."
+],
+"why": "'Quiz' is documented before 1791, the year usually given for the alleged bet."
+},
+{
+"f": "The First Folio of Shakespeare's plays came out during his lifetime.",
+"t": [
+"'Goodbye' developed from the expression 'God be with ye'.",
+"A creature called a Nerd appears in Dr. Seuss's 1950 book 'If I Ran the Zoo'."
+],
+"why": "The First Folio appeared in 1623, seven years after Shakespeare died."
+},
+{
+"f": "The earliest known use of 'posh' spells it out as 'Port Out, Starboard Home'.",
+"t": [
+"In early recorded use, a 'quiz' could be an eccentric person.",
+"Richard Dawkins coined 'meme' in his 1976 book 'The Selfish Gene'."
+],
+"why": "Early records use 'posh' as slang. The supposed shipping acronym is a later story."
+},
+{
+"f": "'Tip', meaning a gratuity, is short for 'To Insure Promptness'.",
+"t": [
+"An early meaning of 'clue' was a ball of thread or yarn.",
+"'Panic' derives from the name of the Greek god Pan."
+],
+"why": "'Tip' already meant a gratuity in the 1700s. The acronym is a later invention."
+},
+{
+"f": "An old English statute coined 'rule of thumb' as a limit on wife-beating.",
+"t": [
+"A 'deadline' once meant a line that prisoners were forbidden to cross.",
+"A literal red herring is a heavily smoked herring."
+],
+"why": "The phrase was used for rough practical methods. No such English statute coined it."
+},
+{
+"f": "'Kangaroo' comes from an Aboriginal phrase meaning 'I don't understand'.",
+"t": [
+"'Tomato' comes via Spanish from the Nahuatl word 'tomatl'.",
+"'Avocado' comes via Spanish from a Nahuatl name for the fruit."
+],
+"why": "English borrowed 'kangaroo' from 'gangurru', a Guugu Yimidhirr name for a kangaroo."
+},
+{
+"f": "The first video game was 'Pong', released in 1972.",
+"t": [
+"'Tennis for Two' ran on an oscilloscope display in 1958.",
+"The Magnavox Odyssey was the first commercial home video game console."
+],
+"why": "Playable electronic games such as 'Tennis for Two' existed years before 'Pong'."
+},
+{
+"f": "The standard standby symbol means a device is disconnected from power.",
+"t": [
+"The standard standby icon combines a vertical line with a broken circle.",
+"The IEC has separate symbols for power on, power off, and standby."
+],
+"why": "Standby signals a low-power state in which the device can still draw electricity."
+},
+{
+"f": "BlackBerry introduced the first smartphone in 1999.",
+"t": [
+"IBM's Simon went on sale in 1994 with a touchscreen.",
+"Simon could send faxes as well as make phone calls."
+],
+"why": "IBM Simon had phone and organizer functions years before BlackBerry sold a phone."
+},
+{
+"f": "GPS was originally developed for civilian navigation.",
+"t": [
+"GPS satellites carry atomic clocks.",
+"GPS receivers use signals from multiple satellites to calculate their position."
+],
+"why": "The U.S. Department of Defense developed GPS for military navigation."
+},
+{
+"f": "Kodak built its first digital camera prototype in the 1990s.",
+"t": [
+"The Kodak prototype stored images on a cassette tape.",
+"Its photos had a resolution of 100 by 100 pixels."
+],
+"why": "Kodak engineer Steven Sasson built the prototype in 1975."
+},
+{
+"f": "The '@' symbol in emails was created for the first email system.",
+"t": [
+"The '@' symbol predates email by centuries.",
+"Ray Tomlinson chose '@' for the first network email in 1971."
+],
+"why": "The symbol was used in medieval manuscripts. Tomlinson picked it to mean 'at' a host computer."
+},
+{
+"f": "The word 'bug' for a technical fault was coined after a moth got into a computer.",
+"t": [
+"In 1947, operators found a moth in a relay of the Harvard Mark II.",
+"The moth was taped into the computer's logbook."
+],
+"why": "Engineers were already calling technical faults 'bugs' in the 1800s."
+},
+{
+"f": "Only Apple keyboards use a key labeled 'Return'.",
+"t": [
+"The name 'Return' comes from the typewriter's carriage return.",
+"Some keyboards have both a Return key and a number-pad Enter key."
+],
+"why": "Non-Apple computers such as the Commodore 64 also used a key labeled 'Return'."
+},
+{
+"f": "'microsoft.com' was the first .com domain ever registered.",
+"t": [
+"The first .com domain was 'symbolics.com'.",
+"Symbolics made computers designed to run the Lisp programming language."
+],
+"why": "'symbolics.com' was registered on March 15, 1985."
+},
+{
+"f": "Swallowed chewing gum stays in your stomach for seven years.",
+"t": [
+"Saliva contains an enzyme that begins breaking down starch.",
+"The gut moves food along in waves of muscle contractions."
+],
+"why": "The gum base resists digestion, but it usually passes through the digestive tract."
+},
+{
+"f": "Urine from a healthy person is always sterile.",
+"t": [
+"A healthy bladder can contain bacteria.",
+"Newborns normally breathe faster than adults at rest."
+],
+"why": "Researchers have cultured bacteria from bladder urine in people without an infection."
+},
+{
+"f": "The Pacific has the highest average surface salinity of the major oceans.",
+"t": [
+"The Pacific covers more area than all Earth's land combined.",
+"Challenger Deep is deeper below sea level than Everest is high above it."
+],
+"why": "The Atlantic has a higher average surface salinity than the Pacific."
+},
+{
+"f": "Whales can breathe underwater through special gills.",
+"t": [
+"Baleen whales have two blowholes.",
+"The ocean accounts for roughly half of Earth's oxygen production."
+],
+"why": "Whales have lungs and must surface to breathe air through their blowholes."
+},
+{
+"f": "The Atlantic Ocean is getting narrower overall.",
+"t": [
+"The Arctic is the smallest and shallowest of the five oceans.",
+"New oceanic crust forms along the Mid-Atlantic Ridge."
+],
+"why": "Seafloor spreading is gradually widening the Atlantic overall."
+},
+{
+"f": "All sharks must keep swimming to breathe.",
+"t": [
+"Nurse sharks can breathe while resting on the seafloor.",
+"The whale shark is the largest living fish."
+],
+"why": "Some sharks can pump water over their gills while staying still."
+},
+{
+"f": "Every jellyfish species has a sting that can kill a human.",
+"t": [
+"Earth's longest mountain range is mostly underwater.",
+"Coral reefs cover less than one percent of the ocean floor."
+],
+"why": "Many jellyfish species have stings that cause little or no harm to humans."
+},
+{
+"f": "The Indian Ocean has no deep-sea trenches.",
+"t": [
+"The Java Trench reaches more than 7,000 meters below sea level.",
+"Ocean pressure rises by about one atmosphere for every 10 meters of depth."
+],
+"why": "The Java Trench contains the deepest known point in the Indian Ocean."
+},
+{
+"f": "The Dead Sea is the saltiest natural body of water on Earth.",
+"t": [
+"Newly formed sea ice can trap pockets of salty brine.",
+"The Dead Sea's dense water makes it easier for people to float."
+],
+"why": "Ethiopia's Gaet'ale Pond has been measured at a higher salinity than the Dead Sea."
+},
+{
+"f": "No sunlight reaches below 200 meters in the ocean.",
+"t": [
+"The Gulf Stream carries warm water through the Atlantic.",
+"Under favorable conditions, faint sunlight can reach about 1,000 meters deep."
+],
+"why": "Some sunlight reaches the twilight zone, even though it is too dim for photosynthesis."
+},
+{
+"f": "The U.S. government has set official boundaries for the Bermuda Triangle.",
+"t": [
+"The ocean's average depth is about 3.7 kilometers.",
+"The Mid-Atlantic Ridge is a site of underwater volcanic activity."
+],
+"why": "The Bermuda Triangle is an informal name with no official U.S. boundaries."
+},
+{
+"f": "The Mediterranean is completely cut off from the Atlantic Ocean.",
+"t": [
+"The Strait of Gibraltar is less than 15 kilometers wide at its narrowest point.",
+"Thick salt deposits formed beneath the Mediterranean about six million years ago."
+],
+"why": "The Strait of Gibraltar connects the Mediterranean to the Atlantic."
+},
+{
+"f": "Eating carrots gives people with enough vitamin A unusually good night vision.",
+"t": [
+"The body can turn the beta-carotene in carrots into vitamin A.",
+"Vitamin A deficiency can cause night blindness."
+],
+"why": "Carrots can help correct a vitamin A shortfall. Extra carrots give no night-vision boost."
+},
+{
+"f": "Diluting honey with water can never make it spoil.",
+"t": [
+"Undiluted honey has very little water available for microbes to use.",
+"Yeast can ferment honey when its water content is high enough."
+],
+"why": "Adding water can allow yeast to grow and ferment the sugars in honey."
+},
+{
+"f": "Microwaving food destroys all its nutrients.",
+"t": [
+"Vitamin C can leach into the water when vegetables are boiled.",
+"Short microwave cooking with little water can help preserve vitamin C."
+],
+"why": "Nutrient loss depends on the nutrient, the cooking time, and the amount of water used."
+},
+{
+"f": "Searing meat 'seals in' its juices.",
+"t": [
+"Searing creates flavorful browning via the Maillard reaction.",
+"Juice loss is primarily determined by cooking temperature and time."
+],
+"why": "Searing adds flavor but does not create a moisture barrier; it can increase juice loss."
+},
+{
+"f": "Turkey is the only meat that contains tryptophan.",
+"t": [
+"Chicken also contains tryptophan.",
+"The body uses tryptophan to make serotonin and melatonin."
+],
+"why": "Tryptophan is found in many protein-rich foods, including both turkey and chicken."
+},
+{
+"f": "Raw cookie dough is risky only when it contains raw eggs.",
+"t": [
+"Raw flour can carry disease-causing E. coli or Salmonella.",
+"Some cookie doughs are made to be eaten unbaked using heat-treated flour."
+],
+"why": "Even egg-free dough can carry harmful bacteria if it contains untreated raw flour."
+},
+{
+"f": "Aluminum foil has been proven to cause Alzheimer's disease.",
+"t": [
+"Aluminum is the most abundant metal in Earth's crust.",
+"A small aluminum pyramid caps the Washington Monument."
+],
+"why": "Studies have found no convincing link between everyday aluminum exposure and Alzheimer's."
+},
+{
+"f": "More RAM always makes your computer faster.",
+"t": [
+"The first webcam monitored a coffee pot.",
+"Intel's 4004 microprocessor was originally designed for a calculator."
+],
+"why": "Extra RAM can help when a computer runs short of memory."
+},
+{
+"f": "Mac computers cannot get viruses or malware.",
+"t": [
+"Ray Tomlinson chose @ to separate the user and computer names in email addresses.",
+"Symbolics.com was the first registered .com domain."
+],
+"why": "Malware can infect Macs, including viruses and ransomware."
+},
+{
+"f": "More megapixels always means a better camera.",
+"t": [
+"Kodak's first digital camera saved photos onto a cassette tape.",
+"Ctrl+Alt+Del was originally a shortcut for rebooting the IBM PC."
+],
+"why": "Image quality also depends on the lens, sensor and image processing."
+},
+{
+"f": "Cell phones communicate by sending out X-rays.",
+"t": [
+"The first SMS text message said 'Merry Christmas'.",
+"The first handheld cell phone call was made on a New York City sidewalk."
+],
+"why": "Cell phones transmit signals using radio waves."
+},
+{
+"f": "A lithium-ion phone battery must be fully drained before you recharge it.",
+"t": [
+"The world's first website ran on a NeXT computer at CERN.",
+"By the 1960s, an MIT computer system used passwords to protect users' files."
+],
+"why": "Lithium-ion batteries can be topped up at any charge level."
+},
+{
+"f": "More bars of signal always means faster internet speed.",
+"t": [
+"Bluetooth was named after a 10th-century Danish king.",
+"The first video uploaded to YouTube was titled 'Me at the zoo'."
+],
+"why": "Bars show signal strength. Network congestion can slow even a strong connection."
+},
+{
+"f": "Incognito mode stops websites from tracking you.",
+"t": [
+"Pixar's short film 'Luxo Jr.' stars two desk lamps.",
+"A firewall originally meant a wall built to slow the spread of fire."
+],
+"why": "Incognito limits what your browser saves locally. Websites can still track visits."
+},
+{
+"f": "Every website address must start with 'www'.",
+"t": [
+"Scott Fahlman proposed using :-) to mark jokes in a 1982 message.",
+"Network diagrams used cloud shapes to represent networks."
+],
+"why": "Sites can serve pages directly from their domain. The 'www' subdomain is optional."
+},
+{
+"f": "Viking warriors typically wore horned helmets into battle.",
+"t": [
+"Ancient Egyptians sometimes depicted Thoth, the god of wisdom, as a baboon.",
+"Ancient Roman laundries used urine to clean clothes."
+],
+"why": "No Viking battle helmet found by archaeologists has horns."
+},
+{
+"f": "Napoleon Bonaparte was unusually short for his time.",
+"t": [
+"Cleopatra lived closer to the first Moon landing than to the building of the Great Pyramid.",
+"France carried out its last execution by guillotine in 1977."
+],
+"why": "Napoleon stood about 5 ft 6 in, a typical height for a Frenchman of his era."
+},
+{
+"f": "Columbus was the first person to prove that Earth is round.",
+"t": [
+"The Anglo-Zanzibar War lasted less than an hour.",
+"Harvard University was founded before calculus was developed."
+],
+"why": "Ancient Greek scholars knew Earth was round and even estimated its circumference."
+},
+{
+"f": "Paul Revere reached Concord on his famous midnight ride.",
+"t": [
+"Caligula's horse was named Incitatus.",
+"A baby named Oceanus was born aboard the Mayflower."
+],
+"why": "A British patrol stopped Revere. Samuel Prescott got through to Concord."
+},
+{
+"f": "Alexander the Great founded the ancient Library of Alexandria.",
+"t": [
+"Pliny the Elder wrote that flamingo tongue was considered a delicacy.",
+"The Great Pyramid of Giza was originally faced with smooth limestone."
+],
+"why": "The library was founded under the Ptolemies, after Alexander's death."
+},
+{
+"f": "Every one-syllable English word has eight letters or fewer.",
+"t": [
+"'Queueing' contains five vowels in a row.",
+"'Uncopyrightable' has 15 letters, with no repeats."
+],
+"why": "'Strengths' has nine letters and one syllable."
+},
+{
+"f": "Turning the word QUIZ upside down makes it read QUIZ again.",
+"t": [
+"In plain block capitals, SWIMS can still read SWIMS when turned upside down.",
+"Ignoring spaces, 'never odd or even' reads the same backward."
+],
+"why": "Turning QUIZ upside down puts the Z first."
+},
+{
+"f": "Most natural diamonds are made from compressed coal.",
+"t": [
+"Venus takes longer to spin once than to orbit the Sun.",
+"Octopuses have three hearts."
+],
+"why": "Most natural diamonds formed deep in Earth's mantle from other sources of carbon."
+},
+{
+"f": "Each basic taste can be detected only in its own zone on the tongue.",
+"t": [
+"Botanically, bananas are berries and strawberries are not.",
+"A pineapple forms when many small fruits fuse together."
+],
+"why": "Areas of the tongue with taste buds can detect multiple basic tastes."
+},
+{
+"f": "Einstein failed math in school.",
+"t": [
+"Some British workers paid people to wake them by tapping on their windows.",
+"The 1958 game 'Tennis for Two' used an oscilloscope as its screen."
+],
+"why": "Einstein earned top marks in algebra and geometry on his Swiss school certificate."
+},
+{
+"f": "Penicillin was discovered on a perfectly clean lab dish.",
+"t": [
+"An early IBM 3380 disk cabinet held about 2.5 gigabytes.",
+"In 1947, engineers taped a moth found in a computer into their logbook."
+],
+"why": "Fleming noticed that bacteria failed to grow near the mold contaminating his dish."
+},
+{
+"f": "Witches were burned at the stake during the Salem witch trials.",
+"t": [
+"Nineteen people were hanged during the Salem witch trials.",
+"One man was pressed to death with heavy stones."
+],
+"why": "Burning was not a punishment for witchcraft in colonial New England."
+},
+{
+"f": "The iron maiden was a common medieval torture device.",
+"t": [
+"A polar bear kept at the Tower of London was allowed to fish in the Thames.",
+"Rudolf Hess was held in the Tower of London during World War II."
+],
+"why": "Known iron maidens are later showpieces with no documented medieval use."
+},
+{
+"f": "Archaeologists have definitively located Atlantis.",
+"t": [
+"Plato tells the story of Atlantis in 'Timaeus' and 'Critias'.",
+"The surviving text of 'Critias' breaks off mid-story."
+],
+"why": "No archaeological site has been confirmed as Plato's Atlantis."
+},
+{
+"f": "The Bible says the forbidden fruit in Eden was an apple.",
+"t": [
+"In Genesis, Adam and Eve sew fig leaves together to make coverings.",
+"Genesis places a tree of life in the Garden of Eden."
+],
+"why": "Genesis leaves the kind of forbidden fruit unspecified."
+},
+{
+"f": "The Great Wall of China is the only man-made object visible from space.",
+"t": [
+"From low Earth orbit, many human structures like cities are visible.",
+"The Wall is often hard to see with the naked eye from orbit."
+],
+"why": "Many objects are visible; the Wall is not uniquely visible."
+},
+{
+"f": "A penny dropped from a skyscraper falls as fast as it would in a vacuum.",
+"t": [
+"On the Moon, a hammer and a feather dropped together landed at the same time.",
+"A skydiver can fall faster headfirst than belly-down."
+],
+"why": "Air drag sharply limits a falling penny's speed."
+},
+{
+"f": "The Great Plague of London began after the Great Fire of London.",
+"t": [
+"The Great Fire of London began in a bakery on Pudding Lane.",
+"The fire destroyed the old St Paul's Cathedral."
+],
+"why": "The Great Plague began in 1665. The fire broke out in September 1666."
+},
+{
+"f": "George Washington had wooden teeth.",
+"t": [
+"The Wright brothers' first powered flight was shorter than a Boeing 747's wingspan.",
+"Hero of Alexandria described a sphere spun by jets of steam."
+],
+"why": "Washington's dentures used materials such as ivory, metal and real teeth."
+},
+{
+"f": "Captain Cook was the first European to land in Australia.",
+"t": [
+"The modern Olympics once awarded medals for architecture, music and literature.",
+"The 1956 Melbourne Olympics held their horseback events in Stockholm."
+],
+"why": "Dutch captain Willem Janszoon landed in Australia in 1606, 164 years before Cook."
+},
+{
+"f": "The U.S. has celebrated an annual national Thanksgiving since the 1621 feast.",
+"t": [
+"The Wampanoag brought five deer to the 1621 harvest feast at Plymouth.",
+"The Eiffel Tower originally had a permit to stand for only 20 years."
+],
+"why": "The modern annual national observance began with Lincoln's 1863 proclamation."
+},
+{
+"f": "Magna Carta gave ordinary English people the right to vote.",
+"t": [
+"One of the four surviving copies of the 1215 Magna Carta is held at Salisbury Cathedral.",
+"The Great Pyramid was the tallest human-made structure for millennia."
+],
+"why": "Magna Carta placed limits on royal power and addressed the barons' grievances."
+},
+{
+"f": "The Coriolis effect makes water drain clockwise in the Northern Hemisphere.",
+"t": [
+"Venus rotates on its axis in the opposite direction to most planets.",
+"A teaspoon of a neutron star would weigh billions of tons on Earth."
+],
+"why": "Venus retrograde spin is observed. Neutron star density is astronomically confirmed."
+},
+{
+"f": "Glass is a very thick, slow-moving liquid in old windows.",
+"t": [
+"Some octopus species can edit their own RNA to adapt to temperature.",
+"There is a fungus that can turn ants into 'zombies' it controls."
+],
+"why": "RNA editing is a documented genetic process. Fungal behavior is observed and studied."
+},
+{
+"f": "The QWERTY keyboard was designed to slow typists down.",
+"t": [
+"A single lightning bolt contains enough energy to toast 100,000 slices of bread.",
+"Bananas are berries, but strawberries are not."
+],
+"why": "Lightning energy is measurable. Berry classification is based on botanical definition."
+},
+{
+"f": "Humans only use 10% of their brains.",
+"t": [
+"A day on Venus is longer than a year on Venus.",
+"The inventor of the microwave oven was working on radar technology."
+],
+"why": "Venus's orbital and rotational periods are measured. Microwave oven origin is documented."
+},
+{
+"f": "Chameleons change color primarily for camouflage.",
+"t": [
+"Honey never spoils; archaeologists have found edible honey in ancient tombs.",
+"Some trees can communicate and share nutrients through underground fungal networks."
+],
+"why": "Honey's chemical properties prevent spoilage. Mycorrhizal networks are scientifically proven."
+},
+{
+"f": "Different parts of your tongue detect different basic tastes.",
+"t": [
+"A cloud can weigh over a million pounds.",
+"The Eiffel Tower can be over 15 cm taller in summer due to thermal expansion."
+],
+"why": "Cloud water mass is calculable. Thermal expansion of metal is a proven physical effect."
+},
+{
+"f": "Mount Everest is the tallest mountain in the world.",
+"t": [
+"Diamonds can form from carbon in the mantle and rain down inside Neptune and Uranus.",
+"The smell of rain (petrichor) comes from bacteria in the soil."
+],
+"why": "Planetary pressure conditions allow diamond formation. Bacterium Streptomyces produces geosmin."
+},
+{
+"f": "Astronauts in orbit experience zero gravity.",
+"t": [
+"A cockroach can live for weeks without its head.",
+"The dot over the letters 'i' and 'j' is called a tittle."
+],
+"why": "Cockroach's decentralized nervous system is known. 'Tittle' is a defined typographic term."
+},
+{
+"f": "Fingernails and hair continue to grow after death.",
+"t": [
+"The inventor of the modern toilet, Thomas Crapper, had his name on manhole covers.",
+"A 'jiffy' is an actual unit of time (1/100th of a second in computing)."
+],
+"why": "Crapper's manhole covers are historical artifacts. 'Jiffy' is a defined technical term."
+},
+{
+"f": "Humans have five senses.",
+"t": [
+"Humans can sense their body's position without looking.",
+"Some humans can hear their own eyeballs moving."
+],
+"why": "Proprioception is a sense. Eye movement can be audible in quiet settings."
+},
+{
+"f": "Fingernails and hair keep growing after death.",
+"t": [
+"Fingernails grow faster on your dominant hand.",
+"Hair appears longer after death due to skin retraction."
+],
+"why": "Increased use stimulates growth. Skin dehydration creates the illusion."
+},
+{
+"f": "Shaving makes hair grow back thicker.",
+"t": [
+"Shaved hair feels coarse because it's blunted at the tip.",
+"Hair thickness is determined by genetics, not shaving."
+],
+"why": "Cut hair has a blunt end, not a tapered one. Follicle unchanged."
+},
+{
+"f": "Cracking your knuckles causes arthritis.",
+"t": [
+"Knuckle cracking releases gas bubbles in the joint fluid.",
+"Studies show no link between cracking and arthritis."
+],
+"why": "Sound is from collapsing bubbles. No damage to joints found."
+},
+{
+"f": "Different sides of the brain control creativity vs logic.",
+"t": [
+"The two brain hemispheres communicate constantly via the corpus callosum.",
+"Logic and creativity tasks activate networks across both hemispheres."
+],
+"why": "Brain is highly interconnected. Most functions use both sides."
+},
+{
+"f": "Blood in veins is blue until it hits oxygen.",
+"t": [
+"Veins look blue due to light scattering through skin.",
+"Blood is always red; darker red when low in oxygen."
+],
+"why": "Physics of light perception, not blood color. Oxygen changes shade."
+},
+{
+"f": "You lose most body heat through your head.",
+"t": [
+"Heat loss is proportional to surface area exposed.",
+"A bare head loses heat, but so would any uncovered body part."
+],
+"why": "Myth from old military studies where subjects were fully clothed."
+},
+{
+"f": "Sugar causes hyperactivity in children.",
+"t": [
+"Double-blind studies show no link between sugar and hyperactivity.",
+"Placebo effect often explains perceived behavior changes."
+],
+"why": "Parental expectation influences perception. No scientific correlation."
+},
+{
+"f": "Humans can't grow new brain cells after childhood.",
+"t": [
+"The hippocampus can generate new neurons throughout life.",
+"This process, neurogenesis, is boosted by exercise."
+],
+"why": "Adult brains retain ability to create neurons in specific regions."
+},
+{
+"f": "Reading in dim light ruins your eyesight.",
+"t": [
+"Dim light can cause eye strain and temporary dryness.",
+"No evidence it causes permanent damage or changes to the eye."
+],
+"why": "Strain is muscular and reversible. No structural harm occurs."
+},
+{
+"f": "You swallow several spiders a year in your sleep.",
+"t": [
+"Spiders avoid humans, who are large predators.",
+"Vibrations from breathing and heartbeat deter spiders."
+],
+"why": "No documented evidence. Spiders are not drawn to sleeping mouths."
+},
+{
+"f": "The English word 'set' has the most definitions of any word.",
+"t": [
+"The word 'run' has the most definitions in the Oxford English Dictionary.",
+"The shortest English sentence is 'I am.'"
+],
+"why": "'Run' has ~645 definitions. 'I am' is a complete sentence with subject & verb."
+},
+{
+"f": "The word 'gullible' is not in any English dictionary.",
+"t": [
+"The word 'bookkeeper' is the only unhyphenated English word with three consecutive double letters.",
+"The word 'triskaidekaphobia' has a fear of itself (13 letters)."
+],
+"why": "Bookkeeper has 'oo', 'kk', 'ee'. Triskaidekaphobia means fear of the number 13."
+},
+{
+"f": "The dot over the letters 'i' and 'j' is called a 'tittle'.",
+"t": [
+"The 'dot' over 'i' and 'j' is called a tittle.",
+"The @ symbol was originally an accounting abbreviation meaning 'at the rate of'."
+],
+"why": "Tittle is correct. '@' comes from medieval scribes' shorthand for Latin 'ad'."
+},
+{
+"f": "The longest word in English is 'pneumonoultramicroscopicsilicovolcanoconiosis'.",
+"t": [
+"The longest word in a major dictionary is the 45-letter 'pneumonoultramicroscopicsilicovolcanoconiosis'.",
+"The longest common English word with no repeated letters is 'uncopyrightable'."
+],
+"why": "The 45-letter word is artificially coined. 'Uncopyrightable' has 15 unique letters."
+},
+{
+"f": "All languages have a word for 'no'.",
+"t": [
+"Some languages, like Classical Chinese, lack a direct word for 'yes' or 'no'.",
+"The word 'there' can be used as five different parts of speech."
+],
+"why": "Answers are formed by repeating the verb. 'There' can be pronoun, adverb, noun, adjective, interjection."
+},
+{
+"f": "The ampersand (&) was once the 27th letter of the English alphabet.",
+"t": [
+"The ampersand was considered the 27th character in early English alphabet recitations.",
+"The word 'alphabet' comes from the first two letters of the Greek alphabet: alpha and beta."
+],
+"why": "Schoolchildren recited '... X, Y, Z, and per se and' (& by itself = and). Greek origin is correct."
+},
+{
+"f": "The word 'literally' now officially means its opposite, 'figuratively'.",
+"t": [
+"Dictionaries now list an informal use of 'literally' for emphasis on figurative statements.",
+"The word 'syzygy' (alignment of three celestial bodies) has no vowels except 'y'."
+],
+"why": "It's an informal intensive usage, not a reversal. 'Syzygy' uses 'y' as a vowel."
+},
+{
+"f": "English is the official language of the United States.",
+"t": [
+"The United States has no official language at the federal level.",
+"English uses the Latin alphabet, which originated from the earlier Greek alphabet."
+],
+"why": "No federal law designates an official language. Latin alphabet derived from Greek via Etruscan."
+},
+{
+"f": "The word 'quiz' was invented by a Dublin theater manager on a bet.",
+"t": [
+"The origin of the word 'quiz' is unknown, the Dublin bet story is a later myth.",
+"The word 'queue' is pronounced the same if you remove the last four letters ('q')."
+],
+"why": "The bet story is fabricated. 'Queue' = 'Q', removing 'ueue' leaves the same sound."
+},
+{
+"f": "Lemmings commit mass suicide by jumping off cliffs.",
+"t": [
+"Honey never spoils; edible honey was found in ancient Egyptian tombs.",
+"A day on Venus is longer than a year on Venus."
+],
+"why": "Disney film fabricated the lemming myth. Honey's properties prevent spoilage. Venus rotates very slowly but orbits the sun quickly."
+},
+{
+"f": "Chameleons change color to blend into their background.",
+"t": [
+"A newborn kangaroo is about the size of a jellybean.",
+"The Eiffel Tower can be over 15 cm taller in summer due to thermal expansion."
+],
+"why": "Chameleons change color for communication/thermoregulation. Kangaroo joeys are tiny at birth. Metal expands when heated."
+},
+{
+"f": "Dogs sweat by panting.",
+"t": [
+"The dot over the letters 'i' and 'j' is called a tittle.",
+"Scotland's national animal is the unicorn."
+],
+"why": "Dogs sweat mainly through paw pads. 'Tittle' is the correct typographic term. The unicorn appears in Scottish heraldry."
+},
+{
+"f": "The five-second rule makes dropped food safe to eat.",
+"t": [
+"Cleopatra lived closer in time to the first Moon landing than to the building of the Great Pyramid.",
+"A group of flamingos is called a 'flamboyance'."
+],
+"why": "Bacteria transfer is instantaneous. The pyramid was built ~2560 BC; Cleopatra died ~30 BC. The collective noun is authentic."
+},
+{
+"f": "Different parts of your tongue detect different tastes.",
+"t": [
+"The 'windy city' nickname for Chicago predates its skyscrapers.",
+"The '@' symbol is over 500 years old."
+],
+"why": "All taste buds can detect all basic tastes. The nickname originated in the 1870s. '@' was used in Venetian merchant ledgers."
+},
+{
+"f": "Vitamin C prevents or cures the common cold.",
+"t": [
+"A bolt of lightning is five times hotter than the surface of the sun.",
+"Your nose and ears never stop growing."
+],
+"why": "Studies show only minor reduction in duration. Lightning can reach 30,000°C. Cartilage slowly sags and elongates with age."
+},
+{
+"f": "Boxing matches are always won by knockout or judges' decision.",
+"t": [
+"A boxer can win by the opponent's corner 'throwing in the towel'.",
+"The white part of a boxing ring's canvas is called the 'apron'."
+],
+"why": "Corner retirement is a valid victory method. The apron is the canvas section outside ropes."
+},
+{
+"f": "Olympic gold medals are made entirely of solid gold.",
+"t": [
+"The modern Olympic gold medal is mostly silver, plated with gold.",
+"The Olympic Games featured gold medals for art competitions until 1948."
+],
+"why": "Gold medals are silver with 6 grams of gold plating. Art was once a medal event."
+},
+{
+"f": "A football/soccer game always lasts exactly 90 minutes.",
+"t": [
+"A referee can add extra time for stoppages, known as 'injury time'.",
+"The Laws of the Game allow for a match to be abandoned before it finishes."
+],
+"why": "Referee adds time for delays. Games can be abandoned due to extreme circumstances."
+},
+{
+"f": "Baseball is the official national sport of the United States.",
+"t": [
+"The United States Congress has never declared an official national sport.",
+"The modern baseball was invented with a cork center, not rubber."
+],
+"why": "No official US national sport exists. The 'cork center' ball was introduced in 1910."
+},
+{
+"f": "The first modern Olympic Games in 1896 included a marathon of exactly 26.2 miles.",
+"t": [
+"The 1896 marathon distance was approximately 25 miles (40 km).",
+"Women were not allowed to compete in the 1896 Olympics."
+],
+"why": "26.2 miles was standardized in 1924. 1896 Games were for male athletes only."
+},
+{
+"f": "In American football, a touchdown is worth 6 points because it's harder than a field goal.",
+"t": [
+"A touchdown was originally worth 0 points in American football.",
+"The value of a touchdown has changed multiple times in the sport's history."
+],
+"why": "Touchdowns initially only allowed a try for goal. Point values evolved from rules."
+},
+{
+"f": "Golf balls always have exactly 336 dimples.",
+"t": [
+"The number of dimples on a golf ball varies by model and manufacturer.",
+"Golf balls were originally made of smooth, hardwood like beech or boxwood."
+],
+"why": "Dimple counts range from 300 to 500+. Early balls were smooth wood spheres."
+},
+{
+"f": "All sumo wrestlers are required to be Japanese citizens.",
+"t": [
+"The first non-Japanese wrestler to reach the top rank of Yokozuna was from Hawaii.",
+"Sumo wrestlers traditionally throw salt into the ring before a match for purification."
+],
+"why": "Akebono (USA) was first foreign Yokozuna. Salt throwing is a ritual (shio-maki)."
+},
+{
+"f": "A hole-in-one in golf is the rarest possible scoring event.",
+"t": [
+"Scoring a 'condor' (four under par on a hole) is rarer than a hole-in-one.",
+"A hole-in-one on a par 3 is more common than one on a par 4."
+],
+"why": "Condor requires a hole-out from very long distance. Par-3 aces are most frequent type."
+},
+{
+"f": "The Earth's rotation is slowing down at a rate of exactly one second per year.",
+"t": [
+"The human nose can distinguish over one trillion different scents.",
+"There is a planet made primarily of diamond about 40 light-years away."
+],
+"why": "Olfactory receptors are incredibly diverse; certain exoplanets have carbon-rich compositions."
+},
+{
+"f": "Chameleons change color primarily for camouflage against predators.",
+"t": [
+"A day on Venus is longer than a year on Venus.",
+"Bananas are berries, but strawberries are not."
+],
+"why": "Venus rotates very slowly but orbits the sun quickly; botanically, berries develop from a single ovary."
+},
+{
+"f": "The first airplane flight by the Wright Brothers lasted for over 10 minutes.",
+"t": [
+"A neutron star is so dense that a sugar-cube-sized amount weighs more than a mountain.",
+"Some turtles can breathe through their rear end."
+],
+"why": "Intense gravity compresses matter; cloacal respiration allows gas exchange in some species."
+},
+{
+"f": "Birds are direct descendants of pterosaurs, the flying reptiles.",
+"t": [
+"The Eiffel Tower can be over 15 cm taller during the summer due to thermal expansion.",
+"A spacecraft has left our solar system and entered interstellar space."
+],
+"why": "Heat causes metal to expand; Voyager 1 crossed the heliopause in 2012."
+},
+{
+"f": "The first telephone call by Alexander Graham Bell was 'Mr. Watson, come here, I want to see you.'",
+"t": [
+"A flea can accelerate faster than a space shuttle during launch.",
+"The smell of freshly cut grass is a plant distress signal."
+],
+"why": "Fleas jump with extreme G-force; plants release volatile organic compounds when injured."
+},
+{
+"f": "The first successful vaccination was for smallpox and used a strain from chickens.",
+"t": [
+"The total length of DNA in your body could stretch to the Sun and back over 600 times.",
+"Some clouds weigh over a million pounds."
+],
+"why": "Each cell has ~2m DNA, trillions of cells; clouds hold huge amounts of water droplets."
+},
+{
+"f": "The Mona Lisa's smile appears to follow you because of advanced Renaissance optical science.",
+"t": [
+"The Mona Lisa has no visible eyebrows or eyelashes.",
+"The painting's real name is 'La Gioconda', meaning 'the joyful one'."
+],
+"why": "Eyebrows were likely lost in early cleanings. 'Gioconda' refers to the sitter's married name."
+},
+{
+"f": "Movie projectors always show 24 frames per second.",
+"t": [
+"The first feature-length film was made in Australia, not Hollywood.",
+"Early silent films were often projected at variable speeds (16-26 fps)."
+],
+"why": "'The Story of the Kelly Gang' (1906) is credited. Projectionists manually cranked early machines."
+},
+{
+"f": "All original Star Wars trilogy spaceship sounds were made digitally.",
+"t": [
+"The TIE Fighter scream is a processed elephant cry.",
+"Lightsaber hum combines TV interference and projector motor sounds."
+],
+"why": "Sound designer Ben Burtt used organic sources. Documented in production archives."
+},
+{
+"f": "The famous 'I see dead people' line from The Sixth Sense was scripted exactly as spoken.",
+"t": [
+"Bruce Willis wears the same outfit in every scene.",
+"The film's twist was successfully kept secret before release."
+],
+"why": "Costume continuity is observable. Major media at the time reported no spoilers."
+},
+{
+"f": "Michelangelo painted the Sistine Chapel ceiling lying on his back.",
+"t": [
+"He originally protested the commission, insisting he was a sculptor.",
+"The ceiling contains a hidden anatomical drawing of a human brain."
+],
+"why": "His letters of complaint exist. The brain shape in 'God Separating Light from Darkness' is anatomically accurate."
+},
+{
+"f": "The Wizard of Oz was the first film to use Technicolor.",
+"t": [
+"The Wicked Witch's green makeup was copper-based and toxic.",
+"The film was a box office disappointment on initial release."
+],
+"why": "Actress had severe reactions. Studio financial records show it didn't recoup costs until re-releases."
+},
+{
+"f": "Banksy's real identity is definitively known to be Robin Gunningham.",
+"t": [
+"Banksy's 'Girl with Balloon' partially shredded itself after being auctioned.",
+"He directed the documentary 'Exit Through the Gift Shop'."
+],
+"why": "Shredding event was witnessed live at Sotheby's. He is credited as director on the film."
+},
+{
+"f": "The famous 'Here's Johnny!' line from The Shining was scripted by Stephen King.",
+"t": [
+"Kubrick had the hotel hallway set built to be asymmetrically disorienting.",
+"Shelley Duvall's distress in scenes was due to Kubrick's intense direction."
+],
+"why": "Set design photos show asymmetry. Duvall and crew have attested to the stressful filming process."
+},
+{
+"f": "MSG in Chinese food causes headaches.",
+"t": [
+"Bananas are berries, but strawberries are not.",
+"Cucumbers are fruits, not vegetables."
+],
+"why": "Botanically, berries have seeds inside. Fruits develop from the flower's ovary."
+},
+{
+"f": "Brown eggs are healthier than white eggs.",
+"t": [
+"Almonds are seeds of a fruit related to peaches.",
+"Pineapples grow from the ground, not on trees."
+],
+"why": "Almonds are pits of a drupe fruit. Pineapples are herbaceous perennial plants."
+},
+{
+"f": "You must wait an hour after eating to swim.",
+"t": [
+"Vanilla flavoring can come from beaver glands.",
+"Ketchup was sold in the 1830s as medicine."
+],
+"why": "Castoreum is a FDA-approved flavoring. Historical catalogs advertised ketchup cures."
+},
+{
+"f": "Spicy food causes stomach ulcers.",
+"t": [
+"Nutmeg is a hallucinogen in large doses.",
+"Cashews grow attached to a 'cashew apple'."
+],
+"why": "Myristicin in nutmeg has psychoactive effects. Cashew nut dangles below a fleshy pseudo-fruit."
+},
+{
+"f": "Eating celery burns more calories than it contains.",
+"t": [
+"The hottest part of a pepper is the seeds' placenta.",
+"Decaf coffee still contains caffeine."
+],
+"why": "Capsaicin is concentrated in white pith. Decaf process removes most, not all, caffeine."
+},
+{
+"f": "Swallowed chewing gum stays in your body for years.",
+"t": [
+"The color of an egg's yolk depends on the hen's diet.",
+"White chocolate contains no cocoa solids."
+],
+"why": "Pigments like carotenoids affect yolk color. White chocolate is cocoa butter, sugar, and milk."
+},
+{
+"f": "Eating turkey makes you especially sleepy.",
+"t": [
+"Lemons float, but limes sink in water.",
+"The \"pimentos\" in olives are actually paprika paste."
+],
+"why": "Density differences cause floating/sinking. Pimentos are a processed filling, not fresh pepper."
+},
+{
+"f": "Raw cookie dough is dangerous only because of eggs.",
+"t": [
+"Wild strawberries are smaller but more fragrant.",
+"Milk is heavier than cream due to fat content."
+],
+"why": "Flour is a common source of E. coli contamination. Fat is less dense, so cream floats on milk."
+},
+{
+"f": "A dropped \"five-second rule\" makes food safe to eat.",
+"t": [
+"The indentation on a wine bottle bottom is a 'punt'.",
+"Wasabi served in restaurants is often horseradish."
+],
+"why": "Punts strengthen bottles and collect sediment. Real wasabi is expensive and deteriorates quickly."
+},
+{
+"f": "Eating carrots significantly improves night vision.",
+"t": [
+"Cheddar cheese's orange color originally came from annatto.",
+"The \"honey\" in Honey Nut Cheerios is actually flavoring."
+],
+"why": "Annatto is a natural plant dye. The cereal contains sugar and artificial honey flavor."
+},
+{
+"f": "Touching a toad gives you warts.",
+"t": [
+"Sloths can hold their breath longer than dolphins.",
+"Cows have best friends and get stressed when separated."
+],
+"why": "Warts are human viruses. Sloths: 40 min vs dolphin 10 min. Studies show cows form selective, enduring bonds."
+},
+{
+"f": "Mice love cheese above all other foods.",
+"t": [
+"A newborn kangaroo is about the size of a jellybean.",
+"Some turtles can breathe through their butts."
+],
+"why": "Mice prefer grains/fruit. Joey is ~1 inch long. Cloacal respiration allows some turtles to extract oxygen from water."
+},
+{
+"f": "Owls can turn their heads all the way around (360°).",
+"t": [
+"A snail can sleep for three years.",
+"The male seahorse gives birth to the young."
+],
+"why": "Owls turn ~270°. Snails hibernate in drought. Male seahorse has a brood pouch for fertilized eggs."
+},
+{
+"f": "Baby birds touched by humans will be rejected by parents.",
+"t": [
+"The heart of a hummingbird beats up to 1,200 times per minute.",
+"Koala fingerprints are almost identical to human ones."
+],
+"why": "Most birds have a poor sense of smell. Hummingbird metabolism is extremely high. Koala prints can confuse crime scene investigators."
+},
+{
+"f": "Wolves howl at the moon.",
+"t": [
+"A butterfly tastes with its feet.",
+"An axolotl can regenerate lost limbs, heart, and brain parts."
+],
+"why": "Howling communicates, not moon-related. Butterfly chemoreceptors are on feet. Axolotl retains remarkable regenerative ability into adulthood."
+},
+{
+"f": "Venus flytraps require feeding with meat to survive indoors.",
+"t": [
+"A Venus flytrap's trap can only close and digest a few times before it dies.",
+"Venus flytraps can count the number of times prey touches their trigger hairs."
+],
+"why": "The trap dies after digestion; plants count stimuli to avoid wasting energy."
+},
+{
+"f": "Bonsai trees are a genetically dwarfed species of tree.",
+"t": [
+"Bonsai is a cultivation technique, not a species; any tree can be a bonsai.",
+"Some bonsai trees are centuries old and passed down through generations."
+],
+"why": "It's an art form using pruning and pots to miniaturize normal trees."
+},
+{
+"f": "Poinsettia plants are highly poisonous to humans and pets.",
+"t": [
+"Poinsettias produce a milky sap that can irritate skin but is not deadly.",
+"The colored parts of a poinsettia are not flowers but specialized leaves called bracts."
+],
+"why": "Toxicity is a myth; irritation possible, but fatal poisoning is extremely rare."
+},
+{
+"f": "Plants grow better if you talk or play music to them.",
+"t": [
+"Some plants can sense vibrations, like those from chewing caterpillars.",
+"Plants release chemical signals to warn nearby plants of insect attacks."
+],
+"why": "They respond to physical vibrations and airborne chemicals, not conversation."
+},
+{
+"f": "Cacti only grow in deserts.",
+"t": [
+"Some cacti, like the Christmas cactus, are native to tropical rainforests.",
+"All cacti have areoles, the unique structures from which spines grow."
+],
+"why": "Cacti adapt to many habitats; the defining feature is the areole."
+},
+{
+"f": "Carrots improve your eyesight.",
+"t": [
+"Carrots are orange due to Dutch breeders selecting for the color in the 17th century.",
+"Wild carrots are white or purple, not orange."
+],
+"why": "Eyesight myth was WWII propaganda; color was cultivated for symbolic reasons."
+},
+{
+"f": "Mistletoe is a harmless, romantic holiday plant.",
+"t": [
+"Mistletoe is a hemiparasite that steals water and nutrients from host trees.",
+"Mistletoe berries are poisonous to humans but a vital winter food for some birds."
+],
+"why": "It's a damaging parasite; its toxicity makes the kissing tradition risky."
+},
+{
+"f": "Sunflowers always turn their heads to follow the sun.",
+"t": [
+"Only young sunflower buds track the sun; mature flower heads face east.",
+"A sunflower 'flower' is actually hundreds of tiny florets clustered together."
+],
+"why": "Tracking stops after blooming; the head is a composite of many small flowers."
+},
+{
+"f": "Peanuts are nuts.",
+"t": [
+"Peanuts grow underground, which is why they are also called groundnuts.",
+"Peanuts are legumes, related to peas and beans, not tree nuts like almonds."
+],
+"why": "Botanically, they are legumes that fruit underground, unlike true nuts."
+},
+{
+"f": "The sensitive plant (Mimosa pudica) closes its leaves from shyness.",
+"t": [
+"The leaf-folding is a defense mechanism to scare away insects and reduce water loss.",
+"The movement is caused by a rapid loss of pressure in special cells at the leaf base."
+],
+"why": "It's a physiological defense, not an emotion; triggered by touch to deter herbivores."
+},
+{
+"f": "Plants get all their food from the soil through their roots.",
+"t": [
+"Plants make their own food using sunlight, water, and carbon dioxide (photosynthesis).",
+"Over 90% of a plant's dry weight comes from carbon dioxide in the air, not soil."
+],
+"why": "Soil provides water and minerals, but the carbon for growth comes from the air."
+},
+{
+"f": "The film 'The Wizard of Oz' was the first movie in color.",
+"t": [
+"The film's Kansas scenes were filmed in sepia-tone, not black and white.",
+"The Wicked Witch's makeup contained toxic copper-based pigments."
+],
+"why": "Sepia is a tint, not B&W; makeup formula confirmed by archives."
+},
+{
+"f": "Pablo Picasso was born a prodigy who could draw perfectly as a toddler.",
+"t": [
+"Picasso's full name has 23 words.",
+"He was one of the first artists to use household paint instead of artists' oils."
+],
+"why": "Full baptismal name recorded; paint type confirmed by material analysis."
+},
+{
+"f": "The statue of David by Michelangelo is perfectly proportioned.",
+"t": [
+"The statue's right hand is disproportionately large.",
+"The block of marble used was previously worked on by two other sculptors."
+],
+"why": "Hand size measurable; marble's history documented by Vasari."
+},
+{
+"f": "The first motion picture ever made was 'The Great Train Robbery'.",
+"t": [
+"The first film with a recorded soundtrack was in 1889.",
+"The first color film process was patented in 1899."
+],
+"why": "Edison's Kinetophone documented; patent records exist for early color."
+},
+{
+"f": "The 'Scream' paintings by Edvard Munch depict a person screaming.",
+"t": [
+"The figure is not screaming, but hearing a scream.",
+"Munch created four original versions: two paintings and two pastels."
+],
+"why": "Artist's own diary explains; multiple versions catalogued in museums."
+},
+{
+"f": "The film 'Jurassic Park' used only computer-generated dinosaurs.",
+"t": [
+"The T. rex roar is a composite of a baby elephant and a tiger.",
+"The velociraptor sounds were made from mating tortoises."
+],
+"why": "Sound designer Ben Burtt documented the sources."
+},
+{
+"f": "Leonardo da Vinci painted the 'Last Supper' as a traditional fresco.",
+"t": [
+"He experimented with an unstable oil-tempera mix on dry plaster.",
+"A monastery door originally cut off the bottom of the painting."
+],
+"why": "Technique analysis confirms medium; architectural plans show door."
+},
+{
+"f": "Mistletoe is a plant that grows only on oak trees.",
+"t": [
+"Some plants can 'hear' caterpillar chewing and release defenses.",
+"The world's largest living organism is a fungus, not a plant."
+],
+"why": "Plants detect vibrations; the fungus is a single network in Oregon."
+},
+{
+"f": "Placing a cactus next to your computer absorbs harmful radiation.",
+"t": [
+"Some bamboo species can grow over 3 feet (91 cm) in a single day.",
+"Bananas are technically berries, while strawberries are not."
+],
+"why": "Bamboo is a fast-growing grass; berry definition is botanical, not culinary."
+},
+{
+"f": "Sunflowers always turn their heads to follow the sun across the sky.",
+"t": [
+"Peanuts grow underground and are legumes, not true nuts.",
+"The smell of cut grass is a plant distress signal."
+],
+"why": "Peanuts develop in pods underground; the grass scent warns nearby plants."
+},
+{
+"f": "All cacti are native only to desert environments.",
+"t": [
+"The Rafflesia arnoldii flower is the world's largest and has no leaves.",
+"Venus flytraps can count; they close only after two touches."
+],
+"why": "Rafflesia is a parasitic plant; counting prevents wasting energy on raindrops."
+},
+{
+"f": "Plants produce oxygen only during the daytime.",
+"t": [
+"The seeds of some lotus plants can remain viable for over 1,000 years.",
+"The 'dancing plant' (Codariocalyx) moves its leaves in a rhythmic motion."
+],
+"why": "Ancient lotus seeds have been germinated; leaf movement maximizes sunlight capture."
+},
+{
+"f": "Bonsai trees are a specific dwarf species of tree.",
+"t": [
+"The sensitive plant (Mimosa pudica) folds its leaves when touched.",
+"Some orchids mimic the appearance and scent of female insects to lure males."
+],
+"why": "Touch response deters herbivores; orchid mimicry ensures pollination."
+},
+{
+"f": "Adding sugar to a vase makes cut flowers last longer.",
+"t": [
+"Some plants, like the Douglas fir, can 'warn' each other of insect attacks.",
+"The Victoria amazonica water lily can support the weight of a small child."
+],
+"why": "Trees share chemical signals; the lily's underside has a strong ribbed structure."
+},
+{
+"f": "All parts of a tomato plant are safe for humans to eat.",
+"t": [
+"The seeds of the castor oil plant contain ricin, a deadly poison.",
+"Some plants, like the telegraph plant, move their leaves constantly."
+],
+"why": "Ricin is extremely toxic; leaf movement is driven by changes in cell pressure."
+},
+{
+"f": "Plants cannot feel pain because they lack a nervous system.",
+"t": [
+"The world's smallest flowering plant is Wolffia, or duckweed.",
+"The corpse flower's bloom can reach over 10 feet (3 m) in height."
+],
+"why": "Wolffia is the size of a grain of rice; Titan Arum produces a massive inflorescence."
+},
+{
+"f": "All mushrooms are a type of plant.",
+"t": [
+"The Saguaro cactus can store over 1,000 gallons of water after a rain.",
+"Some plants, like the dodder, 'smell' their hosts to find them."
+],
+"why": "Mushrooms are fungi; Saguaro expands like an accordion; dodder detects host volatiles."
+},
+{
+"f": "Plants always grow toward light because they 'want' sunlight.",
+"t": [
+"The seeds of the sandbox tree explode with enough force to injure people.",
+"Some plants can survive being frozen solid and revive in spring."
+],
+"why": "Seed explosion is a dispersal mechanism; plants like mosses use antifreeze proteins."
+},
+{
+"f": "The Moon has a permanent dark side that never sees sunlight.",
+"t": [
+"The Sun is white, not yellow, when seen from space.",
+"There is a hexagonal-shaped jet stream at Saturn's north pole."
+],
+"why": "The moon's 'far side' gets equal sunlight. The Sun's color is filtered by our atmosphere. Saturn's hexagon is a persistent weather pattern."
+},
+{
+"f": "Asteroid belts are densely packed and dangerous to navigate.",
+"t": [
+"Sound cannot travel through the vacuum of space.",
+"Venus rotates in the opposite direction to most planets."
+],
+"why": "Asteroids are millions of km apart. Sound needs a medium. Venus has a retrograde rotation."
+},
+{
+"f": "The Great Wall of China is visible from space with the naked eye.",
+"t": [
+"Neutron stars can spin hundreds of times per second.",
+"Mercury has ice in permanently shadowed craters."
+],
+"why": "Wall is too narrow. Neutron stars are incredibly dense. Mercury's poles never see sun."
+},
+{
+"f": "Humans explode in the vacuum of space due to lack of pressure.",
+"t": [
+"The hottest planet in our solar system is Venus, not Mercury.",
+"One day on Venus is longer than one year on Venus."
+],
+"why": "You'd lose consciousness but not explode. Venus's thick atmosphere traps heat. Its rotation is extremely slow."
+},
+{
+"f": "Black holes are cosmic vacuum cleaners that suck in everything.",
+"t": [
+"The Sun makes up over 99.8% of the solar system's mass.",
+"There are more stars in the universe than grains of sand on Earth."
+],
+"why": "They have gravity like a star; you can orbit one. Sun's mass dominates. Universe is vast beyond comprehension."
+},
+{
+"f": "The stars you see at night are all within our Milky Way galaxy.",
+"t": [
+"A teaspoon of neutron star material weighs billions of tons.",
+"Light from the Sun takes about 8 minutes to reach Earth."
+],
+"why": "You can see other galaxies, like Andromeda. Neutron stars are ultra-dense. Light travels at a finite speed."
+},
+{
+"f": "The Sun is a giant ball of fire burning chemical fuel.",
+"t": [
+"Jupiter's Great Red Spot is a storm larger than Earth.",
+"The Moon is slowly moving away from Earth each year."
+],
+"why": "Sun's energy comes from nuclear fusion, not combustion. Storm has raged for centuries. Tidal forces cause the drift."
+},
+{
+"f": "In space, there is zero gravity.",
+"t": [
+"Mars has the largest volcano in the solar system, Olympus Mons.",
+"The footprints on the Moon will last for millions of years."
+],
+"why": "Astronauts experience microgravity in orbit. Olympus Mons is 3x Everest height. No wind or water to erase them."
+},
+{
+"f": "Seasons are caused by Earth's changing distance from the Sun.",
+"t": [
+"Saturn would float if placed in a large enough body of water.",
+"A day on Pluto lasts about 6.5 Earth days."
+],
+"why": "Seasons are due to axial tilt, not distance. Saturn is less dense than water. Pluto rotates slowly on its axis."
+},
+{
+"f": "Meteors are heated by friction as they enter Earth's atmosphere.",
+"t": [
+"The Sun will eventually become a white dwarf star.",
+"The Milky Way and Andromeda galaxies will collide in the future."
+],
+"why": "Primary heating is from compression, not friction. Sun's lifecycle end state. Galaxies are gravitationally bound."
+},
+{
+"f": "The North Star (Polaris) is the brightest star in the night sky.",
+"t": [
+"The International Space Station orbits Earth every 90 minutes.",
+"Astronauts on the ISS see 16 sunrises and sunsets a day."
+],
+"why": "Polaris is only moderately bright; Sirius is brighter. ISS speed causes fast orbits. Each orbit has one sunrise/sunset."
+},
+{
+"f": "Space is completely empty (a perfect vacuum).",
+"t": [
+"There are more volcanoes on Jupiter's moon Io than anywhere else.",
+"The Hubble Space Telescope orbits Earth, not the Sun."
+],
+"why": "Space contains sparse gas, dust, and particles. Io is tidally heated. Hubble is in low Earth orbit."
+},
+{
+"f": "There is a language in South America that only consists of whistles.",
+"t": [
+"The ! in '!Kung' represents a click consonant made with the tongue.",
+"The English alphabet used to have a letter called 'thorn' (þ) for the 'th' sound."
+],
+"why": "Human languages employ a vast range of sounds and symbols."
+},
+{
+"f": "The word 'kangaroo' is an Aboriginal Australian term meaning 'I don't know'.",
+"t": [
+"The word 'alphabet' comes from the first two letters of the Greek alphabet: alpha and beta.",
+"The word 'muscle' comes from the Latin for 'little mouse' (musculus)."
+],
+"why": "Word origins are often surprisingly literal or historical."
+},
+{
+"f": "The phrase 'rule of thumb' comes from an old law about the width of a stick for beating one's wife.",
+"t": [
+"The word 'clue' originally meant a ball of thread, from the Greek myth of Theseus.",
+"The word 'dollar' comes from 'Joachimsthaler', a coin minted in a German valley."
+],
+"why": "Common words have specific and often ancient historical origins."
+},
+{
+"f": "Shakespeare invented over 10,000 new English words and phrases.",
+"t": [
+"The word 'oxymoron' is itself an oxymoron, meaning 'sharp-dull'.",
+"The word 'palindrome' comes from Greek for 'running back again'."
+],
+"why": "Language terms are often self-referential or descriptive."
+},
+{
+"f": "The 'x' in 'x-ray' stands for 'unknown', as its discoverer didn't understand it.",
+"t": [
+"The word 'robot' comes from a Czech word 'robota', meaning 'forced labor'.",
+"The word 'quarantine' comes from Italian for 'forty days' (quaranta giorni)."
+],
+"why": "Many modern terms have precise linguistic roots in other languages."
+},
+{
+"f": "The word 'posh' is an acronym for 'Port Out, Starboard Home' on luxury ship cabins.",
+"t": [
+"The word 'sabotage' comes from French 'sabot' (wooden shoe), thrown into machinery.",
+"The word 'tragedy' comes from Greek for 'goat song' (tragos + ode)."
+],
+"why": "Word histories are frequently tied to specific cultural practices or objects."
+},
+{
+"f": "The word 'fizzle' originally meant to silently pass gas, hence its use for a failure.",
+"t": [
+"The word 'candidate' comes from Latin 'candidatus', meaning 'clothed in white'.",
+"The word 'salary' comes from Latin 'salarium', money for Roman soldiers to buy salt."
+],
+"why": "Common professional terms have ancient Roman origins."
+},
+{
+"f": "The phrase 'mind your Ps and Qs' refers to pints and quarts in old English taverns.",
+"t": [
+"The word 'window' comes from Old Norse 'vindauga' (wind eye).",
+"The word 'nostril' comes from Old English 'nosþyrl' (nose hole)."
+],
+"why": "Everyday words are often simple, descriptive compounds from old languages."
+},
+{
+"f": "The word 'tip' (as in gratuity) is an acronym for 'To Insure Promptness'.",
+"t": [
+"The word 'pupil' refers to both a student and the center of the eye.",
+"The word 'bankrupt' comes from Italian 'banca rotta' (broken bench)."
+],
+"why": "A single word can have unrelated meanings, and financial terms have vivid histories."
+},
+{
+"f": "The phrase 'the whole nine yards' comes from the length of ammunition belts in WWII aircraft.",
+"t": [
+"The word 'daisy' comes from Old English 'dæges ēage' (day's eye).",
+"The word 'pajamas' comes from Persian 'pae jama' (leg clothing)."
+],
+"why": "Common nouns often have poetic or culturally borrowed origins."
+},
+{
+"f": "Ostriches bury their heads in the sand.",
+"t": [
+"A narwhal's tusk is actually a giant tooth.",
+"Butterflies taste with their feet."
+],
+"why": "Ostriches dig nests, not hide heads; narwhal tusk is a canine; butterfly sensory organs are on feet."
+},
+{
+"f": "Lemmings jump off cliffs to commit suicide.",
+"t": [
+"A hummingbird can fly backwards.",
+"An ant never sleeps."
+],
+"why": "Lemming myth from staged documentary; hummingbird wing structure allows reverse flight; ants rest but don't sleep."
+},
+{
+"f": "Daddy longlegs are the most venomous spiders.",
+"t": [
+"A giraffe's tongue is black.",
+"Cows have best friends and get stressed when separated."
+],
+"why": "Daddy longlegs have weak venom; giraffe tongue pigment protects from sun; cows form strong social bonds."
+},
+{
+"f": "Columbus discovered America.",
+"t": [
+"The Vikings had a North American settlement centuries before Columbus.",
+"Columbus never set foot on the mainland of North America."
+],
+"why": "Columbus reached Caribbean islands; Vikings settled in Newfoundland ~1000 AD."
+},
+{
+"f": "Napoleon Bonaparte was extremely short.",
+"t": [
+"Napoleon's height was recorded as 5 feet 2 inches in French pre-metric units.",
+"The French 'pouce' was longer than an English inch, so he was average height."
+],
+"why": "French inch bigger; his actual height was ~5'7\", average for his time."
+},
+{
+"f": "Marie Antoinette said 'Let them eat cake.'",
+"t": [
+"The phrase appeared in Rousseau's writings when Marie Antoinette was a child.",
+"No historical evidence links the quote to her; it was anti-monarchy propaganda."
+],
+"why": "Quote predates her reign; attributed to her to portray callousness."
+},
+{
+"f": "The Great Wall of China is visible from the Moon.",
+"t": [
+"From low Earth orbit, the Wall is visible to the naked eye under perfect conditions.",
+"From the Moon, no human-made structure is visible to the unaided eye."
+],
+"why": "Wall is narrow; many roads are wider. Moon view myth debunked by astronauts."
+},
+{
+"f": "Vikings wore horned helmets into battle.",
+"t": [
+"No archaeological evidence of Viking-era horned helmets for battle exists.",
+"Horned depictions are 19th-century Romantic opera inventions."
+],
+"why": "Found helmets are hornless; horns impractical in combat, a modern myth."
+},
+{
+"f": "Thomas Edison invented the light bulb.",
+"t": [
+"Many inventors worked on incandescent lights decades before Edison.",
+"Edison's key achievement was a practical, long-lasting filament and full system."
+],
+"why": "He improved existing designs and created the first commercially viable system."
+},
+{
+"f": "Roman emperors used a 'thumbs down' gesture to order a gladiator's death.",
+"t": [
+"Primary sources describe gestures for mercy (pollice verso) but details are unclear.",
+"A 'thumbs up' may have meant death, and 'thumbs down' meant spare, opposite of myth."
+],
+"why": "Ancient texts ambiguous; modern interpretation likely from 19th-century art."
+},
+{
+"f": "The Library of Alexandria was destroyed in a single catastrophic fire.",
+"t": [
+"The Library declined over centuries due to multiple events and neglect.",
+"No single event destroyed it; gradual losses occurred under Roman rule."
+],
+"why": "Multiple small fires, civil war, and funding cuts led to its gradual demise."
+},
+{
+"f": "Medieval people believed the Earth was flat.",
+"t": [
+"Educated Europeans since ancient Greece knew the Earth was spherical.",
+"Columbus's voyage debate was about size, not shape."
+],
+"why": "Scholarly consensus was round Earth; flat Earth myth arose in 19th century."
+},
+{
+"f": "Salem witch trials executed people by burning at the stake.",
+"t": [
+"Those convicted in Salem were hanged, not burned.",
+"Burning was a European method, not used in the English colonies for witchcraft."
+],
+"why": "English law prescribed hanging for witchcraft; burning was for heresy elsewhere."
+},
+{
+"f": "The Iron Maiden was a medieval torture device.",
+"t": [
+"No evidence of Iron Maidens exists before the 19th century.",
+"They were likely fabricated in the 1800s as 'medieval' spectacles."
+],
+"why": "All supposed originals are modern forgeries; no medieval records describe them."
+},
+{
+"f": "The Salem witch trials convicted and burned witches at the stake.",
+"t": [
+"The trials were sparked by the strange fits of two young girls.",
+"One accused witch was pressed to death with heavy stones."
+],
+"why": "None were burned; 19 were hanged. Giles Corey was pressed."
+},
+{
+"f": "The 1969 Moon landing was filmed in a Hollywood studio.",
+"t": [
+"The Apollo 11 crew left a laser reflector on the Moon's surface.",
+"They also left a plaque signed by the astronauts and President Nixon."
+],
+"why": "Reflector is used by scientists globally to measure distance."
+},
+{
+"f": "Cleopatra VII was ethnically Egyptian.",
+"t": [
+"Cleopatra was the first Ptolemaic ruler to learn the Egyptian language.",
+"She had a child with Roman dictator Julius Caesar."
+],
+"why": "She was of Greek Macedonian descent, part of Ptolemaic dynasty."
+},
+{
+"f": "Pirates made people 'walk the plank'.",
+"t": [
+"Pirates used a black flag called the 'Jolly Roger' to intimidate targets.",
+"Many pirates operated under legal 'letters of marque' as privateers."
+],
+"why": "Rarely documented; more common to maroon or throw overboard."
+},
+{
+"f": "Bananas are berries, but strawberries are not.",
+"t": [
+"Peanuts are not nuts; they are legumes.",
+"Watermelons are classified as berries."
+],
+"why": "Botanical definitions differ from culinary ones."
+},
+{
+"f": "Microwaving food destroys most of its nutrients.",
+"t": [
+"Honey never spoils; edible honey was found in ancient tombs.",
+"Ketchup was once sold as medicine in the 1830s."
+],
+"why": "Honey's low moisture and acidity prevent spoilage. Ketchup's history is documented."
+},
+{
+"f": "White chocolate is a true chocolate.",
+"t": [
+"Vanilla flavoring can come from beaver anal gland secretions (castoreum).",
+"Almonds are seeds of a fruit related to peaches and apricots."
+],
+"why": "Castoreum is a FDA-approved flavor. Almonds are drupe seeds."
+},
+{
+"f": "Eating sugar causes hyperactivity in children.",
+"t": [
+"Chili pepper heat is measured on the Scoville scale, invented in 1912.",
+"The color of an egg's yolk indicates the hen's diet, not nutritional superiority."
+],
+"why": "Studies show no link. Scoville scale is factual. Yolk color is diet-based."
+},
+{
+"f": "You need to drink eight glasses of water a day for health.",
+"t": [
+"Some varieties of apple seeds contain small amounts of cyanide.",
+"The world's most expensive coffee, Kopi Luwak, is made from beans eaten and excreted by civets."
+],
+"why": "Water needs vary. Cyanogenic glycosides are in seeds. Kopi Luwak process is verified."
+},
+{
+"f": "Eating fat makes you fat.",
+"t": [
+"The stickers on fruits and vegetables are edible (but not tasty).",
+"The world's hottest pepper, Carolina Reaper, is over 1.7 million Scoville units."
+],
+"why": "Weight gain is about calories. Sticker adhesive is FDA-approved. Scoville rating is measured."
+},
+{
+"f": "All mushrooms are vegetables.",
+"t": [
+"The 'horns' of a cantaloupe are scars from where the flower was attached.",
+"Arachibutyrophobia is the fear of peanut butter sticking to the roof of your mouth."
+],
+"why": "Mushrooms are fungi. Cantaloupe scars are botanical. Phobia term is documented in psychology."
+},
+{
+"f": "Eating ice cream when you have a cold makes it worse.",
+"t": [
+"The cashew nut grows attached to the bottom of a cashew apple, which is a fruit.",
+"The tiny plastic packet in packaged beef jerky is a desiccant to absorb moisture, not seasoning."
+],
+"why": "No scientific evidence supports the claim. Cashew growth and desiccant purpose are factual."
+},
+{
+"f": "Russia is the largest country by land area, but Canada is second.",
+"t": [
+"Canada has more lakes than all other countries combined.",
+"There is a town in Norway where the sun doesn't set for 69 days."
+],
+"why": "Canada's lakes hold ~20% of world's fresh surface water. In Longyearbyen, Norway, the sun stays above horizon."
+},
+{
+"f": "The Amazon River is the longest river in the world.",
+"t": [
+"The deepest lake contains about 1/5 of Earth's unfrozen fresh water.",
+"Istanbul is a city on two continents."
+],
+"why": "Lake Baikal in Russia is the deepest. Istanbul straddles Europe and Asia."
+},
+{
+"f": "Mount Everest is the tallest mountain from its base to its peak.",
+"t": [
+"Chile's Atacama Desert is the driest non-polar place on Earth.",
+"Africa is the only continent in all four hemispheres."
+],
+"why": "Mauna Kea in Hawaii is taller from base. Africa spans north/south and east/western hemispheres."
+},
+{
+"f": "All deserts are hot and sandy.",
+"t": [
+"The Sahara Desert was once a lush, green region.",
+"There are more than 10,000 waterfalls in one US national park."
+],
+"why": "Deserts are defined by low precipitation. Yosemite National Park has a high concentration of waterfalls."
+},
+{
+"f": "The Atlantic and Pacific Oceans do not mix.",
+"t": [
+"France has the most time zones of any country.",
+"A single ocean current regulates much of Europe's climate."
+],
+"why": "France has territories worldwide (12 zones). The Gulf Stream brings warm water to Europe."
+},
+{
+"f": "The state of Texas is the largest US state by area.",
+"t": [
+"There is a river that flows backwards due to human engineering.",
+"Australia is wider than the moon."
+],
+"why": "Alaska is largest. The Chicago River was reversed. Australia's diameter > Moon's."
+},
+{
+"f": "The Nile is the only major river that flows north.",
+"t": [
+"There is an island that is shared by three countries.",
+"A single glacier holds enough ice to raise sea levels significantly."
+],
+"why": "Many rivers flow north. Borneo is shared by Indonesia, Malaysia, Brunei. Antarctica's Thwaites Glacier is massive."
+},
+{
+"f": "All of Africa is in the Eastern Hemisphere.",
+"t": [
+"A country's name translates to 'Land of the Thunder Dragon'.",
+"A single lake holds fresh water equal to all US Great Lakes."
+],
+"why": "Part of Africa lies west of the Prime Meridian. Bhutan means 'Land of the Thunder Dragon'. Lake Baikal again."
+},
+{
+"f": "The equator is the hottest place on Earth.",
+"t": [
+"A landlocked country has a navy.",
+"A volcanic eruption once lowered global temperatures for a year."
+],
+"why": "Hottest temps recorded in deserts, not equator. Bolivia maintains a naval force. 1991 Mt. Pinatubo eruption did this."
+},
+{
+"f": "Humans only use 10% of their brain capacity.",
+"t": [
+"You produce about a liter of mucus in your nose each day.",
+"The human eye can distinguish about 10 million different colors."
+],
+"why": "Brain scans show full activity. Nasal mucus protects lungs. Eye cones enable vast color discrimination."
+},
+{
+"f": "Hair and fingernails continue growing after death.",
+"t": [
+"The strongest muscle relative to size is the masseter (jaw muscle).",
+"Your stomach gets a new lining every three to four days."
+],
+"why": "Dehydration retracts skin creating illusion. Jaw muscle generates great force. Stomach lining replaces itself constantly."
+},
+{
+"f": "Different tongue regions detect specific tastes (sweet, sour, etc.).",
+"t": [
+"You have unique tongue prints, like fingerprints.",
+"The human body contains enough carbon to fill about 1,000 pencils."
+],
+"why": "All taste buds detect all qualities. Tongue grooves are unique. Carbon is a fundamental building block of life."
+},
+{
+"f": "You lose most of your body heat through your head.",
+"t": [
+"The cornea is the only part of the body with no blood supply.",
+"Humans shed about 600,000 skin particles every hour."
+],
+"why": "Heat loss proportional to exposed area. Cornea gets oxygen directly from air. Skin constantly regenerates."
+},
+{
+"f": "Cracking your knuckles leads to arthritis.",
+"t": [
+"The human liver can regenerate itself even if 75% is removed.",
+"You make about a quarter teaspoon of tears every day, even when not crying."
+],
+"why": "Popping releases gas bubbles, no joint damage. Liver cells can divide to restore mass. Basal tears lubricate eyes continuously."
+},
+{
+"f": "Human blood is blue inside the body, turning red when exposed to air.",
+"t": [
+"The small intestine is about 20 feet long in an adult.",
+"Your body has enough iron to make a 3-inch nail."
+],
+"why": "Blood is always red; veins appear blue due to light scattering. Length maximizes nutrient absorption. Iron is stored in hemoglobin."
+},
+{
+"f": "Urinating on a jellyfish sting relieves the pain.",
+"t": [
+"You have more bacterial cells in your body than human cells.",
+"All humans have mites (Demodex) living in their eyelash follicles."
+],
+"why": "Urine may worsen sting. Microbial flora outnumbers your own cells. These microscopic mites are normal commensals."
+},
+{
+"f": "You should drink eight glasses of water per day.",
+"t": [
+"The enamel on your teeth is the hardest substance in your body.",
+"A human being can survive longer without food than without sleep."
+],
+"why": "Fluid needs vary; food provides water. Tooth enamel is highly mineralized. Sleep deprivation causes severe physiological breakdown."
+},
+{
+"f": "Africa is the largest continent.",
+"t": [
+"Russia spans more time zones than any other country (11).",
+"Chile is over 2,600 miles long but averages only 110 miles wide."
+],
+"why": "Asia is largest. Russia's width creates time zones. Chile's extreme shape."
+},
+{
+"f": "Mount Everest is the tallest mountain from base to peak.",
+"t": [
+"The driest place on Earth is the Atacama Desert in Chile.",
+"Istanbul is the only major city on two continents (Europe & Asia)."
+],
+"why": "Mauna Kea is taller from base. Atacama receives almost no rain. Istanbul's Bosphorus split."
+},
+{
+"f": "The Amazon rainforest produces 20% of the world's oxygen.",
+"t": [
+"Vatican City is the smallest country by both area and population.",
+"The Dead Sea is the lowest land point on Earth at ~430m below sea level."
+],
+"why": "Most oxygen comes from ocean plankton. Vatican facts are official. Dead Sea elevation is measured."
+},
+{
+"f": "Alaska is the westernmost U.S. state.",
+"t": [
+"The deepest point in the ocean is the Challenger Deep in the Mariana Trench.",
+"France shares land borders with countries on three different continents."
+],
+"why": "Alaska is also easternmost due to Aleutians. Challenger Deep depth is measured. France has territories."
+},
+{
+"f": "The U.S. has the most time zones of any country.",
+"t": [
+"The island of Borneo is shared by three countries: Indonesia, Malaysia, and Brunei.",
+"Africa has more countries than any other continent (54)."
+],
+"why": "France has more due to territories. Borneo's political division is established. Africa's UN member count."
+},
+{
+"f": "The Atlantic Ocean is the largest ocean.",
+"t": [
+"The Suez Canal connects the Mediterranean Sea to the Red Sea.",
+"The U.S. state of Maine is the closest U.S. state to Africa."
+],
+"why": "Pacific is largest. Suez Canal route is fact. Maine's easternmost point proximity."
+},
+{
+"f": "Continents are defined by separate landmasses.",
+"t": [
+"The island of Cyprus is geographically in Asia but politically part of Europe.",
+"The city of Baarle-Hertog in Belgium has enclaves within the Netherlands."
+],
+"why": "Europe/Asia share landmass. Cyprus EU membership. Baarle's complex border is mapped."
+},
+{
+"f": "The Olympic gold medals are made entirely of solid gold.",
+"t": [
+"Table tennis balls were once made of cork.",
+"Curling stones are made from a specific granite only found on one Scottish island."
+],
+"why": "Gold medals are mostly silver. Historical equipment materials and curling stone origins are documented facts."
+},
+{
+"f": "A baseball has exactly 108 stitches.",
+"t": [
+"Badminton shuttlecocks can be made from goose feathers.",
+"Tug of war was once an Olympic sport."
+],
+"why": "Baseballs have 108 double stitches (216 total). Feather shuttlecocks exist. Tug of war's Olympic status is historical record."
+},
+{
+"f": "A basketball hoop is exactly 10 feet in diameter.",
+"t": [
+"Olympic archery targets are 122 cm in diameter.",
+"The first soccer balls were made from animal bladders."
+],
+"why": "Hoops are 10 feet high, not in diameter. Olympic specifications are fixed. Early ball materials are historical fact."
+},
+{
+"f": "A regulation soccer ball has 32 panels.",
+"t": [
+"Javelins used in competition have a cord grip for throwing.",
+"The modern pentathlon includes fencing and swimming."
+],
+"why": "Modern balls vary (e.g., 2006 had 14). Javelin design and pentathlon events are standardized by governing bodies."
+},
+{
+"f": "Tennis was originally played with bare hands.",
+"t": [
+"The first basketball hoops had no hole in the bottom.",
+"Cricket can be played for five consecutive days (a Test match)."
+],
+"why": "Tennis evolved from handball. Original peach baskets had bottoms. Test match duration is a formal rule of the sport."
+},
+{
+"f": "The marathon distance is 26 miles because of a Greek messenger.",
+"t": [
+"Water polo players are not allowed to touch the bottom of the pool during play.",
+"In ski jumping, points are awarded for style and distance."
+],
+"why": "The 26.2 mile distance was set at the 1908 Olympics. Water polo and ski jumping rules are codified by international federations."
+},
+{
+"f": "In American football, the quarterback can throw the ball forward from anywhere.",
+"t": [
+"In Olympic weightlifting, there are two main lifts: the snatch and the clean and jerk.",
+"A cricket bat must be made of wood."
+],
+"why": "Forward passes must be thrown from behind the line of scrimmage. Weightlifting events and cricket bat material are defined by official rules."
+},
+{
+"f": "In bowling, a 'turkey' means three consecutive gutter balls.",
+"t": [
+"In shot put, the athlete must begin the throw from a stationary position within a circle.",
+"Rugby union players must pass the ball backwards or laterally."
+],
+"why": "A 'turkey' is three consecutive strikes. Shot put and rugby passing rules are explicitly defined in the official rulebooks."
+},
+{
+"f": "In ice hockey, the puck must be made of black rubber.",
+"t": [
+"In fencing, the sabre is the only weapon where hits with the edge of the blade count.",
+"In rowing, the coxswain can be any gender, regardless of the crew's gender."
+],
+"why": "Pucks can be other colors for visibility. Sabre rules and coxswain regulations are set by the international federations (FIE and World Rowing)."
+},
+{
+"f": "In darts, the bullseye is always worth 50 points.",
+"t": [
+"In volleyball, a player may not hit the ball twice consecutively.",
+"In biathlon, athletes combine cross-country skiing and rifle shooting."
+],
+"why": "In some games, the inner bull is 50, outer is 25. Consecutive hits are illegal per FIVB rules. Biathlon's two disciplines are its definition."
+},
+{
+"f": "All seas have salt water.",
+"t": [
+"The Baltic Sea is one of the world's least salty seas.",
+"Ocean tides are caused primarily by the Moon's gravity."
+],
+"why": "Baltic has low salinity; Moon's pull creates tides."
+},
+{
+"f": "The Red Sea is named for its red-colored water.",
+"t": [
+"The Southern Ocean surrounds Antarctica and is the newest named ocean.",
+"Coral reefs occupy less than 1% of the ocean floor."
+],
+"why": "Southern Ocean recognized in 2000; reefs are a tiny fraction."
+},
+{
+"f": "Sharks must swim constantly to stay alive.",
+"t": [
+"The Mediterranean Sea is almost completely enclosed by land.",
+"Some octopuses can walk on two arms (bipedal locomotion)."
+],
+"why": "Mediterranean is nearly landlocked; observed octopus behavior."
+},
+{
+"f": "Sea level is the same all over the world.",
+"t": [
+"Some fish, like the mudskipper, can walk on land.",
+"Tsunamis can travel as fast as a jet plane in deep water."
+],
+"why": "Mudskippers use fins to walk; tsunami speed ~500 mph."
+},
+{
+"f": "Dolphins are fish.",
+"t": [
+"The longest mountain range is underwater (Mid-Ocean Ridge).",
+"Sea otters hold hands while sleeping to avoid drifting apart."
+],
+"why": "Mid-Ocean Ridge is longest; observed otter behavior."
+},
+{
+"f": "All ocean water is cold.",
+"t": [
+"Hydrothermal vents on the seafloor can emit superheated water.",
+"The Atlantic Ocean is getting wider every year."
+],
+"why": "Vent fluid can be >700°F; seafloor spreading widens Atlantic."
+},
+{
+"f": "Starfish are fish.",
+"t": [
+"The Great Barrier Reef is visible from space.",
+"A group of jellyfish is called a 'smack'."
+],
+"why": "Reef is large enough to see from orbit; correct collective noun."
+},
+{
+"f": "The 'www' in URLs must be typed for websites to work.",
+"t": [
+"The first webcam watched a coffee pot.",
+"The first video uploaded to YouTube was 'Me at the zoo'."
+],
+"why": "Cambridge coffee cam 1991. YouTube's first video is archived."
+},
+{
+"f": "Smartphones have more germs than a toilet seat.",
+"t": [
+"The 'send' error message 550 means 'mailbox unavailable'.",
+"The '@' symbol in email was chosen for being rare."
+],
+"why": "SMTP error codes are standard. @ chosen by Tomlinson."
+},
+{
+"f": "Incognito mode makes you completely anonymous online.",
+"t": [
+"The first computer bug was a real moth.",
+"A 'bit' of data is a contraction of 'binary digit'."
+],
+"why": "Moth found in relay 1947. Bit term coined by Tukey."
+},
+{
+"f": "5G networks can cause harmful radiation to humans.",
+"t": [
+"The first domain name ever registered was symbolics.com.",
+"A group of pandas is called an 'embarrassment' in tech slang."
+],
+"why": "Symbolics.com registered 1985. Term used for faulty code."
+},
+{
+"f": "You should fully drain phone batteries to calibrate them.",
+"t": [
+"The first SMS ever sent said 'Merry Christmas'.",
+"The hashtag symbol (#) is called an octothorpe."
+],
+"why": "Sent in 1992. Octothorpe is its technical name."
+},
+{
+"f": "Quantum computers can solve any problem instantly.",
+"t": [
+"The '404' error means 'not found' in HTTP code.",
+"The 'ping' command name comes from submarine sonar."
+],
+"why": "HTTP status codes are standard. Sonar 'ping' sound."
+},
+{
+"f": "Robots will definitely take all human jobs soon.",
+"t": [
+"The first computer password was 'login'.",
+"The 'cloud' in computing comes from network diagrams."
+],
+"why": "Used at MIT in 1960s. Cloud symbol for internet."
+},
+{
+"f": "The Moon's far side is always dark.",
+"t": [
+"Venus rotates in the opposite direction to most planets.",
+"The Sun is white, not yellow."
+],
+"why": "Venus spins clockwise. Sun's light is white; atmosphere makes it appear yellow."
+},
+{
+"f": "Sound cannot travel anywhere in space.",
+"t": [
+"Mercury and Venus have no moons.",
+"A day on Venus is longer than its year."
+],
+"why": "No natural satellites. Venus takes 243 Earth days to spin, 225 to orbit Sun."
+},
+{
+"f": "The Sun is a ball of fire.",
+"t": [
+"The Milky Way galaxy will collide with Andromeda.",
+"A teaspoon of neutron star weighs billions of tons."
+],
+"why": "Galaxies are on a collision course. Neutron star material is incredibly dense."
+},
+{
+"f": "Asteroids and comets are the same thing.",
+"t": [
+"The Moon is moving away from Earth.",
+"There is a giant cloud of alcohol in space."
+],
+"why": "Tidal forces push Moon away. Sagittarius B2 cloud contains ethanol and methanol."
+},
+{
+"f": "The Big Bang was an explosion in empty space.",
+"t": [
+"There is a hexagonal storm at Saturn's north pole.",
+"Spacecraft have visited every planet in the solar system."
+],
+"why": "Jet stream forms a hexagon. Probes have flown by or orbited all eight."
+},
+{
+"f": "The Martian sky is red because the planet is red.",
+"t": [
+"The Moon has moonquakes.",
+"Neptune radiates more heat than it gets from the Sun."
+],
+"why": "Tidal forces cause seismic activity. Internal heat source drives its extreme weather."
+},
+{
+"f": "The Great Red Spot on Jupiter is permanent.",
+"t": [
+"The Sun contains over 99% of the solar system's mass.",
+"Pluto is smaller than Earth's Moon."
+],
+"why": "Most mass is in the Sun. Pluto's diameter is about 2/3 that of our Moon."
+},
+{
+"f": "Black holes suck everything in like cosmic vacuums.",
+"t": [
+"Light takes about 8 minutes to reach Earth from the Sun.",
+"Footprints on the Moon could last millions of years."
+],
+"why": "Light travels at finite speed. No wind or water to erase them."
+},
+{
+"f": "The Earth is perfectly spherical.",
+"t": [
+"Astronauts grow taller in space.",
+"There are more stars in the universe than grains of sand on Earth."
+],
+"why": "Spine stretches without gravity. Estimates suggest 10^22 stars vs. ~10^18 grains."
+},
+{
+"f": "The asteroid belt between Mars and Jupiter is densely packed.",
+"t": [
+"The Hubble Telescope can see billions of years into the past.",
+"The coldest known place in the universe is on Earth."
+],
+"why": "Seeing distant light = seeing the past. Lab experiments achieve near absolute zero."
+},
+{
+"f": "Sea water is blue because it reflects the sky.",
+"t": [
+"The Pacific Ocean is larger than all landmasses combined.",
+"The deepest part of the ocean is deeper than Mount Everest is tall."
+],
+"why": "Water absorbs red light, making it blue. Pacific is vast. Challenger Deep is ~11km, Everest ~8.8km."
+},
+{
+"f": "The ocean floor is mostly flat and featureless.",
+"t": [
+"Oceans contain over 95% of Earth's living space.",
+"The longest mountain range is underwater: the Mid-Ocean Ridge."
+],
+"why": "Seabed has canyons, volcanoes, ridges. Most biosphere is aquatic. Ridge spans ~65,000 km globally."
+},
+{
+"f": "Whales spray water from their blowholes.",
+"t": [
+"The Mediterranean Sea was once a dry basin.",
+"The Arctic Ocean is the smallest and shallowest ocean."
+],
+"why": "They exhale moist air, not water. Mediterranean dried up ~6 million years ago. Arctic avg depth ~1,200m."
+},
+{
+"f": "All salt in the sea comes from rivers dissolving rocks.",
+"t": [
+"The Southern Ocean surrounds Antarctica and is the only ocean to touch three others.",
+"Sea level can vary globally by over 60 meters between ice ages and warm periods."
+],
+"why": "Hydrothermal vents also add salt. Southern Ocean encircles continent. Ice sheets lock up vast water volumes."
+},
+{
+"f": "The Bermuda Triangle is a proven danger zone for ships and planes.",
+"t": [
+"Waves can travel thousands of kilometers across an ocean.",
+"The Atlantic Ocean is widening by a few centimeters each year."
+],
+"why": "No higher disappearance rates than elsewhere. Swells propagate far. Seafloor spreading at Mid-Atlantic Ridge."
+},
+{
+"f": "Most waves are caused by the Moon's gravity.",
+"t": [
+"The Mariana Trench pressure is over 1,000 times atmospheric pressure.",
+"Some sea cucumbers breathe through their anus."
+],
+"why": "Winds cause most waves. Depth creates extreme pressure. They use a respiratory tree connected to the cloaca."
+},
+{
+"f": "Oceans are the main source of oxygen for the atmosphere.",
+"t": [
+"The sound of waves on a beach is mostly from bursting bubbles in the foam.",
+"The world's largest living structure is the Great Barrier Reef."
+],
+"why": "Most oxygen comes from land plants. Bubble pops create sound. Reef is ~2,300km long, visible from space."
+},
+{
+"f": "The Red Sea is named for its reddish-colored water.",
+"t": [
+"The Indian Ocean is the warmest ocean.",
+"Sea ice is fresh water, not salty."
+],
+"why": "Name may come from seasonal algae or nearby desert sands. High solar heating. Salt is expelled when ice forms."
+},
+{
+"f": "Tides are caused only by the Moon.",
+"t": [
+"Ocean currents can flow faster than 4 meters per second.",
+"More people have been to the Moon than to the deepest part of the ocean."
+],
+"why": "Sun's gravity also affects tides. Gulf Stream etc. have strong flows. ~12 people on Moon, ~5 to Challenger Deep."
+},
+{
+"f": "Sea level is the same all around the world.",
+"t": [
+"The global ocean conveyor belt takes about 1,000 years to complete a full cycle.",
+"Some ocean trenches are formed where one tectonic plate slides under another."
+],
+"why": "Gravity, currents, and temperature cause variations. Thermohaline circulation is slow. Subduction creates deep trenches."
+},
+{
+"f": "You can see the Great Wall of China from space.",
+"t": [
+"The Great Wall is mostly narrow and blends with its surroundings.",
+"Many roads and airport runways are more visible from low orbit."
+],
+"why": "NASA astronauts confirm it's very difficult to see unaided."
+},
+{
+"f": "Humans evolved directly from chimpanzees.",
+"t": [
+"Humans and chimpanzees share a common ancestor.",
+"That common ancestor lived roughly 6-7 million years ago."
+],
+"why": "We are evolutionary cousins, not linear descendants."
+},
+{
+"f": "A penny dropped from the Empire State Building could kill.",
+"t": [
+"A penny reaches a low terminal velocity due to air resistance.",
+"It would sting but not penetrate skin or cause serious injury."
+],
+"why": "Its flat shape and light weight prevent lethal acceleration."
+},
+{
+"f": "Sharks do not get cancer.",
+"t": [
+"Sharks do get various types of cancer, including tumors.",
+"Their cartilage shows no anti-cancer properties in humans."
+],
+"why": "Documented cases of cancerous growths in sharks exist."
+},
+{
+"f": "Toilets flush in opposite directions in different hemispheres.",
+"t": [
+"The Coriolis effect is too weak to influence small drains.",
+"Toilet flush direction is determined by bowl design and jet angles."
+],
+"why": "The effect is significant only for large, slow-moving systems."
+},
+{
+"f": "Carrots dramatically improve night vision.",
+"t": [
+"Carrots contain beta-carotene, which the body converts to Vitamin A.",
+"Severe Vitamin A deficiency can cause night blindness."
+],
+"why": "Beyond correcting deficiency, extra Vitamin A doesn't enhance vision."
+},
+{
+"f": "The 'Q' in QWERTY was designed to slow down typing.",
+"t": [
+"QWERTY layout separated common letter pairs to prevent typewriter jams.",
+"The 'Q' key placement was not specifically for slowing typists."
+],
+"why": "Layout aimed to prevent mechanical jams, not deliberately slow typing speed."
+},
+{
+"f": "Wi-Fi stands for 'Wireless Fidelity'.",
+"t": [
+"Wi-Fi is a brand name, not an acronym.",
+"The Wi-Fi Alliance coined the name as a play on 'Hi-Fi' (High Fidelity)."
+],
+"why": "It's a trademarked term meaning IEEE 802.11 wireless networking."
+},
+{
+"f": "CAPTCHA tests were invented by Google.",
+"t": [
+"CAPTCHA was created in 2000 by researchers at Carnegie Mellon University.",
+"The term CAPTCHA stands for 'Completely Automated Public Turing test'."
+],
+"why": "Academics developed it before Google's reCAPTCHA acquisition."
+},
+{
+"f": "All smartphones use the same lithium-ion battery chemistry.",
+"t": [
+"Most smartphones use lithium-ion or lithium-polymer batteries.",
+"Battery chemistry (e.g., NMC, LFP) varies by manufacturer and model."
+],
+"why": "Different lithium-ion chemistries balance energy, safety, and cost."
+}
+]

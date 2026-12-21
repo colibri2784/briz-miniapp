@@ -196,9 +196,11 @@ def load_words(folder):
         WORDS[lang] = set(order)
         TIERS[lang] = json.loads((folder / f"{lang}.json").read_text(encoding="utf-8"))
         n = max(2000, min(TIERS[lang].get("common", 6000), 8000))
-        COMMON[lang] = order[150:n]  # без самых служебных слов в начале
+        bad_p = folder / f"{lang}_bad.txt"  # неприличные слова: игра их сама не показывает (а введённые игроком — принимаются)
+        bad = set(bad_p.read_text(encoding="utf-8").split()) if bad_p.exists() else set()
+        COMMON[lang] = [w for w in order[150:n] if w not in bad]  # без самых служебных слов в начале
         ana = folder / f"{lang}_ana.txt"  # загадки «Анаграмм»: только существительные и прилагательные (ru, en)
-        ANAGRAM[lang] = [w for w in ana.read_text(encoding="utf-8").split() if w] if ana.exists() else []
+        ANAGRAM[lang] = [w for w in ana.read_text(encoding="utf-8").split() if w and w not in bad] if ana.exists() else []
 
 
 MORPH = None  # полный морфологический словарь русского (pymorphy3): все формы всех слов, ~20 МБ памяти

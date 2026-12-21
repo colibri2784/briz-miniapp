@@ -27,6 +27,10 @@ const inTelegram = !!(tg && tg.initData);
 const nativeBack = inTelegram && !!tg.isVersionAtLeast && tg.isVersionAtLeast('6.1');
 if (tg) {
   try { tg.ready(); tg.expand(); } catch (e) {}
+  // На весь экран (Telegram 8.0+, телефон и компьютер). Отступы сверху — под кнопки Telegram (см. --tg-*-safe-area-inset-* в style.css)
+  try { if (tg.isVersionAtLeast && tg.isVersionAtLeast('8.0') && tg.requestFullscreen && !tg.isFullscreen && localStorage.getItem('briz-fs') !== '0') tg.requestFullscreen(); } catch (e) {}
+  const fsClass = () => document.body && document.body.classList.toggle('fs', !!tg.isFullscreen);
+  try { tg.onEvent('fullscreenChanged', fsClass); document.addEventListener('DOMContentLoaded', fsClass); fsClass(); } catch (e) {}
   try { if (tg.disableVerticalSwipes) tg.disableVerticalSwipes(); } catch (e) {} // свайп вниз не сворачивает игру (мешал попадать в поле ввода)
   try { tg.setHeaderColor('#11203a'); tg.setBackgroundColor('#11203a'); tg.setBottomBarColor && tg.setBottomBarColor('#11203a'); } catch (e) {} // шапка Telegram — в цвет Briz
 }
@@ -134,13 +138,19 @@ function dailyQuiz() {
   }
   return out;
 }
+// Загадываемые русские слова: большой список (extra.js), до выпуска №8 включительно — старый короткий (чтобы слово уже начатого дня не сменилось)
+const WORDS_RU_ALL = typeof WORDS_RU !== 'undefined' && WORDS_RU.length > 100 ? WORDS_RU : WORDS;
 function dailyWord() {
-  const order = shuffled(WORDS, rng(hashStr('word-order')));
+  const list = issueNo() <= 8 ? WORDS : WORDS_RU_ALL;
+  const order = shuffled(list, rng(hashStr(list === WORDS ? 'word-order' : 'word-order-2')));
   return order[mod(issueNo(), order.length)];
 }
 // Слово дня на английском (список подгружается: wordsen.js)
+// без неприличных слов (WORDS_EN_BAD в extra.js) — с выпуска №9, чтобы не сменилось слово уже идущего дня
+const wordsEnOk = () => typeof WORDS_EN_BAD !== 'undefined' && WORDS_EN_BAD.length ? (() => { const b = new Set(WORDS_EN_BAD); return WORDS_EN.filter(w => !b.has(w)); })() : WORDS_EN;
 function dailyWordEn() {
-  const order = shuffled(WORDS_EN, rng(hashStr('word-order-en')));
+  const list = issueNo() <= 8 ? WORDS_EN : wordsEnOk();
+  const order = shuffled(list, rng(hashStr(list === WORDS_EN ? 'word-order-en' : 'word-order-en-2')));
   return order[mod(issueNo(), order.length)];
 }
 // короткий текст на двух языках (остальные языки интерфейса — английский)
@@ -453,6 +463,7 @@ function go(name) {
   const same = name === screen; // перерисовка того же экрана (выбрал уровень и т.п.) — не прыгаем наверх
   if (!same) closeSheet(); // перерисовка того же экрана шторку не закрывает
   if (cleanup) { const c = cleanup; cleanup = null; c(name); } // cleanup знает, куда уходим
+  if (!same) track('view', name === 'arcade' ? 'home' : name);
   screen = name;
   const y = window.scrollY;
   setBack(!!PARENT[name]);
@@ -847,7 +858,12 @@ const CARD_EMO = { abc: '🔤', brain: '🧠', clapper: '🎬', bolt: '⚡', mag
 const marksRows = marks => { const s = marks.map(m => (m ? 'g' : 'r')).join(''), out = []; for (let i = 0; i < s.length; i += 5) out.push(s.slice(i, i + 5)); return out; };
 // звание по доле верных (для режимов без своего)
 const scoreTitle = (c, n) => quizTitle(Math.round(c / Math.max(n, 1) * 10)).replace(/[^\p{L}\p{N} !?.,-]/gu, '').trim();
+const trackedEnds = new Set();
 function resultScreen({ emoji, score, title, bar, earned, good, shareText, actions, card, tiles }) {
+  { const g = screen === 'word' && myWordLang() === 'en' ? 'worden' : screen, k = g + '|' + dayKey() + '|' + (shareText || score);
+    if (!trackedEnds.has(k) && !sessionStorage.getItem('briz-end|' + k)) { trackedEnds.add(k); try { sessionStorage.setItem('briz-end|' + k, '1'); } catch (e) {}
+      const daily = ['word', 'worden', 'quiz', 'emoji'].includes(g), d = today();
+      if (!daily || !d['end_' + g]) { if (daily) { d['end_' + g] = 1; save(); } track('end', g, { score: String(card && card.score || score || '').slice(0, 30), win: !!good }); } } }
   // карточка в стиле картинки, которой делятся: сетка «Слова» или квадратики верно/неверно
   tiles = tiles || (card && card.rows) || [];
   const top = card ? `<section class="rcard ${good ? 'won' : 'lost'}">
@@ -1063,7 +1079,7 @@ function renderWord(free) {
   const KEYS = EN ? KB_EN : KB;
   let st, answer;
   if (free) {
-    const pool = (L === 8 ? (EN ? WORDS8_EN : WORDS8) : EN ? WORDS_EN : WORDS).filter(w => w !== (EN ? dailyWordEn() : dailyWord()) && w !== lastFreeWord); // без слова дня и без повтора
+    const pool = (L === 8 ? (EN ? WORDS8_EN : WORDS8) : EN ? wordsEnOk() : WORDS_RU_ALL).filter(w => w !== (EN ? dailyWordEn() : dailyWord()) && w !== lastFreeWord); // без слова дня и без повтора
     st = { guesses: [], done: false, won: false };
     answer = lastFreeWord = pool[Math.floor(Math.random() * pool.length)];
   } else {
@@ -1480,7 +1496,7 @@ function renderLies() {
 // ---------- Четыре группы (одному): разложи 16 слов на 4 группы ----------
 let lastGroups = -1;
 function renderGroups() {
-  const all = GROUPS[LANG === 'en' ? 'en' : 'ru'];
+  const lg = LANG === 'en' ? 'en' : 'ru', all = [...GROUPS[lg], ...(typeof GROUPS2 !== 'undefined' && GROUPS2[lg] ? GROUPS2[lg] : [])];
   let idx;
   do idx = Math.floor(Math.random() * all.length); while (all.length > 1 && idx === lastGroups);
   lastGroups = idx;
@@ -1600,7 +1616,7 @@ function renderProfile() {
       ${WAVE}
     </section>
     <button class="secondary plink" data-go="contests">${t('contests')} →</button>
-    ${isAdmin ? `<button class="secondary plink" data-go="mod">🛡 ${t('mod_title')} →</button>` : ''}
+    ${isAdmin ? `<button class="secondary plink" data-go="mod">🛡 ${t('mod_title')} →</button><button class="secondary plink" id="admlink">📊 ${L2('Админка', 'Admin panel')} →</button>` : ''}
 
     <div class="pstats">
       ${stat('🪙', coins(), 'Briz')}
@@ -1612,6 +1628,7 @@ function renderProfile() {
     </div>
 
     <label class="uilang"><span>🌐 ${t('ui_lang')}</span>${langSelect(LANG, 'uilangsel')}</label>
+    ${snowSeason() ? `<button class="uilang cctoggle" id="snowtog"><span>❄️ ${L2('Снег', 'Snow')}</span><i class="sw ${snowOn() ? 'on' : ''}"></i></button>` : ''}
     ${inTelegram ? `<button class="uilang cctoggle" id="ntog"><span>🔔 ${t('n_toggle')}</span><i class="sw ${NOTIFY.canWrite && NOTIFY.on ? 'on' : ''}"></i></button>` : ''}
     ${inTelegram ? `<button class="uilang" id="ccpick"><span>${myCc ? flagOf(myCc) : '🏳️'} ${t('cc_country')}: <b>${myCc ? esc(ccName(myCc)) : '—'}</b>${myCcManual ? '' : ` <small>(${t('cc_auto')})</small>`}</span><span>›</span></button>` : ''}
     ${inTelegram && myCc ? `<button class="uilang cctoggle" id="cctog"><span>${flagOf(myCc)} ${t('cc_show')}</span><i class="sw ${myCcHide ? '' : 'on'}"></i></button>` : ''}
@@ -1640,6 +1657,10 @@ function renderProfile() {
   };
   const cp = document.getElementById('ccpick');
   if (cp) cp.onclick = () => { tap(); openCountryPick(); };
+  const al = document.getElementById('admlink');
+  if (al) al.onclick = () => { tap(); send({ t: 'admin_link' }); toast('…'); };
+  const st = document.getElementById('snowtog');
+  if (st) st.onclick = () => { tap(); S.snow = !snowOn(); save(); snowApply(); st.querySelector('.sw').classList.toggle('on', snowOn()); };
   const ct = document.getElementById('cctog');
   if (ct) ct.onclick = () => { // переключаем только при связи — сервер подтвердит ответом «cc»
     if (!(wsOpen && ws && ws.readyState === 1)) return toast(t('connecting'));
@@ -1686,7 +1707,7 @@ function net() {
   if (!inTelegram || authBad) return false;
   if (ws && ws.readyState <= 1) return true;
   ws = new WebSocket(WS_URL);
-  ws.onopen = () => ws.send(JSON.stringify({ initData: tg.initData, frame: S.frame || 'breeze', cos: myCos() }));
+  ws.onopen = () => ws.send(JSON.stringify({ initData: tg.initData, frame: S.frame || 'breeze', cos: myCos(), pf: tg.platform || '', v: APP_VER }));
   ws.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch (x) { return; } onNet(m); };
   ws.onclose = e => {
     wsOpen = false; ws = null;
@@ -1697,6 +1718,14 @@ function net() {
   };
   return true;
 }
+// Что делает игрок (экраны, итоги игр) — для админки организатора. Без связи копим немного и шлём при подключении.
+let evQ = [];
+function track(e, g, v) {
+  if (!inTelegram) return;
+  const m = { t: 'ev', e, g, v };
+  if (wsOpen && ws && ws.readyState === 1) ws.send(JSON.stringify(m)); else evQ = [...evQ, m].slice(-30);
+}
+function flushTrack() { if (wsOpen && ws && ws.readyState === 1) { for (const m of evQ) ws.send(JSON.stringify(m)); evQ = []; } }
 function send(m) {
   if (!inTelegram) return;
   if (wsOpen && ws && ws.readyState === 1) ws.send(JSON.stringify(m));
@@ -1775,11 +1804,12 @@ function joinRoom(code) {
 }
 
 function onNet(m) {
+  if (m.t === 'admin_link' && m.url) { try { tg.openLink(m.url); } catch (e) { location.href = m.url; } return; }
   if (m.t === 'hello') {
     wsOpen = true; wsRetry = 0; myId = m.me;
     if (typeof m.earned === 'number') applyEarned(m.earned);
     sendNotify({}); // часовой пояс (и разрешение, если Telegram его уже дал)
-    flushEarn();
+    flushEarn(); flushTrack();
     if (m.minv && APP_VER < m.minv && !sessionStorage.getItem('briz-reloaded')) { // сервер требует новую версию — обновляемся сами
       sessionStorage.setItem('briz-reloaded', '1'); hardReload(); return;
     }
@@ -2930,3 +2960,46 @@ document.addEventListener('visibilitychange', () => {
   if (wsOpen) ws.send(JSON.stringify({ t: 'friend_vis', hidden: document.hidden }));
   if (!document.hidden) net();
 });
+
+// ---------- Новогодний снег (с 15 декабря по 15 января), выключается в профиле ----------
+function snowSeason(d) {
+  d = d || new Date();
+  const m = d.getMonth() + 1, day = d.getDate();
+  return (m === 12 && day >= 15) || (m === 1 && day <= 15);
+}
+const snowReduced = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+function snowOn() { return snowSeason() && (S.snow === undefined ? !snowReduced() : !!S.snow); }
+let snowStop = null;
+function snowApply() {
+  document.body.classList.toggle('xmas', snowOn());
+  if (!snowOn()) { if (snowStop) { snowStop(); snowStop = null; } return; }
+  if (snowStop) return;
+  const cv = document.createElement('canvas');
+  cv.id = 'snow'; cv.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(cv);
+  const ctx = cv.getContext('2d');
+  let W = 0, H = 0, dpr = 1, flakes = [], raf = 0, last = 0;
+  const resize = () => {
+    dpr = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight;
+    cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const n = Math.round(Math.min(70, W * H / 14000)); // мало снежинок — не мешают и не греют телефон
+    while (flakes.length < n) flakes.push(mk(true));
+    flakes.length = n;
+  };
+  const mk = any => ({ x: Math.random() * W, y: any ? Math.random() * H : -8, r: 1 + Math.random() * 2.6, s: 18 + Math.random() * 38,
+    w: Math.random() * 6.28, ws: .6 + Math.random() * 1.2, a: .35 + Math.random() * .5 });
+  const frame = t => {
+    raf = requestAnimationFrame(frame);
+    const dt = Math.min(.05, (t - last) / 1000 || 0); last = t;
+    if (document.hidden) return;
+    ctx.clearRect(0, 0, W, H);
+    for (const f of flakes) {
+      f.y += f.s * dt; f.w += f.ws * dt; f.x += Math.sin(f.w) * 12 * dt;
+      if (f.y > H + 8) Object.assign(f, mk(false));
+      ctx.globalAlpha = f.a; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.283); ctx.fillStyle = '#fff'; ctx.fill();
+    }
+  };
+  resize(); addEventListener('resize', resize); raf = requestAnimationFrame(frame);
+  snowStop = () => { cancelAnimationFrame(raf); removeEventListener('resize', resize); cv.remove(); flakes = []; };
+}
+snowApply();

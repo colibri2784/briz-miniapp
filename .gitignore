@@ -2,3 +2,5 @@ __pycache__/
 *.pyc
 .env
 server/data/
+tools/content/logs/
+tools/content/out/gpt/

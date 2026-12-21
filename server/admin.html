@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Briz · Админка</title>
+<style>
+:root { --bg:#0b0b0c; --card:#161618; --card2:#1e1e21; --line:#2a2a2e; --text:#f4f4f5; --mut:#9a9aa2; --acc:#f4f4f5; --good:#4ade80; --bad:#f87171; --blue:#7cb8ff; }
+@media (prefers-color-scheme: light) { :root { --bg:#f6f6f7; --card:#fff; --card2:#f0f0f2; --line:#e3e3e6; --text:#111114; --mut:#6b6b73; --acc:#111114; --good:#15803d; --bad:#b91c1c; --blue:#1d6fd6; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.45 -apple-system, "SF Pro Text", "Segoe UI", Roboto, sans-serif; }
+.wrap { max-width: 1400px; margin: 0 auto; padding: 32px 28px 60px; }
+header { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+h1 { font-size: 32px; margin: 0; letter-spacing: -.02em; }
+.upd { color: var(--mut); font-size: 14px; }
+.sp { flex: 1; }
+button, .btn { font: inherit; font-weight: 600; color: var(--text); background: var(--card2); border: 1px solid var(--line); border-radius: 999px; padding: 7px 16px; cursor: pointer; }
+button:hover { border-color: var(--mut); }
+.tabs { display: flex; gap: 8px; margin: 22px 0 22px; flex-wrap: wrap; }
+.tabs button { border-radius: 14px; padding: 10px 18px; font-size: 16px; background: var(--card); }
+.tabs button.on { background: var(--acc); color: var(--bg); border-color: var(--acc); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 18px 20px; }
+.k { color: var(--mut); font-size: 14px; }
+.v { font-size: 30px; font-weight: 800; letter-spacing: -.02em; margin: 4px 0 2px; font-variant-numeric: tabular-nums; }
+.s { color: var(--mut); font-size: 13px; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
+@media (max-width: 900px) { .row2 { grid-template-columns: 1fr; } .wrap { padding: 18px 14px 40px; } h1 { font-size: 26px; } }
+h3 { margin: 0 0 14px; font-size: 18px; }
+.fun { display: grid; grid-template-columns: minmax(140px, 220px) 1fr 44px 48px; gap: 10px 14px; align-items: center; }
+.bar { height: 14px; background: var(--card2); border-radius: 99px; overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--acc); border-radius: 99px; }
+.num { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+.pct { text-align: right; color: var(--mut); font-variant-numeric: tabular-nums; }
+.chart { margin-bottom: 22px; }
+.chart .hd { display: flex; justify-content: space-between; margin-bottom: 8px; }
+.chart .hd b { font-weight: 700; }
+.cols { display: flex; align-items: flex-end; gap: 2px; height: 110px; border-bottom: 1px solid var(--line); position: relative; }
+.cols div { flex: 1; background: var(--acc); opacity: .85; border-radius: 4px 4px 0 0; min-height: 0; position: relative; }
+.cols div:hover { opacity: 1; }
+.cols div.z { background: transparent; }
+.cols div .hit { position: absolute; inset: -110px -1px 0 -1px; }
+.axis { display: flex; justify-content: space-between; color: var(--mut); font-size: 12px; margin-top: 4px; }
+#tip { position: fixed; pointer-events: none; background: var(--text); color: var(--bg); padding: 4px 9px; border-radius: 8px; font-size: 13px; font-weight: 600; display: none; z-index: 9; white-space: nowrap; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { color: var(--mut); font-weight: 600; position: sticky; top: 0; background: var(--card); cursor: pointer; user-select: none; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+tbody tr { cursor: default; }
+tbody tr.click { cursor: pointer; }
+tbody tr.click:hover { background: var(--card2); }
+.tbl { overflow: auto; max-height: 72vh; border-radius: 12px; }
+.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--good); margin-right: 6px; vertical-align: 1px; }
+.pill { display: inline-block; padding: 1px 8px; border-radius: 99px; background: var(--card2); font-size: 12px; color: var(--mut); margin-right: 4px; }
+input, textarea, select { font: inherit; color: var(--text); background: var(--card2); border: 1px solid var(--line); border-radius: 12px; padding: 9px 12px; }
+textarea { width: 100%; min-height: 120px; font: 14px/1.4 ui-monospace, Menlo, monospace; }
+.toolbar { display: flex; gap: 10px; align-items: center; margin-bottom: 12px; flex-wrap: wrap; }
+.list { display: flex; flex-direction: column; }
+.ev { display: grid; grid-template-columns: 90px 180px 1fr; gap: 12px; padding: 9px 4px; border-bottom: 1px solid var(--line); font-size: 14px; }
+.ev .t { color: var(--mut); font-variant-numeric: tabular-nums; }
+.ev a { color: var(--text); text-decoration: none; font-weight: 600; }
+.ev a:hover { text-decoration: underline; }
+.err { color: var(--bad); }
+.mut { color: var(--mut); }
+.back { margin-bottom: 14px; }
+.kv { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
+.kv div { background: var(--card2); border-radius: 12px; padding: 10px 12px; }
+.kv span { display: block; color: var(--mut); font-size: 12px; }
+.login { max-width: 460px; margin: 18vh auto; text-align: center; }
+.chips span { display: inline-block; margin: 0 6px 6px 0; }
+</style>
+</head>
+<body>
+<div class="wrap" id="root"></div>
+<div id="tip"></div>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const fmt = n => Number(n || 0).toLocaleString('ru-RU');
+const pad = n => String(n).padStart(2, '0');
+const dt = ts => { if (!ts) return '—'; const d = new Date(ts * 1000); return `${pad(d.getDate())}.${pad(d.getMonth() + 1)} ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+const ago = ts => { if (!ts) return '—'; const s = Date.now() / 1000 - ts; if (s < 90) return 'сейчас'; if (s < 3600) return Math.round(s / 60) + ' мин'; if (s < 86400) return Math.round(s / 3600) + ' ч'; return Math.round(s / 86400) + ' дн'; };
+const EV = { open: 'открыл приложение', view: 'открыл экран', end: 'закончил игру', room: 'сыграл в комнате', share: 'поделился', buy: 'купил', invite: 'пригласил' };
+const GN = { home: 'Главная', word: 'Слово дня', worden: 'Word of the day', wordfree: 'Слово без лимита', quiz: 'Викторина дня', emoji: 'Эмодзи дня', emojifree: 'Эмодзи-кино',
+  tquiz: 'Викторина по темам', lies: 'Правда или ложь', groups: 'Четыре группы', blitz: 'Блиц', bomb: 'Бомба', chain: 'Цепочка', chess: 'Шахматы', math: 'Математика',
+  anagram: 'Анаграммы', type: 'Гонка', friends: 'Друзья', shop: 'Магазин', top: 'Рейтинг', profile: 'Профиль', room: 'Комната', contests: 'Конкурсы', mod: 'Модерация' };
+const gname = g => GN[g] || g || '';
+
+let tab = location.hash.slice(1) || 'overview', timer = null, sort = { k: 'seen', d: -1 }, usersCache = [], filter = '';
+
+async function api(path, opts) {
+  const r = await fetch('/admin/api/' + path, Object.assign({ credentials: 'same-origin' }, opts || {}));
+  if (r.status === 401) { showLogin(); throw new Error('auth'); }
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || ('Ошибка ' + r.status));
+  return d;
+}
+function showLogin() {
+  clearInterval(timer);
+  $('#root').innerHTML = `<div class="login card"><h1>Briz · Админка</h1><p class="mut">Чтобы войти, напиши боту <b>/admin</b> — он пришлёт ссылку для входа (действует 10 минут).<br>Или открой «Профиль → Админка» в приложении.</p></div>`;
+}
+function shell(inner) {
+  const T = [['overview', 'Обзор'], ['games', 'Игры'], ['users', 'Пользователи'], ['feed', 'Лента'], ['rooms', 'Комнаты'], ['sql', 'Запросы']];
+  $('#root').innerHTML = `<header><h1>Админка</h1><span class="upd" id="upd"></span><span class="sp"></span><button id="refresh">Обновить</button><button id="out">Выйти</button></header>
+    <nav class="tabs">${T.map(([id, n]) => `<button data-tab="${id}" class="${(tab.split(':')[0] === id) ? 'on' : ''}">${n}</button>`).join('')}</nav><main id="main">${inner || ''}</main>`;
+  document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => go(b.dataset.tab));
+  $('#refresh').onclick = () => render(true);
+  $('#out').onclick = async () => { await api('logout', { method: 'POST' }).catch(() => {}); showLogin(); };
+}
+function stamp(auto) { const d = new Date(); $('#upd').textContent = `обновлено ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}${auto ? ' · каждые 15 с' : ''}`; }
+function go(t) { tab = t; location.hash = t; render(); }
+
+function card(k, v, s) { return `<div class="card"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s || ''}</div></div>`; }
+function cols(title, labels, vals, unit) {
+  const max = Math.max(1, ...vals), sum = vals.reduce((a, b) => a + b, 0);
+  return `<div class="chart"><div class="hd"><span>${title}</span><b>всего ${fmt(sum)}</b></div>
+    <div class="cols">${vals.map((v, i) => `<div class="${v ? '' : 'z'}" style="height:${v ? Math.max(3, v / max * 100) : 0}%"><span class="hit" data-tip="${labels[i]}: ${fmt(v)} ${unit || ''}"></span></div>`).join('')}</div>
+    <div class="axis"><span>${labels[0]}</span><span>сегодня</span></div></div>`;
+}
+document.addEventListener('mousemove', e => {
+  const t = e.target.closest('[data-tip]'), tip = $('#tip');
+  if (!t) { tip.style.display = 'none'; return; }
+  tip.textContent = t.dataset.tip; tip.style.display = 'block';
+  tip.style.left = Math.min(innerWidth - tip.offsetWidth - 8, e.clientX + 12) + 'px'; tip.style.top = (e.clientY - 34) + 'px';
+});
+
+async function rOverview() {
+  const d = await api('overview');
+  const f0 = d.funnel[0][1] || 1;
+  const pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '—';
+  $('#main').innerHTML = `<div class="grid">
+      ${card('Пользователи', fmt(d.total), `+${d.new1} за сутки · +${d.new7} за неделю`)}
+      ${card('Активны за сутки', fmt(d.a1), `за 7 дней ${d.a7} · за 30 дней ${d.a30}`)}
+      ${card('Сейчас онлайн', fmt(d.online), `в комнатах ${d.in_rooms} · комнат ${d.rooms}`)}
+      ${card('Возвращаются на 2-й день', pct(d.ret1[0], d.ret1[1]), `${d.ret1[0]} из ${d.ret1[1]} новых`)}
+      ${card('Возвращаются через неделю', pct(d.ret7[0], d.ret7[1]), `${d.ret7[0]} из ${d.ret7[1]} (дни 7–13)`)}
+      ${card('Можно писать', fmt(d.can_write), `напоминания включены: ${d.notify}`)}
+      ${card('Briz заработано', fmt(d.briz_total), 'всего, по журналу сервера')}
+    </div>
+    <div class="row2">
+      <div class="card"><h3>Воронка</h3><div class="fun">${d.funnel.map(([n, v]) => `<span>${n}</span><div class="bar"><i style="width:${v / f0 * 100}%"></i></div><span class="num">${fmt(v)}</span><span class="pct">${pct(v, f0)}</span>`).join('')}</div>
+        <p class="s" style="margin-top:14px">Подробные события (экраны, итоги игр) записываются с ${d.events_since ? dt(d.events_since) : 'этого обновления'}; до этого — по журналу Briz.</p>
+        <h3 style="margin-top:22px">Откуда</h3>
+        <div class="chips"><b class="s">Язык:</b> ${d.langs.map(([k, v]) => `<span class="pill">${esc(k)} · ${v}</span>`).join('')}</div>
+        <div class="chips"><b class="s">Страна:</b> ${d.countries.map(([k, v]) => `<span class="pill">${esc(k)} · ${v}</span>`).join('')}</div>
+        <div class="chips"><b class="s">Устройство:</b> ${d.platforms.map(([k, v]) => `<span class="pill">${esc(k)} · ${v}</span>`).join('')}</div>
+      </div>
+      <div class="card"><h3>За 30 дней</h3>
+        ${cols('Активные игроки', d.charts.labels, d.charts.dau, 'чел.')}
+        ${cols('Новые пользователи', d.charts.labels, d.charts.new, 'чел.')}
+        ${cols('Сыграно игр', d.charts.labels, d.charts.plays, '')}
+        ${cols('Запуски приложения', d.charts.labels, d.charts.opens, '')}
+      </div>
+    </div>`;
+}
+
+async function rGames() {
+  const d = await api('overview');
+  const t = (head, rows) => `<div class="tbl"><table><thead><tr>${head.map(h => `<th class="${h[1] || ''}">${h[0]}</th>`).join('')}</tr></thead><tbody>${rows.join('') || `<tr><td class="mut" colspan="${head.length}">Пока нет данных</td></tr>`}</tbody></table></div>`;
+  $('#main').innerHTML = `<div class="row2">
+    <div class="card"><h3>Игры (события из приложения)</h3>${t([['Игра'], ['За сутки', 'n'], ['За 7 дней', 'n'], ['Всего', 'n'], ['Игроков', 'n']],
+      d.games.sort((a, b) => b.d7 - a.d7 || b.plays - a.plays).map(g => `<tr><td>${esc(gname(g.id) || g.name)}</td><td class="n">${fmt(g.d1)}</td><td class="n">${fmt(g.d7)}</td><td class="n">${fmt(g.plays)}</td><td class="n">${fmt(g.players)}</td></tr>`))}</div>
+    <div class="card"><h3>Игры с друзьями (за всё время)</h3>${t([['Режим'], ['Партий', 'n'], ['Игроков', 'n']],
+      d.room_stats.map(g => `<tr><td>${esc(g.name)}</td><td class="n">${fmt(g.games)}</td><td class="n">${fmt(g.players)}</td></tr>`))}
+      <h3 style="margin-top:22px">Briz по источникам</h3>${t([['Источник'], ['Игро-дней', 'n'], ['Игроков', 'n'], ['Briz', 'n']],
+      d.briz.sort((a, b) => b.days - a.days).map(g => `<tr><td>${esc(g.name)}</td><td class="n">${fmt(g.days)}</td><td class="n">${fmt(g.players)}</td><td class="n">${fmt(g.briz)}</td></tr>`))}</div></div>`;
+}
+
+const UCOLS = [['name', 'Игрок'], ['seen', 'Был', 'n'], ['created', 'Пришёл', 'n'], ['days', 'Дней играл', 'n'], ['plays7', 'Игр за 7 дн', 'n'], ['room_games', 'Партий с друзьями', 'n'],
+  ['streak', 'Серия', 'n'], ['briz', 'Briz', 'n'], ['friends', 'Друзей', 'n'], ['lang', 'Язык'], ['country', 'Страна'], ['platform', 'Устройство']];
+async function rUsers() {
+  usersCache = (await api('users')).users;
+  $('#main').innerHTML = `<div class="card"><div class="toolbar"><input id="q" placeholder="Поиск: имя, @ник, id" value="${esc(filter)}" style="min-width:260px"><span class="mut" id="cnt"></span></div><div class="tbl" id="ut"></div></div>`;
+  $('#q').oninput = e => { filter = e.target.value; drawUsers(); };
+  drawUsers();
+}
+function drawUsers() {
+  const f = filter.trim().toLowerCase();
+  let list = usersCache.filter(u => !f || `${u.name} ${u.nick || ''} ${u.username || ''} ${u.id}`.toLowerCase().includes(f));
+  list.sort((a, b) => { const x = a[sort.k] ?? '', y = b[sort.k] ?? ''; return (x > y ? 1 : x < y ? -1 : 0) * sort.d; });
+  $('#cnt').textContent = `${list.length} из ${usersCache.length}`;
+  $('#ut').innerHTML = `<table><thead><tr>${UCOLS.map(([k, n, c]) => `<th class="${c || ''}" data-sort="${k}">${n}${sort.k === k ? (sort.d > 0 ? ' ↑' : ' ↓') : ''}</th>`).join('')}</tr></thead><tbody>${list.map(u => `<tr class="click" data-u="${u.id}">
+    <td>${u.online ? '<span class="dot" title="онлайн"></span>' : ''}<b>${esc(u.nick || u.name)}</b> ${u.username ? `<span class="mut">@${esc(u.username)}</span>` : ''}</td>
+    <td class="n">${ago(u.seen)}</td><td class="n">${dt(u.created).slice(0, 5)}</td><td class="n">${u.days}</td><td class="n">${u.plays7}</td><td class="n">${u.room_games}</td><td class="n">${u.streak || 0}</td>
+    <td class="n">${fmt(u.briz)}</td><td class="n">${u.friends}</td><td>${esc(u.lang || '')}</td><td>${esc(u.country || '')}</td><td>${esc(u.platform || '')}</td></tr>`).join('')}</tbody></table>`;
+  document.querySelectorAll('[data-sort]').forEach(th => th.onclick = () => { const k = th.dataset.sort; sort = { k, d: sort.k === k ? -sort.d : (k === 'name' || k === 'lang' ? 1 : -1) }; drawUsers(); });
+  document.querySelectorAll('[data-u]').forEach(tr => tr.onclick = () => go('user:' + tr.dataset.u));
+}
+function evText(e) {
+  let v = e.val; try { v = JSON.parse(e.val); } catch (_) {}
+  let extra = '';
+  if (v && typeof v === 'object') {
+    if ('win' in v) extra = v.win ? ' · победил' : ' · проиграл';
+    if (v.score) extra += ' · ' + v.score;
+    if (v.n && e.ev === 'room') extra += ` · игроков ${v.n}`;
+    if (v.item) extra += ' · ' + v.item;
+  } else if (v && e.ev === 'open') extra = ' · ' + v;
+  return `${EV[e.ev] || e.ev}${e.game ? ' «' + esc(gname(e.game)) + '»' : ''}<span class="mut">${esc(extra)}</span>`;
+}
+async function rUser(id) {
+  const d = await api('user?id=' + encodeURIComponent(id)), u = d.user;
+  const kv = [['ID', u.id], ['Username', u.username ? '@' + u.username : '—'], ['Ник в игре', u.nick || '—'], ['Пришёл', dt(u.created_at)], ['Был', u.online ? 'онлайн' : ago(u.seen_at) + ' назад'],
+    ['Язык / страна', `${u.lang || '—'} / ${u.country || '—'}`], ['Устройство', u.platform || '—'], ['Версия', u.app_ver || '—'], ['Серия / лучшая', `${u.cur_streak || 0} / ${u.best_streak || 0}`],
+    ['Можно писать', u.can_write ? 'да' : 'нет'], ['Напоминания', u.notify ? 'вкл' : 'выкл'], ['Рамка', u.frame || '—'], ['Купил', (u.owned || []).length + ' вещ.'],
+    ['Рейтинг', d.ratings.map(r => `${gname(r.game)} ${r.rating}`).join(', ') || '—']];
+  $('#main').innerHTML = `<button class="back" id="bk">← Все пользователи</button>
+    <div class="card"><h3>${esc(u.nick || u.first_name)} ${u.online ? '<span class="dot"></span>' : ''}</h3><div class="kv">${kv.map(([k, v]) => `<div><span>${k}</span>${esc(v)}</div>`).join('')}</div></div>
+    <div class="row2"><div class="card"><h3>Что делал (последние 300 событий)</h3><div class="list">${d.events.map(e => `<div class="ev"><span class="t">${dt(e.ts)}</span><span></span><span>${evText(e)}</span></div>`).join('') || '<p class="mut">Событий пока нет — они пишутся с этого обновления.</p>'}</div></div>
+    <div class="card"><h3>Игры с друзьями</h3>${d.stats.map(s => `<span class="pill">${esc(gname(s.game))}: ${s.games} (побед ${s.wins})</span>`).join(' ') || '<p class="mut">—</p>'}
+      <h3 style="margin-top:18px">Друзья</h3>${d.friends.map(f => `<a class="pill" href="#user:${f.id}">${esc(f.name)}</a>`).join(' ') || '<p class="mut">—</p>'}
+      <h3 style="margin-top:18px">Briz по дням</h3><div class="tbl" style="max-height:420px"><table><thead><tr><th>День</th><th>Источник</th><th class="n">Раз</th><th class="n">Briz</th></tr></thead><tbody>
+      ${d.briz.map(b => `<tr><td>${esc(b.day || '—')}</td><td>${esc(gname(b.src))}</td><td class="n">${b.n}</td><td class="n">${b.sum}</td></tr>`).join('')}</tbody></table></div></div></div>`;
+  $('#bk').onclick = () => go('users');
+}
+let feedEv = '';
+async function rFeed() {
+  const d = await api('feed' + (feedEv ? '?ev=' + feedEv : ''));
+  $('#main').innerHTML = `<div class="card"><div class="toolbar"><select id="fev"><option value="">Все события</option>${Object.entries(EV).map(([k, v]) => `<option value="${k}" ${feedEv === k ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
+    <div class="list">${d.items.map(e => `<div class="ev"><span class="t" title="${dt(e.ts)}">${ago(e.ts)}</span><a href="#user:${e.uid}">${esc(e.name || e.uid)}</a><span>${evText(e)}</span></div>`).join('') || '<p class="mut">Событий пока нет.</p>'}</div></div>`;
+  $('#fev').onchange = e => { feedEv = e.target.value; rFeed(); };
+}
+async function rRooms() {
+  const d = await api('rooms');
+  $('#main').innerHTML = `<div class="grid" style="margin-bottom:14px">${card('Онлайн', d.online, 'открыто приложение')}${card('Комнат', d.rooms.length, 'сейчас в памяти сервера')}</div>
+    <div class="grid">${d.rooms.map(r => `<div class="card"><div class="k">${esc(r.code)} · ${r.public ? 'открытая' : 'по коду'}${r.ranked ? ' · рейтинговая' : ''}</div>
+      <div class="v" style="font-size:22px">${esc(r.name)}</div><div class="s">${r.state === 'play' ? 'идёт игра' : r.state === 'lobby' ? 'ждут игроков' : 'закончили'} · ${esc(r.lang)}</div>
+      <p>${r.players.map(p => `<a class="pill" href="#user:${p.id}">${p.online ? '● ' : ''}${esc(p.name)}</a>`).join(' ')}</p></div>`).join('') || '<p class="mut">Сейчас никто не играет в комнатах.</p>'}</div>`;
+}
+const SQL_EX = [
+  ['Кто во что играл сегодня', "SELECT u.first_name, e.game, COUNT(*) AS раз\nFROM events e JOIN users u ON u.id = e.uid\nWHERE e.ev = 'end' AND e.ts > strftime('%s','now','-1 day')\nGROUP BY 1, 2 ORDER BY 3 DESC"],
+  ['Самые активные за неделю', "SELECT u.first_name, u.username, COUNT(*) AS событий\nFROM events e JOIN users u ON u.id = e.uid\nWHERE e.ts > strftime('%s','now','-7 days')\nGROUP BY e.uid ORDER BY 3 DESC LIMIT 30"],
+  ['Какие экраны открывают', "SELECT game AS экран, COUNT(*) AS раз, COUNT(DISTINCT uid) AS людей\nFROM events WHERE ev = 'view' GROUP BY 1 ORDER BY 2 DESC"],
+  ['Новые по дням', "SELECT date(created_at, 'unixepoch', '+3 hours') AS день, COUNT(*) AS новых\nFROM users GROUP BY 1 ORDER BY 1 DESC"],
+  ['Таблицы базы', "SELECT name, sql FROM sqlite_master WHERE type = 'table'"],
+];
+function rSql() {
+  $('#main').innerHTML = `<div class="card"><p class="s">Свои запросы к базе (только чтение, до 1000 строк). Ctrl/⌘+Enter — выполнить.</p>
+    <div class="toolbar">${SQL_EX.map((x, i) => `<button data-ex="${i}">${x[0]}</button>`).join('')}</div>
+    <textarea id="sq">${esc(localStorage.getItem('briz-adm-sql') || SQL_EX[0][1])}</textarea>
+    <div class="toolbar" style="margin-top:10px"><button id="run" style="background:var(--acc);color:var(--bg)">Выполнить</button><span id="sqs" class="mut"></span></div>
+    <div class="tbl" id="sqr"></div></div>`;
+  document.querySelectorAll('[data-ex]').forEach(b => b.onclick = () => { $('#sq').value = SQL_EX[+b.dataset.ex][1]; runSql(); });
+  $('#run').onclick = runSql;
+  $('#sq').onkeydown = e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) runSql(); };
+}
+async function runSql() {
+  const text = $('#sq').value; localStorage.setItem('briz-adm-sql', text);
+  $('#sqs').textContent = 'выполняется…'; const t0 = performance.now();
+  try {
+    const d = await api('sql', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q: text }) });
+    $('#sqs').textContent = `${d.rows.length}${d.more ? '+' : ''} строк · ${Math.round(performance.now() - t0)} мс`;
+    $('#sqr').innerHTML = `<table><thead><tr>${d.cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${d.rows.map(r => `<tr>${r.map(v => `<td class="${typeof v === 'number' ? 'n' : ''}">${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  } catch (e) { if (e.message !== 'auth') { $('#sqs').innerHTML = `<span class="err">${esc(e.message)}</span>`; $('#sqr').innerHTML = ''; } }
+}
+
+async function render(manual) {
+  clearInterval(timer);
+  const [t, arg] = tab.split(':');
+  if (!$('#main')) shell();
+  document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === (t === 'user' ? 'users' : t)));
+  const fn = { overview: rOverview, games: rGames, users: rUsers, user: () => rUser(arg), feed: rFeed, rooms: rRooms, sql: rSql }[t] || rOverview;
+  try { await fn(); stamp(['overview', 'feed', 'rooms'].includes(t)); } catch (e) { if (e.message !== 'auth') $('#main').innerHTML = `<p class="err">${esc(e.message)}</p>`; return; }
+  if (['overview', 'feed', 'rooms'].includes(t)) timer = setInterval(async () => { if (document.hidden) return; try { await fn(); stamp(true); } catch (_) {} }, 15000);
+}
+addEventListener('hashchange', () => { const h = location.hash.slice(1); if (h && h !== tab) { tab = h; render(); } });
+render();
+</script>
+</body>
+</html>

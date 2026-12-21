@@ -32,6 +32,7 @@ from aiohttp import ClientSession, ClientTimeout, WSMsgType, web
 from PIL import Image, ImageDraw, ImageFont
 
 import rooms
+import admin
 
 BASE = Path(__file__).resolve().parent
 DATA = Path(os.environ.get("BRIZ_DATA", BASE / "data"))
@@ -757,6 +758,7 @@ async def ws_handler(request):
         if cc:
             note_country(uid, cc)
         cc_cache.pop(uid, None)
+        admin.note_open(uid, hello.get("pf"), hello.get("v"))
         db.commit()
         old = hub.conns.get(uid)
         hub.conns[uid] = ws
@@ -847,6 +849,11 @@ async def ws_handler(request):
                 out = await contests_msg(uid, msg)
             elif str(msg.get("t", "")).startswith(("friend", "invite")):
                 out = await social(uid, name, frame, msg)
+            elif msg.get("t") == "ev":  # что делает игрок: экраны, итоги игр (для админки)
+                admin.on_client_event(uid, msg)
+                continue
+            elif msg.get("t") == "admin_link" and uid in ADMIN_IDS:  # кнопка «Админка» в профиле
+                out = {"t": "admin_link", "url": f"{PUBLIC_URL}/admin/login?t={admin.make_link_token(uid)}"}
             elif msg.get("t") == "earn":
                 out = on_earn(uid, msg.get("list"))
                 if out and out.get("done"):
@@ -1229,6 +1236,8 @@ def html_escape(s):
 
 # ---------- Конкурсы ----------
 ADMIN_IDS = {int(x) for x in os.environ.get("ADMIN_IDS", "").split(",") if x.strip().isdigit()}  # организаторы — только из .env
+admin.setup(db, DATA / "briz.db", hub, ADMIN_IDS, BOT_TOKEN)
+hub.on_win = admin.wrap_win(hub.on_win)  # партии в комнатах — в журнал событий
 CHANNEL = os.environ.get("CHANNEL", "@brizgames")
 sub_slots = asyncio.Semaphore(8)
 
@@ -1669,7 +1678,7 @@ async def bot_loop():
                     await tg("sendMessage", {"chat_id": msg["chat"]["id"], "text": f"✅ Получено {p.get('total_amount')} ⭐. Баланс бота: {bal.get('amount', '?')} ⭐"})
                 continue
             if (msg.get("from") or {}).get("id") in ADMIN_IDS and msg.get("chat", {}).get("type") == "private" \
-                    and (msg.get("text") or "").split(" ")[0] in ("/topup", "/balance", "/testgift"):
+                    and (msg.get("text") or "").split(" ")[0] in ("/topup", "/balance", "/testgift", "/admin"):
                 await admin_cmd(msg)
                 continue
             text = msg.get("text", "")
@@ -1851,6 +1860,11 @@ async def bear_gift_id():
 async def admin_cmd(msg):
     """Команды организатора в личке с ботом: /topup N — пополнить звёзды бота, /balance, /testgift — мишка себе."""
     chat, (cmd, _, arg) = msg["chat"]["id"], (msg.get("text") or "").partition(" ")
+    if cmd == "/admin":  # одноразовая ссылка во веб-админку (10 минут)
+        url = f"{PUBLIC_URL}/admin/login?t={admin.make_link_token(msg['from']['id'])}"
+        await tg("sendMessage", {"chat_id": chat, "text": "📊 Вход в админку Briz — ссылка одноразовая, действует 10 минут.",
+                                 "reply_markup": {"inline_keyboard": [[{"text": "Открыть админку", "url": url}]]}})
+        return
     if cmd == "/topup":
         n = int(arg) if arg.strip().isdigit() else 50
         n = max(1, min(10000, n))
@@ -1911,6 +1925,7 @@ async def watch_main_app():
 
 async def cleanup_cards():
     while True:  # картинки старше 3 дней удаляем
+        admin.cleanup_old()  # события старше 180 дней
         cutoff = time.time() - 3 * 86400
         for f in CARDS.iterdir():
             if f.stat().st_mtime < cutoff:
@@ -1960,6 +1975,7 @@ def main():
     app.router.add_route("OPTIONS", "/api/{tail:.*}", options)
     app.router.add_static("/cards", CARDS)
     app.router.add_get("/health", health)
+    admin.routes(app)
     app.on_startup.append(on_start)
     app.on_cleanup.append(on_stop)
     web.run_app(app, host="127.0.0.1", port=PORT, access_log=None)
