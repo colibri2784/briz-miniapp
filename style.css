@@ -1135,3 +1135,24 @@ body.fs #tabs { padding-bottom: calc(8px + var(--tg-safe-area-inset-bottom, 0px)
 .dg.ok { background: rgb(67 160 71 / .25); }
 .dg.close { background: rgb(251 140 0 / .22); }
 body.inroom #snow { display: none; } /* в играх с друзьями снег не мешает */
+
+/* «Викторина про меня» */
+.aqbanner { width: 100%; display: flex; align-items: center; gap: 12px; text-align: left; margin: 6px 0 14px; padding: 14px 16px; border-radius: 18px;
+  background: linear-gradient(135deg, rgb(255 143 208 / .22), rgb(124 196 255 / .18)); border: 1px solid rgb(255 255 255 / .1); }
+.aqbanner b { display: block; font-size: 16px; } .aqbanner small { color: var(--hint); }
+.aqbanner > span:nth-child(2) { flex: 1; }
+.aq-ic { font-size: 30px; }
+.aqhero { text-align: center; background: var(--bg2); border-radius: 22px; padding: 18px; margin: 6px 0 12px; display: flex; flex-direction: column; gap: 8px; }
+.aqhero h2 { margin: 0; } .aqhero p { margin: 0; }
+.aq-big { font-size: 46px; }
+.aqtop { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+.aqrow { display: flex; align-items: center; gap: 10px; background: var(--bg2); border-radius: 12px; padding: 9px 12px; }
+.aqrow.me { outline: 2px solid #5fe0b0; }
+.aqrow b { flex: 1; } .aqn { width: 22px; color: var(--hint); font-weight: 800; } .aqs { font-weight: 800; }
+.aqlist { display: grid; gap: 6px; margin-bottom: 14px; }
+.aqli { display: flex; flex-direction: column; gap: 2px; text-align: left; background: var(--bg2); border-radius: 12px; padding: 9px 12px; width: 100%; }
+.aqli small { color: var(--hint); } .aqli em { font-style: normal; font-size: 13px; color: var(--hint); }
+.aqli.ok { border-left: 4px solid #43a047; } .aqli.bad { border-left: 4px solid #e53935; }
+.opt.mine { outline: 2px solid #5fe0b0; }
+@media (min-width: 900px) { .aqlist { grid-template-columns: 1fr 1fr; } }
+.gamegrid .mchip:last-child:nth-child(3n+1) { grid-column: 1 / -1; } /* одиночная кнопка в последнем ряду — на всю ширину */

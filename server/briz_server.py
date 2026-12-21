@@ -33,6 +33,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 import rooms
 import admin
+import aboutme
 
 BASE = Path(__file__).resolve().parent
 DATA = Path(os.environ.get("BRIZ_DATA", BASE / "data"))
@@ -854,6 +855,8 @@ async def ws_handler(request):
                 continue
             elif msg.get("t") == "admin_link" and uid in ADMIN_IDS:  # кнопка «Админка» в профиле
                 out = {"t": "admin_link", "url": f"{PUBLIC_URL}/admin/login?t={admin.make_link_token(uid)}"}
+            elif str(msg.get("t", "")).startswith("aq_"):  # «Викторина про меня»
+                out = await aboutme.handle(uid, name, msg)
             elif msg.get("t") == "earn":
                 out = on_earn(uid, msg.get("list"))
                 if out and out.get("done"):
@@ -1238,6 +1241,20 @@ def html_escape(s):
 ADMIN_IDS = {int(x) for x in os.environ.get("ADMIN_IDS", "").split(",") if x.strip().isdigit()}  # организаторы — только из .env
 admin.setup(db, DATA / "briz.db", hub, ADMIN_IDS, BOT_TOKEN)
 hub.on_win = admin.wrap_win(hub.on_win)  # партии в комнатах — в журнал событий
+
+
+async def about_notify(owner, name, score, total, code):
+    """«Викторина про меня»: автору — кто прошёл и сколько набрал (только если бот может ему писать)."""
+    r = db.execute("SELECT can_write, lang FROM users WHERE id = ?", (owner,)).fetchone()
+    if not r or not r[0]:
+        return
+    ru = (r[1] or "ru") in ("ru", "uk", "be", "kk")
+    text = (f"🪞 {name} прошёл(ла) твою «Викторину про меня»: {score}/{total}" if ru else f"🪞 {name} took your “About me” quiz: {score}/{total}")
+    await tg("sendMessage", {"chat_id": owner, "text": text, "reply_markup": {"inline_keyboard": [[{"text": "Результаты" if ru else "Results",
+                                                                                                     "web_app": {"url": f"{WEBAPP_URL}?aq={code}"}}]]}})
+
+
+aboutme.setup(db, about_notify)
 CHANNEL = os.environ.get("CHANNEL", "@brizgames")
 sub_slots = asyncio.Semaphore(8)
 
@@ -1690,6 +1707,7 @@ async def bot_loop():
                 db.commit()
             m = re.fullmatch(r"r_([A-Z0-9]{5})", arg.strip())
             mf = re.fullmatch(r"f_([0-9]{1,15})", arg.strip())
+            mq = re.fullmatch(r"q_([A-Z0-9]{6})", arg.strip())
             lc = (msg.get("from") or {}).get("language_code")
             if cmd == "/start" and m:  # пришёл по приглашению в комнату
                 code = m.group(1)
@@ -1698,6 +1716,11 @@ async def bot_loop():
                     "text": tx(lc, "called", code=code),
                     "reply_markup": {"inline_keyboard": [[{"text": tx(lc, "enter"),
                                                            "web_app": {"url": f"{WEBAPP_URL}?room={code}"}}]]},
+                })
+            elif cmd == "/start" and mq:  # пришёл по ссылке на «Викторину про меня»
+                await tg("sendMessage", {
+                    "chat_id": msg["chat"]["id"], "text": "🪞 " + ("Проверь, как хорошо ты знаешь друга!" if (lc or "ru")[:2] in ("ru", "uk") else "How well do you know your friend?"),
+                    "reply_markup": {"inline_keyboard": [[{"text": tx(lc, "play"), "web_app": {"url": f"{WEBAPP_URL}?aq={mq.group(1)}"}}]]},
                 })
             elif cmd == "/start" and mf:  # пришёл по ссылке «добавь меня в друзья»
                 await tg("sendMessage", {

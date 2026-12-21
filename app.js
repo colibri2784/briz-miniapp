@@ -435,7 +435,7 @@ function dayChanged() {
 document.addEventListener('visibilitychange', () => { if (!document.hidden) dayChanged(); });
 // Вкладки внизу и куда ведёт «Назад» из каждой игры
 const TABS = [['home', '🎮', 'tab_play'], ['friends', '👥', 'tab_friends'], ['top', '🏆', 'tab_top'], ['shop', '🛒', 'tab_shop'], ['profile', '👤', 'tab_profile']]; // конкурсы — баннер на главной и кнопка в профиле
-const PARENT = { quiz: 'home', word: 'home', emoji: 'home', blitz: 'home', wordfree: 'home', tquiz: 'home', emojifree: 'home', contests: 'profile', mod: 'profile', room: 'home', lies: 'home', groups: 'home', detective: 'home' };
+const PARENT = { quiz: 'home', word: 'home', emoji: 'home', blitz: 'home', wordfree: 'home', tquiz: 'home', emojifree: 'home', contests: 'profile', mod: 'profile', room: 'home', lies: 'home', groups: 'home', detective: 'home', about: 'home', aboutnew: 'about', aboutplay: 'home' };
 const $tabs = document.getElementById('tabs');
 // Значки вкладок: «Друзья» — цветная плитка, «Профиль» — твоя аватарка в рамке
 function tabIcon(id, ic) {
@@ -470,7 +470,7 @@ function go(name) {
   setBack(!!PARENT[name]);
   if (!same) { window.scrollTo(0, 0); $app.classList.remove('enter'); void $app.offsetWidth; $app.classList.add('enter'); }
   if (name === 'arcade') name = screen = 'home'; // старое имя вкладки
-  ({ home: renderHome, contests: renderContests, lies: renderLies, detective: renderDetective, tquiz: renderTquiz, emojifree: renderEmojiFree, mod: renderMod, groups: renderGroups, friends: renderFriends, shop: renderShop, top: renderTop, room: renderRoom, profile: renderProfile, quiz: renderQuiz, emoji: renderEmoji, blitz: renderBlitz,
+  ({ home: renderHome, contests: renderContests, lies: renderLies, detective: renderDetective, about: renderAbout, aboutnew: renderAboutNew, aboutplay: renderAboutPlay, tquiz: renderTquiz, emojifree: renderEmojiFree, mod: renderMod, groups: renderGroups, friends: renderFriends, shop: renderShop, top: renderTop, room: renderRoom, profile: renderProfile, quiz: renderQuiz, emoji: renderEmoji, blitz: renderBlitz,
      word: () => renderWord(false), wordfree: () => renderWord(true) })[name]();
   renderTabs(name);
   if (same) window.scrollTo(0, y);
@@ -769,6 +769,8 @@ function renderHome() {
         </button>`).join('')}
     </div>
     <div class="nextline">${doneCount === 3 ? t('all_done') : ''}${t('new_in')} <b id="cd">--:--:--</b></div>
+    <button class="aqbanner press" data-go="about"><span class="aq-ic" aria-hidden="true">🪞</span>
+      <span><b>${L2('Викторина про меня', 'About me quiz')}</b><small>${L2('Кто из друзей знает тебя лучше всех?', 'Which friend knows you best?')}</small></span><span aria-hidden="true">→</span></button>
     </div>
     <section class="mp homemp hc-friends">
       <div class="mp-head"><span class="mp-icon noico" aria-hidden="true">${ico('friends', 'orange', 44)}</span>
@@ -1501,6 +1503,108 @@ function renderLies() {
   draw();
 }
 
+// ---------- «Викторина про меня»: друзья угадывают твои ответы ----------
+// Вопросы — из банка aboutq.js (номер = место в списке). Ответы автора хранит сервер и показывает игроку только после его ответов.
+const AQ = { mine: null, code: '', cur: null, draft: null, picks: [] };
+const aqLang = () => (LANG === 'ru' ? 'ru' : 'en');
+const aqQ = (lang, id) => (ABOUT_Q[lang] || ABOUT_Q.en)[id] || ['?', ['—', '—', '—', '—']];
+function onAbout(m) {
+  if (m.t === 'aq_mine') { AQ.mine = m; if (screen === 'about' || (screen === 'aboutnew' && AQ.draft && AQ.draft.sent)) { AQ.draft = null; go('about'); } return; }
+  if (m.t === 'aq_quiz' && m.code === AQ.code) { AQ.cur = m; if (screen === 'aboutplay') renderAboutPlay(); }
+}
+function aqShare(code) {
+  const link = BOT_START('q_' + code);
+  const text = L2('🪞 Насколько хорошо ты меня знаешь? Пройди мою викторину в Briz!', '🪞 How well do you know me? Take my quiz in Briz!');
+  try { tg.openTelegramLink('https://t.me/share/url?url=' + encodeURIComponent(link) + '&text=' + encodeURIComponent(text)); }
+  catch (e) { navigator.clipboard && navigator.clipboard.writeText(link); toast(L2('Ссылка скопирована', 'Link copied')); }
+  track('share', 'about');
+}
+const aqTitle = (n, m) => { const r = n / m; return r >= .9 ? L2('Лучший друг 💛', 'Best friend 💛') : r >= .7 ? L2('Знает тебя отлично', 'Knows you well') : r >= .4 ? L2('Неплохо знает', 'Knows you a bit') : L2('Только знакомятся', 'Just getting to know you'); };
+function renderAbout() {
+  if (!inTelegram) { $app.innerHTML = `${gameBar()}<p class="center">${t('need_tg')}</p>`; return; }
+  if (!AQ.mine) { send({ t: 'aq_mine' }); $app.innerHTML = `${gameBar()}<p class="center small" style="margin-top:40px">${t('loading')}</p>`; return; }
+  const q = AQ.mine.quiz, res = AQ.mine.results || [];
+  $app.innerHTML = `${gameBar()}
+    <section class="aqhero"><div class="aq-big">🪞</div><h2>${L2('Викторина про меня', 'About me quiz')}</h2>
+      <p class="small">${L2('Ответь на 10 вопросов о себе, отправь друзьям — и узнай, кто знает тебя лучше всех.', 'Answer 10 questions about yourself, send it to friends and see who knows you best.')}</p>
+      ${q ? `<button class="primary big" id="aqshare">📨 ${L2('Отправить друзьям', 'Send to friends')}</button>
+        <button class="secondary" id="aqre">🔄 ${L2('Создать заново', 'Make a new one')}</button>`
+      : `<button class="primary big" data-go="aboutnew">✨ ${L2('Создать викторину', 'Create my quiz')}</button>`}
+    </section>
+    ${q ? `<h3 class="h">${L2('Кто знает тебя лучше', 'Who knows you best')} · ${res.length}</h3>
+      ${res.length ? `<div class="aqtop">${res.map((r, i) => `<div class="aqrow"><span class="aqn">${i + 1}</span><b>${esc(r.name)}</b><span class="aqs">${r.score}/10</span></div>`).join('')}</div>`
+        : `<p class="small center">${L2('Пока никто не прошёл. Отправь ссылку друзьям или в чат!', 'Nobody yet. Send the link to friends or a group chat!')}</p>`}
+      <h3 class="h">${L2('Твои ответы', 'Your answers')}</h3>
+      <div class="aqlist">${q.qs.map(([id, a]) => { const [qq, o] = aqQ(q.lang, id); return `<div class="aqli"><small>${esc(qq)}</small><b>${esc(o[a])}</b></div>`; }).join('')}</div>` : ''}`;
+  const sh = document.getElementById('aqshare'); if (sh) sh.onclick = () => { tap(); aqShare(q.code); };
+  const re = document.getElementById('aqre'); if (re) re.onclick = () => { tap(); AQ.draft = null; go('aboutnew'); };
+}
+function renderAboutNew() {
+  const lang = aqLang(), bank = ABOUT_Q[lang];
+  if (!AQ.draft) AQ.draft = { ids: shuffled(bank.map((_, i) => i), Math.random).slice(0, 10), ans: [], i: 0, lang };
+  const d = AQ.draft;
+  if (d.i >= 10) {
+    $app.innerHTML = `${gameBar()}<h2 class="title">🪞 ${L2('Проверь ответы', 'Check your answers')}</h2>
+      <div class="aqlist">${d.ids.map((id, k) => { const [qq, o] = aqQ(lang, id); return `<button class="aqli press" data-edit="${k}"><small>${esc(qq)}</small><b>${esc(o[d.ans[k]])}</b></button>`; }).join('')}</div>
+      <button class="primary big" id="aqsave">${L2('Готово — получить ссылку', 'Done — get my link')}</button>`;
+    $app.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => { d.i = +b.dataset.edit; d.back = true; tap(); renderAboutNew(); });
+    document.getElementById('aqsave').onclick = () => {
+      if (!wsOpen) return toast(t('connecting'));
+      d.sent = true; tap(); send({ t: 'aq_new', lang, qs: d.ids.map((id, k) => [id, d.ans[k]]) });
+      document.getElementById('aqsave').disabled = true;
+    };
+    return;
+  }
+  const id = d.ids[d.i], [qq, opts] = aqQ(lang, id);
+  $app.innerHTML = `${gameBar()}
+    <div class="progress"><div style="width:${d.i * 10}%"></div></div>
+    <div class="meta"><span class="tag">🪞 ${L2('Про меня', 'About me')}</span><span>${d.i + 1} / 10</span></div>
+    <p class="small center">${L2('Выбери честный ответ о себе — друзья будут его угадывать', 'Pick your honest answer — friends will try to guess it')}</p>
+    <h2 class="question">${esc(qq)}</h2>
+    <div class="options">${opts.map((o, k) => `<button class="opt ${d.ans[d.i] === k ? 'mine' : ''}" data-a="${k}">${esc(o)}</button>`).join('')}</div>
+    <button class="secondary" id="aqswap">🔄 ${L2('Другой вопрос', 'Another question')}</button>`;
+  $app.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { d.ans[d.i] = +b.dataset.a; tap(); d.i = d.back ? 10 : d.i + 1; d.back = false; renderAboutNew(); });
+  document.getElementById('aqswap').onclick = () => {
+    const free = bank.map((_, i) => i).filter(i => !d.ids.includes(i));
+    if (!free.length) return;
+    d.ids[d.i] = free[Math.floor(Math.random() * free.length)]; d.ans[d.i] = undefined; tap(); renderAboutNew();
+  };
+}
+function renderAboutPlay() {
+  if (!inTelegram) { $app.innerHTML = `${gameBar()}<p class="center">${t('need_tg')}</p>`; return; }
+  const c = AQ.cur && AQ.cur.code === AQ.code ? AQ.cur : null;
+  if (!c) { send({ t: 'aq_get', code: AQ.code }); $app.innerHTML = `${gameBar()}<p class="center small" style="margin-top:40px">${t('loading')}</p>`; return; }
+  if (c.missing) { $app.innerHTML = `${gameBar()}<p class="center" style="margin-top:40px">${L2('Викторина не найдена 🤷', 'Quiz not found 🤷')}</p><button class="primary" data-go="about">${L2('Создать свою', 'Create your own')}</button>`; return; }
+  const who = esc(c.owner.name);
+  if (c.answers) { // уже ответил (или это моя) — итог и таблица
+    const p = c.played, n = c.ids.length;
+    $app.innerHTML = `${gameBar()}
+      <section class="aqhero"><div class="aq-big">${p ? (p.score >= 7 ? '💛' : p.score >= 4 ? '🙂' : '🙈') : '🪞'}</div>
+        <h2>${p ? `${p.score} / ${n}` : who}</h2><p>${p ? aqTitle(p.score, n) + ' · ' + who : L2('Это твоя викторина', 'This is your quiz')}</p></section>
+      ${p ? `<div class="aqlist">${c.ids.map((id, k) => { const [qq, o] = aqQ(c.lang, id), ok = p.picks[k] === c.answers[k];
+        return `<div class="aqli ${ok ? 'ok' : 'bad'}"><small>${esc(qq)}</small><b>${ok ? '✓' : '✗'} ${esc(o[c.answers[k]])}</b>${ok ? '' : `<em>${L2('ты', 'you')}: ${esc(o[p.picks[k]])}</em>`}</div>`; }).join('')}</div>` : ''}
+      <h3 class="h">${L2('Кто знает', 'Who knows')} ${who} ${L2('лучше', 'best')}</h3>
+      <div class="aqtop">${(c.top || []).map((r, i) => `<div class="aqrow ${r.id === myId ? 'me' : ''}"><span class="aqn">${i + 1}</span><b>${esc(r.name)}</b><span class="aqs">${r.score}/${n}</span></div>`).join('')}</div>
+      <button class="primary big" data-go="${AQ.mine && AQ.mine.quiz ? 'about' : 'aboutnew'}">✨ ${L2('Создать свою викторину', 'Create your own quiz')}</button>`;
+    if (p && !AQ.done) { AQ.done = 1; haptic(p.score >= 7 ? 'success' : 'warning'); }
+    return;
+  }
+  const i = AQ.picks.length;
+  if (i >= c.ids.length) { // все ответы — отправляем
+    $app.innerHTML = `${gameBar()}<p class="center small" style="margin-top:40px">${L2('Считаем…', 'Counting…')}</p>`;
+    send({ t: 'aq_answer', code: c.code, picks: AQ.picks });
+    return;
+  }
+  const [qq, opts] = aqQ(c.lang, c.ids[i]);
+  $app.innerHTML = `${gameBar()}
+    <div class="progress"><div style="width:${i * 10}%"></div></div>
+    <div class="meta"><span class="tag">🪞 ${who}</span><span>${i + 1} / ${c.ids.length}</span></div>
+    <p class="small center">${L2('Как ответил(а)', 'How did')} <b>${who}</b>${L2('?', ' answer?')}</p>
+    <h2 class="question">${esc(qq)}</h2>
+    <div class="options">${opts.map((o, k) => `<button class="opt" data-p="${k}">${esc(o)}</button>`).join('')}</div>`;
+  $app.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { AQ.picks.push(+b.dataset.p); tap(); renderAboutPlay(); });
+}
+
 // ---------- Мини-детектив (одному): короткое дело, найди, кто лжёт ----------
 // Дела — detectivedb.js (подгружается при первом входе): DeepSeek пишет, Qwen и GLM вслепую решают, GPT проверяет.
 function loadDetective(done) {
@@ -1873,6 +1977,7 @@ function onNet(m) {
     if (typeof m.earned === 'number') applyEarned(m.earned);
     sendNotify({}); // часовой пояс (и разрешение, если Telegram его уже дал)
     flushEarn(); flushTrack();
+    if ((screen === 'about' && !AQ.mine) || (screen === 'aboutplay' && !AQ.cur)) setTimeout(() => go(screen), 50); // запрос ушёл до подключения — повторим
     if (m.minv && APP_VER < m.minv && !sessionStorage.getItem('briz-reloaded')) { // сервер требует новую версию — обновляемся сами
       sessionStorage.setItem('briz-reloaded', '1'); hardReload(); return;
     }
@@ -1968,6 +2073,7 @@ function onNet(m) {
     }
   }
   else if (m.t === 'word') onWord(m);
+  else if (m.t === 'aq_mine' || m.t === 'aq_quiz') onAbout(m);
   else if (m.t === 'stroke' || m.t === 'dclear' || m.t === 'draw_sync' || m.t === 'draw_word' || m.t === 'guess') onDrawMsg(m);
   else if (m.t === 'boom') onBoom(m);
   else if (m.t === 'error' && m.text === 'auth') authExpired();
@@ -3122,16 +3228,18 @@ function renderTop() {
 }
 
 // Открыть экран по ссылке (#word, #profile…) или комнату по приглашению (?startapp=r_КОД)
-const START = [...GAMES.map(g => g.id), 'contests', 'friends', 'shop', 'top', 'profile', 'blitz', 'wordfree', 'lies', 'tquiz', 'emojifree', 'detective', 'groups'];
+const START = [...GAMES.map(g => g.id), 'contests', 'friends', 'shop', 'top', 'profile', 'blitz', 'wordfree', 'lies', 'tquiz', 'emojifree', 'detective', 'groups', 'about'];
 // комната приходит либо в start_param (прямая ссылка), либо в ?room= (кнопка от бота)
 const startParam = inTelegram && tg.initDataUnsafe && tg.initDataUnsafe.start_param || '';
 const roomParam = (new URLSearchParams(location.search).get('room') || '').toUpperCase();
 const inviteCode = /^r_[A-Z0-9]{5}$/.test(startParam) ? startParam.slice(2) : /^[A-Z0-9]{5}$/.test(roomParam) ? roomParam : '';
 const friendParam = /^f_\d{1,15}$/.test(startParam) ? startParam.slice(2) : (new URLSearchParams(location.search).get('friend') || '');
 if (/^\d{1,15}$/.test(friendParam) && +friendParam !== myTgId) { pendingFriendAdd = +friendParam; S.onboarded = true; } // «добавь меня в друзья» по ссылке
+const aqParam = (/^q_[A-Z0-9]{6}$/.test(startParam) ? startParam.slice(2) : (new URLSearchParams(location.search).get('aq') || '')).toUpperCase();
 if (inviteCode) {
   S.onboarded = true; // по приглашению — сразу в комнату, без приветствия
   joinRoom(inviteCode);
+} else if (/^[A-Z0-9]{6}$/.test(aqParam)) { S.onboarded = true; AQ.code = aqParam; go('aboutplay'); // по ссылке на «Викторину про меня»
 } else go(START.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'home');
 syncFromServer();
 if (inTelegram) net(); // сразу на связи: приглашения и заявки от друзей приходят в любой момент
