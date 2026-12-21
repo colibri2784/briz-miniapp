@@ -465,6 +465,7 @@ function go(name) {
   if (cleanup) { const c = cleanup; cleanup = null; c(name); } // cleanup знает, куда уходим
   if (!same) track('view', name === 'arcade' ? 'home' : name);
   screen = name;
+  $app.dataset.screen = name === 'arcade' ? 'home' : name; // на компьютере ширина зависит от экрана (см. style.css)
   const y = window.scrollY;
   setBack(!!PARENT[name]);
   if (!same) { window.scrollTo(0, 0); $app.classList.remove('enter'); void $app.offsetWidth; $app.classList.add('enter'); }
@@ -750,7 +751,7 @@ function renderHome() {
       <button class="primary" id="gotit">▶ ${nextDaily ? nextDaily.title : t('on_go')}</button>
     </section>` : ''}
     <div id="cbanner"></div>
-
+    <div class="homecols"><div class="hc-daily">
     <div class="sec-head"><h3 class="h">${t('daily')}</h3><span class="small">${t('daily_meta', { n: issueNo(), d: doneCount })}</span></div>
     <div class="tiles" style="--n:3">
       ${GAMES.map(g => `
@@ -761,8 +762,8 @@ function renderHome() {
         </button>`).join('')}
     </div>
     <div class="nextline">${doneCount === 3 ? t('all_done') : ''}${t('new_in')} <b id="cd">--:--:--</b></div>
-
-    <section class="mp homemp">
+    </div>
+    <section class="mp homemp hc-friends">
       <div class="mp-head"><span class="mp-icon noico" aria-hidden="true">${ico('friends', 'orange', 44)}</span>
         <div><b>${t('with_friends')}</b><small>${t('mp_sub')}</small></div></div>
       <div class="modes gamegrid" role="radiogroup" aria-label="${t('pick_game')}">${HOME_MODES.map(id =>
@@ -780,7 +781,7 @@ function renderHome() {
       <p class="small center mphint">${t('mp_hint')}</p>
     </section>
 
-    <section class="mp rankcard">
+    <section class="mp rankcard hc-rank">
       <div class="mp-head"><span class="mp-icon" aria-hidden="true">🏆</span>
         <div><b>${t('ranked')}</b><small>${t('ranked_sub')}</small></div></div>
       <div class="rkrow">
@@ -789,9 +790,9 @@ function renderHome() {
       </div>
     </section>
 
-    <h3 class="h">${t('solo')}</h3>
+    <div class="hc-solo"><h3 class="h">${t('solo')}</h3>
     <div class="sologrid">${solo.map(([id, ic, title, sub]) => `<button class="stile g-${id} press" ${id === 'botchess' ? 'id="botchess"' : `data-go="${id}"`}>
-      <span class="sti" aria-hidden="true">${ic}</span><b>${title}</b><small>${sub}</small></button>`).join('')}</div>
+      <span class="sti" aria-hidden="true">${ic}</span><b>${title}</b><small>${sub}</small></button>`).join('')}</div></div></div>
     <p class="note">${t('money')}</p>`;
 
   $app.querySelectorAll('.onlang [data-uil]').forEach(b => b.onclick = () => { tap(); setUiLang(b.dataset.uil); });
