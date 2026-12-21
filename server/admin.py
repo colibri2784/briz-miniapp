@@ -356,6 +356,8 @@ def _run_sql(sql):
     con = sqlite3.connect(f"file:{S['db_path']}?mode=ro", uri=True, timeout=2)
     try:
         con.set_authorizer(_auth)
+        con.setlimit(sqlite3.SQLITE_LIMIT_LENGTH, 5_000_000)  # randomblob(1e9) и т.п. не съедят память
+        con.setlimit(sqlite3.SQLITE_LIMIT_SQL_LENGTH, 10_000)
         deadline = time.time() + 3
         con.set_progress_handler(lambda: 1 if time.time() > deadline else 0, 10000)
         cur = con.execute(sql)
@@ -367,14 +369,25 @@ def _run_sql(sql):
         con.close()
 
 
+_sql_lock = asyncio.Lock()
+
+
 async def sql(request):
     _need(request)
-    body = await request.json()
+    try:
+        body = await request.json()
+    except ValueError:
+        body = None
+    if not isinstance(body, dict):
+        return web.json_response({"error": "Нужен JSON {q}"}, status=400)
     text = str(body.get("q", ""))[:5000].strip()
+    if _sql_lock.locked():  # по одному запросу за раз
+        return web.json_response({"error": "Подожди, предыдущий запрос ещё выполняется"}, status=429)
     if not text:
         return web.json_response({"error": "Пустой запрос"}, status=400)
     try:
-        return web.json_response(await asyncio.to_thread(_run_sql, text))
+        async with _sql_lock:
+            return web.json_response(await asyncio.to_thread(_run_sql, text))
     except sqlite3.Error as e:
         return web.json_response({"error": str(e)[:300]}, status=400)
 

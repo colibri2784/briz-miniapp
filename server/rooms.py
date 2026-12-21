@@ -41,6 +41,7 @@ NAME_RE = re.compile(r"[^\w .\-]", re.U)
 WORDS = {}   # язык -> множество слов
 TIERS = {}   # язык -> {"easy": [...], "mid": [...], "hard": [...], "first": [...]}
 DRAW = {}     # язык -> [(слово, сложность)] для «Крокодила»
+SALT = random.random()  # чтобы позиции подсказок нельзя было вычислить заранее
 ANAGRAM = {}  # язык -> слова-загадки для «Анаграмм» (существительные и прилагательные в начальной форме)
 COMMON = {}  # язык -> частые слова (для «Гонки» и «Анаграмм» — чтобы слова были знакомыми)
 BOARD = board.GAMES                           # настольные: шахматы, шашки, 4 в ряд, точки и квадраты
@@ -236,9 +237,9 @@ def chain_letter(word, lang):
     return word[-1]
 
 
-def draw_mask(word, n):
-    """«Крокодил»: «_ _ _ _» с n открытыми буквами (одни и те же позиции для слова)."""
-    rnd = random.Random(word)
+def draw_mask(word, n, salt=""):
+    """«Крокодил»: «_ _ _ _» с n открытыми буквами (позиции свои в каждом раунде, но не меняются внутри раунда)."""
+    rnd = random.Random(word + salt + str(SALT))
     idx = set(rnd.sample(range(len(word)), min(n, max(0, len(word) - 2))))
     return " ".join(ch if i in idx or not ch.isalpha() else "_" for i, ch in enumerate(word))
 
@@ -324,6 +325,8 @@ class Room:
         self.guessed = {}          # «Крокодил»: кто угадал в этом раунде -> очки
         self.drawn = set()         # «Крокодил»: какие слова уже были в партии
         self.hint_n = 0            # «Крокодил»: сколько букв подсказки открыто
+        self.dsync_at = {}         # «Крокодил»: когда игрок последний раз просил рисунок
+        self.tries = {}            # «Крокодил»: попыток угадать за раунд
         self.touched = time.time()
 
     def get(self, uid):
@@ -635,8 +638,8 @@ class Hub:
             cands = [w for w, d in words if d in want and w not in room.drawn] or [w for w, _ in words if w not in room.drawn] or [w for w, _ in words]
             word = random.choice(cands)
             room.drawn.add(word)
-            room.turn, room.answer, room.strokes, room.guessed, room.hint_n = drawer.id, word, [], {}, 0
-            room.prompt = draw_mask(word, 0)
+            room.turn, room.answer, room.strokes, room.guessed, room.hint_n, room.tries = drawer.id, word, [], {}, 0, {}
+            room.prompt = draw_mask(word, 0, f"{room.code}{room.round}")
             self.send(drawer.ws, {"t": "draw_word", "word": word, "round": room.round})
         elif room.mode == "math":  # пример одинаковый для всех; кто первый впишет ответ — берёт раунд
             room.prompt, ans = math_problem(room.level, room.lang)
@@ -730,6 +733,10 @@ class Hub:
         if not p:
             return
         if t == "dsync":
+            now = time.time()
+            if now - room.dsync_at.get(uid, 0) < 2:  # не чаще раза в 2 секунды
+                return
+            room.dsync_at[uid] = now
             self.send(p.ws, {"t": "draw_sync", "strokes": room.strokes, "round": room.round})
             if room.state == "play" and uid == room.turn and not room.between_until:
                 self.send(p.ws, {"t": "draw_word", "word": room.answer, "round": room.round})
@@ -746,7 +753,7 @@ class Hub:
         c, w = msg.get("c"), msg.get("w")
         seg = {"p": pts, "c": c if isinstance(c, int) and 0 <= c < 12 else 0, "w": w if isinstance(w, int) and 0 <= w < 4 else 1,
                "s": bool(msg.get("s"))}
-        if len(room.strokes) < 3000:
+        if len(room.strokes) < 1500:  # рисунок раунда — не больше ~1500 отрезков (снимок для переподключившихся)
             room.strokes.append(seg)
         self.broadcast(room, dict(seg, t="stroke"), skip=uid)
 
@@ -783,6 +790,9 @@ class Hub:
         if room.mode == "draw":
             if uid == room.turn or uid in room.guessed or not word:
                 return
+            room.tries[uid] = room.tries.get(uid, 0) + 1
+            if room.tries[uid] > 20:  # перебор словаря не пройдёт: 20 попыток за раунд
+                return self.send(p.ws, {"t": "guess", "id": uid, "ok": False, "text": "", "limit": True})
             if word.replace("ё", "е") == norm(room.answer, room.lang).replace("ё", "е"):
                 left = max(0.0, room.deadline - time.time())
                 pts = 10 + math.ceil(left / 8) + (5 if not room.guessed else 0)  # быстрее — больше, первому +5
@@ -848,6 +858,11 @@ class Hub:
         return None
 
     async def pass_bomb(self, room):
+        if room.mode == "draw":  # художник ушёл — раунд заканчивается, слово никому не передаётся
+            if room.state == "play" and not room.between_until:
+                room.turn = None
+                await self.end_round(room, None)
+            return
         room.turn = self.next_alive(room, room.turn)
         self.count_move(room)
         room.round_len = self.turn_time(room)
@@ -1127,7 +1142,7 @@ class Hub:
                             n = (1 if frac >= .5 else 0) + (1 if frac >= .75 and len(room.answer) >= 5 else 0)
                             if n > room.hint_n:
                                 room.hint_n = n
-                                room.prompt = draw_mask(room.answer, n)
+                                room.prompt = draw_mask(room.answer, n, f"{room.code}{room.round}")
                                 self.push_room(room)
                     elif room.state == "play" and now >= room.deadline:
                         await self.explode(room)

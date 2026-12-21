@@ -6,10 +6,11 @@
 """
 import json
 import secrets
+import sqlite3
 import time
 
 N_Q = 10
-MAX_TID = 500
+MAX_TID = 40  # сколько вопросов в банке aboutq.js (увеличить, когда добавишь новые)
 CODE_ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 S = {}
 
@@ -61,11 +62,18 @@ async def handle(uid, name, msg):
         recent = db.execute("SELECT COUNT(*) FROM about_quiz WHERE owner = ? AND created > ?", (uid, int(time.time()) - 86400)).fetchone()[0]
         if recent >= 10:  # не больше 10 новых викторин в сутки
             return {"t": "error", "code": "aq_limit"}
-        db.execute("UPDATE about_quiz SET active = 0 WHERE owner = ?", (uid,))
-        code = "".join(secrets.choice(CODE_ABC) for _ in range(6))
-        db.execute("INSERT INTO about_quiz (code, owner, lang, qs, created) VALUES (?, ?, ?, ?, ?)",
-                   (code, uid, lang, json.dumps(clean), int(time.time())))
-        db.commit()
+        for _ in range(20):  # код уникальный: при совпадении — другой
+            code = "".join(secrets.choice(CODE_ABC) for _ in range(6))
+            if not db.execute("SELECT 1 FROM about_quiz WHERE code = ?", (code,)).fetchone():
+                break
+        try:
+            db.execute("UPDATE about_quiz SET active = 0 WHERE owner = ?", (uid,))
+            db.execute("INSERT INTO about_quiz (code, owner, lang, qs, created) VALUES (?, ?, ?, ?, ?)",
+                       (code, uid, lang, json.dumps(clean), int(time.time())))
+            db.commit()
+        except sqlite3.Error:
+            db.rollback()
+            return {"t": "error", "code": "aq_bad"}
         return _mine(uid)
     code = str(msg.get("code") or "").upper()[:8]
     row = db.execute("SELECT owner, lang, qs, active FROM about_quiz WHERE code = ?", (code,)).fetchone()

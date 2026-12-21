@@ -2848,6 +2848,7 @@ function onDrawMsg(m) {
   if (m.t === 'draw_sync') { DR.segs = m.strokes || []; DR.round = m.round; redrawAll(); return; }
   if (m.t === 'dclear') { DR.segs = []; redrawAll(); return; }
   if (m.t === 'stroke') { DR.segs.push(m); drawSeg(m); return; }
+  if (m.t === 'guess' && m.limit) { if (m.id === myId) toast(L2('Попытки в этом раунде закончились', 'Out of guesses this round')); return; }
   if (m.t === 'guess') {
     const p = R && R.players.find(x => x.id === m.id), name = p ? p.name : '?';
     DR.feed.push(m.ok ? { ok: true, name } : { name, text: m.text, close: m.close });
