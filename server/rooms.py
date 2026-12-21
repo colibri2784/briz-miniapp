@@ -41,13 +41,15 @@ NAME_RE = re.compile(r"[^\w .\-]", re.U)
 WORDS = {}   # язык -> множество слов
 TIERS = {}   # язык -> {"easy": [...], "mid": [...], "hard": [...], "first": [...]}
 DRAW = {}     # язык -> [(слово, сложность)] для «Крокодила»
+DRAW_REL = {} # язык -> {слово: {близкие слова}}
+CHOOSE_SEC = 12.0  # «Крокодил»: сколько секунд художник выбирает слово
 SALT = random.random()  # чтобы позиции подсказок нельзя было вычислить заранее
 ANAGRAM = {}  # язык -> слова-загадки для «Анаграмм» (существительные и прилагательные в начальной форме)
 COMMON = {}  # язык -> частые слова (для «Гонки» и «Анаграмм» — чтобы слова были знакомыми)
 BOARD = board.GAMES                           # настольные: шахматы, шашки, 4 в ряд, точки и квадраты
 MODES = ("bomb", "chain", "anagram", "quiz", "math", "draw") + tuple(BOARD)  # «Гонку» (type) убрали по решению владельца
 SCORED = ("type", "anagram", "quiz", "math", "draw")          # режимы с раундами и очками (без бомбы)
-ROUNDS = {"type": 3, "anagram": 7, "quiz": 8, "math": 10, "draw": 0}  # «Крокодил»: 0 — каждый рисует по 2 раза (макс. 12 раундов)  # по умолчанию; хозяин может выбрать 5–20
+ROUNDS = {"type": 3, "anagram": 7, "quiz": 8, "math": 10, "draw": 0}  # «Крокодил»: 0 — каждый рисует по 3 раза (макс. 24 раунда)  # по умолчанию; хозяин может выбрать 5–20
 
 
 def parse_rounds(v):
@@ -203,6 +205,9 @@ def load_words(folder):
         COMMON[lang] = [w for w in order[150:n] if w not in bad]  # без самых служебных слов в начале
         ana = folder / f"{lang}_ana.txt"  # загадки «Анаграмм»: только существительные и прилагательные (ru, en)
         ANAGRAM[lang] = [w for w in ana.read_text(encoding="utf-8").split() if w and w not in bad] if ana.exists() else []
+        rel = folder / f"draw_rel_{lang}.json"  # «Крокодил»: близкие по смыслу слова — для подсказки «близко!»
+        if rel.exists():
+            DRAW_REL[lang] = {k: set(v) for k, v in json.loads(rel.read_text(encoding="utf-8")).items()}
         dw = folder / f"draw_{lang}.txt"  # «Крокодил»: слова, которые легко нарисовать (слово<TAB>сложность)
         if dw.exists():
             DRAW[lang] = [(a, int(b)) for a, _, b in (l.partition("\t") for l in dw.read_text(encoding="utf-8").splitlines()) if a and b.isdigit() and a not in bad]
@@ -235,6 +240,16 @@ def chain_letter(word, lang):
         if ch not in skip:
             return ch
     return word[-1]
+
+
+def near(a, b):
+    """Опечатка: слова отличаются на одну букву (замена, лишняя или пропущенная)."""
+    if a == b or abs(len(a) - len(b)) > 1:
+        return False
+    if len(a) == len(b):
+        return sum(x != y for x, y in zip(a, b)) == 1
+    s, l = (a, b) if len(a) < len(b) else (b, a)
+    return any(l[:i] + l[i + 1:] == s for i in range(len(l)))
 
 
 def draw_mask(word, n, salt=""):
@@ -327,6 +342,7 @@ class Room:
         self.hint_n = 0            # «Крокодил»: сколько букв подсказки открыто
         self.dsync_at = {}         # «Крокодил»: когда игрок последний раз просил рисунок
         self.tries = {}            # «Крокодил»: попыток угадать за раунд
+        self.choices = []          # «Крокодил»: 3 слова на выбор художнику (пусто — слово уже выбрано)
         self.touched = time.time()
 
     def get(self, uid):
@@ -348,7 +364,7 @@ class Room:
             "autostartIn": max(0, round(self.autostart_at - time.time())) if self.autostart_at else None,
             "used": len(self.used), "turnNo": self.turn_no,
             "scores": {str(k): v for k, v in self.scores.items()}, "progress": {str(k): v for k, v in self.progress.items()},
-            "round": self.round, "rounds": self.rounds or ROUNDS.get(self.mode, 0) or min(12, 2 * max(1, len(self.alive()))), "roundsSet": self.rounds, "between": self.between_until > time.time(),
+            "round": self.round, "rounds": self.rounds or ROUNDS.get(self.mode, 0) or min(24, 3 * max(1, len(self.alive()))), "roundsSet": self.rounds, "between": self.between_until > time.time(),
             "answer": self.answer if self.between_until > time.time() or self.state == "over" else "",
             "roundWinner": self.round_winner,
             "game": self.game.view() if self.game and self.mode in BOARD else None,
@@ -358,6 +374,7 @@ class Room:
             "picks": {str(k): v[0] for k, v in self.answers.items()} if self.mode == "quiz" and self.between_until > time.time() else {},
             "gains": {str(k): v for k, v in self.gains.items()} if self.between_until > time.time() else {},
             "guessed": [str(k) for k in self.guessed] if self.mode == "draw" else [],
+            "choosing": bool(self.choices) if self.mode == "draw" else False,
         }
 
 
@@ -636,11 +653,15 @@ class Hub:
             words = DRAW.get(room.lang) or DRAW.get("en") or [("кот", 1)]
             want = {"easy": (1,), "normal": (1, 2), "hard": (2, 3)}.get(room.level, (1, 2))
             cands = [w for w, d in words if d in want and w not in room.drawn] or [w for w, _ in words if w not in room.drawn] or [w for w, _ in words]
-            word = random.choice(cands)
-            room.drawn.add(word)
-            room.turn, room.answer, room.strokes, room.guessed, room.hint_n, room.tries = drawer.id, word, [], {}, 0, {}
-            room.prompt = draw_mask(word, 0, f"{room.code}{room.round}")
-            self.send(drawer.ws, {"t": "draw_word", "word": word, "round": room.round})
+            room.choices = random.sample(cands, min(3, len(cands)))
+            room.drawn.update(room.choices)
+            room.turn, room.answer, room.strokes, room.guessed, room.hint_n, room.tries = drawer.id, "", [], {}, 0, {}
+            room.prompt = ""
+            self.send(drawer.ws, {"t": "draw_choices", "words": room.choices, "round": room.round})
+            room.round_len = CHOOSE_SEC
+            room.deadline = time.time() + CHOOSE_SEC
+            room.turn_no += 1
+            return
         elif room.mode == "math":  # пример одинаковый для всех; кто первый впишет ответ — берёт раунд
             room.prompt, ans = math_problem(room.level, room.lang)
             room.answer = str(ans)
@@ -726,11 +747,27 @@ class Hub:
             free -= 0 if p.spectator else 1
         self.push_room(room)
 
+    def draw_pick(self, room, i):
+        """«Крокодил»: художник выбрал слово (или время вышло) — начинаем рисовать."""
+        word = room.choices[i] if 0 <= i < len(room.choices) else random.choice(room.choices)
+        room.choices, room.answer = [], word
+        room.prompt = draw_mask(word, 0, f"{room.code}{room.round}")
+        room.round_len = ROUND_TIME["draw"]
+        room.deadline = time.time() + room.round_len
+        p = room.get(room.turn)
+        if p:
+            self.send(p.ws, {"t": "draw_word", "word": word, "round": room.round})
+        self.push_room(room)
+
     def on_draw(self, room, uid, msg):
         """«Крокодил»: линии от художника — всем остальным; dsync — прислать рисунок (и слово художнику) после переподключения."""
         t = msg.get("t")
         p = room.get(uid)
         if not p:
+            return
+        if t == "dpick":
+            if room.state == "play" and uid == room.turn and room.choices and isinstance(msg.get("i"), int):
+                self.draw_pick(room, msg["i"])
             return
         if t == "dsync":
             now = time.time()
@@ -739,9 +776,12 @@ class Hub:
             room.dsync_at[uid] = now
             self.send(p.ws, {"t": "draw_sync", "strokes": room.strokes, "round": room.round})
             if room.state == "play" and uid == room.turn and not room.between_until:
-                self.send(p.ws, {"t": "draw_word", "word": room.answer, "round": room.round})
+                if room.choices:
+                    self.send(p.ws, {"t": "draw_choices", "words": room.choices, "round": room.round})
+                else:
+                    self.send(p.ws, {"t": "draw_word", "word": room.answer, "round": room.round})
             return
-        if room.state != "play" or uid != room.turn or room.between_until:
+        if room.state != "play" or uid != room.turn or room.between_until or room.choices:
             return
         if t == "dclear":
             room.strokes = []
@@ -788,7 +828,7 @@ class Hub:
             return
         word = norm(raw, room.lang)
         if room.mode == "draw":
-            if uid == room.turn or uid in room.guessed or not word:
+            if uid == room.turn or uid in room.guessed or not word or room.choices:
                 return
             room.tries[uid] = room.tries.get(uid, 0) + 1
             if room.tries[uid] > 20:  # перебор словаря не пройдёт: 20 попыток за раунд
@@ -807,7 +847,9 @@ class Hub:
                 else:
                     self.push_room(room)
             else:
-                close = len(word) == len(room.answer) and sum(a != b for a, b in zip(word, norm(room.answer, room.lang))) == 1
+                ans = norm(room.answer, room.lang)
+                close = (word in DRAW_REL.get(room.lang, {}).get(room.answer, ()) or near(word, ans)
+                         or (len(word) >= 4 and len(ans) >= 4 and (word in ans or ans in word)))
                 self.broadcast(room, {"t": "guess", "id": uid, "ok": False, "text": str(raw or "").strip()[:24], "close": close})
             return
         if room.mode == "anagram":
@@ -861,6 +903,8 @@ class Hub:
         if room.mode == "draw":  # художник ушёл — раунд заканчивается, слово никому не передаётся
             if room.state == "play" and not room.between_until:
                 room.turn = None
+                if room.choices:  # ушёл, пока выбирал: показывать нечего
+                    room.choices, room.answer = [], "—"
                 await self.end_round(room, None)
             return
         room.turn = self.next_alive(room, room.turn)
@@ -1128,16 +1172,18 @@ class Hub:
                     elif room.state == "play" and room.mode in SCORED:
                         if room.between_until and now >= room.between_until:
                             top = max(room.scores.values(), default=0)
-                            total = room.rounds or ROUNDS[room.mode] or min(12, 2 * max(1, len(room.alive())))
+                            total = room.rounds or ROUNDS[room.mode] or min(24, 3 * max(1, len(room.alive())))
                             # своё число раундов играем до конца; по умолчанию — досрочно, если победитель уже ясен
                             if room.round >= total or (not room.rounds and room.mode in ("anagram", "math") and top > total // 2):
                                 await self.finish_scored(room)
                             else:
                                 self.start_round(room)
                                 self.push_room(room)
+                        elif room.mode == "draw" and room.choices and now >= room.deadline:
+                            self.draw_pick(room, -1)  # художник не выбрал — выбираем за него
                         elif room.deadline and now >= room.deadline:
                             await self.end_round(room, None)  # никто не успел — показываем ответ
-                        elif room.mode == "draw" and room.deadline and not room.between_until:
+                        elif room.mode == "draw" and room.deadline and not room.between_until and not room.choices:
                             frac = 1 - (room.deadline - now) / max(1.0, room.round_len)  # подсказки: буква на 50% и 75% времени
                             n = (1 if frac >= .5 else 0) + (1 if frac >= .75 and len(room.answer) >= 5 else 0)
                             if n > room.hint_n:
@@ -1287,7 +1333,7 @@ class Hub:
                 await self.finish_board(room)
             else:
                 self.push_room(room)
-        elif t in ("stroke", "dclear", "dsync") and room.mode == "draw":
+        elif t in ("stroke", "dclear", "dsync", "dpick") and room.mode == "draw":
             self.on_draw(room, uid, msg)
         elif t == "answer":
             tn = msg.get("turn")

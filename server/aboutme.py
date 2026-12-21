@@ -5,6 +5,7 @@
 Сообщения (WebSocket): aq_new, aq_mine, aq_get, aq_answer.
 """
 import json
+import re
 import secrets
 import sqlite3
 import time
@@ -12,6 +13,16 @@ import time
 N_Q = 10
 MAX_TID = 40  # сколько вопросов в банке aboutq.js (увеличить, когда добавишь новые)
 CODE_ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+# свои вопросы: без мата, ссылок и упоминаний (их видят только те, кому автор отправил ссылку, но спам не нужен)
+BAD_RE = re.compile(r"(ху[йяеёию]|пизд|п[еи]зд|(^|[^а-яё])[её]б[аеиуоыя]|[её]бл|бля|сук[аиу]|мудак|залуп|дроч|пид[оа]р|гандон|шлюх|"
+                    r"fuck|shit|cunt|dick|bitch|nigg|fag|whore|slut|porn|порн|https?:|www\.|t\.me|@\w|\.(com|ru|org|net)\b)", re.I)
+
+
+def clean_text(v, lo, hi):
+    if not isinstance(v, str):
+        return None
+    v = " ".join(v.split())
+    return v if lo <= len(v) <= hi and not BAD_RE.search(v) else None
 S = {}
 
 
@@ -54,6 +65,15 @@ async def handle(uid, name, msg):
             return {"t": "error", "code": "aq_bad"}
         clean, seen = [], set()
         for x in qs:
+            if isinstance(x, list) and len(x) == 4 and x[0] == -1:  # свой вопрос: [-1, ответ, текст, [варианты]]
+                q, opts = clean_text(x[2], 3, 120), x[3]
+                if not q or not isinstance(opts, list) or not 2 <= len(opts) <= 4:
+                    return {"t": "error", "code": "aq_text"}
+                opts = [clean_text(o, 1, 40) for o in opts]
+                if not all(opts) or len({o.lower() for o in opts}) != len(opts) or not (isinstance(x[1], int) and 0 <= x[1] < len(opts)):
+                    return {"t": "error", "code": "aq_text"}
+                clean.append([-1, x[1], q, opts])
+                continue
             if not (isinstance(x, list) and len(x) == 2 and all(isinstance(v, int) and not isinstance(v, bool) for v in x)
                     and 0 <= x[0] < MAX_TID and 0 <= x[1] < 4 and x[0] not in seen):
                 return {"t": "error", "code": "aq_bad"}
@@ -81,7 +101,7 @@ async def handle(uid, name, msg):
         return {"t": "aq_quiz", "code": code, "missing": True}
     owner, lang, qs, active = row[0], row[1], json.loads(row[2]), row[3]
     played = db.execute("SELECT score, picks FROM about_result WHERE code = ? AND uid = ?", (code, uid)).fetchone()
-    base = {"code": code, "owner": {"id": owner, "name": _name(owner)}, "lang": lang, "ids": [q[0] for q in qs], "mine": owner == uid, "old": not active}
+    base = {"code": code, "owner": {"id": owner, "name": _name(owner)}, "lang": lang, "ids": [q[0] if q[0] >= 0 else {"q": q[2], "o": q[3]} for q in qs], "mine": owner == uid, "old": not active}
     if t == "aq_get":
         if played or owner == uid:
             return dict(base, t="aq_quiz", answers=[q[1] for q in qs], played={"score": played[0], "picks": json.loads(played[1])} if played else None,

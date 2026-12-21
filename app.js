@@ -1506,7 +1506,8 @@ function renderLies() {
 // Вопросы — из банка aboutq.js (номер = место в списке). Ответы автора хранит сервер и показывает игроку только после его ответов.
 const AQ = { mine: null, code: '', cur: null, draft: null, picks: [] };
 const aqLang = () => (LANG === 'ru' ? 'ru' : 'en');
-const aqQ = (lang, id) => (ABOUT_Q[lang] || ABOUT_Q.en)[id] || ['?', ['—', '—', '—', '—']];
+const aqQ = (lang, id) => id && typeof id === 'object' ? [id.q, id.o] : (ABOUT_Q[lang] || ABOUT_Q.en)[id] || ['?', ['—', '—', '—', '—']]; // число — вопрос из банка, объект — свой вопрос
+const aqItem = (lang, x) => x[0] === -1 ? [x[2], x[3]] : aqQ(lang, x[0]); // сохранённая запись автора: [номер, ответ] или [-1, ответ, текст, варианты]
 function onAbout(m) {
   if (m.t === 'aq_mine') { AQ.mine = m; if (screen === 'about' || (screen === 'aboutnew' && AQ.draft && AQ.draft.sent)) { AQ.draft = null; go('about'); } return; }
   if (m.t === 'aq_quiz' && m.code === AQ.code) { AQ.cur = m; if (screen === 'aboutplay') renderAboutPlay(); }
@@ -1534,7 +1535,7 @@ function renderAbout() {
       ${res.length ? `<div class="aqtop">${res.map((r, i) => `<div class="aqrow"><span class="aqn">${i + 1}</span><b>${esc(r.name)}</b><span class="aqs">${r.score}/10</span></div>`).join('')}</div>`
         : `<p class="small center">${L2('Пока никто не прошёл. Отправь ссылку друзьям или в чат!', 'Nobody yet. Send the link to friends or a group chat!')}</p>`}
       <h3 class="h">${L2('Твои ответы', 'Your answers')}</h3>
-      <div class="aqlist">${q.qs.map(([id, a]) => { const [qq, o] = aqQ(q.lang, id); return `<div class="aqli"><small>${esc(qq)}</small><b>${esc(o[a])}</b></div>`; }).join('')}</div>` : ''}`;
+      <div class="aqlist">${q.qs.map(x => { const a = x[1], [qq, o] = aqItem(q.lang, x); return `<div class="aqli"><small>${esc(qq)}</small><b>${esc(o[a])}</b></div>`; }).join('')}</div>` : ''}`;
   const sh = document.getElementById('aqshare'); if (sh) sh.onclick = () => { tap(); aqShare(q.code); };
   const re = document.getElementById('aqre'); if (re) re.onclick = () => { tap(); AQ.draft = null; go('aboutnew'); };
 }
@@ -1549,7 +1550,7 @@ function renderAboutNew() {
     $app.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => { d.i = +b.dataset.edit; d.back = true; tap(); renderAboutNew(); });
     document.getElementById('aqsave').onclick = () => {
       if (!wsOpen) return toast(t('connecting'));
-      d.sent = true; tap(); send({ t: 'aq_new', lang, qs: d.ids.map((id, k) => [id, d.ans[k]]) });
+      d.sent = true; tap(); send({ t: 'aq_new', lang, qs: d.ids.map((id, k) => typeof id === 'object' ? [-1, d.ans[k], id.q, id.o] : [id, d.ans[k]]) });
       document.getElementById('aqsave').disabled = true;
     };
     return;
@@ -1561,13 +1562,31 @@ function renderAboutNew() {
     <p class="small center">${L2('Выбери честный ответ о себе — друзья будут его угадывать', 'Pick your honest answer — friends will try to guess it')}</p>
     <h2 class="question">${esc(qq)}</h2>
     <div class="options">${opts.map((o, k) => `<button class="opt ${d.ans[d.i] === k ? 'mine' : ''}" data-a="${k}">${esc(o)}</button>`).join('')}</div>
-    <button class="aqswap" id="aqswap">🔄 ${L2('Другой вопрос', 'Another question')}</button>`;
+    <div class="aqbtns"><button class="aqswap" id="aqswap">🔄 ${L2('Другой вопрос', 'Another question')}</button>
+      <button class="aqswap aqown" id="aqown">✏️ ${L2('Свой вопрос', 'My own question')}</button></div>`;
+  document.getElementById('aqown').onclick = () => { tap(); aqOwnForm(d); };
   $app.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { d.ans[d.i] = +b.dataset.a; tap(); d.i = d.back ? 10 : d.i + 1; d.back = false; renderAboutNew(); });
   document.getElementById('aqswap').onclick = () => {
     const free = bank.map((_, i) => i).filter(i => !d.ids.includes(i));
     if (!free.length) return;
     d.ids[d.i] = free[Math.floor(Math.random() * free.length)]; d.ans[d.i] = undefined; tap(); renderAboutNew();
   };
+}
+function aqOwnForm(d) { // свой вопрос: текст и 2–4 варианта (сервер не пропустит мат и ссылки)
+  const cur = typeof d.ids[d.i] === 'object' ? d.ids[d.i] : { q: '', o: [] };
+  openSheet('✏️ ' + L2('Свой вопрос', 'My own question'), `<div class="aqform">
+    <input id="aqq" maxlength="120" placeholder="${L2('Вопрос, например: Мой любимый мультик?', 'Question, e.g. My favorite cartoon?')}" value="${esc(cur.q)}">
+    ${[0, 1, 2, 3].map(k => `<input class="aqo" maxlength="40" placeholder="${L2('Вариант', 'Option')} ${k + 1}${k > 1 ? ' ' + L2('(можно пусто)', '(optional)') : ''}" value="${esc(cur.o[k] || '')}">`).join('')}
+    <button class="primary" id="aqok">${L2('Готово', 'Done')}</button></div>`, el => {
+    el.querySelector('#aqok').onclick = () => {
+      const q = el.querySelector('#aqq').value.trim().replace(/\s+/g, ' ');
+      const o = [...el.querySelectorAll('.aqo')].map(x => x.value.trim().replace(/\s+/g, ' ')).filter(Boolean);
+      if (q.length < 3) return toast(L2('Напиши вопрос', 'Type a question'));
+      if (o.length < 2) return toast(L2('Нужно хотя бы 2 варианта', 'At least 2 options'));
+      if (new Set(o.map(x => x.toLowerCase())).size !== o.length) return toast(L2('Варианты повторяются', 'Options repeat'));
+      d.ids[d.i] = { q, o }; d.ans[d.i] = undefined; closeSheet(); renderAboutNew();
+    };
+  });
 }
 function renderAboutPlay() {
   if (!inTelegram) { $app.innerHTML = `${gameBar()}<p class="center">${t('need_tg')}</p>`; return; }
@@ -2073,10 +2092,13 @@ function onNet(m) {
   }
   else if (m.t === 'word') onWord(m);
   else if (m.t === 'aq_mine' || m.t === 'aq_quiz') onAbout(m);
-  else if (m.t === 'stroke' || m.t === 'dclear' || m.t === 'draw_sync' || m.t === 'draw_word' || m.t === 'guess') onDrawMsg(m);
+  else if (m.t === 'stroke' || m.t === 'dclear' || m.t === 'draw_sync' || m.t === 'draw_word' || m.t === 'draw_choices' || m.t === 'guess') onDrawMsg(m);
   else if (m.t === 'boom') onBoom(m);
   else if (m.t === 'error' && m.text === 'auth') authExpired();
-  else if (m.t === 'error') {
+  else if (m.t === 'error' && /^aq_/.test(m.code || '')) {
+    toast(m.code === 'aq_text' ? L2('В своём вопросе есть запрещённые слова или ссылки — исправь', 'Your question has banned words or links — please edit') : m.code === 'aq_limit' ? L2('Слишком много викторин за сутки', 'Too many quizzes today') : L2('Не получилось сохранить', 'Could not save'));
+    if (AQ.draft) { AQ.draft.sent = false; const b = document.getElementById('aqsave'); if (b) b.disabled = false; }
+  } else if (m.t === 'error') {
     toast(t('e_' + m.code));
     if (m.code === 'rkban' && rankedWait) { rankedWait = null; closeSheet(); }
     if (!wantRoom && ['nouser', 'toomany', 'notfriend', 'busy', 'slow', 'notfound'].includes(m.code)) return;
@@ -2844,6 +2866,7 @@ function ensureCanvas() {
 }
 function onDrawMsg(m) {
   if (m.t === 'draw_word') { DR.word = m.word; DR.wordRound = m.round; if (R && R.mode === 'draw') updateRoom(R); return; }
+  if (m.t === 'draw_choices') { DR.choices = m.words; DR.choiceRound = m.round; if (R && R.mode === 'draw') updateRoom(R); return; }
   if (m.t === 'draw_sync') { DR.segs = m.strokes || []; DR.round = m.round; redrawAll(); return; }
   if (m.t === 'dclear') { DR.segs = []; redrawAll(); return; }
   if (m.t === 'stroke') { DR.segs.push(m); drawSeg(m); return; }
@@ -2851,15 +2874,17 @@ function onDrawMsg(m) {
   if (m.t === 'guess') {
     const p = R && R.players.find(x => x.id === m.id), name = p ? p.name : '?';
     DR.feed.push(m.ok ? { ok: true, name } : { name, text: m.text, close: m.close });
-    DR.feed = DR.feed.slice(-6);
+    DR.feed = DR.feed.slice(-30);
     if (m.id === myId) { const inp = document.getElementById('winput'); if (inp) inp.value = ''; haptic(m.ok ? 'success' : 'warning'); if (!m.ok && m.close) toast(L2('Почти! 🔥', 'So close! 🔥')); }
     drawFeed();
   }
 }
 function drawFeed() {
   const el = document.getElementById('dfeed'); if (!el) return;
-  el.innerHTML = DR.feed.map(f => f.ok ? `<div class="dg ok">✅ <b>${esc(f.name)}</b> ${L2('угадал!', 'guessed it!')}</div>`
-    : `<div class="dg ${f.close ? 'close' : ''}"><b>${esc(f.name)}:</b> ${esc(f.text)}${f.close ? ' 🔥' : ''}</div>`).join('');
+  el.innerHTML = DR.feed.length ? DR.feed.map(f => f.ok ? `<div class="dg ok">✅ <b>${esc(f.name)}</b> ${L2('угадал(а)!', 'guessed it!')}</div>`
+    : `<div class="dg ${f.close ? 'close' : ''}"><b>${esc(f.name)}:</b> ${esc(f.text)}${f.close ? ` <em>🔥 ${L2('близко!', 'close!')}</em>` : ''}</div>`).join('')
+    : `<div class="dg empty">${L2('Здесь появятся догадки игроков', 'Guesses will appear here')}</div>`;
+  el.scrollTop = el.scrollHeight;
 }
 function updateDraw(prev, body, meP, board, head) {
   if (DR.code !== R.code || DR.round !== R.round) { // новый раунд — чистый лист
@@ -2871,6 +2896,20 @@ function updateDraw(prev, body, meP, board, head) {
   const iDraw = R.turn === myId && !R.between;
   const guessedMe = (R.guessed || []).includes(String(myId));
   const fuse = R.between ? '' : `<div class="fusebar"><i id="rfusebar"></i></div><div class="sfuse"><b id="rfusen">${Math.ceil(R.left || 0)}</b> ${t('time_left')}</div>`;
+  if (R.choosing && !R.between) { // художник выбирает слово
+    const mine = R.turn === myId, ch = DR.choiceRound === R.round ? DR.choices || [] : [];
+    ensurePlayForm(body);
+    document.getElementById('rq').innerHTML = board;
+    document.getElementById('rz').innerHTML = `<div class="scored drawz">${head}<div class="fusebar"><i id="rfusebar"></i></div>
+      ${mine ? `<h2 class="dchoose-t">${L2('Выбери, что будешь рисовать', 'Pick what to draw')}</h2>
+        <div class="dchoose">${ch.map((w, i) => `<button class="dpick press" data-pick="${i}">${esc(w.toUpperCase())}</button>`).join('') || `<p class="small center">${t('loading')}</p>`}</div>`
+      : `<div class="dwait">🎨 <b>${esc(artist ? artist.name : '')}</b> ${L2('выбирает слово…', 'is picking a word…')}</div>`}</div>`;
+    document.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => { tap(); send({ t: 'dpick', i: +b.dataset.pick }); document.querySelectorAll('[data-pick]').forEach(x => x.disabled = true); });
+    if (mine && !ch.length) send({ t: 'dsync' });
+    document.getElementById('wform').hidden = true;
+    document.getElementById('rnote').innerHTML = '';
+    return;
+  }
   const top = R.between
     ? `<div class="rbetween">${t('answer', { w: '<b>' + esc(R.answer.toUpperCase()) + '</b>' })}</div>`
     : iDraw ? `<div class="dword">${L2('Рисуй', 'Draw')}: <b>${esc((DR.wordRound === R.round ? DR.word : '…').toUpperCase())}</b></div>`
@@ -2880,7 +2919,9 @@ function updateDraw(prev, body, meP, board, head) {
       <button class="dclr" id="dclr">🗑</button></div>` : '';
   ensurePlayForm(body);
   document.getElementById('rq').innerHTML = board;
-  document.getElementById('rz').innerHTML = `<div class="scored drawz">${head}${fuse}${top}<div class="dwrap" id="dwrap"></div>${tools}<div class="dfeed" id="dfeed"></div></div>`;
+  document.getElementById('rz').innerHTML = `<div class="scored drawz">${head}${fuse}${top}
+    <div class="dmain"><div class="dleft"><div class="dwrap" id="dwrap"></div>${tools}</div>
+      <aside class="dside"><div class="dside-h">💬 ${L2('Догадки', 'Guesses')}</div><div class="dfeed" id="dfeed"></div></aside></div></div>`;
   const cv = ensureCanvas();
   document.getElementById('dwrap').appendChild(cv);
   cv.classList.toggle('mine', iDraw);

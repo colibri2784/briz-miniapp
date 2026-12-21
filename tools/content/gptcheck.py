@@ -12,6 +12,9 @@ RULES = {
          "or it has spelling/grammar errors, or the question gives away the answer.",
  "lies": "Each item: f = statement that must be FALSE, t = two statements that must be TRUE, why = explanation of the truth. Reject if f is actually true "
          "or debatable, if any t is false/debatable/exaggerated, if why is wrong, or there are spelling/grammar errors.",
+ "detective": "Each item is a short detective riddle: story, question q, options a (a[0] is the intended answer), why = explanation. Reject if the answer does not "
+              "follow UNAMBIGUOUSLY and convincingly from the story alone, if another option is equally defensible, if the logic/physics in 'why' is wrong or weak, "
+              "if the story has contradictions or spelling/grammar errors, or if it is unsuitable for ages 12+.",
  "groups": "Each item is a 'Connections'-style puzzle: 4 groups [name, [4 words]]. Reject if any word does not genuinely fit its group, if any word fits "
            "another group of the same puzzle equally well (ambiguity), if a group name is wrong/vague, a word is misspelled/invented/not a real word, "
            "a fact is wrong, or the puzzle is offensive.",
@@ -32,7 +35,7 @@ def run(ci, chunk):
     print(f"chunk {ci}: FAILED, rejecting all", r.stderr[-300:], flush=True)
     return {i for i, _ in chunk}
 idx = list(enumerate(new))
-size = {"quiz": 120, "lies": 80, "groups": 40}[kind]
+size = {"quiz": 120, "lies": 80, "groups": 40, "detective": 30}[kind]
 chunks = [idx[i:i + size] for i in range(0, len(idx), size)]
 bad = set()
 with cf.ThreadPoolExecutor(1) as ex:  # квота Codex маленькая — строго по одному
