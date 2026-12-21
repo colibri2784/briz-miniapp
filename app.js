@@ -1504,7 +1504,7 @@ function renderLies() {
 
 // ---------- «Викторина про меня»: друзья угадывают твои ответы ----------
 // Вопросы — из банка aboutq.js (номер = место в списке). Ответы автора хранит сервер и показывает игроку только после его ответов.
-const AQ = { mine: null, code: '', cur: null, draft: null, picks: [] };
+const AQ = { mine: null, code: '', cur: null, draft: null, picks: [], picksFor: '' };
 const aqLang = () => (LANG === 'ru' ? 'ru' : 'en');
 const aqQ = (lang, id) => id && typeof id === 'object' ? [id.q, id.o] : (ABOUT_Q[lang] || ABOUT_Q.en)[id] || ['?', ['—', '—', '—', '—']]; // число — вопрос из банка, объект — свой вопрос
 const aqItem = (lang, x) => x[0] === -1 ? [x[2], x[3]] : aqQ(lang, x[0]); // сохранённая запись автора: [номер, ответ] или [-1, ответ, текст, варианты]
@@ -1607,10 +1607,21 @@ function renderAboutPlay() {
     if (p && !AQ.done) { AQ.done = 1; haptic(p.score >= 7 ? 'success' : 'warning'); }
     return;
   }
+  if (AQ.picksFor !== c.code) { AQ.picks = []; AQ.picksFor = c.code; } // ответы — только к этой викторине
+  try { const saved = JSON.parse(localStorage.getItem('briz-aq-' + c.code) || 'null'); if (Array.isArray(saved) && saved.length > AQ.picks.length) AQ.picks = saved; } catch (e) {}
   const i = AQ.picks.length;
-  if (i >= c.ids.length) { // все ответы — отправляем
-    $app.innerHTML = `${gameBar()}<p class="center small" style="margin-top:40px">${L2('Считаем…', 'Counting…')}</p>`;
-    send({ t: 'aq_answer', code: c.code, picks: AQ.picks });
+  if (i >= c.ids.length) { // все ответы — отправляем; пока сервер не ответил, повторяем (связь на телефоне рвётся)
+    $app.innerHTML = `${gameBar()}<p class="center small" style="margin-top:40px">${L2('Считаем…', 'Counting…')}</p>
+      <button class="secondary" id="aqretry" hidden>🔄 ${L2('Отправить ещё раз', 'Send again')}</button>`;
+    const go1 = () => send({ t: 'aq_answer', code: c.code, picks: AQ.picks.slice(0, c.ids.length) });
+    go1();
+    clearInterval(AQ.retry);
+    let n = 0;
+    AQ.retry = setInterval(() => {
+      if (screen !== 'aboutplay' || (AQ.cur && AQ.cur.answers)) return clearInterval(AQ.retry);
+      n++; go1();
+      const b = document.getElementById('aqretry'); if (b && n >= 2) { b.hidden = false; b.onclick = () => { tap(); net(); go1(); }; }
+    }, 4000);
     return;
   }
   const [qq, opts] = aqQ(c.lang, c.ids[i]);
@@ -1620,7 +1631,7 @@ function renderAboutPlay() {
     <p class="small center">${L2('Как ответил(а)', 'How did')} <b>${who}</b>${L2('?', ' answer?')}</p>
     <h2 class="question">${esc(qq)}</h2>
     <div class="options">${opts.map((o, k) => `<button class="opt" data-p="${k}">${esc(o)}</button>`).join('')}</div>`;
-  $app.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { AQ.picks.push(+b.dataset.p); tap(); renderAboutPlay(); });
+  $app.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { AQ.picks.push(+b.dataset.p); try { localStorage.setItem('briz-aq-' + c.code, JSON.stringify(AQ.picks)); } catch (e) {} tap(); renderAboutPlay(); });
 }
 
 // ---------- Мини-детектив (одному): короткое дело, найди, кто лжёт ----------
@@ -1647,7 +1658,7 @@ function renderDetective() {
     $app.innerHTML = `${gameBar()}
       <div class="progress"><div style="width:${i / cases.length * 100}%"></div></div>
       <div class="meta"><span class="tag">🔎 ${L2('Дело', 'Case')} ${i + 1} / ${cases.length}</span><span>${'⭐'.repeat(c.d)}</span></div>
-      <article class="dcase"><h2 class="dtitle">${esc(c.title)}</h2><p class="dstory">${esc(c.story)}</p></article>
+      <article class="dcase">${c.pic ? `<img class="dpic" src="img/det/${esc(c.id)}.webp" alt="" loading="eager">` : ''}<h2 class="dtitle">${esc(c.title)}</h2><p class="dstory">${esc(c.story)}</p></article>
       <h2 class="question">${esc(c.q)}</h2>
       <div class="options">${opts.map((o, k) => `<button class="opt" data-k="${k}">${esc(o)}</button>`).join('')}</div>
       <div id="why"></div>`;
@@ -1914,7 +1925,7 @@ function flushTrack() { if (wsOpen && ws && ws.readyState === 1) { for (const m 
 function send(m) {
   if (!inTelegram) return;
   if (wsOpen && ws && ws.readyState === 1) ws.send(JSON.stringify(m));
-  else { if (['create', 'join', 'quick', 'botchess'].includes(m.t)) wsQueue = [m]; net(); } // игровые команды без связи не копим
+  else { if (['create', 'join', 'quick', 'botchess', 'aq_answer', 'aq_new', 'aq_get', 'aq_mine'].includes(m.t)) wsQueue = [m]; net(); } // игровые команды без связи не копим (кроме последней)
 }
 function needTelegram() {
   if (inTelegram) return false;
@@ -1995,7 +2006,7 @@ function onNet(m) {
     if (typeof m.earned === 'number') applyEarned(m.earned);
     sendNotify({}); // часовой пояс (и разрешение, если Telegram его уже дал)
     flushEarn(); flushTrack();
-    if ((screen === 'about' && !AQ.mine) || (screen === 'aboutplay' && !AQ.cur)) setTimeout(() => go(screen), 50); // запрос ушёл до подключения — повторим
+    if ((screen === 'about' && !AQ.mine) || (screen === 'aboutplay' && !(AQ.cur && AQ.cur.answers))) setTimeout(() => go(screen), 50); // запрос ушёл до подключения — повторим
     if (m.minv && APP_VER < m.minv && !sessionStorage.getItem('briz-reloaded')) { // сервер требует новую версию — обновляемся сами
       sessionStorage.setItem('briz-reloaded', '1'); hardReload(); return;
     }

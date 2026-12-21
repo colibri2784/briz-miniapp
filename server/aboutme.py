@@ -4,6 +4,7 @@
 только вопросы из банка (нечего модерировать). Один игрок проходит чужую викторину один раз.
 Сообщения (WebSocket): aq_new, aq_mine, aq_get, aq_answer.
 """
+import asyncio
 import json
 import re
 import secrets
@@ -34,6 +35,13 @@ def setup(db, notify):
     db.execute("""CREATE TABLE IF NOT EXISTS about_result (code TEXT, uid INTEGER, name TEXT, score INTEGER, picks TEXT, ts INTEGER,
                   PRIMARY KEY (code, uid))""")
     db.commit()
+
+
+async def _notify(*a):
+    try:
+        await S["notify"](*a)
+    except Exception:
+        pass
 
 
 def _name(uid):
@@ -119,9 +127,6 @@ async def handle(uid, name, msg):
                        (code, uid, (name or "Игрок")[:24], score, json.dumps(picks), int(time.time())))
             db.commit()
             played = (score, json.dumps(picks))
-            try:
-                await S["notify"](owner, name, score, len(qs), code)
-            except Exception:
-                pass
+            asyncio.ensure_future(_notify(owner, name, score, len(qs), code))  # ответ игроку не ждёт Telegram
         return dict(base, t="aq_quiz", answers=[q[1] for q in qs], played={"score": played[0], "picks": json.loads(played[1])}, top=_top(code))
     return None
