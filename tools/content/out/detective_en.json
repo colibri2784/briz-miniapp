@@ -1,0 +1,2459 @@
+[
+{
+"d": 2,
+"title": "The Poolside Robbery",
+"story": "A diamond bracelet was stolen from a sunbed by the indoor pool at 10 AM. Suspects: Lifeguard Sam (on duty), Pool Maintenance Alex (testing water pH), Hotel Guest Tara (swimming laps), and Yoga Instructor Kim (leading a class). Sam said he was watching the water. Alex said he was writing the pH reading on a clipboard. Tara said she was doing the backstroke. Kim said she was demonstrating a sun salutation. The bracelet was under a towel. The thief left wet footprints leading away. Only one suspect could not have made wet footprints.",
+"q": "Who is the culprit?",
+"a": [
+"Yoga Instructor Kim",
+"Lifeguard Sam",
+"Pool Maintenance Alex",
+"Hotel Guest Tara"
+],
+"why": "Kim was demonstrating a sun salutation on a dry yoga mat away from the pool, so her feet would be dry, contradicting the wet footprints left by the thief."
+},
+{
+"d": 2,
+"title": "The Dining Car Theft",
+"story": "Detective Grey was aboard the Northern Express when Mrs. Vance's diamond necklace vanished from the dining car. The lights flickered out for 10 seconds at 8 PM sharp. Four people were in the car: Porter Albert (collecting plates), Heiress Clara (sipping wine), Conductor Briggs (checking tickets), and Writer Eliot (typing). Albert said he heard the clatter of plates. Clara said she saw a silhouette against the window. Briggs said he felt a breeze from the corridor. Eliot said he heard the necklace's clasp snap. The lights came back on; the necklace was gone.",
+"q": "Who is the culprit?",
+"a": [
+"Writer Eliot",
+"Porter Albert",
+"Heiress Clara",
+"Conductor Briggs"
+],
+"why": "Eliot claimed to hear the small clasp snap in a dark, noisy dining car during a brief blackout, which is implausible."
+},
+{
+"d": 2,
+"title": "The Baggage Car Robbery",
+"story": "A secure mailbag was cut open in the baggage car while the train crossed a loud, steel bridge. The car has one flickering bulb. Suspects: Mail Clerk Sims (sorting bags), Brakeman Holt (checking couplings), Traveler Grace (claiming lost luggage), and Chef Anton (getting supplies). Sims said he saw a shadow raise a knife. Holt said he heard the canvas rip. Grace said she saw the culprit's right hand holding the knife. Anton said he smelled the mailbag's leather. The cut was a clean, left-handed slash.",
+"q": "Who is lying?",
+"a": [
+"Traveler Grace",
+"Mail Clerk Sims",
+"Brakeman Holt",
+"Chef Anton"
+],
+"why": "Grace claimed to see a right hand holding the knife, but the cut was made with a left-handed motion, which she couldn't have seen correctly in the flickering light."
+},
+{
+"d": 3,
+"title": "The Splintered Door",
+"story": "The bank's rear wooden door was forced open. Detective Hayes questioned four employees present: Manager Boyd (right-handed) had a splinter in his right palm. Accountant Lee (left-handed) had clean hands. Clerk Davis had a broken fingernail on her left hand. Teller Green had fresh blisters on both hands. Each claimed to have touched the door after discovery. Hayes examined the splintered frame and immediately knew one was lying.",
+"q": "Who is the culprit?",
+"a": [
+"Manager Boyd",
+"Accountant Lee",
+"Clerk Davis",
+"Teller Green"
+],
+"why": "The door was forced open. Fresh, large splinters would protrude inward. Boyd, right-handed, got a splinter in his right palm, suggesting he pushed the door open from outside with his palm facing the wood."
+},
+{
+"d": 1,
+"title": "The Missing Trophy",
+"story": "Detective Reed investigated a stolen sports trophy taken at 8 PM. Suspects: Coach Miller (said he was watching film alone), Player Ben (said he was lifting weights), Referee Carla (said she was walking her dog), and Fan Alex (said he was getting pizza). Ben said, \"I was doing dumbbell curls until 8:30. The room has no windows, just fluorescent lights.\" Carla said, \"I saw the moon clearly during my walk at 8:15.\" The detective checked the weather report: it was completely overcast all night.",
+"q": "Who is lying?",
+"a": [
+"Referee Carla",
+"Coach Miller",
+"Player Ben",
+"Fan Alex"
+],
+"why": "Carla claimed to see the moon at 8:15, but the weather report stated it was completely overcast all night, making this impossible."
+},
+{
+"d": 1,
+"title": "The Library Ledger",
+"story": "A rare map was torn from a library book at noon. Suspects: Librarian Grace (said she was shelving), Student Tom (said he was studying astronomy), Author Ruth (said she was researching), and Volunteer Pat (said he was fixing a chair). Tom mentioned, \"I was reading about lunar phases. The reading lamp at my carrel was broken, so I used the skylight's bright sun.\" Ruth said, \"I was in the stacks, and it was quite dark, so I used my phone flashlight.\" The detective noted the library has only one skylight, directly above the stacks.",
+"q": "Who is lying?",
+"a": [
+"Student Tom",
+"Librarian Grace",
+"Author Ruth",
+"Volunteer Pat"
+],
+"why": "Tom claimed to read using bright sun from the skylight at noon, but the only skylight is above the stacks where Ruth said it was dark enough to need a flashlight. Both can't be true."
+},
+{
+"d": 1,
+"title": "The Cafeteria Caper",
+"story": "The school's cash box was taken from the locked cafeteria at 1 PM. Suspects: Chef Maria (said she was prepping vegetables), Teacher Dean (said he was grading papers in his room), Student Kayla (said she was in the computer lab), and Custodian Ray (said he was mopping the hall). Ray stated, \"I mopped the east hallway from 12:45 to 1:15. No one passed.\" Kayla said, \"I went to the lab at 12:55 via the east hall, and it was completely dry.\"",
+"q": "Who is lying?",
+"a": [
+"Custodian Ray",
+"Chef Maria",
+"Teacher Dean",
+"Student Kayla"
+],
+"why": "Ray claimed to be mopping the east hallway the entire time from 12:45-1:15, but Kayla said she walked through it at 12:55 and it was completely dry, which is impossible if mopping was ongoing."
+},
+{
+"d": 1,
+"title": "The Missing Moon Rock",
+"story": "Detective Reed arrived at the natural history museum. The famous moon rock was stolen from its sealed case. The guard, Sam, said he saw nothing. The curator, Dr. Vance, said she was in her office all night. The cleaner, Maria, said she was mopping the east wing. The night researcher, Leo, said he was studying fossils in the dark hall. Reed asked Leo, 'How did you study in the dark?' Leo replied, 'I was reading the labels on the specimens.'",
+"q": "Who is the culprit?",
+"a": [
+"Researcher Leo",
+"Guard Sam",
+"Curator Dr. Vance",
+"Cleaner Maria"
+],
+"why": "Leo claimed to read labels in a dark hall, which is impossible without light."
+},
+{
+"d": 1,
+"title": "The Vanished Vase",
+"story": "A priceless Ming vase vanished from its pedestal. Security footage was erased. Suspects: Janitor Carl (cleaning nearby), Tour Guide Ben (giving a late tour), Archivist Tina (working in records), and Intern Zoe (fetching coffee). Ben said, 'My last tour ended at 5 PM, and I left. The theft was after 7 PM, so I wasn't here.' Tina said, 'I heard the alarm at 7:15 PM while in the records room, which has no windows.' Carl said, 'I was cleaning the main hall floor until 6:30 PM.' Zoe said, 'I got coffee at 7 PM; the vase was still there.'",
+"q": "Who is lying?",
+"a": [
+"Tour Guide Ben",
+"Janitor Carl",
+"Archivist Tina",
+"Intern Zoe"
+],
+"why": "Ben claimed the theft was after 7 PM, but only the culprit would know the exact time before it was reported."
+},
+{
+"d": 1,
+"title": "The Stolen Sword",
+"story": "A knight's display was sabotaged; its sword stolen. The four staff in the wing: Guard Paul (at the door), Historian Clara (examining armor), Student Mark (sketching tapestries), and Volunteer Ana (dusting cases). Clara said, 'I heard the glass break and turned left from the armor to see.' Paul said, 'I ran in from the entrance, which is south of the display.' Mark said, 'I was facing the north wall, drawing.' Ana said, 'I was to the right of the case, dusting ceramics.' The display's glass was shattered on its right side only.",
+"q": "Who is the culprit?",
+"a": [
+"Volunteer Ana",
+"Guard Paul",
+"Historian Clara",
+"Student Mark"
+],
+"why": "Ana claimed to be to the right of the case, but the glass was shattered on the right side, implying she was lying to avoid being hit by glass."
+},
+{
+"d": 1,
+"title": "The Absent Artifact",
+"story": "An ancient Egyptian amulet was taken from a climate-controlled case. Suspects: Curator Mr. Hill (checking humidity logs), Archaeologist Dr. Lee (photographing artifacts), Security Officer Ray (on patrol), and Conservator Eve (repairing a pot). Dr. Lee said, 'I was using my flash to photograph the amulet at 3 PM.' Mr. Hill said, 'The log shows the case was opened at 3:05 PM.' Ray said, 'I passed by at 3:04 PM and saw Dr. Lee with her camera.' Eve said, 'I was in the lab from 2:30 to 4 PM.' The case alarm log shows it was opened at 3:05 PM.",
+"q": "Who is the culprit?",
+"a": [
+"Archaeologist Dr. Lee",
+"Curator Mr. Hill",
+"Security Officer Ray",
+"Conservator Eve"
+],
+"why": "If Dr. Lee was photographing the amulet at 3 PM, it was still there. The case was opened at 3:05 PM, and Ray saw her there at 3:04 PM, making her the last person present."
+},
+{
+"d": 1,
+"title": "The Clockwork Heist",
+"story": "A rare pocket watch disappeared from a 'Hands-On History' table. Present: Workshop Leader Tom, Clock Enthusiast Ada, Schoolchild Max, and Parent Sarah. Tom said, 'I was winding the large grandfather clock.' Ada said, 'I was admiring the watch's mechanism through my loupe.' Max said, 'I was playing with the toy trains on the floor.' Sarah said, 'I was watching Max.' The watch was taken while the room lights were briefly turned off for a 'night simulation.' When lights came on, the watch was gone.",
+"q": "Who is the culprit?",
+"a": [
+"Clock Enthusiast Ada",
+"Workshop Leader Tom",
+"Schoolchild Max",
+"Parent Sarah"
+],
+"why": "Ada claimed to be admiring the watch's mechanism through a loupe (a small magnifying glass) in the dark, which is impossible without light."
+},
+{
+"d": 2,
+"title": "The Forged Will",
+"story": "A will favoring the son was discovered, dated 'February 30th'. The father died in March. The son Paul said he found it in the father's desk. The daughter Eve said she saw Paul enter the study at noon. The lawyer Mr. Finn stated he drafted a different will last year. The housekeeper Grace said she dusted the desk daily and saw no such paper. The detective examined the letter.",
+"q": "Who is lying?",
+"a": [
+"Son Paul",
+"Daughter Eve",
+"Lawyer Mr. Finn",
+"Housekeeper Grace"
+],
+"why": "The date 'February 30th' is impossible. Paul, who produced the letter, is lying about its authenticity."
+},
+{
+"d": 2,
+"title": "The Poison Pen Letter",
+"story": "A vicious forged letter, supposedly from the wife, was mailed to the husband's club. The wife was at a spa all day. The maid said she posted the wife's genuine letters at 10 AM. The postman said he collected mail from the box at 10:30 AM. The neighbor said he saw the wife's brother near the box at 10:15 AM. The brother said he was at a left-handed tennis lesson from 9 to 11 AM. The detective saw the forged envelope was stamped 10:20 AM.",
+"q": "Who is the culprit?",
+"a": [
+"Brother",
+"Maid",
+"Postman",
+"Neighbor"
+],
+"why": "The brother said he had a tennis lesson, but he is left-handed. A left-handed player would hold the racket in the left hand, making it unlikely to mail a letter with the right hand at 10:15 AM."
+},
+{
+"d": 1,
+"title": "The Unheard Alarm",
+"story": "A thief disabled the bank's audible alarm before looting the safe. Detective Ford gathered the four people in the adjacent coffee shop. Barista Kay said, \"I heard the alarm beep twice at 10 AM.\" Baker Joe stated, \"I heard a single beep at 10:05.\" Florist Lily claimed, \"I didn't hear any alarm at all.\" Customer Max said, \"I heard three beeps around 10:10.\" The alarm system log showed it was silently disabled at 9:58 AM; no audible beeps were emitted after that.",
+"q": "Who is lying?",
+"a": [
+"Barista Kay",
+"Baker Joe",
+"Florist Lily",
+"Customer Max"
+],
+"why": "The alarm was silently disabled at 9:58. Anyone claiming to hear audible beeps after that is lying."
+},
+{
+"d": 1,
+"title": "The Frozen Time Stamp",
+"story": "A safe was robbed at 3:00 PM sharp, according to its internal digital timer which froze during the power surge caused by the theft. Teller Ray said, \"I was on my break until 3:15.\" Guard Seth claimed, \"I was checking the doors at 3:05.\" Manager Gail stated, \"I was on a call from 2:45 to 3:10.\" Customer Pete said, \"I arrived at 3:20 for my appointment.\" The bank's external security camera, unaffected by the surge, shows Pete walking in at 2:55 PM.",
+"q": "Who is lying?",
+"a": [
+"Customer Pete",
+"Teller Ray",
+"Guard Seth",
+"Manager Gail"
+],
+"why": "Pete said he arrived at 3:20, but the camera shows him entering at 2:55, giving him opportunity."
+},
+{
+"d": 2,
+"title": "The Stolen Watch",
+"story": "On the 9:15 express, Mr. Arlo's gold watch was stolen from his compartment. Only four people were in the car at the time. Conductor Miles said he was collecting tickets. Passenger Bella claimed she was reading a book. Porter Leo said he was polishing brass fixtures. Passenger Theo stated he was napping. The thief left a single smudged fingerprint on the window. The train was moving east, and the morning sun shone brightly through the left-side windows.",
+"q": "Who is the culprit?",
+"a": [
+"Porter Leo",
+"Conductor Miles",
+"Passenger Bella",
+"Passenger Theo"
+],
+"why": "Leo claimed to be polishing brass, but his fingerprint should have been on the interior brass, not the sun-facing window, which would be hot and smudge prints."
+},
+{
+"d": 2,
+"title": "The Smeared Signature",
+"story": "A valuable railway stock certificate was forged in the dining car. Inspector Grey questioned four suspects, all right-handed. Stewardess Anna said she was filling salt shakers. Chef Marco claimed he was chopping onions. Businessman Finn stated he was signing a contract with a fountain pen. Widow Clara said she was knitting. The forged signature on the certificate was smeared, as if the ink was wet when the paper was moved.",
+"q": "Who is lying?",
+"a": [
+"Businessman Finn",
+"Stewardess Anna",
+"Chef Marco",
+"Widow Clara"
+],
+"why": "A right-handed person signs left to right; the smeared signature implies left-handed motion or the paper was moved while wet, which an experienced signer like Finn would prevent."
+},
+{
+"d": 3,
+"title": "The Iced Coffee",
+"story": "A prototype smartphone was taken from a tech lab's fridge at 11 AM. The lab was locked from 10:30-11:30. Suspects: Engineer Sam (\"I entered at 11:30 with a hot coffee\"), Intern Joy (\"I brought Sam an iced coffee at 11:25\"), CEO Alex (\"I saw Joy waiting outside the lab at 11:20\"), and Consultant Bob (\"I was with Alex in his office since 10:45\"). The day was unseasonably cold.",
+"q": "Who is the culprit?",
+"a": [
+"Intern Joy",
+"Engineer Sam",
+"CEO Alex",
+"Consultant Bob"
+],
+"why": "Joy brought an 'iced coffee' at 11:25 on an unseasonably cold day. This is unusual and suggests she needed an excuse to be at the lab door, potentially to receive the stolen item passed through a vent or under the door."
+},
+{
+"d": 3,
+"title": "The Missing Necklace",
+"story": "At a garden party, a diamond necklace vanished from the hostess's neck. Detective Vale isolated four guests who were with her by the fountain. The gardener, Tom, said he was trimming the hedge and heard a splash. The cousin, Felix, said he was taking a photo and his flash reflected off the diamonds. The musician, Lara, said she was tuning her violin and saw a glint in the water. The butler, Henry, said he was bringing a tray and saw the clasp was undone.",
+"q": "Who is lying?",
+"a": [
+"Cousin Felix",
+"Gardener Tom",
+"Musician Lara",
+"Butler Henry"
+],
+"why": "A camera flash cannot reflect off a necklace that is around a person's neck and pointed away; it would be shadowed by the wearer."
+},
+{
+"d": 3,
+"title": "The Stamped Envelope",
+"story": "A rare stamp was stolen from a display case during a collector's party. The case was locked, but the key was left briefly on a table. The caterer, Anna, said she was refilling the punch bowl and saw the key. The nephew, Ben, said he was examining the stamp with a magnifying glass. The guest, Carla, said she was signing the guest book with a fountain pen. The dealer, David, said he was discussing provenance and never touched the case.",
+"q": "Who is the culprit?",
+"a": [
+"Nephew Ben",
+"Caterer Anna",
+"Guest Carla",
+"Dealer David"
+],
+"why": "Ben claimed to examine the stamp with a magnifier, but it was inside a locked display case, impossible unless he had already stolen it."
+},
+{
+"d": 1,
+"title": "The Missing Ticket",
+"story": "A passenger's expensive, non-refundable ticket was stolen from his coat pocket in the club car. Detective Lane gathered the four people nearby. The magician, The Great Alvaro, said he was practicing card tricks. The florist, Daisy, said she was arranging a bouquet of fresh lilies. The businessman, Mr. Stone, said he was on a long phone call about stocks. The train attendant, Felix, said he was polishing silverware with a strong-smelling cleaner. Lane noticed the victim's coat had a powerful, lingering scent of lilies.",
+"q": "Who is the culprit?",
+"a": [
+"Daisy the florist",
+"The Great Alvaro the magician",
+"Mr. Stone the businessman",
+"Felix the train attendant"
+],
+"why": "The coat smells strongly of lilies, which Daisy was handling, placing her close enough to the coat to steal."
+},
+{
+"d": 1,
+"title": "The Spilled Secret",
+"story": "A confidential letter was ruined when a glass of water was 'accidentally' spilled on it in the observation car. Detective Grey questioned the suspects. The novelist, Arthur, said, 'I was standing to the left of the table, watching the scenery.' The botanist, Dr. Rose, said, 'I was sketching the mountain flowers with my right hand.' The chess champion, Viktor, said, 'I was analyzing a chessboard set up on the right side of the car.' The teenager, Chloe, said, 'I was texting with both thumbs.' The letter was on the left side of the table, and the water spill came from the left.",
+"q": "Who is the culprit?",
+"a": [
+"Arthur the novelist",
+"Dr. Rose the botanist",
+"Viktor the chess champion",
+"Chloe the teenager"
+],
+"why": "Arthur was standing to the LEFT of the table, the only one positioned to spill water on the letter's left side."
+},
+{
+"d": 1,
+"title": "The Silent Alarm",
+"story": "The train's vintage brass emergency alarm was pulled between stations, causing an unscheduled stop. Detective Wells found the four people in the vestibule. The musician, Elena, said, 'I heard it clang while tuning my violin.' The guard, Oskar, said, 'I saw it happen while I was shining my flashlight down the corridor.' The commuter, Ben, said, 'I was staring out the dark window and saw the reflection.' The caterer, Maria, said, 'I jumped at the loud noise while carrying a tray of drinks.' Wells noted the vestibule lights were broken; the only light was from the moonlit windows.",
+"q": "Who is lying?",
+"a": [
+"Oskar the guard",
+"Elena the musician",
+"Ben the commuter",
+"Maria the caterer"
+],
+"why": "Oskar claimed to see it happen using his flashlight, but if the lights were broken, he'd have needed it on, making him very visible—contradicting others' accounts."
+},
+{
+"d": 2,
+"title": "The Broken Greenhouse",
+"story": "Detective Reed arrived at the botanical garden. The large south-facing greenhouse window was shattered. The four staff present were questioned. Gardener Ben, left-handed, said he was watering orchids and heard the crash. Volunteer Chloe said she was repotting ferns and saw Ben run toward the sound. Curator David claimed he was in his north office and heard nothing until Chloe shouted. Intern Emma, right-handed, said she was trimming hedges outside and saw David near the greenhouse just before the break.",
+"q": "Who is the culprit?",
+"a": [
+"Curator David",
+"Gardener Ben",
+"Volunteer Chloe",
+"Intern Emma"
+],
+"why": "David claimed he heard nothing in his north office, but the south-facing greenhouse would have blocked sound from the garden from reaching him before Chloe's shout, which he did hear."
+},
+{
+"d": 2,
+"title": "The Office Vandalism",
+"story": "Detective Shaw investigated a broken third-floor office window. The four suspects were in the building. Accountant Alan said he was working in his dark office, heard the break, and turned on the light to see. Secretary Beth said she was at her desk, heard glass, and saw Alan's light go on. Custodian Carl said he was mopping the second-floor east hallway and heard nothing. Director Dana said she was in her west corner office on a call and saw a bird fly away from the window after the sound.",
+"q": "Who is the culprit?",
+"a": [
+"Accountant Alan",
+"Secretary Beth",
+"Custodian Carl",
+"Director Dana"
+],
+"why": "Alan claimed he was working in his dark office before the break. If it was dark enough to need to turn on the light after, he couldn't have been working there beforehand."
+},
+{
+"d": 2,
+"title": "The Cafe Incident",
+"story": "The front window of \"Beans Cafe\" was shattered at 8 AM. Barista Owen said he was opening the till and jumped at the noise. Baker Nina said she was in the back, taking muffins out of the oven, and felt the draft. Customer Paul said he was outside about to enter, saw the window break, and that the open sign was off. Delivery driver Quinn said she was at the service door, heard the crash, and saw Owen reach for the phone.",
+"q": "Who is the culprit?",
+"a": [
+"Customer Paul",
+"Barista Owen",
+"Baker Nina",
+"Delivery driver Quinn"
+],
+"why": "Paul claimed he was outside about to enter at 8 AM, but the open sign was off. If the cafe wasn't open yet, how was Nina already baking muffins inside and Owen opening the till?"
+},
+{
+"d": 2,
+"title": "The Garage Break",
+"story": "Detective Moss arrived at the auto shop. The side window was broken. Mechanic Rick said he was under a car and heard glass shatter. Apprentice Sam said he was washing a car out front and saw Rick come from the garage. Owner Tess said she was in the office doing paperwork and heard a loud bang. Client Vince said he was waiting in the lobby, reading a magazine, and saw Sam run to the side of the building immediately after the noise.",
+"q": "Who is the culprit?",
+"a": [
+"Apprentice Sam",
+"Mechanic Rick",
+"Owner Tess",
+"Client Vince"
+],
+"why": "Sam claimed he was washing a car out front and saw Rick come from the garage. But Vince, in the lobby, would have seen Sam out front. Vince instead saw Sam run to the side of the building right after the noise, placing him there."
+},
+{
+"d": 3,
+"title": "The Midnight Snack",
+"story": "A lavish wedding cake was ravaged in the hotel kitchen overnight. Chef Marco said he left at 11 PM, locking the pantry. Bridesmaid Lydia claimed she was in her 3rd-floor room, heard the kitchen fridge hum stop at 1 AM. Groom Leo said he was on the balcony watching the moon set around 2 AM. Hotel Manager Diane stated she made her final round at midnight, seeing nothing. The only light in the kitchen was a small, always-on exit sign above the door. The thief left a chocolate smear on the light switch.",
+"q": "Who is lying?",
+"a": [
+"Bridesmaid Lydia",
+"Chef Marco",
+"Groom Leo",
+"Hotel Manager Diane"
+],
+"why": "Lydia claimed to hear the fridge hum stop from her room. The exit sign was the only light on, meaning the fridge light was off; you can't see a chocolate smear on a switch in the dark."
+},
+{
+"d": 3,
+"title": "The Baker's Dozen",
+"story": "Twelve perfect cupcakes vanished from Mrs. Ellis's counter. Her son Ben, left-handed, said he was studying with music on. Neighbor Olivia, right-handed, said she brought over sugar at 4 PM. Plumber Rick said he fixed the sink sprayer, leaving wet tools. Mail carrier Amy said she delivered a package, hearing the oven timer. The screen door had a fresh, greasy smudge at adult height. One cupcake liner, bearing a clear right thumbprint in frosting, was found in the trash.",
+"q": "Who is the culprit?",
+"a": [
+"Neighbor Olivia",
+"Son Ben",
+"Plumber Rick",
+"Mail carrier Amy"
+],
+"why": "The greasy smudge was at adult height on the door, and the print was a right thumb. Ben is left-handed and a child, so unlikely to leave an adult-height mark."
+},
+{
+"d": 3,
+"title": "The Retirement Gateau",
+"story": "Detective Shaw investigated the eaten retirement cake at Oakwood Office. Suspects: Intern Grace, who said she was printing documents on the third floor; Manager David, who claimed he was on a client call with his window open; Accountant Paul, who stated he was reconciling books with a calculator; Receptionist Mia, who said she was sorting yesterday's mail. The cake sat by Mia's desk. A single, clear fingerprint in blue icing was on the intercom button, which had been used just before the theft.",
+"q": "Who is the culprit?",
+"a": [
+"Receptionist Mia",
+"Intern Grace",
+"Manager David",
+"Accountant Paul"
+],
+"why": "Mia said she was sorting yesterday's mail. If the intercom was used just before the theft, her fingerprint shouldn't be fresh in icing from today's cake."
+},
+{
+"d": 3,
+"title": "The Frosting Fiasco",
+"story": "The three-layer cake for the Mayor's tea was vandalized. Baker Ned said he'd just set the cake to cool by the open window. Councilwoman Eve claimed she was reviewing speech notes on the sunny terrace. Reporter Max said he was waiting in the shaded portico. Aid Clara stated she was arranging chairs in the hall. The vandal used a butter knife from the drawer. The frosting swipe marks were smooth and melted on one side of the cake.",
+"q": "Who is the culprit?",
+"a": [
+"Councilwoman Eve",
+"Baker Ned",
+"Reporter Max",
+"Aid Clara"
+],
+"why": "Eve claimed to be on the sunny terrace. The melted frosting side indicates that side faced a heat source (the open, sunny window), placing her there at the time."
+},
+{
+"d": 1,
+"title": "The Missing Party Favor",
+"story": "At a birthday party, the host's expensive gold pen vanished from the gift table. Detective Lane questioned the four guests who were near it. The host, Mr. Gray, said, \"I last saw it when I welcomed everyone at 7 PM.\" The caterer, Anna, said, \"I was refilling the punch bowl nearby at 7:30, and it was still there.\" The guest, Ben, said, \"I went to get my coat from the closet at 8 PM, and I saw it was gone.\" The guest, Chloe, said, \"I was sitting right by the table reading a book at 7:30, and I definitely didn't see it.\"",
+"q": "Who is lying?",
+"a": [
+"Guest Chloe",
+"Host Mr. Gray",
+"Caterer Anna",
+"Guest Ben"
+],
+"why": "Chloe claims she was reading at the table at 7:30 but didn't see the pen. Anna said it was still there at 7:30. Both can't be true; Chloe is lying."
+},
+{
+"d": 1,
+"title": "The Snatched Snack Fund",
+"story": "Money for a office party snack fund was stolen from a locked box found pried open. Only four people had been in the breakroom. The manager, Carla, said, \"I was making coffee at 10 AM.\" The intern, Dave, said, \"I was fixing the microwave, which beeped loudly at 10:15.\" The accountant, Eve, said, \"I was heating my lunch at 10:10; the microwave was working fine.\" The receptionist, Frank, said, \"I was getting water at 10:05 and heard nothing.\"",
+"q": "Who is lying?",
+"a": [
+"Intern Dave",
+"Manager Carla",
+"Accountant Eve",
+"Receptionist Frank"
+],
+"why": "Dave claims the microwave was broken and beeped loudly at 10:15. Eve said she used it at 10:10 and it worked fine. Both can't be true; Dave is lying."
+},
+{
+"d": 1,
+"title": "The Lifted Locket",
+"story": "A locket was stolen from a bedroom during a house party. The four people upstairs were questioned. The sister, Sarah, said, \"I was in my room on the left, listening to loud music with headphones.\" The brother, Tom, said, \"I was in the hall bathroom on the right, showering until 8:30.\" The friend, Uma, said, \"I went to the left bedroom to borrow a sweater at 8:25 and saw the locket on the dresser.\" The cousin, Vince, said, \"I was coming up the stairs at 8:28 and heard the shower running.\"",
+"q": "Who is lying?",
+"a": [
+"Friend Uma",
+"Sister Sarah",
+"Brother Tom",
+"Cousin Vince"
+],
+"why": "Uma says she went to the left bedroom at 8:25. Sarah was in the left bedroom with headphones on, but didn't mention Uma entering. It's unlikely Sarah wouldn't notice someone coming in to take a sweater."
+},
+{
+"d": 3,
+"title": "The Compartment Clock",
+"story": "Detective Reed investigated the theft of a rare stamp from a locked compartment on the overnight Glacier Express. The conductor, Leo, reported checking doors at 10:30 PM sharp, seeing nothing amiss. Passenger Miles said he was reading in his bunk by the overhead light until 11 PM. Passenger Clara claimed she was in the corridor facing forward, watching the moonlit mountains from 10:20 to 10:50. Passenger Felix said he was asleep in his rear-facing compartment until the alarm. The theft occurred between 10:30 and 11 PM.",
+"q": "Who is the culprit?",
+"a": [
+"Passenger Clara",
+"Conductor Leo",
+"Passenger Miles",
+"Passenger Felix"
+],
+"why": "Clara claimed to watch moonlit mountains facing forward on an overnight train. The moon sets; it cannot illuminate mountains all night from a moving train at that hour."
+},
+{
+"d": 3,
+"title": "The Whispered Alibi",
+"story": "A diplomat's briefcase was stolen from his sleeper on the Continental Limited. Suspects: Porter Hank (claims he was polishing brass fittings in Car B), Stewardess Lena (says she was preparing tea service in the galley), Passenger Mr. Vance (states he was in the smoking lounge listening to the radio), and Passenger Ms. Grey (asserts she was in her compartment writing a letter). The detective noted the train was passing through a long, thunderously noisy tunnel from 9:00 to 9:07 PM—the only time the theft could have occurred.",
+"q": "Who is lying?",
+"a": [
+"Passenger Mr. Vance",
+"Porter Hank",
+"Stewardess Lena",
+"Passenger Ms. Grey"
+],
+"why": "Vance claimed to listen to the radio in the lounge during the theft in the tunnel. Train radios lose signal in tunnels; he couldn't have been listening."
+},
+{
+"d": 3,
+"title": "The Timetable Trick",
+"story": "A watch was stolen from a sleeping passenger between stations Alpine and Brook. Conductor Iris said she was collecting tickets in Car 2. Passenger Edgar said he was in the observation car watching the sunset. Passenger Flora said she was in her compartment knitting. Passenger George said he was in the dining car having supper. The detective checked the schedule: the train traveled due west between those stations during the theft.",
+"q": "Who is lying?",
+"a": [
+"Passenger Edgar",
+"Conductor Iris",
+"Passenger Flora",
+"Passenger George"
+],
+"why": "Edgar claimed to watch the sunset in the observation car while traveling west. The sun sets in the west; a westbound train would be racing away from the sunset, not towards it for viewing."
+},
+{
+"d": 3,
+"title": "The Unseen Signal",
+"story": "A secret code sheet was stolen from a courier's compartment. Suspects: The courier's contact, Ada (claims she was waiting at her seat for a station stop), The journalist, Bob (says he was photographing the passing river from his window), The retiree, Claire (states she was reading a newspaper), The student, Dan (claims he was napping with headphones on). The theft coincided exactly with the train crossing the 500-meter-long Highridge Bridge. The compartment had one window.",
+"q": "Who is the culprit?",
+"a": [
+"The journalist, Bob",
+"Contact Ada",
+"Retiree Claire",
+"Student Dan"
+],
+"why": "Bob claimed to photograph the river from his window during the theft on the bridge. From a train on a high, enclosed bridge, you cannot see the river directly below—only the bridge sides and distance."
+},
+{
+"d": 3,
+"title": "The Anonymous Accusation",
+"story": "A forged letter accusing the mayor of corruption was mailed to the press. It was typed on a vintage typewriter from the town hall archives. Suspects: Archivist Ben (reported the typewriter missing), Reporter Tess (received the letter), Councilwoman Diaz (had access to the archives), and Custodian Owen (cleaned the archive room). Ben said the typewriter's 'e' key was stiff. Tess said the letter had faint, even impressions. Diaz said the archives close at 5 PM sharp. Owen said he emptied the archive wastebasket at 4:45 PM and saw no paper scraps.",
+"q": "Who is the culprit?",
+"a": [
+"Archivist Ben",
+"Reporter Tess",
+"Councilwoman Diaz",
+"Custodian Owen"
+],
+"why": "A stiff 'e' key would produce uneven, lighter impressions, contradicting the 'faint, even impressions' described."
+},
+{
+"d": 3,
+"title": "The Faked Resignation",
+"story": "A star athlete's handwritten resignation was submitted. Detective Cruz questioned those near the team locker room. Suspects: Manager Vic (received the note under his door), Teammate Seth (heard Vic shout at 7:30 PM), Physio Gail (was treating the athlete's right wrist sprain until 7 PM), and Janitor Kim (mopped the hall at 7:15 PM). Vic said the note was on dry floor. Seth said Vic's shout came after he saw the note. Gail confirmed the athlete couldn't write well. Kim said the hall was damp when mopped at 7:15.",
+"q": "Who is lying?",
+"a": [
+"Manager Vic",
+"Teammate Seth",
+"Physio Gail",
+"Janitor Kim"
+],
+"why": "If Kim mopped at 7:15, the floor would still be damp when Vic found the note, but Vic said it was dry."
+},
+{
+"d": 3,
+"title": "The Counterfeit Compliment",
+"story": "A forged fan letter praising a critic's harsh review was meant to discredit him. It was posted in a mailbox outside the theater after the 8 PM show. Suspects: Actor Finn (hated the critic), Usher Maya (locked the mailbox at 10 PM), Playwright Dex (was signing programs in the lobby until 9:30), and Stagehand Lou (delivered props until 9 PM). Finn said it was raining heavily at 8:30. Maya said the letter was perfectly dry inside the box. Dex said he saw no one at the mailbox after 8:15. Lou said he left through the stage door at 9.",
+"q": "Who is the culprit?",
+"a": [
+"Actor Finn",
+"Usher Maya",
+"Playwright Dex",
+"Stagehand Lou"
+],
+"why": "If it was raining heavily at 8:30 and the letter was posted after 8 PM, it should have been wet, but it was perfectly dry."
+},
+{
+"d": 3,
+"title": "The Bogus Blueprint",
+"story": "A forged letter containing stolen architectural plans was intercepted. It was sealed with a wax seal. Suspects: Architect Alma (owns the seal), Draftsperson Cole (left work at 6 PM), Client Meg (met Alma at 5:30), and Courier Sam (picked up the letter at 6:15). Alma said the wax seal takes 10 minutes to harden fully. Cole said the letter was on Alma's desk, sealed, at 5:45. Meg said Alma was with her from 5:30 to 6:00. Sam said the seal was firm and smudge-free when he picked it up.",
+"q": "Who is the culprit?",
+"a": [
+"Draftsperson Cole",
+"Architect Alma",
+"Client Meg",
+"Courier Sam"
+],
+"why": "If Alma was with Meg 5:30-6:00, she couldn't have made a seal that hardened for 10 mins before Cole saw it at 5:45."
+},
+{
+"d": 3,
+"title": "The Sabotaged Experiment",
+"story": "A precision chemistry experiment was ruined when someone contaminated the sample vial in a sealed lab. Detective Cruz questioned the four scientists with access. Lab Tech Amy said she was calibrating the spectrometer and heard the vial shatter at 2:05 PM. Postdoc Ben stated he was in the adjacent darkroom developing film and saw a shadow pass the red safety light at 2:03. Professor Chen claimed he was writing at his desk under the room's bright overhead lights and saw nothing. Intern Dana said she was washing glassware at the sink, her back to the room, and heard the spectrometer hum stop just before the crash.",
+"q": "Who is lying?",
+"a": [
+"Professor Chen",
+"Lab Tech Amy",
+"Postdoc Ben",
+"Intern Dana"
+],
+"why": "Ben was in a darkroom with a red safelight, which preserves film. Human shadows are not cast under such a dim, diffuse red light, so he could not have seen a distinct shadow pass."
+},
+{
+"d": 3,
+"title": "The Vanishing Room Service",
+"story": "A guest's expensive watch vanished from his nightstand after room service delivered a midnight snack. The guest, Mr. Vance, said he answered the door in his bathrobe. Suspects: Chef Liam (in the kitchen), Server Maya (delivered the tray), Valet Nico (parking a car), and Manager Olivia (on her rounds). Liam said he heard the service elevator ding. Maya stated she handed the tray to Mr. Vance, who used his left hand. Nico claimed he saw Maya enter room 312. Olivia said she saw Maya exit the elevator alone at 11:58 PM.",
+"q": "Who is the culprit?",
+"a": [
+"Server Maya",
+"Chef Liam",
+"Valet Nico",
+"Manager Olivia"
+],
+"why": "Maya claimed Mr. Vance took the tray with his left hand while answering the door. A right-handed person naturally uses their dominant hand to open a door to a stranger."
+},
+{
+"d": 3,
+"title": "The Sapphire Earring",
+"story": "A sapphire earring was stolen from a cleaning cart parked outside room 505. The housekeeper had stepped away for 30 seconds. Suspects: Gardener Finn (watering plants), Guest Grace (searching for her lost dog), Electrician Hal (checking a hallway sconce), and Lifeguard Iris (returning from the pool). Finn said Grace was calling 'Sparky' in a panicked voice. Grace stated Hal's toolbelt brushed the wallpaper. Hal claimed Iris left wet footprints. Iris said Finn's watering can was dripping on the dry carpet.",
+"q": "Who is lying?",
+"a": [
+"Lifeguard Iris",
+"Gardener Finn",
+"Guest Grace",
+"Electrician Hal"
+],
+"why": "Iris said Finn's watering can was dripping on the *dry* carpet. But if Finn was actively watering plants, his can would be full/heavy; dripping happens when it's nearly empty after finishing the task."
+},
+{
+"d": 3,
+"title": "The Missing Manuscript",
+"story": "An author's manuscript page was stolen from the business center printer at 8 AM. The room has north-facing windows. Suspects: Baker Jude (delivering pastries), DJ Kellen (returning from a night shift), Tourist Leah (checking a map), and Accountant Miles (printing invoices). Jude said the sunrise was blinding through the windows. Kellen stated the room was still quite dark. Leah claimed she needed the wall light to see her map. Miles said he could read his printout clearly without extra light.",
+"q": "Who is the culprit?",
+"a": [
+"Baker Jude",
+"DJ Kellen",
+"Tourist Leah",
+"Accountant Miles"
+],
+"why": "Jude claimed the sunrise was blinding through the north-facing windows at 8 AM. The sun rises in the east; north-facing windows never get direct sunrise light."
+},
+{
+"d": 3,
+"title": "The Earl Grey Affair",
+"story": "Detective Grey investigated the poisoning of Lord Ashby during afternoon tea. All four staff had access to the teapot. Chef Pierre (right-handed) prepared the sandwiches. Maid Clara, who served the tea, said, \"His lordship took two sugars—I saw him stir with his left hand.\" Butler James fetched the sugar bowl after Ashby requested it. Groundskeeper Felix brought fresh mint from the garden, wet with morning dew. Ashby died after one sip. The sugar bowl tested clean.",
+"q": "Who is the culprit?",
+"a": [
+"Maid Clara",
+"Chef Pierre",
+"Butler James",
+"Groundskeeper Felix"
+],
+"why": "Clara claimed Ashby stirred with his left hand after adding sugar, but he died after one sip—he couldn't have stirred if the poison acted instantly, proving she lied about the sugar being innocent."
+},
+{
+"d": 3,
+"title": "The Tea Shop Tragedy",
+"story": "Mrs. Finch died from poisoned oolong in her regular booth at \"Steep Dreams.\" The tea was brewed at the counter. Suspects: Owner Mei (made the pot), Waiter Leo (carried it over), Regular Bert (talked to Finch as she poured), and Health Inspector Nate (sampled the pot after brewing, unharmed). Leo said, \"I took the pot straight to her. It was steaming hot.\" Bert said, \"She poured immediately—the cup was full.\" Nate confirmed the pot was clean after his sample. Only Finch's cup was poisoned.",
+"q": "Who is the culprit?",
+"a": [
+"Waiter Leo",
+"Owner Mei",
+"Regular Bert",
+"Health Inspector Nate"
+],
+"why": "If the pot was 'steaming hot' and Bert said she poured immediately, the poison couldn't have been added to the cup beforehand without burning the culprit—so it was added after pouring, which only the carrier could do."
+},
+{
+"d": 3,
+"title": "The Boardroom Brew",
+"story": "CEO Vance was poisoned during a tense board meeting. His personal ginger tea was in a lidded thermos. Suspects: Rival exec Cole (argued with Vance), Assistant Maya (fetched the thermos from the kitchen), Intern Kyle (brought fresh water), and Janitor Silva (emptied the trash afterward). Maya said, \"I brought the thermos straight from the kitchen—the lid was tight.\" Cole said, \"Vance opened it and drank; I saw steam rise.\" The thermos interior was clean; only the rim of the cup-portion was poisoned.",
+"q": "Who is the culprit?",
+"a": [
+"Assistant Maya",
+"Rival exec Cole",
+"Intern Kyle",
+"Janitor Silva"
+],
+"why": "If the lid was 'tight' and the interior clean, poison was on the rim. Steam rising meant the drink was hot, so poison would have burned off unless applied after the thermos was opened—only Maya handled it just before that."
+},
+{
+"d": 3,
+"title": "The Antique Teapot",
+"story": "Collector Reed died from poisoned Darjeeling served from a valuable silver teapot. Suspects: Appraiser Lin (examined the pot earlier), Dealer Ross (handled it before filling), Hostess Ada (poured), and Guest Eli (sat closest). Ross said, \"I polished the pot's spout with my right hand before filling it.\" Ada said, \"I poured using the handle with my left hand.\" Lin noted the pot had a left-handed pour spout. Only Reed's cup contained poison.",
+"q": "Who is the culprit?",
+"a": [
+"Dealer Ross",
+"Appraiser Lin",
+"Hostess Ada",
+"Guest Eli"
+],
+"why": "Ross claimed he polished the spout with his right hand, but the pot has a left-handed pour spout, meaning it's designed to be held in the left hand—polishing the spout properly would require using the left, so he lied about his actions."
+},
+{
+"d": 3,
+"title": "The Ice Cube Alibi",
+"story": "A diamond was stolen from Mrs. Vance's locked jewelry case in her sleeper. Detective Shaw noted her half-full water glass, still with ice cubes, sat on the case. The train's AC was broken; the car was warm. Suspects: Stewardess Eva (brought fresh towels), Neighbor Mr. Cole (borrowed a newspaper), Engineer Ray (off-duty, visiting), and Maid Lila (collecting laundry). Eva said she entered, saw the glass, and left. Cole said he was in the compartment for only a minute. Ray said he popped in to complain about the heat. Lila said she collected linens and noticed the melting ice.",
+"q": "Who is lying?",
+"a": [
+"Maid Lila",
+"Stewardess Eva",
+"Neighbor Mr. Cole",
+"Engineer Ray"
+],
+"why": "Lila claimed she noticed melting ice, but in a warm car with broken AC, the ice in a half-full glass would have melted completely quickly, implying the theft was recent and she was present."
+},
+{
+"d": 3,
+"title": "The Midnight Snack Theft",
+"story": "A passenger's rare gold coin was taken from their seat while they napped. The theft occurred precisely when the train passed under bright station lights at midnight. Suspects: Chef Alain (returning to the kitchen), Student Ben (listening to headphones), Conductor Ms. Pike (doing rounds), and Passenger Iris (looking out the window). Alain said he was in the pantry and saw nothing. Ben said his music drowned out noise. Pike said she was writing in her logbook. Iris said she was watching the station lights flash by and saw a shadow move.",
+"q": "Who is lying?",
+"a": [
+"Passenger Iris",
+"Chef Alain",
+"Student Ben",
+"Conductor Ms. Pike"
+],
+"why": "Iris claimed she saw a shadow move as the station lights flashed by, but from inside a brightly lit train car under external lights, she'd see a reflection of the interior, not an external shadow."
+},
+{
+"d": 3,
+"title": "The Vanishing Feline",
+"story": "Detective Grey found Mrs. Finch's prize Persian cat, Duchess, missing from its secured patio enclosure. The only access was through a sliding glass door. Suspects: Gardener Leo (left-handed), Neighbor Rita (allergic to cats), Niece Chloe (wanted the cat for a show), and Handyman Sam (recently fired). Leo said he trimmed the hedges at 9 AM. Rita said she saw the cat sunning at 10 AM. Chloe claimed she visited at 11 AM but the patio was empty. Sam stated he fixed the door latch at noon, finding it unlocked. The day was overcast, with no sun after 8 AM.",
+"q": "Who is lying?",
+"a": [
+"Neighbor Rita",
+"Gardener Leo",
+"Niece Chloe",
+"Handyman Sam"
+],
+"why": "Rita couldn't have seen the cat 'sunning' on an overcast day with no sun after 8 AM."
+},
+{
+"d": 3,
+"title": "The Silent Catnapping",
+"story": "Professor Whiskers, a deaf white cat, vanished from his soundproofed study. The only window was latched from inside. Suspects: Housekeeper Ada (cleaned at 10), Student Ben (borrowed a book at 10:30), Colleague Clara (visited at 11), Landlord Dex (collected rent at noon). Ada said she vacuumed loudly, startling the cat. Ben said he saw the cat sleeping peacefully. Clara claimed she called the cat's name to no avail. Dex said he knocked, heard nothing, and left. The detective noted the vacuum was broken.",
+"q": "Who is lying?",
+"a": [
+"Housekeeper Ada",
+"Student Ben",
+"Colleague Clara",
+"Landlord Dex"
+],
+"why": "A deaf cat cannot be 'startled' by loud noise. Ada's claim is impossible."
+},
+{
+"d": 3,
+"title": "The Midnight Mew",
+"story": "Shadow, a black cat, vanished overnight from a locked sunroom. The electronic pet door log showed one exit at 2:03 AM. Suspects: Son Max (up gaming), Daughter Nina (asleep, earplugs), Babysitter Otto (watched a late movie), Dog-walker Paz (early shift). Max said he heard a distant meow at 2 AM. Nina said she heard nothing. Otto claimed he heard the pet door chirp at 2 AM. Paz said she saw the cat inside at 5:30 AM. The pet door chirps only on entry, not exit.",
+"q": "Who is lying?",
+"a": [
+"Babysitter Otto",
+"Son Max",
+"Daughter Nina",
+"Dog-walker Paz"
+],
+"why": "Otto said he heard the chirp at 2 AM, but the log shows an exit; the chirp only sounds on entry."
+},
+{
+"d": 3,
+"title": "The Fishy Alibi",
+"story": "Sushi the cat went missing along with a plate of smoked salmon. The fridge light is broken. Suspects: Chef Alma (prepared fish), Guest Boris (loves salmon), Cleaner Cora (emptied trash), Deliveryman Dan (brought groceries). Alma said she put the fish on the top shelf. Boris said he glimpsed it on the middle shelf in the dark. Cora said she saw no fish in the fridge at all. Dan said he noticed the empty plate in the sink. The detective opened the fridge; the broken light meant the interior was pitch black.",
+"q": "Who is lying?",
+"a": [
+"Guest Boris",
+"Chef Alma",
+"Cleaner Cora",
+"Deliveryman Dan"
+],
+"why": "Boris claimed to glimpse the fish on a specific shelf in a pitch-black fridge, which is impossible."
+},
+{
+"d": 3,
+"title": "The Midnight Data Transfer",
+"story": "Sensitive files were uploaded from the office server at 1:17 AM. The security system logged four keycard swipes within the hour: Chef Ian (11:58 PM, to retrieve a forgotten lunchbox), Night Guard Jody (12:30 AM, routine patrol), Archivist Kael (1:05 AM, 'to check a timestamp'), and Librarian Leo (1:40 AM, 'returning a book'). The detective checked the parking lot security feed: only one car's headlights were seen illuminating the rain-slicked asphalt between 1:15 and 1:20 AM.",
+"q": "Who is the culprit?",
+"a": [
+"Archivist Kael",
+"Chef Ian",
+"Night Guard Jody",
+"Librarian Leo"
+],
+"why": "The car lights prove someone arrived just before the 1:17 AM transfer. Kael's swipe at 1:05 AM fits an arrival, not someone already inside. The others were already in or came after."
+},
+{
+"d": 3,
+"title": "The Intercepted Diplomatic Packet",
+"story": "A sealed diplomatic packet was opened and photographed in a secure mail room. The four suspects: Clerk Quinn (said she was sorting morning mail), Courier Rex (said he was delivering a package), Translator Sam (said he was reviewing a document under a desk lamp), and Diplomat Tia (said she was signing letters). The detective observed the packet's wax seal was broken cleanly. The room's only letter opener was for right-handed use and lay undisturbed. A left-handed scissors set was out, its blades clean.",
+"q": "Who is the culprit?",
+"a": [
+"Translator Sam",
+"Clerk Quinn",
+"Courier Rex",
+"Diplomat Tia"
+],
+"why": "The seal was broken cleanly without the right-handed opener. The left-handed scissors were available and used. Sam, reviewing a document alone under a lamp, had the privacy and the tool."
+},
+{
+"d": 3,
+"title": "The Unusual Withdrawal",
+"story": "Detective Reed investigated a night bank vault breach. The silent alarm was triggered at 10:15 PM. The vault's time-lock deactivated at 10:00 PM sharp. Guard Carl said he was on his 10:00-10:30 perimeter walk. Teller Moira said she was finalizing deposits in the lit back office until 10:20. Janitor Leo said he was emptying trash bins in the dark lobby at 10:10. Manager Owen said he was in his office reviewing CCTV, which showed the vault door intact at 10:14.",
+"q": "Who is the culprit?",
+"a": [
+"Janitor Leo",
+"Guard Carl",
+"Teller Moira",
+"Manager Owen"
+],
+"why": "Leo claimed to be working in the dark lobby at 10:10, but the lobby lights are always on during silent alarm hours. He needed darkness to avoid being seen."
+},
+{
+"d": 3,
+"title": "The Teller's Testimony",
+"story": "A bank's safety deposit box #707 was robbed. The thief needed the master key and the customer key. Four staff had access. Security Chief Ava said she logged the master key out at 3:00 PM. Teller Ben said he assisted box owner Mrs. Grey at 3:30 PM, using both keys. Clerk Chloe said she saw Ben return the master key at 3:45 PM. Manager David said he verified the log at 4:00 PM, noting the key was back. Mrs. Grey confirmed her key never left her purse.",
+"q": "Who is the culprit?",
+"a": [
+"Teller Ben",
+"Security Chief Ava",
+"Clerk Chloe",
+"Manager David"
+],
+"why": "Ben claimed to use both keys at 3:30, but Mrs. Grey's key never left her purse. He couldn't have used her key, so his story of a legitimate access is false."
+},
+{
+"d": 3,
+"title": "The Silent Witness",
+"story": "A bank was robbed during a power outage triggered at 9:00 AM. The vault's electronic lock failed, allowing entry. Teller Maya said she was serving a client by candlelight. Guard Noah said he manually logged entries using a gas lamp. Cleaner Olivia said she was in the dark basement when the lights went out. IT Tech Paul said he was resetting circuits in the pitch-black server room.",
+"q": "Who is lying?",
+"a": [
+"IT Tech Paul",
+"Teller Maya",
+"Guard Noah",
+"Cleaner Olivia"
+],
+"why": "Paul claimed to reset circuits in pitch darkness. Server room circuit breakers have no built-in light; resetting them without any light is impossible."
+},
+{
+"d": 3,
+"title": "The Timed Transaction",
+"story": "A bank robber passed a fake check at 11:05 AM and fled. Teller Rita said the man was left-handed, signing quickly. Customer Sam said he saw a right-handed man run out. Guard Tom reviewed footage showing the man holding a pen in his right hand at 11:05. Manager Uma said the footage timestamp is unreliable, but the check's signature was clearly right-handed.",
+"q": "Who is lying?",
+"a": [
+"Teller Rita",
+"Customer Sam",
+"Guard Tom",
+"Manager Uma"
+],
+"why": "Rita claimed the man was left-handed, but the check signature and video show right-handedness. A left-hander cannot produce a fluent right-handed signature in a quick crime."
+},
+{
+"d": 3,
+"title": "The Ski Lodge Vandalism",
+"story": "Someone slashed the tires of all four cars in the lodge lot on a snowy evening. One set of footprints entered the lot, moved between cars, and exited. Suspects: Guest Alex, who said he'd been napping. Host Blair, who said she'd been on a phone call in her office. Cook Casey, who said he'd been taking out the trash. Driver Dee, who said she'd been warming up her car earlier. The detective noted the footprints showed a distinct, consistent limp.",
+"q": "Who is the culprit?",
+"a": [
+"Cook Casey",
+"Guest Alex",
+"Host Blair",
+"Driver Dee"
+],
+"why": "Taking out heavy trash could cause a temporary strain or limp. The footprints' consistent limp matches someone who recently exerted themselves, like carrying a heavy bag, not someone who napped or was on a call."
+},
+{
+"d": 2,
+"title": "The Pharaoh's Forgery",
+"story": "A small gold scarab was stolen from an Egyptian exhibit. The thief replaced it with a clever wax replica, discovered melting under the display lamp by morning. The four suspects were cleaning after the gala: Head Janitor Carl (polished cases at 9 PM), Caterer Bella (cleared the buffet by 10 PM), Events Manager David (locked the hall at 10:30 PM), and Security Officer Kim (did a final walk-through at 11 PM). Carl said, \"The display lamp was cool when I polished that case.\" Bella stated, \"I saw the scarab glittering normally at 10.\" David claimed, \"I felt heat from the lamp when I checked the lock.\" Kim reported, \"The lamp was hot at 11, but the scarab looked fine.\"",
+"q": "Who is lying?",
+"a": [
+"Caterer Bella",
+"Head Janitor Carl",
+"Events Manager David",
+"Security Officer Kim"
+],
+"why": "The replica was melting by morning, meaning the lamp was on all night. If it was hot at 11 PM (Kim) and at lock-check (David), the wax replica would already be soft and not 'glittering normally' at 10 PM as Bella claims."
+},
+{
+"d": 2,
+"title": "The Stolen Sketch",
+"story": "A Leonardo da Vinci sketch was stolen from a sealed frame. The only entry was a small hole drilled from the back of the display wall. The suspects, all restoration experts, were questioned: Gemma (used the drill left-handed Monday) said, \"I was calibrating the humidity sensor on Tuesday.\" Leo (right-handed) stated, \"I heard drilling Monday afternoon from Gemma's lab.\" Sam (left-handed) claimed, \"The hole is drilled at a right-handed angle.\" Alex (right-handed) said, \"The security log shows Gemma's keycard accessed the wall panel Monday.\"",
+"q": "Who is the culprit?",
+"a": [
+"Gemma",
+"Leo",
+"Sam",
+"Alex"
+],
+"why": "Sam claims the hole is drilled at a right-handed angle, but Gemma is left-handed. If Gemma did it, the angle would be left-handed. Therefore, Sam is fabricating evidence to frame Gemma."
+},
+{
+"d": 2,
+"title": "The Boardroom Brew",
+"story": "CEO Mr. Hull died after sipping tea during a tense merger meeting. His personal porcelain cup was on a coaster. Suspects: Rival Carl (argued loudly), Assistant Maya (brought the pot), Lawyer Priya (passed the sugar), Intern Leo (fetched water). Carl said, \"He drank right after I slammed my fist.\" Maya said, \"I poured from the left, as always.\" Priya said, \"The sugar bowl was to his right.\" Leo said, \"I brought ice water in a sweating pitcher.\" The cup's handle faced left.",
+"q": "Who is the culprit?",
+"a": [
+"Assistant Maya",
+"Rival Carl",
+"Lawyer Priya",
+"Intern Leo"
+],
+"why": "Maya claims she poured from the left, but the cup's handle faced left. A right-handed person (reaching for sugar with right hand) would have handle facing right for drinking. She lied about her routine."
+},
+{
+"d": 2,
+"title": "The Librarian's Demise",
+"story": "Librarian Mr. Page died after his afternoon tea. The cup sat on a stack of new books. Suspects: Volunteer Anna (brought the tray), Author Blake (signed books), Student Chloe (returned a novel), Janitor Dean (emptied bins). Anna said, \"I set the tray down quietly.\" Blake said, \"I was signing with my fountain pen.\" Chloe said, \"The steam rose from the cup as I passed.\" Dean said, \"The wastepaper basket by his desk was empty.\" A fresh ink smear was on the cup's handle.",
+"q": "Who is the culprit?",
+"a": [
+"Author Blake",
+"Volunteer Anna",
+"Student Chloe",
+"Janitor Dean"
+],
+"why": "Blake claims he was signing with a fountain pen. The fresh ink smear on the cup handle matches this. He handled the cup after it was served (since steam was still rising), giving him opportunity to poison it."
+},
+{
+"d": 2,
+"title": "The Balcony Incident",
+"story": "During a windy rooftop gathering, socialite Ms. Vance was poisoned by her jasmine tea. The teacup was on a wrought-iron table. Suspects: Ex-husband Finn (discussed finances), Musician Gail (played guitar), Photographer Hal (took pictures), Cousin Iris (adjusted the umbrella). Finn said, \"A gust almost blew her napkin away.\" Gail said, \"My sheet music flapped loudly.\" Hal said, \"I shot her holding the cup with her left hand.\" Iris said, \"I quickly closed the large patio umbrella.\"",
+"q": "Who is the culprit?",
+"a": [
+"Photographer Hal",
+"Ex-husband Finn",
+"Musician Gail",
+"Cousin Iris"
+],
+"why": "Hal claims he photographed her holding the cup with her left hand. But if a strong gust was blowing napkins and sheet music, a right-handed person would instinctively use their dominant hand to steady the cup in the wind. He lied about the photo's detail."
+},
+{
+"d": 2,
+"title": "The Rehearsal Tea Break",
+"story": "Actor Mr. Shaw died during a play rehearsal tea break. His cup was on a prop table under bright stage lights. Suspects: Understudy Rob (handed him the script), Costumer Lily (fixed his jacket), Director Mo (gave notes), Stagehand Nate (adjusted a lamp). Rob said, \"He was sweating under the lights.\" Lily said, \"His right sleeve cuff was frayed.\" Mo said, \"I saw his breath fog his reading glasses.\" Nate said, \"The hot stage lamp was right above the tea table.\"",
+"q": "Who is lying?",
+"a": [
+"Director Mo",
+"Understudy Rob",
+"Costumer Lily",
+"Stagehand Nate"
+],
+"why": "Mo claims he saw Shaw's breath fog his glasses. But Nate said a hot lamp was directly above the tea table, and Rob noted he was sweating. In a hot, dry environment under intense lights, breath does not visibly fog glasses."
+},
+{
+"d": 1,
+"title": "The Stolen Camp Flag",
+"story": "The Camp Pinewood flag was stolen from the flagpole just after the 9am flag-raising. The four staff nearby were questioned. Archery Instructor Ash said, \"I was polishing my bow with my right hand.\" Arts Instructor River said, \"I was sketching the sunrise over the east meadow.\" Hiking Guide Moss claimed, \"I was tying a complex knot for a demonstration.\" Nature Specialist Wren stated, \"I was listening to the morning birdsong from the west trail.\" The theft happened at 9:05am, and the sun had fully risen at 8:45am.",
+"q": "Who is lying?",
+"a": [
+"Arts Instructor River",
+"Archery Instructor Ash",
+"Hiking Guide Moss",
+"Nature Specialist Wren"
+],
+"why": "River claims to be sketching the sunrise at 9:05am, but the sun had already risen 20 minutes earlier, making 'sunrise' impossible."
+},
+{
+"d": 1,
+"title": "The Vanished Walkie-Talkie",
+"story": "During a sudden afternoon thunderstorm, a walkie-talkie disappeared from the camp office. The power went out for five minutes. Counselor Jordan said, \"I was lighting the oil lantern in the mess hall.\" Nurse Taylor claimed, \"I was counting bandages in the medical cabinet.\" Groundskeeper Morgan stated, \"I was securing the shed door against the wind.\" Director Cameron said, \"I was reading the emergency manual at my desk.\" The office has no windows and was pitch black during the outage.",
+"q": "Who is lying?",
+"a": [
+"Director Cameron",
+"Counselor Jordan",
+"Nurse Taylor",
+"Groundskeeper Morgan"
+],
+"why": "Cameron claims to have been reading during the power outage, but the windowless office was pitch black, making reading impossible."
+},
+{
+"d": 1,
+"title": "The Missing Marshmallow Bag",
+"story": "A giant bag of marshmallows vanished from the camp kitchen before the evening campfire. The suspects were all in the kitchen area earlier. Chef Pat said, \"I was kneading bread dough with both hands.\" Counselor Sam claimed, \"I was filling water jugs at the sink.\" Counselor Jo stated, \"I was writing the menu on the chalkboard with my left hand.\" Lifeguard Kai said, \"I was getting ice from the freezer for the lemonade.\" The marshmallow bag was found stashed behind a box to the left of the pantry door.",
+"q": "Who is the culprit?",
+"a": [
+"Counselor Jo",
+"Chef Pat",
+"Counselor Sam",
+"Lifeguard Kai"
+],
+"why": "The bag was stashed behind a box to the left of the door—a natural placement for a left-handed person, and Jo is the only stated left-hander."
+},
+{
+"d": 1,
+"title": "The Pilfered Paddle",
+"story": "A canoe paddle went missing from the boathouse right after lunch. The four camp staff gave their alibis. Waterski Instructor Finn said, \"I was drying my swimsuit in the sun.\" Sailing Instructor Bay claimed, \"I was coiling ropes on the dock.\" Kayak Guide Lake stated, \"I was repairing a life jacket's buckle.\" Dockmaster Shore said, \"I was watching the clouds drift from east to west.\" The day was completely windless and overcast—no clouds were moving.",
+"q": "Who is lying?",
+"a": [
+"Dockmaster Shore",
+"Waterski Instructor Finn",
+"Sailing Instructor Bay",
+"Kayak Guide Lake"
+],
+"why": "Shore claims to watch clouds drifting, but the day was windless and overcast, meaning no distinct clouds would be visibly moving."
+},
+{
+"d": 1,
+"title": "The Lost Compass",
+"story": "A valuable orienteering compass disappeared from the camp lodge during a brief hailstorm. Counselor Max said, \"I was playing cards at the table.\" Counselor Lee claimed, \"I was tuning my guitar by the fireplace.\" Naturalist Sky stated, \"I was watching the hail from the west porch.\" Medic Jay said, \"I was organizing the first-aid kit on the east bench.\" The west porch is uncovered; anyone there would have been pelted by hail, but Sky was completely dry.",
+"q": "Who is lying?",
+"a": [
+"Naturalist Sky",
+"Counselor Max",
+"Counselor Lee",
+"Medic Jay"
+],
+"why": "Sky claims to have been on the uncovered west porch during the hailstorm, but was found completely dry, which is impossible."
+},
+{
+"d": 3,
+"title": "The Missing Monogrammed Napkin",
+"story": "A rare linen napkin monogrammed 'A.L.' was snatched. Detective Shaw noted: The Valet, Otto, parked cars from 7-8 PM. The Host, Anna Lowell (A.L.), said she last used it at 7:45. The Bartender, Miles, said he served her a dry martini at 8:00, napkin beside it. The Guest, Petra, said she saw it gone at 8:15, just before the valet left.",
+"q": "Who is lying?",
+"a": [
+"Bartender Miles",
+"Valet Otto",
+"Host Anna Lowell",
+"Guest Petra"
+],
+"why": "A 'dry' martini glass would be wet and cold, causing condensation. Placing a precious linen napkin directly beside it would stain/damage it, an unlikely action for a careful host."
+},
+{
+"d": 3,
+"title": "The Stolen Sundial",
+"story": "A bronze garden sundial disappeared during the party. The Gardener, Silas, said he watered the roses at 6 PM. The Guest, Nina, said she checked the time by it at 7:30. The Chef, Marco, said he saw its shadow pointing west at 8:00 while smoking. The DJ, Felix, said he saw it missing at 8:30 when setting up lights.",
+"q": "Who is the culprit?",
+"a": [
+"Chef Marco",
+"Gardener Silas",
+"Guest Nina",
+"DJ Felix"
+],
+"why": "At 8:00 PM, the sun would be setting or set, especially for a garden party. A sundial casts no clear shadow pointing west at that hour."
+},
+{
+"d": 3,
+"title": "The Lifted Loyalty Pin",
+"story": "A vintage '20 Years Service' pin was stolen from a jacket. The Cleaner, Gina, said she hung the jacket in the hall closet at 7 PM. The Colleague, Rick, said he congratulated the owner and saw the pin at 7:20. The Niece, Zoe, said she borrowed the jacket briefly at 7:40 but didn't touch the pin. The Friend, Tom, said he noticed it missing at 8:00.",
+"q": "Who is lying?",
+"a": [
+"Niece Zoe",
+"Cleaner Gina",
+"Colleague Rick",
+"Friend Tom"
+],
+"why": "If Zoe borrowed the jacket, she would have had to handle it near the pinned lapel. Not touching a prominent pin while putting on/taking off a jacket is nearly impossible."
+},
+{
+"d": 1,
+"title": "The Poisoned Tea Party",
+"story": "Detective Shaw investigated a poisoning at a garden tea party. The victim, Lady Grey, drank Earl Grey tea and collapsed. All four guests handled the teapot. Butler James said, 'I poured the tea with my right hand.' Niece Clara claimed, 'I passed the sugar with my left.' Friend Mr. Finch stated, 'I stirred my cup clockwise.' Gardener Harris noted, 'I saw Lady Grey lift her cup with her right hand before she fell.' The detective examined the single teacup: the handle was on the left side.",
+"q": "Who is the culprit?",
+"a": [
+"Butler James",
+"Niece Clara",
+"Friend Mr. Finch",
+"Gardener Harris"
+],
+"why": "A right-handed person drinking from a cup with the handle on the left side would turn it, putting the handle on the right. James lied about pouring for her with his right hand, as he'd have seen the cup's orientation."
+},
+{
+"d": 1,
+"title": "The Tea Tasting Trick",
+"story": "At a tea tasting competition, judge Mr. Huang was poisoned. He sampled four cups of oolong tea. The suspects were all present. Chef Lena said, 'I served the tea at 3:05 PM.' Rival Wei claimed, 'I saw him drink from the blue cup.' Apprentice Milo stated, 'The room was bright with afternoon sun.' Sponsor Ada noted, 'He made a sour face after tasting mine.' Detective Cruz checked the scene: the digital clock on the oven read 3:05 PM, but it was flashing, indicating a recent power outage.",
+"q": "Who is lying?",
+"a": [
+"Chef Lena",
+"Rival Wei",
+"Apprentice Milo",
+"Sponsor Ada"
+],
+"why": "The oven clock was flashing, meaning the time was incorrect due to a power outage. Lena's precise time claim is therefore false."
+},
+{
+"d": 1,
+"title": "The Boardroom Brew",
+"story": "CEO Mr. Stone was poisoned during a board meeting. He drank jasmine tea from a porcelain cup. Four executives were in the room. CFO Diana said, 'He added two ice cubes from the pitcher.' VP Carl stated, 'He took three sips.' Intern Felix claimed, 'The tea was steaming hot.' Secretary Nora noted, 'He used his silver stirrer.' Detective Wells observed the untouched ice pitcher and felt the now-cold, full teacup.",
+"q": "Who is the culprit?",
+"a": [
+"CFO Diana",
+"VP Carl",
+"Intern Felix",
+"Secretary Nora"
+],
+"why": "If the tea was 'steaming hot' (per Felix), adding ice cubes would cause visible melting and condensation. Diana's claim contradicts the untouched, full pitcher."
+},
+{
+"d": 3,
+"title": "The Missing Medal",
+"story": "A veteran's service medal was stolen from a display case in the community hall. The light was off. The janitor, Ed, said he mopped the hall floor at 6 PM and locked up. The mayor, Stone, said he retrieved papers at 6:30, using his phone light, and saw the medal. The volunteer, Beth, said she came at 6:45 to drop off decorations, didn't turn on lights, and didn't see the medal. The veteran's son, Mark, said he visited at 7 PM, turned on the light, and saw the empty case. Fresh footprints outside led only to and from the locked door.",
+"q": "Who is lying?",
+"a": [
+"The mayor Stone",
+"The janitor Ed",
+"The volunteer Beth",
+"The veteran's son Mark"
+],
+"why": "Stone claimed to see the medal at 6:30 using his phone light in a dark room, but from the door, the glass case would have reflected the light, obscuring the small medal inside."
+},
+{
+"d": 3,
+"title": "The Missing Microscope Lens",
+"story": "An expensive oil-immersion lens disappeared from the biology lab. The lens, kept in a small foam case, was last seen at 4 PM. Suspects: 1) Lab aide Ben said, \"I locked the lab at 4:30. The lens was there.\" 2) Student Clara stated, \"I was the last to use it at 3:45. I wiped it with my right hand and put it back.\" 3) Teacher Ms. Rivera claimed, \"I came back at 5 PM for my keys and saw the case open and empty. Ben let me in.\" 4) Custodian Dave said, \"I emptied all trash bins at 4:45. I found nothing but paper.\" The detective noted the lens case's latch opens only when pulled firmly left-to-right.",
+"q": "Who is the culprit?",
+"a": [
+"Student Clara",
+"Lab aide Ben",
+"Teacher Ms. Rivera",
+"Custodian Dave"
+],
+"why": "Clara said she wiped the lens with her right hand, but the case latch requires a firm left-to-right pull, awkward for a right-handed person to open naturally after handling the lens. She likely opened it earlier."
+},
+{
+"d": 3,
+"title": "The Pilfered Projector",
+"story": "A portable projector disappeared from the AV cart in the auditorium during the school play. The cart was in the dark backstage wing. Suspects: 1) Stage manager Tina said, \"I was at the light board from 7 PM till curtain at 7:30. I never left.\" 2) Actor Blake stated, \"I was in the green room under the bright lights until my cue at 7:25.\" 3) Crew Pat claimed, \"I was moving props in the dark wing at 7:20. I brushed against the cart; the projector felt warm.\" 4) Teacher director Ms. Cole said, \"I did a backstage check at 7:10. Everything was there.\" Projectors take over 15 minutes to get warm.",
+"q": "Who is lying?",
+"a": [
+"Crew Pat",
+"Stage manager Tina",
+"Actor Blake",
+"Teacher director Ms. Cole"
+],
+"why": "Pat claims the projector felt warm at 7:20, but Ms. Cole last saw it at 7:10. For it to be warm by 7:20, it would have had to be running before 7:05, which is implausible before a school play. Pat's detail is fabricated."
+},
+{
+"d": 2,
+"title": "The Stolen Trophy",
+"story": "Detective Reed investigated the theft of a silver trophy from the school display case, broken at 4 PM. The janitor, Mr. Hodges, said he was mopping the hall. Coach Vance claimed he was in his office grading papers. Student Leo stated he was in the library studying until 4:30. Teacher Ms. Perez said she was in her classroom marking tests. The case was by a west-facing window. Mr. Hodges added, \"I saw the sun shining brightly through that window right onto the case when I passed at 3:45.\"",
+"q": "Who is lying?",
+"a": [
+"Janitor Mr. Hodges",
+"Coach Vance",
+"Student Leo",
+"Teacher Ms. Perez"
+],
+"why": "At 3:45 PM, the sun would be in the west, shining INTO a west-facing window, not 'through' it onto the case from the outside. He described an impossible light source."
+},
+{
+"d": 2,
+"title": "The Gallery Vandalism",
+"story": "A painting was slashed at the gallery during a private 7 PM viewing. Guests: Artist Owen, Critic Paula, Collector Quinn, and Curator Rita. Owen said he was discussing his work under bright spotlights. Paula said she was taking notes by the east wall. Quinn said he was examining the damaged painting's frame with his reading glasses. Rita said she was by the refreshments table. The slashed painting was in a dimly lit corner. Quinn stated, \"I could clearly see the cut was made by a left-handed person from the angle.\"",
+"q": "Who is lying?",
+"a": [
+"Collector Quinn",
+"Artist Owen",
+"Critic Paula",
+"Curator Rita"
+],
+"why": "Quinn claimed to be examining the frame in a dim corner using reading glasses. Reading glasses are for close work, not for discerning fine details like the angle of a cut from a distance in low light."
+},
+{
+"d": 2,
+"title": "The Lunchtime Theft",
+"story": "A signed baseball was stolen from a cubicle between 12:30 and 1:00 PM. Accountant Sam said he was at his desk eating a sandwich. Salesperson Tina said she was on a sales call at her desk. Intern Uri said he was in the breakroom microwaving his lunch. Manager Vera said she was in a meeting. Sam added, \"I saw Uri walk back from the breakroom at 12:40, holding his hot lunch with his right hand, and he didn't go near the cubicle.\" The breakroom is down the hall past the cubicle.",
+"q": "Who is lying?",
+"a": [
+"Accountant Sam",
+"Salesperson Tina",
+"Intern Uri",
+"Manager Vera"
+],
+"why": "If Uri walked back FROM the breakroom past the cubicle, Sam could not have seen him unless Sam's desk had a view of that route, meaning Sam was not just at his desk but was watching. His detailed observation contradicts a simple lunch."
+},
+{
+"d": 3,
+"title": "The Leftover Lemon Drizzle",
+"story": "The cake vanished from the communal fridge. Suspects: Accountant Ben (allergic to nuts), Nurse Chloe, Gardener Dean (right-handed), and Student Fay. Ben: 'I took my nut-free meds at 8 PM.' Chloe: 'I heard the fridge door close at 8:05 PM.' Dean: 'I was watering the patio plants from 8 to 8:30 PM.' Fay: 'At 8:10 PM, I saw Dean's right hand was dirty.' The stolen slice was on a plate found outside; the patio was bone dry all day.",
+"q": "Who is the culprit?",
+"a": [
+"Gardener Dean",
+"Accountant Ben",
+"Nurse Chloe",
+"Student Fay"
+],
+"why": "Dean claimed to be watering the patio from 8-8:30 PM, but the patio was bone dry. Fay's statement about his dirty right hand at 8:10 PM is therefore false, as he couldn't have been watering."
+},
+{
+"d": 3,
+"title": "The Drafty Drawing Room",
+"story": "At the manor, a slice of cake was taken from under a glass dome on the mantelpiece between 9:00 and 9:15 PM. Suspects: Butler Leo, Guest Meg, Cousin Neil, and Aunt Olive. Leo: 'I lit the fireplace at 8:45 PM.' Meg: 'I felt a draft from the north window at 9:05 PM.' Neil: 'I closed the north window tightly at 8:50 PM.' Olive: 'The candle flames were perfectly still at 9:10 PM.' The dome was slightly ajar, and a single fresh rose petal lay underneath it.",
+"q": "Who is the culprit?",
+"a": [
+"Guest Meg",
+"Butler Leo",
+"Cousin Neil",
+"Aunt Olive"
+],
+"why": "Meg claimed to feel a draft from the north window at 9:05 PM. But Aunt Olive said the candle flames were perfectly still at 9:10 PM. A draft strong enough to feel would make candle flames flicker, so Meg is lying."
+},
+{
+"d": 3,
+"title": "The Forgotten Frosting",
+"story": "The detective examined the office kitchen. The cake, with thick buttercream frosting, was missing a piece. Suspects: Manager Paula, Intern Quinn, Sales Rep Ross, and IT Tech Uma. Paula: 'I got water at 3:00 PM; cake intact.' Quinn: 'At 3:10 PM, I saw Ross's right sleeve had frosting.' Ross: 'I was fixing the left-handed mouse on Paula's PC from 3:05 to 3:15 PM.' Uma: 'The PC log shows left-click activity from 3:07 to 3:12 PM.' The detective picked up the left-handed mouse.",
+"q": "Who is the culprit?",
+"a": [
+"Sales Rep Ross",
+"Manager Paula",
+"Intern Quinn",
+"IT Tech Uma"
+],
+"why": "Ross claimed to be fixing a left-handed mouse on Paula's PC from 3:05-3:15 PM. But Uma said the PC log showed left-click activity during that time. You cannot use a mouse for normal left-clicking while it's being physically repaired."
+},
+{
+"d": 1,
+"title": "The Vanished Vanilla",
+"story": "The large bottle of vanilla extract for tonight's dessert was stolen from the camp kitchen. The screen door was cut. Suspects: Baker Dana (flour on sleeves), Gardener Pete (soil under nails), Swim Instructor Finn (smelled of chlorine), and Art Teacher Wren (blue clay on hands). The empty bottle was found behind the kitchen. The cut screen door had a tiny, wet blue smudge on its edge.",
+"q": "Who is the culprit?",
+"a": [
+"Art Teacher Wren",
+"Baker Dana",
+"Gardener Pete",
+"Swim Instructor Finn"
+],
+"why": "The wet blue smudge matches the blue clay on Wren's hands; clay stays moldable when wet."
+},
+{
+"d": 3,
+"title": "The Cafeteria Breakage",
+"story": "During lunch, the cafeteria's east window shattered. Four students were nearby. Leo, left-handed, said, 'I was eating pizza and saw the crack spread from the top.' Mia, right-handed, said, 'I was drinking juice and heard a high-pitched ping first.' Noah, left-handed, said, 'I was on my phone and saw a bird fly away from the pane.' Zoe, right-handed, said, 'I was opening my milk carton and saw glass shards on the sill inside.'",
+"q": "Who is the culprit?",
+"a": [
+"Zoe",
+"Leo",
+"Mia",
+"Noah"
+],
+"why": "Zoe, right-handed and opening a milk carton, would typically use her right hand to pull the tab. If she just did that, she couldn't simultaneously throw an object to break the window. Her detail is a subtle distraction from timing."
+},
+{
+"d": 2,
+"title": "The Blackmail Note",
+"story": "A forged blackmail note, demanding jewels, was left on tycoon Mr. Ford's pillow. Only four could access his locked bedroom: Butler Lewis (found it), Maid Maria, Gardener Grant, and Ford's Nephew Nate. Maria cleaned at 10 AM; the bed was made, nothing there. Grant delivered fresh flowers at 11 AM; he placed the vase on the left nightstand. Nate visited at noon to borrow a book; he sat on the right side of the bed. Lewis discovered the note at 1 PM, centered on the pillow. The note was written with blue fountain pen, smudged slightly.",
+"q": "Who is the culprit?",
+"a": [
+"Nephew Nate",
+"Butler Lewis",
+"Maid Maria",
+"Gardener Grant"
+],
+"why": "The note was centered on the pillow. Nate sat on the right side of the bed at noon, but the note wasn't there then. He must have placed it later."
+},
+{
+"d": 2,
+"title": "The Library Threat",
+"story": "A threatening forged letter was left in the rare book 'Moby-Dick'. Suspects: Librarian Lena, Student Sam, Professor Paul, Donor Diana. Lena reshelved the book at 10 AM; it was fine. Sam studied it from 10:30 to 11:15 AM at Table 3. Paul briefly checked it at 11:30 AM at the front desk. Diana donated a similar edition at noon, noticing the letter. The library has a strict no-pens rule; the letter was in pencil. Sam is left-handed. The letter was found on page 237, a right-hand page.",
+"q": "Who is lying?",
+"a": [
+"Student Sam",
+"Librarian Lena",
+"Professor Paul",
+"Donor Diana"
+],
+"why": "Sam is left-handed. The letter was on a right-hand page. A left-hander's writing would be awkward and smudge on a bound right-hand page, suggesting he didn't write it there."
+},
+{
+"d": 2,
+"title": "The Anniversary Alibi",
+"story": "A forged love letter was used to frame Mrs. Hale. Suspects: Husband Harry, Neighbor Nora, Business Partner Pete, Cook Celia. Harry received it by postmarked envelope dated March 14. Nora saw Harry open it at 8 PM. Pete claimed Harry was upset at 7:30 PM about the letter. Celia heard Harry shout at 7 PM. The letter praised 'our first meeting on March 15'. The postmark was March 14. It was a sunny, clear day.",
+"q": "Who is the culprit?",
+"a": [
+"Business Partner Pete",
+"Husband Harry",
+"Neighbor Nora",
+"Cook Celia"
+],
+"why": "Pete claimed Harry was upset about the letter at 7:30 PM on March 14. But the letter references 'our first meeting on March 15'—a future date. Harry couldn't have been upset by a future reference before that day."
+},
+{
+"d": 1,
+"title": "The Photocopied Postscript",
+"story": "Detective Kai examined a forged love letter. The body was handwritten, but a crucial postscript was a photocopied addition. Suspects: Neighbor Leo (said he made photocopies at the library), Baker Mia (claimed she only used her oven timer), Driver Nico (stated he listened to the radio all day), and Student Jada (said she wrote lecture notes in pen). The photocopier at the library logs all jobs and requires a staff code. The record showed only one user that day: a frequent patron known for baking contests.",
+"q": "Who is the culprit?",
+"a": [
+"Baker Mia",
+"Neighbor Leo",
+"Driver Nico",
+"Student Jada"
+],
+"why": "The photocopy log identifies the user as a baking contest participant, which matches Baker Mia, not Leo who lied about making copies."
+},
+{
+"d": 2,
+"title": "The Broken Lantern",
+"story": "The vintage street lantern outside the library was shattered at 8 PM. Footprints in the snow led to and from the scene. Suspects: Librarian Arthur (said he was reading by the window until 7:45), Student Ben (said he left the library at 7:30 to walk home), Mayor Clark (said he was in a meeting at Town Hall until 8:15), and Jogger Dana (said she was running past the library at 7:50 but saw nothing). The footprints were deep, as if someone lingered.",
+"q": "Who is the culprit?",
+"a": [
+"Librarian Arthur",
+"Student Ben",
+"Mayor Clark",
+"Jogger Dana"
+],
+"why": "Arthur claimed to be reading by the window until 7:45, but on a winter evening, it's dark outside. He couldn't have seen to read by natural light, placing him elsewhere."
+},
+{
+"d": 2,
+"title": "The Missing Manuscript",
+"story": "An author's only copy of his new novel vanished from his isolated study. Footprints in the fresh snow led from the study's French doors to the forest edge. Suspects: Agent Paul (said he called the author at 6:10 PM), Neighbor Rita (said she saw a figure from her window at 6:20), Editor Sam (said he was driving and got stuck in a ditch at 6:30), and Rival Author Tess (said she was at the bookstore signing until 7 PM). The author confirmed the call from Paul.",
+"q": "Who is the culprit?",
+"a": [
+"Editor Sam",
+"Agent Paul",
+"Neighbor Rita",
+"Rival Author Tess"
+],
+"why": "Sam claimed to be driving and getting stuck at 6:30, but the fresh footprints would have been made after the snow started at 6:00. His car tracks would have been in the snow too, but only footprints are mentioned."
+},
+{
+"d": 2,
+"title": "The Locked Shed Mystery",
+"story": "Expensive skiing gear was stolen from a locked shed. The padlock was cut. A single set of footprints approached the shed but did not return. Suspects: Ski Instructor Leo (said he was giving a private lesson until 7 PM), Lodge Owner Maeve (said she was accounting in her office), Teenager Noah (said he was playing video games online), and Caretaker Opal (said she was shoveling the front walk from 6:30 to 7). The snow stopped falling at 6:15.",
+"q": "Who is the culprit?",
+"a": [
+"Caretaker Opal",
+"Ski Instructor Leo",
+"Lodge Owner Maeve",
+"Teenager Noah"
+],
+"why": "Opal said she was shoveling the front walk from 6:30, but the snow stopped at 6:15. There would be no need to shovel such fresh, light snow so soon."
+},
+{
+"d": 2,
+"title": "The Hot Chocolate Heist",
+"story": "The secret recipe card was taken from the resort kitchen. Footprints led out the back to a car. Suspects: Chef Gina (said she was inventorying the freezer for 20 minutes), Waiter Fred (said he was setting tables in the dining room), Guest Holly (said she was in the lobby reading by the fireplace), and Manager Dex (said he was on a conference call in his soundproof office). The back doorknob was described as 'searingly cold' by the detective.",
+"q": "Who is lying?",
+"a": [
+"Chef Gina",
+"Waiter Fred",
+"Guest Holly",
+"Manager Dex"
+],
+"why": "Gina said she was in the freezer for 20 minutes. Her hands would have been very cold, so touching the searingly cold doorknob immediately after would not have felt remarkable, but she didn't mention it."
+},
+{
+"d": 3,
+"title": "The Stolen Sun Hat",
+"story": "A camper's expensive, wide-brimmed sun hat was taken from the clothesline during the midday polar bear swim. The only ones not swimming were four staff members. Arts Counselor Felix said he was varnishing a bookshelf in the crafts cabin. Lifeguard Nora claimed she was refilling sunscreen bottles at the first aid station. Riding Instructor Clay stated he was mending a saddle in the stable. Groundskeeper Wren insisted she was sharpening mower blades in the toolshed. The detective observed the clothesline was in full, harsh sun.",
+"q": "Who is lying?",
+"a": [
+"Arts Counselor Felix",
+"Lifeguard Nora",
+"Riding Instructor Clay",
+"Groundskeeper Wren"
+],
+"why": "Felix claimed to be varnishing indoors, but varnish fumes are overwhelming; he'd need ventilation, yet the swim provided a perfect empty-camp alibi."
+},
+{
+"d": 3,
+"title": "The Pilfered Pocketknife",
+"story": "A scout's prized pocketknife disappeared from his bunk after lunch. Four troop leaders were nearby. Leader Alex said he was re-coiling a long hose by the water pump. Leader Bailey claimed she was untangling a massive kite string in the field. Leader Casey stated they were cleaning the reflector oven by the fire pit. Leader Dylan insisted he was sorting tent pegs in the storage tent. The detective noticed the afternoon was perfectly still, not a leaf stirring.",
+"q": "Who is the culprit?",
+"a": [
+"Leader Bailey",
+"Leader Alex",
+"Leader Casey",
+"Leader Dylan"
+],
+"why": "Bailey said she was untangling kite string in a field, but with zero wind, flying or tangling a massive kite would be impossible."
+},
+{
+"d": 3,
+"title": "The Vanished Voucher",
+"story": "A camper's winning ice cream voucher was stolen from the bulletin board between 2:00 and 2:30 PM. Four junior counselors were in the area. J.C. Taylor said he was resetting the volleyball net. J.C. Morgan claimed she was washing the canoes on the shore. J.C. Riley stated they were writing tomorrow's menu on the chalkboard outside the kitchen. J.C. Jordan insisted he was repairing a screen door on Cabin 3. The detective saw the chalkboard was in deep shade.",
+"q": "Who is lying?",
+"a": [
+"J.C. Riley",
+"J.C. Taylor",
+"J.C. Morgan",
+"J.C. Jordan"
+],
+"why": "Riley said they were writing a menu on an outdoor chalkboard in deep shade, but chalk writing is nearly invisible in shade; you'd do it in sun for contrast."
+},
+{
+"d": 1,
+"title": "The Pilfered Tips",
+"story": "A jar of cash tips was stolen from the concierge desk at 3 PM. The desk faces a large window. Suspects: Housekeeper Mia (said she was vacuuming the east hallway), Valet Leo (claimed he was parking a car and saw nothing), Bartender Nina (stated she was polishing glasses behind the bar), and Guest Owen (said he was napping in the lobby armchair facing the window, saw no one).",
+"q": "Who is lying?",
+"a": [
+"Guest Owen",
+"Housekeeper Mia",
+"Valet Leo",
+"Bartender Nina"
+],
+"why": "Owen claimed he was facing the window and saw nothing, but the theft happened in full view of that window. He must be lying."
+},
+{
+"d": 1,
+"title": "The Lifted Laptop",
+"story": "A laptop was stolen from a conference room while a meeting was on a 10-minute break. The room had a single door. Suspects: Attendee Eve (said she went to the restroom down the hall), Wafer Gil (claimed he delivered snacks and left), Speaker Hal (stated he stepped out to make a phone call by the window), and Intern Ian (said he stayed in the room the whole time to guard the gear).",
+"q": "Who is lying?",
+"a": [
+"Intern Ian",
+"Attendee Eve",
+"Wafer Gil",
+"Speaker Hal"
+],
+"why": "Ian said he stayed to guard the gear, but the laptop was stolen. With a single door, he must have taken it."
+},
+{
+"d": 1,
+"title": "The Stolen Statuette",
+"story": "Detective Reed investigated the theft of a gold statuette from the museum's secure display case. Security guard Mike said he was making his 10 p.m. perimeter check. Curator Anna claimed she was in her office, finalizing the exhibit catalog. Janitor Leo stated he was mopping the marble floor in the east wing. Donor Mr. Burke insisted he was home, watching the 10 o'clock news, which featured a report about the museum's new exhibit. The display case's glass was shattered, and a single wet footprint led away from it.",
+"q": "Who is the culprit?",
+"a": [
+"Janitor Leo",
+"Guard Mike",
+"Curator Anna",
+"Donor Burke"
+],
+"why": "Leo said he was mopping, but the footprint leading from the broken case was wet. He would have mopped it away if he were cleaning legitimately."
+},
+{
+"d": 1,
+"title": "The Cafeteria Caper",
+"story": "The school's championship sports trophy was taken from the cafeteria stage. Teacher Mr. Clark said he was grading papers in his classroom. Student Jordan claimed they were in the gym, practicing free throws. Custodian Ray stated he was taking out the trash via the rear dock. Cook Maria said she was in the walk-in freezer, inventorying supplies. The trophy is large and metal. It was a hot, humid afternoon, and the stage floor near where it stood showed a faint, dry outline.",
+"q": "Who is the culprit?",
+"a": [
+"Cook Maria",
+"Teacher Clark",
+"Student Jordan",
+"Custodian Ray"
+],
+"why": "Maria said she was in the freezer. On a hot, humid day, the cold trophy would have caused condensation, leaving a wet outline, not a dry one."
+},
+{
+"d": 2,
+"title": "The Stolen Blueprint",
+"story": "Detective Reed investigated the theft of a prototype blueprint from the locked design studio. The four engineers present all claimed to be working at their individual drafting tables at the time. Arthur said he was sketching with his right hand. Beatrice said she was reviewing a document under her desk lamp. Clara said she was calculating figures while listening to the rain. David said he was tracing a diagram using the sunlight from the west-facing window. The theft occurred at 4:30 PM on an overcast November day.",
+"q": "Who is lying?",
+"a": [
+"Engineer David",
+"Engineer Arthur",
+"Engineer Beatrice",
+"Engineer Clara"
+],
+"why": "David claims to use sunlight from a west-facing window at 4:30 PM in November, but it was overcast and the sun sets very early then, providing no strong sunlight."
+},
+{
+"d": 2,
+"title": "The Locked Shed Theft",
+"story": "Gardening tools were stolen from a locked shed. The four neighbors all say they were in their backyards at 9 PM. Mr. Alden said he was watering his roses with his left hand. Ms. Bell said she was listening to the 9 PM train whistle. Mr. Cruz said he was grilling burgers and saw the shed door closed. Ms. Dee said she was reading a novel by the light of the full moon. The night was moonless and overcast, and the 9 PM train was cancelled.",
+"q": "Who is the culprit?",
+"a": [
+"Neighbor Ms. Dee",
+"Neighbor Mr. Alden",
+"Neighbor Ms. Bell",
+"Neighbor Mr. Cruz"
+],
+"why": "Ms. Dee claims to read by full moonlight, but the night was moonless and overcast, making it too dark to read a novel."
+},
+{
+"d": 2,
+"title": "The Cafeteria Sabotage",
+"story": "Someone put salt in the sugar dispenser at 10:15 AM. The four kitchen staff claimed they were elsewhere. Baker Ben said he was kneading dough with floury hands. Chef Chloe said she was chopping onions for the soup. Server Sam said he was refilling ketchup bottles, using his right hand. Cashier Cara said she was counting the morning's cash receipts from the safe. The safe's digital log shows it wasn't opened between 9:30 AM and 10:30 AM.",
+"q": "Who is lying?",
+"a": [
+"Cashier Cara",
+"Baker Ben",
+"Chef Chloe",
+"Server Sam"
+],
+"why": "Cara claims to be counting cash from the safe, but the safe's log proves it was not opened during the relevant time period."
+},
+{
+"d": 2,
+"title": "The Stolen Science Fair Project",
+"story": "Detective Reed investigated a stolen scale model of the solar system from the science lab. The four students who had access were: Ava (left-handed, said she was drawing diagrams all afternoon), Ben (right-handed, claimed he was fixing a squeaky door hinge), Chloe (left-handed, stated she was reading by the window), and Dylan (right-handed, said he was organizing chemicals). The model had been dusted with fluorescent powder. Under UV light, a perfect right-handed palm print was found on the model's base, along with smudges. The thief would have needed a clean hand to avoid smudging the print.",
+"q": "Who is the culprit?",
+"a": [
+"Ben (right-handed)",
+"Ava (left-handed)",
+"Chloe (left-handed)",
+"Dylan (right-handed)"
+],
+"why": "Only a clean, right-handed thief could leave a perfect right-handed print without smudging it. Ben, who claimed to be fixing a hinge, would have dirty/greasy hands, making him the only one whose clean print would be suspicious."
+},
+{
+"d": 2,
+"title": "The Missing Mic",
+"story": "The principal's wireless microphone vanished from the auditorium stage after the morning assembly. Four staff members were nearby: Coach Harris (said he was mopping the gym floor), Librarian Paige (claimed she was shelving quiet books), Janitor Leo (stated he was polishing the hallway's brass plaques), and Secretary Mina (said she was typing emails). The stage was dusty. The only footprints leading to and from the mic's stand were sneaker prints with a distinct gym-floor dust pattern. No other prints disturbed the stage dust.",
+"q": "Who is the culprit?",
+"a": [
+"Coach Harris (mopping gym)",
+"Librarian Paige (shelving books)",
+"Janitor Leo (polishing brass)",
+"Secretary Mina (typing emails)"
+],
+"why": "The prints had a gym-floor dust pattern. Only someone who had just been in the gym (mopping) would track that specific dust onto the stage. The others' shoes would have different dust or be clean."
+},
+{
+"d": 2,
+"title": "The Absent Answer Key",
+"story": "A sealed envelope containing final exam answers disappeared from the locked teachers' lounge. Only four had keys: Mr. Dodd (said he was grading essays by the lounge's north window), Ms. Kwan (claimed she was making bitter coffee at the brewer), Mr. Perez (stated he was reading a newspaper by the south window), and Ms. Vance (said she was tidying the supply closet). The envelope was found torn open in a trash bin outside. The lounge's south window was found ajar, and a single muddy footprint was below it. It had rained heavily until 3 PM; the theft was discovered at 3:30 PM.",
+"q": "Who is the culprit?",
+"a": [
+"Mr. Perez (by south window)",
+"Mr. Dodd (by north window)",
+"Ms. Kwan (making coffee)",
+"Ms. Vance (tidying closet)"
+],
+"why": "Only the person by the south window could have opened it to discard the envelope outside after the rain stopped, leaving a muddy footprint. The others were occupied elsewhere in the room."
+},
+{
+"d": 2,
+"title": "The Vanished Violin Bow",
+"story": "A violin bow was taken from the music room during lunch. Suspects: Liam (said he was practicing trumpet, loud), Zoe (claimed she was tuning a piano), Ethan (stated he was sorting sheet music alphabetically), and Maya (said she was wiping down music stands). The bow was kept in a narrow, deep case. The thief had to reach in. A faint, sticky residue was found on the case's interior velvet—a residue that only reacts to citrus oils. Liam had orange slices in his lunch.",
+"q": "Who is the culprit?",
+"a": [
+"Liam (ate oranges)",
+"Zoe (tuning piano)",
+"Ethan (sorting music)",
+"Maya (wiping stands)"
+],
+"why": "The citrus-oil residue in the case came from Liam's hands after eating orange slices. The others had no contact with citrus."
+},
+{
+"d": 2,
+"title": "The Lost Lab Key",
+"story": "The key to the chemistry lab's poison cabinet went missing. The four science club members present were: Noah (said he was recording cloud types outside at 2 PM), Emma (claimed she was calibrating a digital scale), Jake (stated he was labeling specimen jars), and Lily (said she was washing beakers). The key hangs on a magnetic hook. A strong magnet in Jake's pocket was noted. The key is non-magnetic brass. Jake's specimen jars were all neatly labeled with dates... including tomorrow's date.",
+"q": "Who is the culprit?",
+"a": [
+"Jake (labeling jars)",
+"Noah (recording clouds)",
+"Emma (calibrating scale)",
+"Lily (washing beakers)"
+],
+"why": "Jake's jars labeled with tomorrow's date prove he is lying about his activity at the time of the theft. His magnet is a red herring as the key is non-magnetic."
+},
+{
+"d": 3,
+"title": "The Blackmail Blueprint",
+"story": "Detective Shaw probed a forged letter blackmailing architect Miles. The letter was left in his locked office, which only four had keys to: Assistant Paula (left at 5 PM), Client Ryan (met Miles at 5:30), Janitor Sam (cleaned 6-7 PM), Colleague Tessa (retrieved files at 7:30). The letter was on Miles's desk at 8 PM. It was written on heavy bond paper with a precise, sharp pen. The office has motion-activated lights at the entrance. Sam said, 'The lights were on when I entered at 6.'",
+"q": "Who is lying?",
+"a": [
+"Janitor Sam",
+"Assistant Paula",
+"Client Ryan",
+"Colleague Tessa"
+],
+"why": "Sam said lights were on when he entered at 6. But lights are motion-activated; they'd be off if empty. Someone must have been inside just before him, which he'd notice or is lying about."
+},
+{
+"d": 2,
+"title": "The Stolen Silver Teapot",
+"story": "An antique silver teapot was taken from the dining room. Suspects: Sous-chef Liam, Sommelier Grace, Guest Olivia, Bellhop Raj. Liam said he was prepping in the kitchen and heard a metallic clang from the dining room at 8:15 PM. Grace said she was in the wine cellar until 8:30 PM and saw nothing. Olivia said she was reading in the adjacent lounge at 8:15 PM with only a small table lamp on, and saw a shadow move in the dark dining room. Raj said he was polishing brass in the lobby and heard nothing.",
+"q": "Who is the culprit?",
+"a": [
+"Guest Olivia",
+"Sous-chef Liam",
+"Sommelier Grace",
+"Bellhop Raj"
+],
+"why": "Olivia claims she saw a shadow move in the dark dining room from the lounge lit only by a small lamp. The dining room would be pitch dark; she couldn't see a shadow through the doorway."
+},
+{
+"d": 2,
+"title": "The Snatched Ski Pass",
+"story": "A guest's ski pass vanished from his coat in the cloakroom. Suspects: Ski Guide Tess, Guest Ned, Cloakroom Attendant Gil, Driver Luis. Tess said she entered the cloakroom at 2:15 PM to get her gear and saw Ned's coat open. Ned said he hung his coat up securely at 2:00 PM. Gil said he was on duty until 2:30 PM and saw Tess enter, but the coat was already open when she arrived. Luis said he was warming the van outside from 2:10 PM and saw Gil leave the cloakroom briefly at 2:12 PM.",
+"q": "Who is lying?",
+"a": [
+"Cloakroom Attendant Gil",
+"Ski Guide Tess",
+"Guest Ned",
+"Driver Luis"
+],
+"why": "Gil claims he saw the coat was already open when Tess arrived, but Tess said she saw it open when she entered. If Gil saw it was open before she touched it, he must have been there earlier—contradicting Luis who saw him leave at 2:12 PM."
+},
+{
+"d": 3,
+"title": "The Midnight Manuscript",
+"story": "A priceless first edition was stolen from the silent-study room at midnight. Librarian Ada said she was shelving in the adjacent dark history aisle. Student Ben claimed he was 'reading by the east window's moonlight.' Janitor Carl stated he was mopping the lit main hall floor. Professor Dana said she was working in her office, whose motion-sensor light she saw trigger at 12:05. The only room light was a single desk lamp on the stolen book's table.",
+"q": "Who is lying?",
+"a": [
+"Student Ben",
+"Librarian Ada",
+"Janitor Carl",
+"Professor Dana"
+],
+"why": "Ben claimed to read by moonlight from the east window. At midnight, the moon isn't in the east; it's near its highest point or setting/rising depending on phase, but never fixed east at midnight."
+},
+{
+"d": 3,
+"title": "The Soggy Stamp Theft",
+"story": "During a downpour, a rare stamp was taken from the collector's display case. The butler, Edgar, said he was 'drying the good silverware' in the kitchen. The niece, Fiona, claimed she was 'feeding the birds by the garden birdbath.' The nephew, Greg, stated he was 'fixing a leak in the attic, got soaked.' The housekeeper, Helen, said she was 'vacuuming the upstairs carpets.' All entered through the front door within minutes of the theft, leaving wet footprints. Only one's footwear didn't match their story.",
+"q": "Who is the culprit?",
+"a": [
+"Niece Fiona",
+"Butler Edgar",
+"Nephew Greg",
+"Housekeeper Helen"
+],
+"why": "Fiona claimed to be at the garden birdbath in the rain. Her shoes should have been muddy/wet, but if she was drying silverware, she'd be indoors. The contradiction is her being outside in a downpour for a non-essential task."
+},
+{
+"d": 3,
+"title": "The Greenhouse Graft",
+"story": "A unique orchid graft was cut from its stem at 3 PM. Botanist Eve said she was 'recording the morning sun patterns on the east bench.' Volunteer Gil said he was 'watering the shade plants on the north wall.' Donor Hal said he was 'admiring the sunset through the west glass.' Intern Joy said she was 'repotting succulents by the south door.' The greenhouse has opaque roof panels; only direct sun enters low side windows. The theft required sharp, shadow-free light.",
+"q": "Who is lying?",
+"a": [
+"Donor Hal",
+"Botanist Eve",
+"Volunteer Gil",
+"Intern Joy"
+],
+"why": "Hal claimed to admire the sunset through the west glass at 3 PM. In the afternoon, the sun is in the west, but at 3 PM it's still high, not setting. 'Sunset' is premature, and the west glass would be glaring, not ideal for admiring."
+},
+{
+"d": 1,
+"title": "The Muddy Footprints",
+"story": "Detective Shaw traced muddy footprints from the garden into the study where a laptop was stolen. Suspects: Nephew Leo said he was playing soccer on the dry field; Aunt Mia claimed she was reading in the sunroom; Cousin Noah stated he was fixing his bike in the garage; Niece Olivia said she was picking flowers before the rain. It had rained heavily from 2-3 PM, making the garden mud.",
+"q": "Who is the culprit?",
+"a": [
+"Niece Olivia",
+"Nephew Leo",
+"Aunt Mia",
+"Cousin Noah"
+],
+"why": "Olivia said she was picking flowers before the rain, but the footprints were muddy, meaning she must have been in the garden after the rain started."
+},
+{
+"d": 1,
+"title": "The Silent Alarm",
+"story": "A store's cash register was robbed. The silent alarm was pressed. Suspects: Cashier Sam said he pressed it when the thief lunged; Stocker Tess claimed she heard the alarm's faint wall buzzer from the stockroom; Customer Vince said he saw nothing but heard a loud buzzer; Janitor Wanda stated she was mopping and heard nothing. The alarm only buzzes softly in the office.",
+"q": "Who is lying?",
+"a": [
+"Customer Vince",
+"Cashier Sam",
+"Stocker Tess",
+"Janitor Wanda"
+],
+"why": "Vince, a customer in the store, said he heard a 'loud buzzer', but the alarm only buzzes softly in the back office, not the sales floor."
+},
+{
+"d": 2,
+"title": "The Poisoned Tea Party",
+"story": "Detective Reed investigated Sir Reginald's death by poisoned tea. Four suspects were present. The Butler said, \"I served everyone Earl Grey from the same pot.\" The Niece said, \"I saw Uncle add sugar from the silver bowl.\" The Gardener said, \"I heard the kettle whistle at 4 PM sharp.\" The Lawyer said, \"Sir Reginald was left-handed and stirred his tea clockwise.\" The detective noted the victim's tea was on his right side, next to his pen.",
+"q": "Who is lying?",
+"a": [
+"Lawyer Mr. Croft",
+"Butler James",
+"Niece Clara",
+"Gardener Tom"
+],
+"why": "A left-handed person would naturally place their cup on their left side to avoid crossing their writing arm."
+},
+{
+"d": 2,
+"title": "The Library Infusion",
+"story": "Professor Plum died from poison in his jasmine tea. In the library were: Librarian Lena (\"He requested the 3 PM refill\"), Student Sam (\"He was reading a book propped open with his left hand\"), Colleague Carl (\"He complained the tea tasted bitter immediately\"), and Cleaner Mo (\"I dusted his desk; his cup was always on the left\"). The detective noted the professor's wristwatch was on his right wrist.",
+"q": "Who is lying?",
+"a": [
+"Cleaner Mo",
+"Librarian Lena",
+"Student Sam",
+"Colleague Carl"
+],
+"why": "Watch on right wrist means left-handed. A left-handed person would likely place their cup on their left, contradicting Cleaner's claim."
+},
+{
+"d": 2,
+"title": "The Stolen Sponge Cake",
+"story": "Detective Reed arrived to find the community center's birthday cake half-eaten. The fridge was left open, a chocolate handprint on the door. Four volunteers were present. Baker Leo said, \"I was outside fixing my car's flat tire.\" Gardener Maria said, \"I was watering the flowerbeds; I saw Leo at his car.\" Clerk Ben said, \"I was at my desk balancing the ledger; I heard the fridge door slam.\" Treasurer Amy said, \"I was in the back office on a call; I saw Maria watering.\" Reed noted the handprint was on the *right* fridge handle.",
+"q": "Who is the culprit?",
+"a": [
+"Baker Leo",
+"Gardener Maria",
+"Clerk Ben",
+"Treasurer Amy"
+],
+"why": "The chocolate handprint was on the right handle. Leo was fixing a flat tire, a two-handed task that would dirty both hands equally, not leave a single chocolate print."
+},
+{
+"d": 2,
+"title": "The Cafeteria Cake Caper",
+"story": "Detective Miles investigated the stolen celebration cake. The cake stand was empty, a few crumbs on the floor. Suspects: Chef Marco (right-handed): \"I was prepping veggies; I heard a crash.\" Cashier Lily: \"I was counting the till; I saw Marco chopping.\" Custodian Ed (left-handed): \"I was mopping the hall; I saw Lily at the register.\" Student Ava: \"I was studying at table 3; I saw Ed mopping.\" Miles noted the cake knife was missing. He found it in the trash—clean, with icing smeared on the *left* side of the handle.",
+"q": "Who is the culprit?",
+"a": [
+"Custodian Ed",
+"Chef Marco",
+"Cashier Lily",
+"Student Ava"
+],
+"why": "The knife had icing smeared on the left side of the handle, indicating use by a left-handed person. Ed is left-handed, and others' alibis place him nearby."
+},
+{
+"d": 2,
+"title": "The After-Hours Affair",
+"story": "The bakery's display cake was eaten after closing. The glass case was unlocked, a napkin inside. Suspects: Owner Pat: \"I left at 6 PM; the case was locked.\" Baker Quinn: \"I finished cleaning at 6:30; the case was fine.\" Deliverer Rio: \"I dropped off flour at 6:15; Pat was leaving.\" Cleaner Sam: \"I emptied bins at 6:45; the case was empty.\" The detective saw the napkin was a cheap, single-ply type used only in the *delivery area* bathroom, not the bakery proper.",
+"q": "Who is lying?",
+"a": [
+"Deliverer Rio",
+"Owner Pat",
+"Baker Quinn",
+"Cleaner Sam"
+],
+"why": "The napkin inside the case came from the delivery area bathroom. Rio was the only one in that area at 6:15, placing him at the scene with access to that napkin type."
+},
+{
+"d": 1,
+"title": "The Bakery Break",
+"story": "The bakery's front window was smashed overnight. Baker Alex said he arrived at 5 AM to start dough. Delivery driver Sam said he delivered flour at 5:30 AM. Cashier Beth said she came at 6 AM to set up. Manager Olivia said she arrived at 6:30 AM. All said the window was already broken when they arrived. The detective found fresh, unmelted ice cubes from the display cooler scattered among the glass inside.",
+"q": "Who is the culprit?",
+"a": [
+"Baker Alex",
+"Delivery driver Sam",
+"Cashier Beth",
+"Manager Olivia"
+],
+"why": "Ice cubes would melt quickly. Only Alex, arriving hours before others, would see them unmelted if he broke it then."
+},
+{
+"d": 1,
+"title": "The Bakery Test Sample",
+"story": "A prototype cake for a contest was eaten in the test kitchen. Present: Chef Marco (right-handed), Apprentice Kim (left-handed), Food Critic Ray, and Supplier Luis. The cake had a precise, left-handed cut. Marco said, \"I was weighing ingredients.\" Kim said, \"I was cleaning mixers.\" Ray said, \"I only observed.\" Luis said, \"I delivered flour and left.\" Only a left-handed person could have made that clean cut.",
+"q": "Who is the culprit?",
+"a": [
+"Apprentice Kim",
+"Chef Marco",
+"Food Critic Ray",
+"Supplier Luis"
+],
+"why": "The cut was made cleanly with the left hand. Kim is the only left-handed suspect, making her the only one who could have physically made that precise cut."
+},
+{
+"d": 1,
+"title": "The Sunlit Patio Theft",
+"story": "A chocolate cake melted slightly in the afternoon sun on the patio. A slice was stolen between 2:00 and 2:15 PM. Suspects: Teenage son Alex (at computer), Daughter Bea (listening to music), Dog-walker Cole, and Mail carrier Dee. Alex said, \"I saw the whole cake at 2:10 from my window.\" Bea said, \"I was in my room with headphones.\" Cole said, \"I walked the dog from 2:05 to 2:20.\" Dee said, \"I delivered mail at 2:12 and saw the slice missing.\" Alex's window has a view of the patio, but a large tree casts a shadow over the cake from 2:05 onwards, making details impossible to see.",
+"q": "Who is lying?",
+"a": [
+"Teenage son Alex",
+"Daughter Bea",
+"Dog-walker Cole",
+"Mail carrier Dee"
+],
+"why": "Alex claimed to see the cake's condition at 2:10, but the tree shadow made it too dark to see such detail from his window at that time. His observation is impossible."
+},
+{
+"d": 1,
+"title": "The Community Center Dessert",
+"story": "A cake for the volunteers was eaten in the community center kitchen. The only people inside from 7:00 to 7:30 PM were: Volunteer Pat (writes with right hand), Janitor Quinn (left-handed), Coordinator Sam, and Treasurer Rae. The cake was cut messily with the left hand. Pat said, \"I was setting up chairs.\" Quinn said, \"I was mopping the hall.\" Sam said, \"I was counting donations.\" Rae said, \"I was in the bathroom.\" The messy left-handed cut points to one person.",
+"q": "Who is the culprit?",
+"a": [
+"Janitor Quinn",
+"Volunteer Pat",
+"Coordinator Sam",
+"Treasurer Rae"
+],
+"why": "The messy left-handed cut matches Quinn's handedness. The others are right-handed or their handedness isn't specified as left, making Quinn the most likely culprit based on the physical evidence."
+},
+{
+"d": 2,
+"title": "The Silent Alarm",
+"story": "Detective Reed arrived at the vault after the silent alarm was triggered at 3 AM. The vault’s time-lock, set to open at 9 AM daily, was disabled. Four employees were in the building overnight for a \"systems check\": Security Chief Mara (right-handed), Teller Owen, IT Specialist Leo, and Intern Kim. Mara said she was reviewing camera feeds in her office. Owen claimed he was counting cash in the teller area. Leo stated he was rebooting servers in the server room. Kim said she was fetching coffee from the breakroom, \"hearing the vault door clang shut\" as she passed. The vault door, however, opens silently on hydraulic hinges.",
+"q": "Who is lying?",
+"a": [
+"Intern Kim",
+"Security Chief Mara",
+"Teller Owen",
+"IT Specialist Leo"
+],
+"why": "Kim claimed to hear the vault door clang, but the story states it opens silently."
+},
+{
+"d": 2,
+"title": "The Smashed Teller Window",
+"story": "A bank robber smashed a teller window with a fire axe stolen from the wall, grabbed cash, and fled. Detective Cruz interviewed the four staff present. Manager Finn said, \"I was in my glass-walled office and saw the axe was gone from its mount.\" Teller Jade said, \"I was facing the window when it shattered; the robber was left-handed.\" Guard Milo said, \"I heard the glass break and ran in; the axe was on the floor, handle pointing right.\" Custodian Nora said, \"I was mopping the lobby floor; I saw the robber run out the front door.\" The axe mount was on the right side of the window.",
+"q": "Who is the culprit?",
+"a": [
+"Teller Jade",
+"Manager Finn",
+"Guard Milo",
+"Custodian Nora"
+],
+"why": "Jade claimed the left-handed robber smashed the window, but the axe mount was on the right, making a right-handed swing more likely for stealing it."
+},
+{
+"d": 2,
+"title": "The After-Hours Withdrawal",
+"story": "A safe deposit box was robbed after hours. The thief disabled the motion-sensor lights in the vault hallway using the circuit breaker in the basement. Four staff had after-hours access: Assistant Manager Greg, Loan Officer Hannah, Maintenance Ian, and Security Jill. Greg said, \"I was working late in my top-floor office.\" Hannah said, \"I was in the loan department on the second floor.\" Ian said, \"I was fixing a leak in the basement bathroom.\" Jill said, \"I was patrolling the ground floor and heard the breaker box snap shut.\" The breaker box is in a soundproofed utility room.",
+"q": "Who is lying?",
+"a": [
+"Security Jill",
+"Assistant Manager Greg",
+"Loan Officer Hannah",
+"Maintenance Ian"
+],
+"why": "Jill claimed to hear the breaker box snap shut from outside, but it's in a soundproofed room."
+},
+{
+"d": 2,
+"title": "The Shredded Ledger",
+"story": "A robber took cash and shredded a ledger page listing recent large deposits. Detective Wells questioned the four people in the records room at the time: Archivist Paul, Teller Quinn, Auditor Rita, and Clerk Sam. Paul said, \"I was filing across the room when I heard the shredder.\" Quinn said, \"I was fetching a document; the shredder is loud.\" Rita said, \"I was auditing files; the shredder startled me.\" Sam said, \"I was entering data; I saw the shredded paper coming out.\" The industrial shredder was unplugged, its cord neatly coiled.",
+"q": "Who is the culprit?",
+"a": [
+"Clerk Sam",
+"Archivist Paul",
+"Teller Quinn",
+"Auditor Rita"
+],
+"why": "Sam claimed to see paper coming out of the shredder, but it was unplugged and couldn't operate."
+},
+{
+"d": 2,
+"title": "The Midnight Keypad",
+"story": "The bank's night deposit drop was robbed at midnight. The thief knew the 4-digit code to open the drop slot. Suspects are the four employees who knew the code: Head Teller Ava, Accountant Bob, Cashier Cara, and Trainee Dan. Ava said, \"I was home; my security camera shows me watching TV.\" Bob said, \"I was at the 24-hour gym; the front desk can confirm.\" Cara said, \"I was walking my dog; a neighbor saw me.\" Dan said, \"I was studying at the all-night library; I swiped my card at 11:50 PM.\" The keypad log shows the code was entered at 11:58 PM. The library is a 15-minute drive from the bank.",
+"q": "Who is the culprit?",
+"a": [
+"Trainee Dan",
+"Head Teller Ava",
+"Accountant Bob",
+"Cashier Cara"
+],
+"why": "Dan claimed to be at the library at 11:50 PM but couldn't be at the bank, 15 minutes away, to enter the code at 11:58 PM."
+},
+{
+"d": 1,
+"title": "The Cabin's Missing Firewood",
+"story": "At a remote cabin, a week's worth of split firewood vanished from the woodshed. Hiker Emma said she'd been out mapping animal tracks. Writer Owen said he was fetching inspiration by the frozen lake. Caretaker Finn said he'd been chopping kindling by the shed. Geologist Sam said he was examining icicles on the north eave. One set of deep footprints led to the shed, but only shallow ones led away.",
+"q": "Who is the culprit?",
+"a": [
+"Caretaker Finn",
+"Hiker Emma",
+"Writer Owen",
+"Geologist Sam"
+],
+"why": "Deep prints going in (empty-handed), shallow prints leaving. The wood was heavy; carrying it would make deeper footprints, not shallower ones."
+},
+{
+"d": 1,
+"title": "The Hot Cocoa Caper",
+"story": "A special golden marshmallow was taken from the winter festival's display. Baker Tess said she was checking oven temperatures. Caroler Ian said he was rehearsing behind the tent. Light operator Sara said she was adjusting the spotlight cable outside. Volunteer Mark said he was tidying the gift wrap table. Footprints in the snow led right up to the display case and stopped.",
+"q": "Who is the culprit?",
+"a": [
+"Light operator Sara",
+"Baker Tess",
+"Caroler Ian",
+"Volunteer Mark"
+],
+"why": "Footprints stop at the case. Sara was adjusting a spotlight cable outside; she could have been lifted/hoisted away from above, avoiding return footprints."
+},
+{
+"d": 1,
+"title": "The Frozen Fountain Funds",
+"story": "The charity money box from the town's frozen fountain was stolen. Sponsor Ada said she'd been admiring the ice sculptures. Plumber Ed said he was checking pipes in the warming hut. Student Leo said he was studying on a nearby bench. Musician Rae said she was tuning her violin in the bandstand. The thief's footprints approached the fountain, then vanished at the edge.",
+"q": "Who is the culprit?",
+"a": [
+"Plumber Ed",
+"Sponsor Ada",
+"Student Leo",
+"Musician Rae"
+],
+"why": "Footprints vanished at the fountain's edge. Ed, a plumber, could have used the pipe access under the fountain ice to escape, not walking away on snow."
+},
+{
+"d": 1,
+"title": "The Silent Alarm",
+"story": "Detective Grey investigated a midday bank robbery where the silent alarm was triggered. Four employees were present. Teller Mia said, \"I was counting cash and saw the thief from my window.\" Manager Owen stated, \"I was in my office reviewing loan applications.\" Security guard Leo claimed, \"I was making my rounds on the upper floor when I heard the commotion.\" Janitor Ada said, \"I was mopping the main lobby floor; it was spotless.\" The detective noticed the lobby floor was wet and slippery.",
+"q": "Who is lying?",
+"a": [
+"Janitor Ada",
+"Teller Mia",
+"Manager Owen",
+"Security guard Leo"
+],
+"why": "Ada said she mopped the lobby and it was spotless, but the floor was wet. She couldn't have just mopped it clean before the robbery if it was still wet during the investigation."
+},
+{
+"d": 1,
+"title": "The Left-Handed Lead",
+"story": "A bank vault was opened using the manager's code. The thief wore gloves but used the keypad. Detective Reed questioned the four people with the code. Manager Alex said, \"I'm right-handed and was in a meeting.\" Assistant Blair said, \"I'm left-handed and was filing reports.\" Teller Jordan stated, \"I'm right-handed and was helping a customer.\" Accountant Casey claimed, \"I'm left-handed and was working from home.\" The detective observed the keypad's number 1 button (top-left) was significantly more worn than the others.",
+"q": "Who is the culprit?",
+"a": [
+"Assistant Blair",
+"Manager Alex",
+"Teller Jordan",
+"Accountant Casey"
+],
+"why": "A left-handed person using a keypad would naturally start with their dominant hand on the top-left (number 1). The worn '1' button suggests a left-handed user. Blair is left-handed and had access."
+},
+{
+"d": 2,
+"title": "The Missing Medal",
+"story": "A retired athlete's gold medal was stolen from a display case during his party. Suspects: Neighbor Greg (a locksmith), Caterer Tina, Nephew Jake (wearing a digital watch), and Family friend Rita (a nurse). Greg said he was fixing a door lock. Tina said she was reheating canapés. Jake said he was charging his phone in the hall. Rita said she was checking the athlete's blood pressure. The glass case was smashed. The detective noted Jake's watch showed the time as 8:47 PM.",
+"q": "Who is the culprit?",
+"a": [
+"Nephew Jake",
+"Neighbor Greg",
+"Caterer Tina",
+"Family friend Rita"
+],
+"why": "Jake claimed to be charging his phone, but his digital watch would need charging too if it showed the correct time (8:47 PM) hours into a party."
+},
+{
+"d": 2,
+"title": "The Lifted Locket",
+"story": "A silver locket was taken from a bedroom dresser during a party. Suspects: Maid Grace, Cousin Liam (a photographer), Teenager Mia, and Uncle Oscar (a retired tailor). Grace said she was changing towels. Liam said he was taking photos outside. Mia said she was texting friends. Oscar said he was mending a jacket button. The locket had a delicate chain. The detective noticed the bedroom window was closed, but the curtains were moving slightly.",
+"q": "Who is lying?",
+"a": [
+"Cousin Liam",
+"Maid Grace",
+"Teenager Mia",
+"Uncle Oscar"
+],
+"why": "Liam claimed to be taking photos outside, but the curtains were moving, indicating a draft from an open window, which he would have noticed."
+},
+{
+"d": 1,
+"title": "The Missing Mouser",
+"story": "The bookstore cat, Pageturner, vanished during a brief blackout at 8 PM. The four customers in the store were questioned. 'I was looking at mystery novels,' said Aiden. 'I was reading a history book by candlelight,' said Bella. 'I was feeling for the exit,' said Chloe. 'I was waiting by the door for power,' said David. The detective knew the blackout was total and the store had no windows. One person claimed an impossible action.",
+"q": "Who is lying?",
+"a": [
+"Bella",
+"Aiden",
+"Chloe",
+"David"
+],
+"why": "Bella claimed to read a book by candlelight during a total, unexpected blackout. She wouldn't have had a candle ready to light instantly."
+},
+{
+"d": 1,
+"title": "The Stray Snatch",
+"story": "A friendly stray cat, Socks, who always waited by the bakery's back door at 7 AM, was missing. The baker, Tom, said he put out scraps at 6:45. The milkman, Ed, said he delivered at 6:30 and saw nothing. The newspaper girl, Joy, said she tossed the paper at 6:50 and saw Socks. The cleaner, Mo, said he passed at 7:15 and the cat was gone. It had rained steadily from 6 AM until 7 AM. One account is physically impossible.",
+"q": "Who is lying?",
+"a": [
+"Newspaper girl Joy",
+"Baker Tom",
+"Milkman Ed",
+"Cleaner Mo"
+],
+"why": "Joy said she tossed the paper at 6:50 and saw Socks. But it was raining steadily until 7 AM. A delivered newspaper would be soaked, not tossed normally, making her detailed observation suspicious."
+},
+{
+"d": 3,
+"title": "The Art Studio",
+"story": "Detective Cruz investigated a broken skylight in the art studio. Painter Alex said he left at 4 PM, and the skylight was fine. Sculptor Bea claimed she was working with clay until 4:30 PM, heard a crack at 4:10, but saw nothing. Curator Cam said he was cataloguing prints in the basement until 5 PM. Docent Dee stated she was arranging chairs in the studio at 4:05, saw a shadow above, then left. The skylight is directly above the clay station. The clay Bea was using was still perfectly moist and workable at 4:30.",
+"q": "Who is lying?",
+"a": [
+"Sculptor Bea",
+"Painter Alex",
+"Curator Cam",
+"Docent Dee"
+],
+"why": "Bea claimed to be working with clay until 4:30. If the skylight broke above her at 4:10, glass fragments would have fallen into her clay, making it unusable. But her clay was still perfectly moist and workable—contradiction."
+},
+{
+"d": 3,
+"title": "The Missing Cryptographic Key",
+"story": "A physical cryptographic key vanished from a sealed briefing room. The four staff present gave accounts. Analyst Quinn said she was reading the latest intelligence bulletin on her tablet. Custodian Felix stated he was polishing the bronze plaque by the east window. Officer Grant claimed he was adjusting the wall clock, which had stopped at 2:14 PM. Archivist Dana said she was sorting newly delivered maps, still in their postal wrappers.",
+"q": "Who is lying?",
+"a": [
+"Officer Grant",
+"Analyst Quinn",
+"Custodian Felix",
+"Archivist Dana"
+],
+"why": "Grant said he adjusted a wall clock that had 'stopped'. A stopped clock shows a specific, fixed time, not the correct, moving time of day he would need to set it to."
+},
+{
+"d": 3,
+"title": "The Intercepted Frequency",
+"story": "A secure radio frequency was intercepted during a field test. The four technicians in the soundproof booth were questioned. Tech Milo said he was monitoring the decibel meter, which peaked at 90 dB. Tech Nora stated she was logging test results in the ledger with her fountain pen. Tech Evan claimed he was replacing a burnt-out bulb in the ceiling fixture. Tech Zara said she was listening for the calibration tone through her headphones.",
+"q": "Who is lying?",
+"a": [
+"Tech Evan",
+"Tech Milo",
+"Tech Nora",
+"Tech Zara"
+],
+"why": "Evan said he replaced a burnt-out bulb in the ceiling fixture of a soundproof booth during a test. A burnt-out bulb wouldn't be replaced mid-test, as it would disrupt the controlled lighting conditions."
+},
+{
+"d": 3,
+"title": "The Missing Compass",
+"story": "Detective Reed arrived at Camp Pinewood. The camp's prized antique brass compass was stolen from the locked nature lodge. The only window was forced. Four staff were nearby. Head Counselor Mark said, \"I was writing tomorrow's schedule at my desk. I heard glass break at 3:05 PM.\" Archery Coach Finn stated, \"I was fetching arrows from the west field. I saw Mark through the lodge window, at his desk, just before 3 PM.\" Lifeguard Chloe claimed, \"I was on the dock. I heard the break and saw someone run from the lodge's east side.\" Cook Eli said, \"I was prepping dinner. I heard nothing over the fan.\" The sun sets in the west.",
+"q": "Who is lying?",
+"a": [
+"Archery Coach Finn",
+"Head Counselor Mark",
+"Lifeguard Chloe",
+"Cook Eli"
+],
+"why": "Finn claims to see Mark through the west-facing window just before 3 PM, but the sun setting in the west would have been shining directly into the window, making it impossible to see inside clearly."
+},
+{
+"d": 3,
+"title": "The Missing Mess Hall Bell",
+"story": "The heavy brass dinner bell was taken from its post. Detective Grey found grass stains leading into the woods. Head Counselor Jo said, \"I was at the post at 4 PM to ring it. It was gone. I immediately called you.\" Art Teacher Micah said, \"I was washing paintbrushes at the outdoor sink. I saw the bell was there at 3:30 PM.\" Gardener Lee said, \"I was watering the flower beds near the post until 3:45. I didn't see anything.\" Cook Kai said, \"I was carrying a heavy sack of potatoes from the delivery truck to the kitchen from 3:40 to 3:55.\" The bell post is directly between the delivery spot and the kitchen door.",
+"q": "Who is lying?",
+"a": [
+"Cook Kai",
+"Head Counselor Jo",
+"Art Teacher Micah",
+"Gardener Lee"
+],
+"why": "Kai claims to carry potatoes from the truck to the kitchen, a path passing directly by the bell post, between 3:40 and 3:55, yet didn't mention the missing bell that Jo noticed at 4 PM and Micah confirmed was there at 3:30."
+},
+{
+"d": 1,
+"title": "The Stashed Secret Files",
+"story": "A confidential folder went missing from the office safe between 4:00 and 4:30 PM. The four staff members present were: Intern Leo (new glasses), Accountant Gina, Manager Carl, and Assistant Maya. Leo said, \"I was printing at the copier, which faces the safe, the whole time.\" Gina said, \"I saw Leo at the copier when I went to the washroom at 4:10.\" Carl said, \"I was on a phone call in my office with the door open.\" Maya said, \"The copier was jammed and flashing an error light from 4:05 until I fixed it at 4:25.\"",
+"q": "Who is lying?",
+"a": [
+"Leo",
+"Gina",
+"Carl",
+"Maya"
+],
+"why": "Leo claimed to be at the copier the whole half-hour, but Maya said it was jammed and unusable for 20 of those minutes. He couldn't have been printing there continuously."
+},
+{
+"d": 1,
+"title": "The Bugged Boardroom",
+"story": "A listening device was found under the boardroom table after a meeting. The suspects are Security Chief Holt, IT Specialist Kim, Junior Exec River, and Personal Assistant Jade. Holt said, \"I swept the room before the meeting and found nothing.\" Kim said, \"I installed the new video conferencing unit under that table yesterday.\" River said, \"I arrived early and saw the table was bare.\" Jade said, \"I wiped the entire table clean just before the meeting started and felt nothing.\"",
+"q": "Who is the culprit?",
+"a": [
+"Kim",
+"Holt",
+"River",
+"Jade"
+],
+"why": "Kim claimed to have installed equipment under the table yesterday. If so, Holt (who swept the room) or Jade (who wiped the table) should have seen or felt the bug during their actions. Kim placed it later."
+},
+{
+"d": 1,
+"title": "The Pilfered Persian",
+"story": "Detective Cruz looked into the dognapping of a Persian cat mistaken for a show dog. The cat was taken from a parked car in a downpour. Suspects: Valet Alex (parked the car), Passenger Ben (shared the ride), Florist Dana (shop across the street), and Meter Maid Eve (wrote a ticket). Alex said, \"The windows were fogged up when I parked it.\" Ben said, \"I got out first and didn't see the cat.\" Dana said, \"I saw someone with a pet carrier sprinting through the rain.\" Eve said, \"I wrote the dry-tire ticket at 2 PM, just as the storm started.\"",
+"q": "Who is lying?",
+"a": [
+"Meter Maid Eve",
+"Valet Alex",
+"Passenger Ben",
+"Florist Dana"
+],
+"why": "Eve claims she wrote a 'dry-tire' ticket just as the storm started. But if it was raining heavily, the tires would have been wet, not dry."
+},
+{
+"d": 1,
+"title": "The Snatched Sphynx",
+"story": "Detective Holt investigated the theft of a hairless Sphynx cat from its heated bed. The thermostat was turned off. Suspects: Friend Ira (borrowed a sweater), Deliveryperson Jen (dropped off a box), Aunt Kim (brought over soup), and Cleaner Lou (vacuumed). Ira said, \"I was shivering, so I borrowed a sweater at 11 AM.\" Jen said, \"The door was ajar when I delivered at 11:10.\" Kim said, \"The soup was still hot when I arrived at 11:05.\" Lou said, \"I unplugged the vacuum by the thermostat at 11:07.\"",
+"q": "Who is the culprit?",
+"a": [
+"Cleaner Lou",
+"Friend Ira",
+"Deliveryperson Jen",
+"Aunt Kim"
+],
+"why": "Lou claims he unplugged the vacuum by the thermostat at 11:07. But the theft required turning off the thermostat. He places himself right there at the key moment with opportunity."
+},
+{
+"d": 1,
+"title": "The Lost Lap Cat",
+"story": "Detective Reed looked into the disappearance of Mittens, who always sat on the left arm of the living room couch. Suspects: Guest Eli (left-handed), Roofer Fay (working outside), Niece Gail (drawing pictures), and TV Repair Hal (fixing the remote). Eli said, \"I petted Mittens with my left hand at 3 PM.\" Fay said, \"My noisy nail gun scared her off at 3:05.\" Gail said, \"I drew a picture of her on the right arm at 2:55.\" Hal said, \"I tested the remote and saw the empty left arm at 3:10.\"",
+"q": "Who is lying?",
+"a": [
+"Niece Gail",
+"Guest Eli",
+"Roofer Fay",
+"TV Repair Hal"
+],
+"why": "Gail claims she drew Mittens on the *right* arm of the couch at 2:55. But the cat *always* sat on the *left* arm. She is inventing a detail."
+},
+{
+"d": 1,
+"title": "The Missing Microfilm",
+"story": "Detective Gray gathered the staff after a microfilm was stolen from the secure library at 3 PM. The guard said he was at his post all afternoon. The librarian stated she was shelving books in the west wing. The janitor claimed he was mopping the east corridor floor, which was still wet. The archivist said she was working alone in the climate-controlled vault, which has no windows. The detective noted the vault's only light was a single, broken bulb.",
+"q": "Who is lying?",
+"a": [
+"Archivist Clara",
+"Guard Leo",
+"Librarian Maya",
+"Janitor Sam"
+],
+"why": "The archivist claimed to work in a windowless vault with a broken bulb, making it impossible to see."
+},
+{
+"d": 1,
+"title": "The Bugged Briefing",
+"story": "A listening device was found in the conference room after a 9 AM briefing. Chef Ben said he was prepping lunch in the kitchen. Secretary Tara stated she was typing minutes at her desk outside the room. Intern Zoe claimed she was fetching coffee from the café across the street. Analyst Mark said he was the last to leave, turning off the lights at 9:20. The detective saw the room had no windows and the lights were on.",
+"q": "Who is lying?",
+"a": [
+"Analyst Mark",
+"Chef Ben",
+"Secretary Tara",
+"Intern Zoe"
+],
+"why": "Mark said he turned off the lights, but they were on when the detective arrived."
+},
+{
+"d": 1,
+"title": "The Intercepted Invoice",
+"story": "A confidential invoice vanished from Accountant Reed's desk at 4:30 PM. He said he'd just stepped out to use the restroom. Clerk Amy stated she was printing documents at the central printer. Manager Paul claimed he was on a phone call in his glass-walled office. IT Specialist Kim said she was fixing a computer across the room and saw nothing. The detective noted Reed's desk lamp was off, and the sun had already set.",
+"q": "Who is the culprit?",
+"a": [
+"Accountant Reed",
+"Clerk Amy",
+"Manager Paul",
+"IT Specialist Kim"
+],
+"why": "Reed claimed he just stepped out, but his lamp was off. It was dark after sunset, so he would have needed the lamp on to work."
+},
+{
+"d": 1,
+"title": "The Sabotaged Satellite Image",
+"story": "A critical satellite image was digitally altered overnight. Technician Ray said he left at 5 PM. Programmer Nina stated she worked late, ordering pizza delivered at 8 PM. Security Officer Greg claimed he did his rounds at midnight and saw Nina. Data Entry Alex said he wasn't in the office at all that day. The detective checked the log: the only after-hours door swipe was at 11:59 PM.",
+"q": "Who is lying?",
+"a": [
+"Security Officer Greg",
+"Technician Ray",
+"Programmer Nina",
+"Data Entry Alex"
+],
+"why": "Greg said he saw Nina at midnight, but the only door swipe was at 11:59 PM, meaning no one else was inside to be seen."
+},
+{
+"d": 1,
+"title": "The Purloined Password",
+"story": "A master password was stolen from the server room yesterday. Engineer Jess said she was in the room all morning. Intern Max claimed he brought her coffee at 10 AM. Admin Sara stated she heard the distinct server hum when passing the door at 10:30. Custodian Tom said he cleaned the empty room at 11 AM. The detective knew the servers are silent when the special AC is on; it was on yesterday.",
+"q": "Who is lying?",
+"a": [
+"Admin Sara",
+"Engineer Jess",
+"Intern Max",
+"Custodian Tom"
+],
+"why": "Sara claimed to hear the server hum, but the detective knew the servers were silent when the AC was on, and it was."
+},
+{
+"d": 1,
+"title": "The Switched Schedule",
+"story": "A forged schedule caused a missed agent handoff at noon. Coordinator Beth said she posted the real schedule on the bulletin board at 11:30. Driver Liam stated he checked the board at 11:45 and saw the forgery. Dispatcher Chen claimed he was with Beth until 11:40. Receptionist Mia said she passed the board at 11:50 and it looked normal. The detective saw the board: all notes are pinned with left-handed overlapping.",
+"q": "Who is the culprit?",
+"a": [
+"Driver Liam",
+"Coordinator Beth",
+"Dispatcher Chen",
+"Receptionist Mia"
+],
+"why": "Liam is right-handed (implied by the clue about left-handed pinning), but the forged note would have been pinned left-handed, exposing him as the one who placed it."
+},
+{
+"d": 1,
+"title": "The Stolen Snow Globe",
+"story": "Detective Frost arrived at the cozy lodge just after 7 PM. The valuable antique snow globe was stolen from the mantelpiece. The only footprints in the fresh snow led from the back door to the woodshed. Suspects: Owner Mr. Birch said he was reading by the fire. Chef Pierre said he was chopping vegetables in the kitchen. Guest Clara said she was watching the snowfall from the window. Groundskeeper Karl said he was fetching firewood from the shed. All claim they never went outside after the snow began at 6:30 PM.",
+"q": "Who is the culprit?",
+"a": [
+"Groundskeeper Karl",
+"Owner Mr. Birch",
+"Chef Pierre",
+"Guest Clara"
+],
+"why": "Karl claims he was fetching wood from the shed, but the only footprints are to the shed, not back. He made them going out to hide the globe."
+},
+{
+"d": 1,
+"title": "The Snatched Skates",
+"story": "On the frozen lake's edge, a pair of custom ice skates vanished from a bench. Fresh snow showed one set of footprints approaching the bench, then leaving. The four friends at the bonfire were questioned. Anna said, \"I was toasting marshmallows the whole time.\" Ben said, \"I was sharpening my own skates by the firelight.\" Chloe said, \"I was taking photos of the moon with my flash.\" David said, \"I went to the car to get more hot chocolate ten minutes ago.\"",
+"q": "Who is the culprit?",
+"a": [
+"David",
+"Anna",
+"Ben",
+"Chloe"
+],
+"why": "David admits leaving recently. The single set of footprints must be his; the others' earlier tracks were covered by fresh snow."
+},
+{
+"d": 1,
+"title": "The Lifted Lantern",
+"story": "A rare brass lantern was taken from the winter market stall. The vendor stepped away for 5 minutes after the 6 PM snowfall. Upon return, the lantern was gone, and one set of footprints led to the stall. Suspects: Florist Fiona said she was arranging poinsettias in her tent. Baker Bob said he was closing his oven, wearing thick mittens. Carol the caroler said she was singing with her group. Drummer Dan said he was packing up his drum kit nearby.",
+"q": "Who is the culprit?",
+"a": [
+"Baker Bob",
+"Florist Fiona",
+"Caroler Carol",
+"Drummer Dan"
+],
+"why": "Bob claims he was wearing thick oven mittens, but the lantern, taken from the cold, would be freezing metal. Bare hands would stick to it; mittens would not."
+},
+{
+"d": 1,
+"title": "The Pilfered Package",
+"story": "A delivered package was stolen from Mrs. Grey's porch. Footprints in the snow went up to the porch and back. The four neighbors were outside. Librarian Leo said he was shoveling his walk. Jogger Jill said she just finished her run. Dog-walker Doug said he was walking his Labrador. Teenager Tina said she was checking her phone for a text. All claim they didn't go on Mrs. Grey's property.",
+"q": "Who is lying?",
+"a": [
+"Dog-walker Doug",
+"Librarian Leo",
+"Jogger Jill",
+"Teenager Tina"
+],
+"why": "Doug has a dog. The footprints would show paw prints alongside if he were innocent. The story mentions only human footprints."
+},
+{
+"d": 1,
+"title": "The Ice Sculpture Sabotage",
+"story": "Someone knocked over the championship ice sculpture in the town square. The culprit fled, leaving boot prints. Suspects: Artist Alan (left-handed) said he was sketching in his notebook. Sponsor Susan said she was on a phone call. Judge Jim said he was adjusting his glasses. Volunteer Val said she was handing out programs. Each was alone at the time. The sculpture was pushed from the left side.",
+"q": "Who is the culprit?",
+"a": [
+"Artist Alan",
+"Sponsor Susan",
+"Judge Jim",
+"Volunteer Val"
+],
+"why": "The sculpture was pushed from the left side, suggesting a left-handed person. Alan is stated to be left-handed."
+},
+{
+"d": 1,
+"title": "The Missing Necklace",
+"story": "A diamond necklace was snatched from Lady Windermere's compartment on the 8:15 express. Chef Pierre said he was in the dining car prepping lunch. Stewardess Clara stated she was fetching fresh towels from the linen closet. Passenger Major Briggs claimed he was having a shave in the washroom. Passenger Miss Lily said she was writing a letter at the small desk in her compartment. The train jolted violently over rough tracks at the moment of the theft, spilling ink everywhere.",
+"q": "Who is lying?",
+"a": [
+"Miss Lily",
+"Chef Pierre",
+"Stewardess Clara",
+"Major Briggs"
+],
+"why": "Miss Lily said she was writing, but a violent jolt spilling ink would have ruined her letter, making her claim suspicious."
+},
+{
+"d": 1,
+"title": "The Spilled Secret Sauce",
+"story": "The chef's secret sauce recipe, written on a notepad, was ruined by a spilled glass of water in the dining car. Waiter Tom said he was setting tables with his right hand. Sous-chef Lena said she was chopping vegetables. Passenger Mr. Gibbs, a left-handed golfer, said he was reading a newspaper. Passenger Ms. Reed said she was knitting. The glass was placed to the left of the notepad, and the water spill pattern came from the left side.",
+"q": "Who is the culprit?",
+"a": [
+"Mr. Gibbs",
+"Waiter Tom",
+"Sous-chef Lena",
+"Ms. Reed"
+],
+"why": "The spill came from the left. Mr. Gibbs is left-handed, making it more likely he knocked over the glass with his left hand while reading."
+},
+{
+"d": 1,
+"title": "The Purloined Pocket Watch",
+"story": "A gold pocket watch was taken from a sleeping passenger's coat in the sleeper car. Conductor Miles said he was announcing the next stop. Porter Jack said he was stacking luggage. Passenger Ms. Vance claimed she was admiring the sunset from her window. Passenger Mr. Holt said he was in the smoking car. The theft occurred at 7:30 PM in December, when the sun had already set.",
+"q": "Who is lying?",
+"a": [
+"Ms. Vance",
+"Conductor Miles",
+"Porter Jack",
+"Mr. Holt"
+],
+"why": "Ms. Vance claimed to be admiring a sunset at 7:30 PM in December, which is after dark."
+},
+{
+"d": 2,
+"title": "The Purloined Painting",
+"story": "A student's award-winning watercolor was stolen from the art room drying rack. Suspects: Art Teacher Ms. Vale (was mixing paints), Student Model Kyle (was posing), Photographer Nina (was taking portfolio shots), and Club President Omar (was framing another piece). The room has north-facing windows. Ms. Vale said the light was perfect for mixing cool colors. Kyle said the sun was in his eyes. Nina said the shadows were long for dramatic photos. Omar said the light was too flat for framing. The theft occurred at 10 AM on a clear May day.",
+"q": "Who is lying?",
+"a": [
+"Student Model Kyle",
+"Art Teacher Ms. Vale",
+"Photographer Nina",
+"Club President Omar"
+],
+"why": "Kyle claims 'the sun was in his eyes.' With north-facing windows, direct sunlight never enters the room; only indirect, consistent light does. This physical impossibility exposes his lie."
+},
+{
+"d": 1,
+"title": "The Vanished Projector Remote",
+"story": "Detective Reed was called to the school after the new projector remote vanished from the AV room. The door was locked overnight. The four students who had last used the room were questioned. Ava, the club president, said she left at 4 PM sharp. Ben, the treasurer, claimed he was the last to leave at 4:10 PM and locked up. Chloe, the secretary, said she saw Ben leave but didn't see him lock the door. Dylan, the member, insisted he left at 3:50 PM and saw the remote still on the table. The detective noted the room had no windows and the door auto-locks from the outside.",
+"q": "Who is lying?",
+"a": [
+"Ben the treasurer",
+"Ava the president",
+"Chloe the secretary",
+"Dylan the member"
+],
+"why": "Ben claims he locked the door at 4:10 PM, but the door auto-locks from the outside, so locking it manually is impossible."
+},
+{
+"d": 1,
+"title": "The Lost Lab Specimen",
+"story": "A preserved frog specimen in a sealed jar went missing from the biology lab. Four students were doing makeup work. Student Aria said she finished her work at 2 PM and the jar was there. Student Blake claimed he finished at 2:15 PM and also saw it. Student Cole stated he was done at 2:30 PM and noticed the jar was missing. Student Devon insisted he left last at 2:45 PM and definitely didn't take it. The teacher noted the jar was heavy and would make a loud clank if placed on a metal shelf.",
+"q": "Who is lying?",
+"a": [
+"Cole the noticer",
+"Aria the finisher",
+"Blake the seer",
+"Devon the last to leave"
+],
+"why": "Cole claims he noticed the heavy jar missing at 2:30 PM, but if someone took it between 2:15 PM and 2:30 PM, Cole would have heard the loud clank of it being placed back if it wasn't stolen. His silence about a noise is suspicious."
+},
+{
+"d": 1,
+"title": "The Disappeared Tablet",
+"story": "A school tablet used for presentations vanished from the history classroom. Four club members had a meeting there. President Finn said he ended the meeting at 4 PM and the tablet was on the charger. VP Grace claimed she packed up the charger at 4:10 PM and the tablet was gone. Secretary Henry stated he saw Grace pack the charger but didn't see the tablet. Treasurer Iris insisted she was last out at 4:20 PM and double-checked the empty room. The detective noted the tablet's dead battery would prevent it from being used remotely.",
+"q": "Who is the culprit?",
+"a": [
+"Grace the VP",
+"Finn the president",
+"Henry the secretary",
+"Iris the treasurer"
+],
+"why": "Grace claims the tablet was gone when she packed the charger at 4:10 PM, but the tablet was dead. Only someone who knew it was on the charger (and thus dead) would claim it was stolen earlier, to divert timing suspicion."
+},
+{
+"d": 1,
+"title": "The Missing Moon Rock",
+"story": "Detective Reed arrived at the natural history museum. The famous lunar sample, displayed in a sealed case, was gone. The night guard, Owen, said he made his 2 AM round and saw it. The janitor, Maria, said she mopped the hall at 1:30 AM and it was there. The curator, Dr. Finch, said he left at 10 PM after checking the seal. The intern, Leo, said he was studying late in the archives until 3 AM and heard nothing. The case's glass was cut cleanly with a glass cutter.",
+"q": "Who is the culprit?",
+"a": [
+"Guard Owen",
+"Janitor Maria",
+"Curator Dr. Finch",
+"Intern Leo"
+],
+"why": "Owen claims he saw the rock at 2 AM, but the sealed case's glass was already cut. He couldn't have seen it intact through cut glass."
+},
+{
+"d": 1,
+"title": "The Pilfered Pocket Watch",
+"story": "An antique gold pocket watch was taken from an open display stand. The witnesses: Appraiser Alice (examined it at 3 PM), Guard Greg (patrolled past it at 3:30), Donor Mr. Price (visited his donation at 4 PM), and Student Sam (sketching in the room until 4:30). Greg says, \"At 3:30, the watch was definitely there, reflecting the sunset through the west window.\" The museum's west windows face east.",
+"q": "Who is lying?",
+"a": [
+"Guard Greg",
+"Appraiser Alice",
+"Donor Mr. Price",
+"Student Sam"
+],
+"why": "Greg claims the watch reflected the sunset through the west window, but west windows face the setting sun in the evening, not in the afternoon at 3:30. Also, west windows cannot face east; it's a geographical contradiction."
+},
+{
+"d": 1,
+"title": "The Missing Ming Vase",
+"story": "A Ming vase disappeared from a pedestal. The room has motion-activated cameras. The curator, Ms. Lee, said she deactivated them at 5 PM for maintenance. The guard, Ray, said he reactivated them at 6 PM. The donor, Mrs. Grant, visited at 5:30. The photographer, Pete, took pictures at 5:45. The theft was discovered at 7 PM. Ray states, \"I turned the cameras on at 6 PM. The log should show nothing after that.\" The camera log shows motion at 6:15 PM.",
+"q": "Who is lying?",
+"a": [
+"Guard Ray",
+"Curator Ms. Lee",
+"Donor Mrs. Grant",
+"Photographer Pete"
+],
+"why": "Ray claims he reactivated cameras at 6 PM and the log should show nothing after, but the log shows motion at 6:15 PM. He lied about reactivating them, leaving them off for his theft."
+},
+{
+"d": 1,
+"title": "The Purloined Present",
+"story": "A rare vinyl record, a gift, was stolen from the living room during the party. The thief had to lift a heavy glass lid off the display. The four guests nearby gave statements. Alex (in a cast) said, \"I was listening to music.\" Bailey said, \"I was dancing.\" Casey said, \"I was holding my drink.\" Jordan said, \"I was clapping.\"",
+"q": "Who is the culprit?",
+"a": [
+"Alex",
+"Bailey",
+"Casey",
+"Jordan"
+],
+"why": "Alex has a cast, making it impossible to lift a heavy glass lid with one hand. He couldn't have done it, so he's lying to cover."
+},
+{
+"d": 3,
+"title": "The Vanishing Vase",
+"story": "A Ming vase vanished from a pressure-sensitive floor plate. The alarm never sounded. Suspects: Security Chief Reed (reviewed sensor logs), Restorer Mei (worked next door), Donor Mr. Graves (visited before closing), Volunteer Tim (polished cases that afternoon). Reed: \"The log shows constant weight on the plate until the museum opened.\" Mei: \"I heard a low hum, like a vacuum pump, at 5 AM.\" Graves: \"I admired the vase at 4:55 PM; it was there.\" Tim: \"I polished that case at 4:30 and accidentally left my cloth on the plate.\"",
+"q": "Who is the culprit?",
+"a": [
+"Volunteer Tim",
+"Security Chief Reed",
+"Restorer Mei",
+"Donor Mr. Graves"
+],
+"why": "Tim left his cloth on the plate. Its weight would keep the pressure constant, allowing the vase to be removed without triggering the alarm. He provided the method."
+},
+{
+"d": 1,
+"title": "The Cold Porcelain Cup",
+"story": "Detective Grey arrived at the library where a scholar, Mr. Finch, had collapsed after drinking tea. The suspects: Librarian Clara, who prepared the tea. Scholar Leo, who argued with Finch. Volunteer Ben, who brought the tray. Patron Diana, who sat opposite. Clara said she served the tea steaming. Leo said he saw Finch drink immediately. Ben said he carried the tray with both hands. Diana said she saw Finch hold the cup in his left hand before he fell. The untouched cup, found on Finch's right side, was stone cold.",
+"q": "Who is lying?",
+"a": [
+"Patron Diana",
+"Librarian Clara",
+"Scholar Leo",
+"Volunteer Ben"
+],
+"why": "Diana claimed Finch held the cup in his left hand, but the cup was found on his right side. A right-handed person would place a cup they were using on their dominant side."
+},
+{
+"d": 1,
+"title": "The Unstirred Sugar",
+"story": "Aunt Agatha was poisoned during afternoon tea. Detective Wells questioned the four present: Niece Lily, who poured. Nephew Tom, who added sugar to Agatha's cup. Gardener Mr. Evans, who brought fresh mint. Cook Mrs. Bell, who baked the scones. Lily said Agatha always took two sugars. Tom said he stirred the sugar in thoroughly. Evans said he saw the tea was dark brown. Bell said she heard no clink of a spoon. The detective examined the cup: the sugar lay completely undissolved at the bottom.",
+"q": "Who is lying?",
+"a": [
+"Nephew Tom",
+"Niece Lily",
+"Gardener Mr. Evans",
+"Cook Mrs. Bell"
+],
+"why": "Tom claimed he stirred the sugar in thoroughly, but it was found undissolved at the bottom. Proper stirring would have dissolved or at least distributed it."
+},
+{
+"d": 1,
+"title": "The Steaming Kettle",
+"story": "At the mountain lodge, Mr. Vance died from poisoned tea. Suspects: Hostess Rita, who boiled the water. Guest Mark, who fetched the kettle. Guest Sarah, who chose the tea leaves. Guest Paul, who set the cups. Rita said the water was at a rolling boil. Mark said the kettle was too hot to touch. Sarah said the tea steeped for five minutes. Paul said he saw steam rising from Vance's cup as he drank. The detective noted the room was freezing and the victim's full cup, found moments later, had no steam.",
+"q": "Who is lying?",
+"a": [
+"Guest Paul",
+"Hostess Rita",
+"Guest Mark",
+"Guest Sarah"
+],
+"why": "Paul claimed he saw steam rising from the cup as Vance drank, but in a freezing room, steam would be visible for only seconds. The full cup found moments later had none, proving it hadn't just been drunk from."
+},
+{
+"d": 1,
+"title": "The Left-Handed Pour",
+"story": "During a bridge game, Mrs. Peabody was poisoned. The suspects: Dealer Charles, who passed the teacups. Player Margaret, who poured the milk. Player Robert, who served the sugar. Player Evelyn, who handed Peabody her cup. Charles said he passed the pot with his right hand. Margaret said she poured milk left-handed. Robert said he used the silver sugar tongs. Evelyn said Peabody took the cup with her left hand. The detective saw the milk jug handle faced left, and a right-handed pour would leave drips on the right side. The drips were on the left.",
+"q": "Who is the culprit?",
+"a": [
+"Player Margaret",
+"Dealer Charles",
+"Player Robert",
+"Player Evelyn"
+],
+"why": "Margaret claimed to pour left-handed. The milk jug was positioned for a right-handed pour (handle left), but the drips were on the left, meaning a clumsy pour from the wrong side—likely while distracted adding poison."
+},
+{
+"d": 1,
+"title": "The Silent Sip",
+"story": "In the soundproof music studio, composer Arlo died after sipping tea. Suspects: Student Fiona, who made the tea. Rival composer Victor, who brought the honey. Manager Olivia, who adjusted the thermostat. Technician Greg, who fixed the speakers. Fiona said Arlo took a loud sip. Victor said he heard Arlo gasp. Olivia said the room was perfectly quiet. Greg said he heard the cup clatter. The detective knew the room was soundproof; only someone inside could hear those subtle sounds. Greg claimed to hear the cup clatter from outside the closed door.",
+"q": "Who is lying?",
+"a": [
+"Technician Greg",
+"Student Fiona",
+"Rival composer Victor",
+"Manager Olivia"
+],
+"why": "Greg claimed to hear the cup clatter from outside the soundproof room's closed door. This is impossible, placing him inside at the time of the crime."
+},
+{
+"d": 1,
+"title": "The Dry Lemon Wedge",
+"story": "At the outdoor cafe, a food critic died from poisoned iced tea. Suspects: Waiter Alex, who brought the glass. Chef Maria, who prepared the syrup. Busboy Sam, who added ice. Regular customer Nina, who handed over a lemon wedge. Alex said the glass was sweating. Maria said the syrup was chilled. Sam said the ice was fresh. Nina said she saw the critic squeeze the lemon wedge into the tea. The detective found the lemon wedge bone-dry next to the full glass.",
+"q": "Who is lying?",
+"a": [
+"Regular customer Nina",
+"Waiter Alex",
+"Chef Maria",
+"Busboy Sam"
+],
+"why": "Nina claimed the critic squeezed the lemon wedge into the tea. A squeezed lemon wedge would be wet, but it was found bone-dry, proving it was never used."
+},
+{
+"d": 3,
+"title": "The Stolen Spelling Bee Trophy",
+"story": "Detective Reed investigated the theft of the school spelling bee trophy from the locked trophy case. The four suspects, all in the library after school when the trophy vanished, were: Janitor Carl (cleaning floors), Teacher Mrs. Vance (grading papers), Student Leo (reading comics), and Student Maya (studying). Mrs. Vance said she saw Leo reading a comic under the window's natural light. Leo said he was reading until the sun went down. Maya said she was studying at a desk lamp the whole time. Janitor Carl said he was mopping under the windows and saw the sun reflect off the trophy case at 5:15 PM, just before he heard the smash. The case was in a shadowy corner.",
+"q": "Who is lying?",
+"a": [
+"Janitor Carl",
+"Teacher Mrs. Vance",
+"Student Leo",
+"Student Maya"
+],
+"why": "Carl claimed the sun reflected off the case in a shadowy corner at 5:15 PM, which is impossible if it was in shadow. The sun can't reflect from a shadowed surface."
+},
+{
+"d": 3,
+"title": "The Purloined Plaque",
+"story": "A small engraved plaque for 'Perfect Attendance' was stolen from the main hallway. Suspects were: Principal Wells, Secretary Ava, Student Council Prez Jordan, and Student Kayla. Principal Wells said the plaque was mounted with strong adhesive. Ava said she passed the spot at 8 AM and it was there. Jordan said they organized a hallway banner hanging at 8:30 AM and didn't notice it missing. Kayla said she arrived late at 9:15 AM and saw the plaque gone, noting the wall adhesive was still wet and cold to the touch. The school's heat had been broken, making rooms chilly.",
+"q": "Who is the culprit?",
+"a": [
+"Student Kayla",
+"Principal Wells",
+"Secretary Ava",
+"Student Council Prez Jordan"
+],
+"why": "Kayla claimed the adhesive was still wet and cold at 9:15 AM. In a chilly school, strong adhesive would take hours to dry and feel cold regardless; 'still wet' implies very recent removal, suspicious for a latecomer."
+},
+{
+"d": 2,
+"title": "The Switched Keycards",
+"story": "A high-security keycard was replaced with a look-alike inactive card. The four suspects were alone with the card. Guard Hank said, \"I verified the card worked at my checkpoint at 14:00.\" Technician Tanya stated, \"I scanned the card's chip at 14:15 for a system log; it registered valid.\" Analyst Arjun claimed, \"I borrowed the card at 14:30 to access the archive. It worked fine.\" Intern Iris said, \"I used the card at 14:45 to enter the lab; it failed, so I reported it.\" The log shows the card was deactivated at 14:20. Only the person who switched it would claim it worked after that time.",
+"q": "Who is the culprit?",
+"a": [
+"Analyst Arjun",
+"Guard Hank",
+"Technician Tanya",
+"Intern Iris"
+],
+"why": "The card was deactivated at 14:20. Arjun claimed it worked at 14:30, which is impossible unless he was lying to cover that he still had the real, active card."
+},
+{
+"d": 2,
+"title": "The Forged Midnight Entry",
+"story": "Detective Wells investigated a breach of the records vault. The digital log showed an entry at midnight. Janitor Kyle said, \"I mopped the hallway outside at 11:45 PM; the vault light was off.\" Archivist Ada stated, \"I left at 11:30 PM. I have an alibi for midnight.\" Clerk Simon claimed, \"I was working late. At midnight, I walked past the vault; the motion-sensor light inside was on.\" Guard Petra noted, \"I did my round at 12:10 AM. The vault was locked, and the light was off.\" The vault's motion-sensor light stays on for exactly 15 minutes after detecting movement.",
+"q": "Who is the culprit?",
+"a": [
+"Clerk Simon",
+"Janitor Kyle",
+"Archivist Ada",
+"Guard Petra"
+],
+"why": "Simon said the motion light was on at midnight. If someone entered at midnight, the light would stay on until 12:15 AM. Petra saw it off at 12:10 AM, so Simon lied about seeing it on."
+}
+]
