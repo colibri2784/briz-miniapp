@@ -744,7 +744,6 @@ function renderHome() {
     ['emojifree', '🎬', t('emojifree'), S.arcade.emoji ? '🏆 ' + S.arcade.emoji + '/10' : t('solo_810')],
     ['detective', '🔎', L2('Мини-детектив', 'Mini detective'), S.arcade.detective ? '🏆 ' + S.arcade.detective + '/3' : L2('кто лжёт?', 'who is lying?')],
     ['lies', '🕵️', t('lies'), t('solo_45')],
-    ['groups', '🧩', t('groups'), L2('16 слов → 4 группы', '16 words → 4 groups')],
     ['botchess', '♟️', t('vs_bot'), '🤖 ' + t('lvl_' + myBotLv())],
   ];
 
@@ -1562,7 +1561,7 @@ function renderAboutNew() {
     <p class="small center">${L2('Выбери честный ответ о себе — друзья будут его угадывать', 'Pick your honest answer — friends will try to guess it')}</p>
     <h2 class="question">${esc(qq)}</h2>
     <div class="options">${opts.map((o, k) => `<button class="opt ${d.ans[d.i] === k ? 'mine' : ''}" data-a="${k}">${esc(o)}</button>`).join('')}</div>
-    <button class="secondary" id="aqswap">🔄 ${L2('Другой вопрос', 'Another question')}</button>`;
+    <button class="aqswap" id="aqswap">🔄 ${L2('Другой вопрос', 'Another question')}</button>`;
   $app.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { d.ans[d.i] = +b.dataset.a; tap(); d.i = d.back ? 10 : d.i + 1; d.back = false; renderAboutNew(); });
   document.getElementById('aqswap').onclick = () => {
     const free = bank.map((_, i) => i).filter(i => !d.ids.includes(i));
@@ -3229,7 +3228,7 @@ function renderTop() {
 }
 
 // Открыть экран по ссылке (#word, #profile…) или комнату по приглашению (?startapp=r_КОД)
-const START = [...GAMES.map(g => g.id), 'contests', 'friends', 'shop', 'top', 'profile', 'blitz', 'wordfree', 'lies', 'tquiz', 'emojifree', 'detective', 'groups', 'about'];
+const START = [...GAMES.map(g => g.id), 'contests', 'friends', 'shop', 'top', 'profile', 'blitz', 'wordfree', 'lies', 'tquiz', 'emojifree', 'detective', 'about'];
 // комната приходит либо в start_param (прямая ссылка), либо в ?room= (кнопка от бота)
 const startParam = inTelegram && tg.initDataUnsafe && tg.initDataUnsafe.start_param || '';
 const roomParam = (new URLSearchParams(location.search).get('room') || '').toUpperCase();
