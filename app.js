@@ -435,7 +435,7 @@ function dayChanged() {
 document.addEventListener('visibilitychange', () => { if (!document.hidden) dayChanged(); });
 // Вкладки внизу и куда ведёт «Назад» из каждой игры
 const TABS = [['home', '🎮', 'tab_play'], ['friends', '👥', 'tab_friends'], ['top', '🏆', 'tab_top'], ['shop', '🛒', 'tab_shop'], ['profile', '👤', 'tab_profile']]; // конкурсы — баннер на главной и кнопка в профиле
-const PARENT = { quiz: 'home', word: 'home', emoji: 'home', blitz: 'home', wordfree: 'home', tquiz: 'home', emojifree: 'home', contests: 'profile', mod: 'profile', room: 'home', lies: 'home', groups: 'home' };
+const PARENT = { quiz: 'home', word: 'home', emoji: 'home', blitz: 'home', wordfree: 'home', tquiz: 'home', emojifree: 'home', contests: 'profile', mod: 'profile', room: 'home', lies: 'home', groups: 'home', detective: 'home' };
 const $tabs = document.getElementById('tabs');
 // Значки вкладок: «Друзья» — цветная плитка, «Профиль» — твоя аватарка в рамке
 function tabIcon(id, ic) {
@@ -470,7 +470,7 @@ function go(name) {
   setBack(!!PARENT[name]);
   if (!same) { window.scrollTo(0, 0); $app.classList.remove('enter'); void $app.offsetWidth; $app.classList.add('enter'); }
   if (name === 'arcade') name = screen = 'home'; // старое имя вкладки
-  ({ home: renderHome, contests: renderContests, lies: renderLies, tquiz: renderTquiz, emojifree: renderEmojiFree, mod: renderMod, groups: renderGroups, friends: renderFriends, shop: renderShop, top: renderTop, room: renderRoom, profile: renderProfile, quiz: renderQuiz, emoji: renderEmoji, blitz: renderBlitz,
+  ({ home: renderHome, contests: renderContests, lies: renderLies, detective: renderDetective, tquiz: renderTquiz, emojifree: renderEmojiFree, mod: renderMod, groups: renderGroups, friends: renderFriends, shop: renderShop, top: renderTop, room: renderRoom, profile: renderProfile, quiz: renderQuiz, emoji: renderEmoji, blitz: renderBlitz,
      word: () => renderWord(false), wordfree: () => renderWord(true) })[name]();
   renderTabs(name);
   if (same) window.scrollTo(0, y);
@@ -607,10 +607,11 @@ const MODES = {
   anagram: { icon: '🔀', get title() { return t('mode_anagram'); }, get rule() { return t('rule_anagram'); } },
   quiz: { icon: '🧠', get title() { return t('mode_quiz'); }, get rule() { return t('rule_quiz'); } },
   math: { icon: '🧮', get title() { return t('mode_math'); }, get rule() { return t('rule_math'); } },
+  draw: { icon: '🎨', get title() { return L2('Крокодил', 'Draw & guess'); }, get rule() { return L2('Один рисует загаданное слово, остальные угадывают в поле ввода. Кто угадал быстрее — больше очков, художнику — очки за каждого угадавшего. Рисуют все по очереди.', 'One player draws a secret word, everyone else guesses. Faster guesses score more, and the artist scores for every correct guess. Everyone takes turns drawing.'); } },
   chess: { icon: '♟️', get title() { return t('mode_chess'); }, get rule() { return t('rule_chess'); } },
 };
-let mpMode = ['bomb', 'chain', 'anagram', 'quiz', 'math', 'chess'].includes(S.mpMode) ? S.mpMode : 'bomb';
-const WORD_MODES = ['bomb', 'chain', 'anagram', 'quiz', 'math'];   // словесные режимы (карточка «Бомба»)
+let mpMode = ['bomb', 'chain', 'draw', 'anagram', 'quiz', 'math', 'chess'].includes(S.mpMode) ? S.mpMode : 'bomb';
+const WORD_MODES = ['bomb', 'chain', 'draw', 'anagram', 'quiz', 'math'];   // словесные режимы (карточка «Бомба»)
 const LEVELS = ['easy', 'normal', 'hard'];                // уровень «Бомбы» и «Цепочки»
 const TCS = ['1+0', '3+2', '5+0', '10+0'];                // время шахматной партии
 const myLevel = () => LEVELS.includes(S.level) ? S.level : 'normal';
@@ -696,7 +697,7 @@ const modeChips = (cur, attr, disabled) => `<div class="modes-lbl small">${t('pi
   `<button class="mchip ${id === cur ? 'on' : ''}" ${attr}="${id}" role="radio" aria-checked="${id === cur}" ${disabled ? 'disabled' : ''}><span class="mci">${m.icon}</span><span>${m.title}</span></button>`).join('')}</div>`;
 
 // Игры с друзьями на главной: выбрал игру — и одна кнопка. Настройки — в комнате у ведущего
-const HOME_MODES = ['bomb', 'chain', 'anagram', 'quiz', 'math', 'chess'];
+const HOME_MODES = ['bomb', 'chain', 'draw', 'anagram', 'quiz', 'math', 'chess'];
 // «Найти игру»: быстрый поиск, рейтинговая игра и открытые комнаты — в одной шторке
 function openFind() {
   const m = MODES[mpMode];
@@ -741,10 +742,14 @@ function renderHome() {
     ['wordfree', '🔤', t('wordfree'), S.arcade.wordWins ? '✓ ' + S.arcade.wordWins : t('solo_wf_s')],
     ['tquiz', '🧠', t('tquiz'), S.arcade.tquiz ? '🏆 ' + S.arcade.tquiz + '/10' : t('solo_810')],
     ['emojifree', '🎬', t('emojifree'), S.arcade.emoji ? '🏆 ' + S.arcade.emoji + '/10' : t('solo_810')],
+    ['detective', '🔎', L2('Мини-детектив', 'Mini detective'), S.arcade.detective ? '🏆 ' + S.arcade.detective + '/3' : L2('кто лжёт?', 'who is lying?')],
     ['lies', '🕵️', t('lies'), t('solo_45')],
+    ['groups', '🧩', t('groups'), L2('16 слов → 4 группы', '16 words → 4 groups')],
     ['botchess', '♟️', t('vs_bot'), '🤖 ' + t('lvl_' + myBotLv())],
   ];
 
+  const detOk = typeof DETECTIVE_N !== 'undefined' && DETECTIVE_N[LANG === 'ru' ? 'ru' : 'en'] > 0; // плитка детектива — когда дела готовы
+  if (!detOk) solo.splice(solo.findIndex(x => x[0] === 'detective'), 1);
   $app.innerHTML = `${topBar()}
     ${firstVisit ? `<section class="onboard">
       <div class="onlang">${LANGS_ON.map(l => `<button class="mchip lvlchip ${l === LANG ? 'on' : ''}" data-uil="${l}">${langFlag(l)} ${(LANGS.find(x => x[0] === l) || ['', '', l])[2]}</button>`).join('')}</div>
@@ -1496,6 +1501,61 @@ function renderLies() {
   draw();
 }
 
+// ---------- Мини-детектив (одному): короткое дело, найди, кто лжёт ----------
+// Дела — detectivedb.js (подгружается при первом входе): DeepSeek пишет, Qwen и GLM вслепую решают, GPT проверяет.
+function loadDetective(done) {
+  let sc = document.getElementById('detdb');
+  if (!sc) { sc = document.createElement('script'); sc.id = 'detdb'; sc.src = 'detectivedb.js?v=1'; document.head.appendChild(sc); }
+  sc.addEventListener('load', done, { once: true });
+  sc.addEventListener('error', () => { toast(L2('Нет связи — попробуй ещё раз', 'No connection — try again')); go('home'); }, { once: true });
+}
+function renderDetective() {
+  if (typeof DETECTIVE === 'undefined') { $app.innerHTML = `${gameBar()}<p class="center small" style="margin-top:40px">${L2('Открываем папку с делами…', 'Opening the case files…')}</p>`; return loadDetective(() => { if (screen === 'detective') renderDetective(); }); }
+  const lg = LANG === 'ru' ? 'ru' : 'en';
+  const all = DETECTIVE[lg] && DETECTIVE[lg].length ? DETECTIVE[lg] : DETECTIVE.en;
+  const N = 3;
+  // от простого к сложному: одно лёгкое, одно среднее, одно сложное (если есть)
+  const byD = d => all.filter(x => x.d === d);
+  const cases = [1, 2, 3].map(d => pickFresh(byD(d).length ? byD(d) : all, 1, 'det', x => hashStr(x.story))[0]).filter(Boolean).slice(0, N);
+  let i = 0, correct = 0;
+  const marks = [];
+  function draw() {
+    const c = cases[i];
+    const opts = shuffled(c.a, Math.random);
+    $app.innerHTML = `${gameBar()}
+      <div class="progress"><div style="width:${i / cases.length * 100}%"></div></div>
+      <div class="meta"><span class="tag">🔎 ${L2('Дело', 'Case')} ${i + 1} / ${cases.length}</span><span>${'⭐'.repeat(c.d)}</span></div>
+      <article class="dcase"><h2 class="dtitle">${esc(c.title)}</h2><p class="dstory">${esc(c.story)}</p></article>
+      <h2 class="question">${esc(c.q)}</h2>
+      <div class="options">${opts.map((o, k) => `<button class="opt" data-k="${k}">${esc(o)}</button>`).join('')}</div>
+      <div id="why"></div>`;
+    answerButtons(opts, c.a[0], ok => {
+      seenAdd('det', hashStr(c.story), 3000);
+      if (ok) correct++;
+      marks.push(ok ? 1 : 0);
+      document.getElementById('why').innerHTML = `<div class="whybox"><b>${ok ? L2('Раскрыто!', 'Solved!') : L2('Не угадал. ', 'Not quite. ')}</b> ${esc(c.why)}</div>
+        <button class="primary" id="nx">${i + 1 < cases.length ? L2('Следующее дело', 'Next case') : L2('Итог', 'Result')}</button>`;
+      document.getElementById('nx').onclick = () => { i++; if (i < cases.length) draw(); else finish(); };
+    });
+  }
+  function finish() {
+    const n = cases.length;
+    if (correct > (S.arcade.detective || 0)) { S.arcade.detective = correct; save(); }
+    const earned = correct ? soloAward(correct) : 0;
+    if (correct && !earned) setTimeout(() => toast(t('solo_cap')), 1600);
+    const title = correct === n ? L2('Великий сыщик', 'Master detective') : correct ? L2('Хороший нюх', 'Good instincts') : L2('Преступники ушли…', 'They got away…');
+    const bar = marks.map(m => (m ? '🟩' : '🟥')).join('');
+    resultScreen({
+      emoji: correct === n ? '🕵️' : '🔎', score: t('res_of', { n: correct, m: n }), title, bar, earned: earned || null, good: correct >= 2,
+      card: { game: L2('Мини-детектив', 'Mini detective'), icon: 'magnifier', score: t('res_of', { n: correct, m: n }), rank: title, rows: marksRows(marks), accent: '#8FB3FF' },
+      shareText: `Briz · ${L2('Мини-детектив', 'Mini detective')}: ${correct}/${n} ${L2('дел раскрыто', 'cases solved')}\n${bar}`,
+      actions: `<button class="secondary" data-go="detective">${L2('Ещё дела', 'More cases')}</button><button class="secondary" data-go="home">${t('to_games')}</button>`,
+    });
+  }
+  if (!cases.length) { $app.innerHTML = `${gameBar()}<p class="center">${L2('Дела скоро появятся', 'Cases coming soon')}</p>`; return; }
+  draw();
+}
+
 // ---------- Четыре группы (одному): разложи 16 слов на 4 группы ----------
 let lastGroups = -1;
 function renderGroups() {
@@ -1908,6 +1968,7 @@ function onNet(m) {
     }
   }
   else if (m.t === 'word') onWord(m);
+  else if (m.t === 'stroke' || m.t === 'dclear' || m.t === 'draw_sync' || m.t === 'draw_word' || m.t === 'guess') onDrawMsg(m);
   else if (m.t === 'boom') onBoom(m);
   else if (m.t === 'error' && m.text === 'auth') authExpired();
   else if (m.t === 'error') {
@@ -2550,7 +2611,7 @@ function updateBoard(prev, body) {
 }
 
 // ---------- «Гонка» и «Анаграммы»: раунды и очки ----------
-const SCORED = ['type', 'anagram', 'quiz', 'math'];
+const SCORED = ['type', 'anagram', 'quiz', 'math', 'draw'];
 const ROUND_SEC = { type: 45, anagram: 30, quiz: 15 };
 let quizPick = null; // мой ответ в текущем вопросе викторины-битвы: { n: номер хода, k: вариант }
 function updateScored(prev, body, meP) {
@@ -2564,6 +2625,7 @@ function updateScored(prev, body, meP) {
       <small>${(R.scores && R.scores[p.id]) || 0} ${t('pts')}${R.mode === 'type' ? ' · ' + ((R.progress && R.progress[p.id]) || 0) + '/5' : ''}${R.between && R.gains && R.gains[p.id] ? ` <em class="gain">+${R.gains[p.id]}</em>` : ''}${!R.between && R.mode === 'quiz' && (R.answered || []).includes(String(p.id)) ? ' ✓' : ''}</small></div>`).join('')}</div>`;
   const head = `<div class="rround">${MODES[R.mode].icon} ${t('round', { n: R.round, m: R.rounds })}</div>`;
   let center;
+  if (R.mode === 'draw') return updateDraw(prev, body, meP, board, head);
   if (R.mode === 'quiz') {
     const fuse = `<div class="fusebar"><i id="rfusebar"></i></div><div class="sfuse"><b id="rfusen">${Math.ceil(R.left || 0)}</b> ${t('time_left')}</div>`;
     const mine = quizPick && quizPick.n === R.turnNo && quizPick.c === R.code ? quizPick.k : (R.picks && R.picks[myId] !== undefined ? R.picks[myId] : null);
@@ -2613,6 +2675,121 @@ function updateScored(prev, body, meP) {
     if (!R.between && !form.hidden && document.activeElement !== inp && !IOS) inp.focus();
     if (R.between) haptic(R.roundWinner === myId ? 'success' : 'warning');
   }
+}
+
+// ---------- «Крокодил»: рисует один, остальные угадывают ----------
+// Холст один на всю партию (переносим его между перерисовками, чтобы не терять линию под пальцем).
+// Линии — отрезки в координатах 0…1000; сервер раздаёт их остальным и хранит рисунок раунда для переподключившихся.
+const DCOLORS = ['#1b1f2a', '#e53935', '#fb8c00', '#fdd835', '#43a047', '#1e88e5', '#8e24aa', '#6d4c41', '#ffffff'];
+const DWIDTHS = [5, 10, 20, 44];
+const DR = { round: 0, code: '', segs: [], word: '', wordRound: 0, c: 0, w: 1, feed: [], cv: null, ctx: null, synced: '' };
+function drawSeg(seg) {
+  const ctx = DR.ctx, cv = DR.cv; if (!ctx) return;
+  const k = cv.width / 1000, p = seg.p;
+  ctx.strokeStyle = DCOLORS[seg.c] || DCOLORS[0]; ctx.fillStyle = ctx.strokeStyle;
+  ctx.lineWidth = (DWIDTHS[seg.w] || 10) * k; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  if (p.length === 2) { ctx.beginPath(); ctx.arc(p[0] * k, p[1] * k, ctx.lineWidth / 2, 0, 6.283); ctx.fill(); return; }
+  ctx.beginPath(); ctx.moveTo(p[0] * k, p[1] * k);
+  for (let i = 2; i < p.length; i += 2) ctx.lineTo(p[i] * k, p[i + 1] * k);
+  ctx.stroke();
+}
+function redrawAll() {
+  if (!DR.ctx) return;
+  DR.ctx.fillStyle = '#fff'; DR.ctx.fillRect(0, 0, DR.cv.width, DR.cv.height);
+  for (const s of DR.segs) drawSeg(s);
+}
+function ensureCanvas() {
+  if (DR.cv) return DR.cv;
+  const cv = document.createElement('canvas'); cv.id = 'dcanvas'; cv.width = cv.height = 1000;
+  DR.cv = cv; DR.ctx = cv.getContext('2d');
+  let pts = null, lastSent = null, timer = 0;
+  const canDraw = () => R && R.mode === 'draw' && R.state === 'play' && R.turn === myId && !R.between;
+  const pos = e => { const r = cv.getBoundingClientRect(); return [Math.max(0, Math.min(1000, Math.round((e.clientX - r.left) / r.width * 1000))), Math.max(0, Math.min(1000, Math.round((e.clientY - r.top) / r.height * 1000)))]; };
+  const flush = () => {
+    timer = 0;
+    if (!pts || !pts.length) return;
+    while (pts.length) {
+      const chunk = pts.splice(0, 58);
+      const seg = { p: (lastSent ? [...lastSent, ...chunk] : chunk), c: DR.c, w: DR.w };
+      if (seg.p.length < 2) continue;
+      lastSent = seg.p.slice(-2);
+      DR.segs.push(seg);
+      send({ t: 'stroke', p: seg.p, c: seg.c, w: seg.w });
+    }
+  };
+  cv.addEventListener('pointerdown', e => {
+    if (!canDraw()) return;
+    e.preventDefault(); cv.setPointerCapture(e.pointerId);
+    const q = pos(e); pts = [...q]; lastSent = null;
+    drawSeg({ p: q, c: DR.c, w: DR.w });
+    flush(); lastSent = q;
+  });
+  cv.addEventListener('pointermove', e => {
+    if (!pts || !canDraw()) return;
+    const q = pos(e), prev = lastSent && !pts.length ? lastSent : pts.slice(-2);
+    if (prev.length && Math.abs(prev[0] - q[0]) + Math.abs(prev[1] - q[1]) < 4) return;
+    if (prev.length) drawSeg({ p: [...prev, ...q], c: DR.c, w: DR.w });
+    pts.push(...q);
+    if (!timer) timer = setTimeout(flush, 90);
+  });
+  const end = () => { if (!pts) return; clearTimeout(timer); flush(); pts = null; lastSent = null; };
+  cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+  cv.addEventListener('touchmove', e => { if (canDraw()) e.preventDefault(); }, { passive: false }); // не прокручивать страницу, пока рисуешь
+  return cv;
+}
+function onDrawMsg(m) {
+  if (m.t === 'draw_word') { DR.word = m.word; DR.wordRound = m.round; if (R && R.mode === 'draw') updateRoom(R); return; }
+  if (m.t === 'draw_sync') { DR.segs = m.strokes || []; DR.round = m.round; redrawAll(); return; }
+  if (m.t === 'dclear') { DR.segs = []; redrawAll(); return; }
+  if (m.t === 'stroke') { DR.segs.push(m); drawSeg(m); return; }
+  if (m.t === 'guess') {
+    const p = R && R.players.find(x => x.id === m.id), name = p ? p.name : '?';
+    DR.feed.push(m.ok ? { ok: true, name } : { name, text: m.text, close: m.close });
+    DR.feed = DR.feed.slice(-6);
+    if (m.id === myId) { const inp = document.getElementById('winput'); if (inp) inp.value = ''; haptic(m.ok ? 'success' : 'warning'); if (!m.ok && m.close) toast(L2('Почти! 🔥', 'So close! 🔥')); }
+    drawFeed();
+  }
+}
+function drawFeed() {
+  const el = document.getElementById('dfeed'); if (!el) return;
+  el.innerHTML = DR.feed.map(f => f.ok ? `<div class="dg ok">✅ <b>${esc(f.name)}</b> ${L2('угадал!', 'guessed it!')}</div>`
+    : `<div class="dg ${f.close ? 'close' : ''}"><b>${esc(f.name)}:</b> ${esc(f.text)}${f.close ? ' 🔥' : ''}</div>`).join('');
+}
+function updateDraw(prev, body, meP, board, head) {
+  if (DR.code !== R.code || DR.round !== R.round) { // новый раунд — чистый лист
+    const fresh = DR.code === R.code && DR.round + 1 === R.round && !R.between;
+    DR.code = R.code; DR.round = R.round; DR.segs = []; DR.feed = [];
+    if (!fresh) send({ t: 'dsync' }); // зашёл посреди раунда или переподключился — попросим рисунок
+  }
+  const artist = R.players.find(p => p.id === R.turn);
+  const iDraw = R.turn === myId && !R.between;
+  const guessedMe = (R.guessed || []).includes(String(myId));
+  const fuse = R.between ? '' : `<div class="fusebar"><i id="rfusebar"></i></div><div class="sfuse"><b id="rfusen">${Math.ceil(R.left || 0)}</b> ${t('time_left')}</div>`;
+  const top = R.between
+    ? `<div class="rbetween">${t('answer', { w: '<b>' + esc(R.answer.toUpperCase()) + '</b>' })}</div>`
+    : iDraw ? `<div class="dword">${L2('Рисуй', 'Draw')}: <b>${esc((DR.wordRound === R.round ? DR.word : '…').toUpperCase())}</b></div>`
+    : `<div class="dmask">${esc(R.prompt.toUpperCase())}</div><p class="small center">🎨 ${L2('рисует', 'drawing')}: <b>${esc(artist ? artist.name : '')}</b>${guessedMe ? ' · ✅ ' + L2('ты угадал', 'you got it') : ''}</p>`;
+  const tools = iDraw ? `<div class="dtools">${DCOLORS.map((c, i) => `<button class="dcol ${DR.c === i ? 'on' : ''}" data-dc="${i}" style="--c:${c}" aria-label="${i === 8 ? L2('ластик', 'eraser') : 'color'}">${i === 8 ? '🧽' : ''}</button>`).join('')}
+      <span class="dsep"></span>${DWIDTHS.map((w, i) => `<button class="dwid ${DR.w === i ? 'on' : ''}" data-dw="${i}"><i style="width:${4 + i * 5}px;height:${4 + i * 5}px"></i></button>`).join('')}
+      <button class="dclr" id="dclr">🗑</button></div>` : '';
+  ensurePlayForm(body);
+  document.getElementById('rq').innerHTML = board;
+  document.getElementById('rz').innerHTML = `<div class="scored drawz">${head}${fuse}${top}<div class="dwrap" id="dwrap"></div>${tools}<div class="dfeed" id="dfeed"></div></div>`;
+  const cv = ensureCanvas();
+  document.getElementById('dwrap').appendChild(cv);
+  cv.classList.toggle('mine', iDraw);
+  if (!prev || prev.round !== R.round) redrawAll();
+  drawFeed();
+  document.querySelectorAll('[data-dc]').forEach(b => b.onclick = () => { DR.c = +b.dataset.dc; tap(); updateRoom(R); });
+  document.querySelectorAll('[data-dw]').forEach(b => b.onclick = () => { DR.w = +b.dataset.dw; tap(); updateRoom(R); });
+  const clr = document.getElementById('dclr');
+  if (clr) clr.onclick = () => { DR.segs = []; redrawAll(); send({ t: 'dclear' }); tap(); };
+  document.getElementById('rnote').innerHTML = meP && meP.spectator ? `<p class="small center">${t('spectating')}</p>` : '';
+  const inp = document.getElementById('winput'), form = document.getElementById('wform');
+  form.hidden = !(meP && meP.alive && !meP.spectator) || iDraw || guessedMe || R.between;
+  inp.readOnly = false; inp.inputMode = 'text';
+  inp.placeholder = L2('Твоя догадка…', 'Your guess…');
+  if (!prev || prev.round !== R.round || prev.between !== R.between) { inp.value = ''; if (R.between) haptic(R.roundWinner === myId ? 'success' : 'warning'); }
 }
 
 function onWord(m) {
@@ -2945,7 +3122,7 @@ function renderTop() {
 }
 
 // Открыть экран по ссылке (#word, #profile…) или комнату по приглашению (?startapp=r_КОД)
-const START = [...GAMES.map(g => g.id), 'contests', 'friends', 'shop', 'top', 'profile', 'blitz', 'wordfree', 'lies', 'tquiz', 'emojifree'];
+const START = [...GAMES.map(g => g.id), 'contests', 'friends', 'shop', 'top', 'profile', 'blitz', 'wordfree', 'lies', 'tquiz', 'emojifree', 'detective', 'groups'];
 // комната приходит либо в start_param (прямая ссылка), либо в ?room= (кнопка от бота)
 const startParam = inTelegram && tg.initDataUnsafe && tg.initDataUnsafe.start_param || '';
 const roomParam = (new URLSearchParams(location.search).get('room') || '').toUpperCase();

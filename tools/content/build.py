@@ -96,3 +96,11 @@ open(os.path.join(APP, "extra.js"), "w", encoding="utf-8").write(
     "const WORDS_EN_BAD = " + json.dumps(sorted(_bad("en") & _en5()), ensure_ascii=False) + ";\n"
     "const GROUPS2 = " + json.dumps({lg: _ld(f"groups_{lg}_ok.json", []) for lg in ("ru", "en")}, ensure_ascii=False, separators=(",", ":")) + ";\n")
 print("words ru", len(_ld("ru5_answers.json", [])), "groups", {lg: len(_ld(f"groups_{lg}_ok.json", [])) for lg in ("ru", "en")})
+# «Мини-детектив» (detective.py → проверка GPT → detective_{lang}_ok.json) → detectivedb.js (подгружается при входе в игру)
+det = {lg: _ld(f"detective_{lg}_ok.json", []) for lg in ("ru", "en")}
+open(os.path.join(APP, "detectivedb.js"), "w", encoding="utf-8").write(
+    "// «Мини-детектив»: d — сложность, a[0] — верный ответ, why — разгадка. Составил DeepSeek, вслепую решили Qwen и GLM, проверил GPT.\n"
+    "const DETECTIVE = " + json.dumps(det, ensure_ascii=False, separators=(",", ":")) + ";\n")
+with open(os.path.join(APP, "extra.js"), "a", encoding="utf-8") as f:
+    f.write("const DETECTIVE_N = " + json.dumps({k: len(v) for k, v in det.items()}) + ";\n")
+print("detective", {k: len(v) for k, v in det.items()})

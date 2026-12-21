@@ -1,0 +1,838 @@
+[
+[
+[
+"Cheeses",
+[
+"CHEDDAR",
+"BRIE",
+"GOUDA",
+"FETA"
+]
+],
+[
+"Herbs",
+[
+"BASIL",
+"THYME",
+"ROSEMARY",
+"DILL"
+]
+],
+[
+"Citrus fruits",
+[
+"LEMON",
+"LIME",
+"GRAPEFRUIT",
+"KUMQUAT"
+]
+],
+[
+"Words that can follow 'cream'",
+[
+"CHEESE",
+"SOUP",
+"PUFF",
+"PIE"
+]
+]
+],
+[
+[
+"PARTS OF A BED",
+[
+"MATTRESS",
+"HEADBOARD",
+"PILLOW",
+"BLANKET"
+]
+],
+[
+"TYPES OF FLOORING",
+[
+"HARDWOOD",
+"TILE",
+"CARPET",
+"LAMINATE"
+]
+],
+[
+"KITCHEN APPLIANCES",
+[
+"DISHWASHER",
+"MICROWAVE",
+"REFRIGERATOR",
+"OVEN"
+]
+],
+[
+"LAUNDRY RELATED",
+[
+"DETERGENT",
+"LINT",
+"WRINKLE",
+"DRYER"
+]
+]
+],
+[
+[
+"Types of Rock",
+[
+"GRANITE",
+"SLATE",
+"MARBLE",
+"LIMESTONE"
+]
+],
+[
+"Computer File Extensions",
+[
+".EXE",
+".PDF",
+".ZIP",
+".MP3"
+]
+],
+[
+"Parts of a Flower",
+[
+"STAMEN",
+"PISTIL",
+"PETAL",
+"SEPAL"
+]
+],
+[
+"Words that follow 'Data'",
+[
+"ENTRY",
+"MINING",
+"SET",
+"ANALYSIS"
+]
+]
+],
+[
+[
+"Celestial Bodies (Not Planets)",
+[
+"ASTEROID",
+"COMET",
+"MOON",
+"STAR"
+]
+],
+[
+"Basic Logic Gates",
+[
+"AND",
+"OR",
+"NOT",
+"XOR"
+]
+],
+[
+"Parts of an Insect",
+[
+"ANTENNA",
+"THORAX",
+"ABDOMEN",
+"WING"
+]
+],
+[
+"Words that follow 'Quantum'",
+[
+"LEAP",
+"MECHANICS",
+"COMPUTING",
+"ENTANGLEMENT"
+]
+]
+],
+[
+[
+"Scientific Instruments",
+[
+"MICROSCOPE",
+"TELESCOPE",
+"SPECTROMETER",
+"OSCILLOSCOPE"
+]
+],
+[
+"Types of Software",
+[
+"FIRMWARE",
+"MALWARE",
+"SPYWARE",
+"SHAREWARE"
+]
+],
+[
+"States of Matter",
+[
+"SOLID",
+"LIQUID",
+"GAS",
+"PLASMA"
+]
+],
+[
+"___ Algorithm (Famous Computer Science)",
+[
+"DIJKSTRA",
+"QUICKSORT",
+"PAGERANK",
+"SHAZAM"
+]
+]
+],
+[
+[
+"Types of Meat",
+[
+"BACON",
+"VEAL",
+"VENISON",
+"MUTTON"
+]
+],
+[
+"Words that can follow 'Apple'",
+[
+"CIDER",
+"PIE",
+"SAUCE",
+"CRUMBLE"
+]
+],
+[
+"Spices",
+[
+"NUTMEG",
+"CUMIN",
+"PAPRIKA",
+"TURMERIC"
+]
+],
+[
+"Cooking Vessels",
+[
+"SKILLET",
+"SAUCEPAN",
+"DUTCHOVEN",
+"CASSEROLE"
+]
+]
+],
+[
+[
+"ANIMAL HOMES",
+[
+"DEN",
+"NEST",
+"LAIR",
+"BURROW"
+]
+],
+[
+"BIG CATS",
+[
+"LION",
+"TIGER",
+"LEOPARD",
+"JAGUAR"
+]
+],
+[
+"FLYING INSECTS",
+[
+"BEE",
+"WASP",
+"MOTH",
+"GNAT"
+]
+],
+[
+"ANIMAL SOUNDS (VERBS)",
+[
+"GROWL",
+"HOWL",
+"CHIRP",
+"ROAR"
+]
+]
+],
+[
+[
+"ANIMAL COLLECTIVE NOUNS",
+[
+"PACK",
+"HERD",
+"FLOCK",
+"PRIDE"
+]
+],
+[
+"OCEAN PREDATORS",
+[
+"SHARK",
+"ORCA",
+"BARRACUDA",
+"OCTOPUS"
+]
+],
+[
+"TREES",
+[
+"OAK",
+"PINE",
+"MAPLE",
+"WILLOW"
+]
+],
+[
+"ANIMAL BODY PARTS",
+[
+"FIN",
+"HOOF",
+"SHELL",
+"ANTLER"
+]
+]
+],
+[
+[
+"FIGURES OF SPEECH",
+[
+"METAPHOR",
+"SIMILE",
+"IRONY",
+"HYPERBOLE"
+]
+],
+[
+"SCHOOL DEPARTMENTS",
+[
+"ENGLISH",
+"SCIENCE",
+"HISTORY",
+"MATH"
+]
+],
+[
+"___ ROOM (WORDS BEFORE)",
+[
+"CLASS",
+"STUDY",
+"LUNCH",
+"REST"
+]
+],
+[
+"WORDS CONTAINING 'READ'",
+[
+"READY",
+"BREAD",
+"SPREAD",
+"ALREADY"
+]
+]
+],
+[
+[
+"ROMAN EMPERORS",
+[
+"AUGUSTUS",
+"NERO",
+"TRAJAN",
+"CONSTANTINE"
+]
+],
+[
+"MEDIEVAL WEAPONS",
+[
+"LONGSWORD",
+"CROSSBOW",
+"MACE",
+"TREBUCHET"
+]
+],
+[
+"COLONIAL POWERS",
+[
+"BRITAIN",
+"FRANCE",
+"SPAIN",
+"PORTUGAL"
+]
+],
+[
+"Words that can follow 'IRON'",
+[
+"AGE",
+"CURTAIN",
+"LUNG",
+"MAIDEN"
+]
+]
+],
+[
+[
+"SCHOOL PERSONNEL",
+[
+"PRINCIPAL",
+"LIBRARIAN",
+"JANITOR",
+"COUNSELOR"
+]
+],
+[
+"LINGUISTIC DISCIPLINES",
+[
+"PHONETICS",
+"SEMANTICS",
+"PRAGMATICS",
+"PHONOLOGY"
+]
+],
+[
+"WORDS BEFORE 'LANGUAGE'",
+[
+"BODY",
+"SIGN",
+"PROGRAMMING",
+"SECOND"
+]
+],
+[
+"SCHOOL BUILDING AREAS",
+[
+"AUDITORIUM",
+"CAFETERIA",
+"GYMNASIUM",
+"LABORATORY"
+]
+]
+],
+[
+[
+"BROWSERS",
+[
+"CHROME",
+"SAFARI",
+"FIREFOX",
+"EDGE"
+]
+],
+[
+"SOCIAL MEDIA PLATFORMS",
+[
+"FACEBOOK",
+"TWITTER",
+"INSTAGRAM",
+"TIKTOK"
+]
+],
+[
+"VIDEO GAME GENRES",
+[
+"RPG",
+"PLATFORMER",
+"STRATEGY",
+"SIMULATOR"
+]
+],
+[
+"INTERNET SLANG ACRONYMS",
+[
+"LOL",
+"BRB",
+"OMG",
+"IMO"
+]
+]
+],
+[
+[
+"KITCHEN APPLIANCES",
+[
+"TOASTER",
+"BLENDER",
+"MICROWAVE",
+"DISHWASHER"
+]
+],
+[
+"PARTS OF A CHAIR",
+[
+"LEG",
+"ARM",
+"BACK",
+"SEAT"
+]
+],
+[
+"TYPES OF WINDOW COVERINGS",
+[
+"BLINDS",
+"SHUTTERS",
+"CURTAINS",
+"SHADES"
+]
+],
+[
+"___ PAN (TYPES OF COOKWARE)",
+[
+"FRYING",
+"SAUCE",
+"SAUTÉ",
+"ROASTING"
+]
+]
+],
+[
+[
+"TYPES OF LIGHT BULBS",
+[
+"INCANDESCENT",
+"FLUORESCENT",
+"LED",
+"HALOGEN"
+]
+],
+[
+"TOOLS IN A TOOLBOX",
+[
+"HAMMER",
+"SCREWDRIVER",
+"WRENCH",
+"PLIERS"
+]
+],
+[
+"WAYS TO DISPOSE OF WASTE",
+[
+"RECYCLE",
+"COMPOST",
+"LANDFILL",
+"INCINERATE"
+]
+],
+[
+"WORDS THAT CAN PRECEDE 'CLOSET'",
+[
+"WALKIN",
+"LINEN",
+"COAT",
+"BROOM"
+]
+]
+],
+[
+[
+"FAMOUS COMPOSERS",
+[
+"BACH",
+"MOZART",
+"BEETHOVEN",
+"CHOPIN"
+]
+],
+[
+"BOOK BINDING TERMS",
+[
+"SPINE",
+"FOLIO",
+"LEAF",
+"DUSTJACKET"
+]
+],
+[
+"WORDS PRECEDED BY 'ROCK'",
+[
+"BAND",
+"OPERA",
+"STAR",
+"SOLID"
+]
+],
+[
+"LITERARY AWARDS",
+[
+"PULITZER",
+"BOOKER",
+"NEWBERY",
+"HUGO"
+]
+]
+],
+[
+[
+"ANCIENT CIVILIZATIONS",
+[
+"EGYPT",
+"ROME",
+"GREECE",
+"CHINA"
+]
+],
+[
+"TYPES OF HISTORICAL SOURCES",
+[
+"DIARY",
+"LETTER",
+"TREATY",
+"CENSUS"
+]
+],
+[
+"FAMOUS BATTLES",
+[
+"HASTINGS",
+"GETTYSBURG",
+"WATERLOO",
+"STALINGRAD"
+]
+],
+[
+"WORDS CONTAINING 'ARCH'",
+[
+"MONARCH",
+"PATRIARCH",
+"HIERARCHY",
+"ANARCHY"
+]
+]
+],
+[
+[
+"MUSICAL DYNAMICS",
+[
+"FORTE",
+"PIANO",
+"CRESCENDO",
+"DIMINUENDO"
+]
+],
+[
+"POETRY FORMS",
+[
+"SONNET",
+"HAIKU",
+"LIMERICK",
+"BALLAD"
+]
+],
+[
+"FAMOUS COMPOSERS",
+[
+"BACH",
+"BEETHOVEN",
+"MOZART",
+"CHOPIN"
+]
+],
+[
+"WORDS THAT CAN FOLLOW 'PAGE'",
+[
+"TURNER",
+"SIX",
+"BREAK",
+"PROOF"
+]
+]
+],
+[
+[
+"LITERARY CHARACTER ROLES",
+[
+"HERO",
+"VILLAIN",
+"SIDEKICK",
+"NARRATOR"
+]
+],
+[
+"MUSICAL ENSEMBLES",
+[
+"QUARTET",
+"TRIO",
+"DUET",
+"CHOIR"
+]
+],
+[
+"PUBLISHING TERMS",
+[
+"MANUSCRIPT",
+"IMPRINT",
+"EDITION",
+"BLURB"
+]
+],
+[
+"___ OPERA (TYPES)",
+[
+"SOAP",
+"SPACE",
+"ROCK",
+"HORSE"
+]
+]
+],
+[
+[
+"KITCHEN UTENSILS",
+[
+"WHISK",
+"SPATULA",
+"GRATER",
+"PEELER"
+]
+],
+[
+"BATHROOM ITEMS",
+[
+"SOAP",
+"TOWEL",
+"TOOTHBRUSH",
+"RAZOR"
+]
+],
+[
+"THINGS YOU PAY (BILLS)",
+[
+"ELECTRICITY",
+"WATER",
+"INTERNET",
+"RENT"
+]
+],
+[
+"___ DOOR",
+[
+"FRONT",
+"BACK",
+"STORM",
+"PATIO"
+]
+]
+],
+[
+[
+"TYPES OF SEATING",
+[
+"CHAIR",
+"STOOL",
+"SOFA",
+"OTTOMAN"
+]
+],
+[
+"WAYS TO SECURE A HOME",
+[
+"LOCK",
+"ALARM",
+"DEADBOLT",
+"CAMERA"
+]
+],
+[
+"COMMON HOUSE PLANTS",
+[
+"FERN",
+"CACTUS",
+"SUCCULENT",
+"IVY"
+]
+],
+[
+"WORDS CONTAINING 'HOUSE'",
+[
+"WAREHOUSE",
+"GREENHOUSE",
+"LIGHTHOUSE",
+"DOGHOUSE"
+]
+]
+],
+[
+[
+"MEDIEVAL SOCIAL CLASSES",
+[
+"KNIGHT",
+"SERF",
+"LORD",
+"PEASANT"
+]
+],
+[
+"WEAPONS OF WAR",
+[
+"LONGBOW",
+"CROSSBOW",
+"TREBUCHET",
+"CATAPULT"
+]
+],
+[
+"ANCIENT CIVILIZATIONS",
+[
+"MAYA",
+"INCA",
+"AZTEC",
+"SUMERIA"
+]
+],
+[
+"___ ROUTE (TRADE PATH)",
+[
+"SILK",
+"AMBER",
+"INCENSE",
+"SALT"
+]
+]
+],
+[
+[
+"GRAMMATICAL MOODS",
+[
+"INDICATIVE",
+"IMPERATIVE",
+"SUBJUNCTIVE",
+"CONDITIONAL"
+]
+],
+[
+"SCHOOL EVENTS",
+[
+"GRADUATION",
+"PROM",
+"ASSEMBLY",
+"HOMECOMING"
+]
+],
+[
+"LANGUAGE SKILLS",
+[
+"LISTENING",
+"SPEAKING",
+"READING",
+"WRITING"
+]
+],
+[
+"WORDS THAT CAN FOLLOW 'SPELLING'",
+[
+"BEE",
+"TEST",
+"ERROR",
+"CHECK"
+]
+]
+]
+]
