@@ -47,6 +47,12 @@
     <filter id="glow" x="-50%" y="-200%" width="200%" height="500%"><feGaussianBlur stdDeviation="2.5"/></filter>
     <linearGradient id="cape" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6d000c"/><stop offset=".25" stop-color="#c8121c"/><stop offset=".5" stop-color="#ff3a3a"/><stop offset=".75" stop-color="#c8121c"/><stop offset="1" stop-color="#6d000c"/></linearGradient>
     <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3a8"/><stop offset=".5" stop-color="#ffc400"/><stop offset="1" stop-color="#b37800"/></linearGradient>
+    <linearGradient id="bfA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7fe0ff"/><stop offset="1" stop-color="#1f5bff"/></linearGradient>
+    <linearGradient id="bfB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd1f0"/><stop offset="1" stop-color="#ff4fa3"/></linearGradient>
+    <linearGradient id="bfC" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe28a"/><stop offset="1" stop-color="#ff7a1a"/></linearGradient>
+    <radialGradient id="moonred" cx=".3" cy=".5" r=".8"><stop offset="0" stop-color="#ff6b6b"/><stop offset=".5" stop-color="#e0102a"/><stop offset="1" stop-color="#6a000f"/></radialGradient>
+    <radialGradient id="moonglow" cx=".5" cy=".5" r=".5"><stop offset=".7" stop-color="#ff0022" stop-opacity="0"/><stop offset=".85" stop-color="#ff0022" stop-opacity=".35"/><stop offset="1" stop-color="#ff0022" stop-opacity="0"/></radialGradient>
+    <radialGradient id="cardglow" cx=".5" cy=".5" r=".5"><stop offset=".7" stop-color="#d14dff" stop-opacity="0"/><stop offset=".86" stop-color="#d14dff" stop-opacity=".4"/><stop offset="1" stop-color="#ff4fa3" stop-opacity="0"/></radialGradient>
     <linearGradient id="bowg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff5a5f"/><stop offset="1" stop-color="#a50e1c"/></linearGradient>
     <linearGradient id="ivory" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#efe8d8"/><stop offset="1" stop-color="#cbbf9f"/></linearGradient>
   </defs>`;
@@ -66,6 +72,19 @@
   };
 
 
+
+  // бабочка: x,y — центр, s — масштаб, c — [светлый, тёмный] цвета крыльев
+  const butterfly = (x, y, s, c, cls, delay) => `<g transform="translate(${x} ${y}) scale(${s})"><g class="bfly ${cls}" style="animation-delay:${delay}s">
+    <g class="wingL"><path d="M0 0 C-4 -12 -16 -14 -15 -4 C-14 2 -6 2 0 0Z" fill="url(#${c})" stroke="#1d1d2b" stroke-width=".8"/><path d="M0 1 C-3 8 -11 10 -11 4 C-11 1 -5 0 0 1Z" fill="url(#${c})" stroke="#1d1d2b" stroke-width=".8"/>
+      <circle cx="-10" cy="-6" r="1.6" fill="#fff" opacity=".8"/></g>
+    <g class="wingR"><path d="M0 0 C4 -12 16 -14 15 -4 C14 2 6 2 0 0Z" fill="url(#${c})" stroke="#1d1d2b" stroke-width=".8"/><path d="M0 1 C3 8 11 10 11 4 C11 1 5 0 0 1Z" fill="url(#${c})" stroke="#1d1d2b" stroke-width=".8"/>
+      <circle cx="10" cy="-6" r="1.6" fill="#fff" opacity=".8"/></g>
+    <ellipse cx="0" cy="1" rx="1.3" ry="6" fill="#1d1d2b"/><path d="M-.5 -5 Q-3 -10 -5 -11 M.5 -5 Q3 -10 5 -11" stroke="#1d1d2b" stroke-width=".7" fill="none"/></g></g>`;
+  // игральная карта (по центру 0,0)
+  const card = (suit, col, rank) => `<rect x="-8" y="-11" width="16" height="22" rx="2.5" fill="#fff" stroke="#c9b6ff" stroke-width="1"/>
+    <rect x="-6.5" y="-9.5" width="13" height="19" rx="1.5" fill="none" stroke="${col}" stroke-width=".5" opacity=".5"/>
+    <text x="-5" y="-4" font-size="5.5" font-weight="800" fill="${col}" font-family="Arial, sans-serif">${rank}</text>
+    <text x="0" y="6" text-anchor="middle" font-size="11" fill="${col}" font-family="Arial, sans-serif">${suit}</text>`;
   // новогодний венок: хвоя, ягоды, мигающая гирлянда, бант, снег сверху (детерминированный «случай» — одинаково у всех)
   function wreath() {
     let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
@@ -98,6 +117,28 @@
   }
   window.FRAME_DECO = {
     wreath: { front: wreath() },
+    butterfly: {
+      front: butterfly(24, 30, 1.15, 'bfA', 'f1', 0) + butterfly(124, 62, .9, 'bfB', 'f2', .4) + butterfly(30, 122, .75, 'bfC', 'f3', .8),
+    },
+    moon: {
+      back: `<circle cx="72" cy="72" r="66" fill="url(#moonglow)"/>`,
+      front: `<g class="moon"><path d="M72 6 A66 66 0 1 0 72 138 A60 60 0 0 1 72 6Z" fill="url(#moonred)" stroke="#2a0005" stroke-width="1.2"/>
+        <g fill="#5a0010" opacity=".55"><circle cx="16" cy="64" r="3"/><circle cx="22" cy="96" r="4.5"/><circle cx="34" cy="28" r="2.5"/><circle cx="12" cy="84" r="1.8"/><circle cx="40" cy="124" r="2.8"/></g>
+        <path d="M60 10 Q30 20 18 50" stroke="#ffb0b0" stroke-width="1.6" fill="none" opacity=".55" stroke-linecap="round"/></g>
+        <g class="drip" fill="#9c0015"><path d="M30 118 q2 6 0 10 q-2 -4 0 -10Z"/><path d="M14 92 q2 5 0 8 q-2 -3 0 -8Z"/></g>`,
+    },
+    cards: {
+      back: `<circle cx="72" cy="72" r="64" fill="url(#cardglow)"/>`,
+      front: `<g class="corbit">${[['♠', '#1d1d2b', 'A', 0], ['♥', '#e0245e', 'K', 90], ['♦', '#e0245e', 'Q', 180], ['♣', '#1d1d2b', 'J', 270]].map(([su, c, r, a]) =>
+        `<g transform="rotate(${a} 72 72) translate(72 8)"><g class="cwob" style="animation-delay:${a / 200}s" transform="rotate(${18 - a / 10})">${card(su, c, r)}</g></g>`).join('')}</g>`,
+    },
+    angry: {
+      front: `<g class="vein"><g fill="none" stroke="#ff2a3d" stroke-width="5" stroke-linecap="round">
+          <path d="M108 14 Q112 22 120 24"/><path d="M128 14 Q124 22 126 30"/><path d="M106 40 Q114 36 118 30"/><path d="M136 36 Q128 34 126 30"/></g>
+          <g fill="none" stroke="#8a0010" stroke-width="1.2" stroke-linecap="round" opacity=".6">
+          <path d="M108 14 Q112 22 120 24"/><path d="M128 14 Q124 22 126 30"/><path d="M106 40 Q114 36 118 30"/><path d="M136 36 Q128 34 126 30"/></g></g>
+        <g class="rage" fill="none" stroke="#ff4d4d" stroke-linecap="round"><path d="M14 46 A62 62 0 0 0 20 112" stroke-width="2.5"/><path d="M6 56 A70 70 0 0 0 12 104" stroke-width="1.6" opacity=".7"/></g>`,
+    },
     defs: DEFS,
     chess: {
       front: `<g class="king"><rect x="61" y="27" width="22" height="5" rx="1.5" fill="#15151a" stroke="#f3efe6" stroke-width="1.5"/>

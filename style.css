@@ -895,7 +895,7 @@ body.inroom .bombzone, body.inroom .scored { cursor: text; }
 .cglow { padding: 6px; border-radius: 18px; background: linear-gradient(135deg, rgb(74 168 255 / .55), rgb(22 242 226 / .25), rgb(255 111 216 / .45));
   box-shadow: 0 0 24px rgb(74 168 255 / .35), 0 0 40px rgb(255 111 216 / .15); }
 .cglow .board8 { border-radius: 13px; overflow: hidden; width: min(100%, 440px, calc(var(--tg-viewport-stable-height, 100vh) - 330px)); margin: 0 auto; }
-.board8.chess .sq.lt { background: #dce7f7; } .board8.chess .sq.dk { background: #6f8fc8; }
+.board8.chess .sq.lt { background: var(--lt, #dce7f7); } .board8.chess .sq.dk { background: var(--dk, #6f8fc8); }
 .board8.chess .sq.last { box-shadow: inset 0 0 0 100px rgb(255 214 102 / .45); }
 .board8.chess .sq.sel { box-shadow: inset 0 0 0 100px rgb(22 242 226 / .45); }
 .piece.flat { width: 88%; height: 88%; }
@@ -1258,3 +1258,33 @@ body.inroom #snow { display: none; } /* в играх с друзьями сне
 .sitem { position: relative; }
 .slim { position: absolute; top: 6px; left: 50%; transform: translateX(-50%); padding: 1px 7px; border-radius: 8px; background: #d7263d; color: #fff;
   font-size: 10px; font-weight: 800; font-style: normal; white-space: nowrap; }
+/* бабочки, кровавая луна, карты, злюка */
+.fr-butterfly { background: conic-gradient(from var(--a), #7fe0ff, #ff8fd0, #ffd36b, #7fe0ff) !important; animation: spin 8s linear infinite; }
+.fr-butterfly .bfly { animation: ffloat 3.2s ease-in-out infinite; }
+.fr-butterfly .f2 { animation-duration: 2.7s; } .fr-butterfly .f3 { animation-duration: 3.6s; }
+@keyframes ffloat { 50% { transform: translate(3px, -5px) rotate(6deg); } }
+.fr-butterfly .wingL, .fr-butterfly .wingR { transform-origin: 0 0; transform-box: view-box; animation: fwing .32s ease-in-out infinite alternate; }
+@keyframes fwing { to { transform: scaleX(.35); } }
+.fr-moon { background: conic-gradient(from var(--a), #2a0005, #b3001b, #ff3b3b, #3d0008, #2a0005) !important; animation: spin 10s linear infinite; box-shadow: 0 0 20px rgb(255 0 34 / .45); }
+.fr-moon .moon { transform-origin: 72px 72px; animation: fmoon 5s ease-in-out infinite; }
+@keyframes fmoon { 50% { transform: rotate(-8deg); filter: brightness(1.25); } }
+.fr-moon .drip path { animation: fdrip 2.4s ease-in infinite; transform-box: fill-box; transform-origin: top; }
+.fr-moon .drip path:nth-child(2) { animation-delay: 1.1s; }
+@keyframes fdrip { 0% { transform: scaleY(.2); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(10px) scaleY(1.2); opacity: 0; } }
+.fr-cards { background: conic-gradient(from var(--a), #d14dff, #ff4fa3, #6b2bff, #d14dff) !important; animation: spin 4s linear infinite; box-shadow: 0 0 18px rgb(209 77 255 / .5); }
+.fr-cards .corbit { transform-origin: 72px 72px; animation: frot 12s linear infinite; }
+.fr-cards .cwob { animation: fcwob 2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes fcwob { 50% { transform: rotate(-14deg) scale(1.08); } }
+.fr-angry { background: conic-gradient(from var(--a), #ff2a3d, #ff8a3d, #ff2a3d, #8a0010, #ff2a3d) !important; animation: spin 1.6s linear infinite; box-shadow: 0 0 14px rgb(255 42 61 / .5); }
+.fr-angry .vein { transform-origin: 121px 27px; animation: fvein .9s cubic-bezier(.3, 1.8, .5, 1) infinite; }
+@keyframes fvein { 0%, 100% { transform: scale(.85); } 40% { transform: scale(1.12); } }
+.fr-angry .rage { animation: frage .5s steps(2) infinite; }
+@keyframes frage { 50% { transform: translateX(-2px); opacity: .6; } }
+
+/* скины шахмат */
+.piece.flat.pglow { filter: drop-shadow(0 0 3px var(--pg)) drop-shadow(0 0 7px var(--pg)) !important; }
+.minib { display: grid; border-radius: 8px; overflow: hidden; box-shadow: 0 3px 10px rgb(0 0 0 / .3); }
+.minib i { display: grid; place-items: center; aspect-ratio: 1; } .minib i.lt { background: var(--lt); } .minib i.dk { background: var(--dk); }
+.minib .piece { width: 86%; height: 86%; }
+.minib.m2 { grid-template-columns: repeat(2, 1fr); width: 52px; }
+.minib.m4 { grid-template-columns: repeat(4, 1fr); width: 150px; margin: 0 auto; position: relative; border-radius: 12px; }

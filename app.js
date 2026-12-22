@@ -219,7 +219,7 @@ for (const k of Object.keys(S.paid)) if (!/^[a-z]{1,8}:[a-z]{1,16}$/.test(k)) de
 S.owned = Array.isArray(S.owned) ? [...new Set(S.owned.filter(x => typeof x === 'string' && /^[a-z]{1,8}:[a-z]{1,16}$/.test(x)))].slice(0, 300) : [];
 const eq = isObj(S.eq) ? S.eq : {};
 S.eq = {};
-for (const k of ['heart', 'tile']) if (typeof eq[k] === 'string' && /^[a-z]{1,16}$/.test(eq[k])) S.eq[k] = eq[k];
+for (const k of ['heart', 'tile', 'chess']) if (typeof eq[k] === 'string' && /^[a-z]{1,16}$/.test(eq[k])) S.eq[k] = eq[k];
 if (typeof S.wlang !== 'string' || !/^[a-z]{2}$/.test(S.wlang)) delete S.wlang;
 for (const k of Object.keys(S.days)) {
   const d = S.days[k];
@@ -1767,10 +1767,14 @@ const SHOP_FRAMES = [
   { id: 'chess', price: 550, ring: 'repeating-conic-gradient(#15151a 0 30deg, #f3efe6 30deg 60deg)' },
   { id: 'comic', price: 650, ring: 'conic-gradient(#ffd400, #ff3b3b, #ffd400, #3aa0ff, #ffd400)' },
   { id: 'hero', price: 800, ring: 'conic-gradient(#e62429, #8b0000, #ffcc00, #e62429)' },
+  { id: 'angry', price: 300, ring: 'conic-gradient(#ff2a3d, #ff8a3d, #ff2a3d, #8a0010, #ff2a3d)' },
+  { id: 'butterfly', price: 450, ring: 'conic-gradient(#7fe0ff, #ff8fd0, #ffd36b, #7fe0ff)' },
+  { id: 'cards', price: 600, ring: 'conic-gradient(#d14dff, #ff4fa3, #6b2bff, #d14dff)' },
+  { id: 'moon', price: 700, ring: 'conic-gradient(#2a0005, #b3001b, #ff3b3b, #3d0008, #2a0005)' },
   // ограниченная: купить можно только до 15 января (потом видна лишь тем, у кого есть)
   { id: 'wreath', price: 300, until: '2027-01-16', ring: 'conic-gradient(#1f6b3a, #3a9d5d, #174f2c, #d7263d, #1f6b3a)' },
   // за Telegram Stars (оплата через бота, сервер помнит покупку; цены — как на сервере в stars.py)
-  { id: 'cat', stars: 50, ring: 'conic-gradient(#f0a66d, #ffd7b0, #c97a45, #f0a66d)' },
+  { id: 'cat', stars: 100, ring: 'conic-gradient(#f0a66d, #ffd7b0, #c97a45, #f0a66d)' },
   { id: 'stars', stars: 50, ring: 'conic-gradient(#ffb800, #fff2a8, #ff9500, #ffb800)' },
   { id: 'plane', stars: 75, ring: 'conic-gradient(#2AABEE, #7fd4ff, #229ED9, #2AABEE)' },
   { id: 'angel', stars: 100, ring: 'conic-gradient(#fffbe8, #ffe27a, #ffffff, #ffd84d, #fffbe8)' },
@@ -2658,7 +2662,7 @@ function updateBoard(prev, body) {
   if (g.kind === 'chess' || g.kind === 'checkers') {
     const flip = myId === g.black;
     const pieceOf = x => g.kind === 'chess'
-      ? (x ? pieceFlat(x) : '')
+      ? (x ? chessPiece(x) : '')
       : (x ? `<span class="ck ${x.toLowerCase() === 'w' ? 'cw' : 'cb'}">${x === x.toUpperCase() ? '👑' : ''}</span>` : '');
     const legal = g.legal || [];
     const fromOf = m => g.kind === 'chess' ? m.slice(0, 2) : m.split('-')[0];
@@ -2674,7 +2678,7 @@ function updateBoard(prev, body) {
       cells += `<button class="sq ${dark ? 'dk' : 'lt'} ${lastSq.includes(name) ? 'last' : ''} ${bsel === name ? 'sel' : ''} ${targets.includes(name) ? 'tg' : ''}
         ${kingSq === name ? 'chk' : ''} ${movable.has(name) ? 'mv' : ''}" data-sq="${name}">${pieceOf(g.board[i])}</button>`;
     }
-    boardHtml = `<div class="board8 ${g.kind}">${cells}</div>`;
+    boardHtml = `<div class="board8 ${g.kind}" ${g.kind === 'chess' ? `style="${skinVars(chessSkin())}"` : ''}>${cells}</div>`;
     const top = flip ? g.white : g.black, bottom = flip ? g.black : g.white;
     chips = chipOf(top, top === g.white ? '⚪' : '⚫') + chipOf(bottom, bottom === g.white ? '⚪' : '⚫');
     if (g.kind === 'chess') { // экран шахмат: плашки игроков сверху и снизу, доска в светящейся рамке, кнопки внизу
@@ -2751,7 +2755,7 @@ function updateBoard(prev, body) {
       const moves = legal.filter(m => fromOf(m) === bsel && toOf(m) === name);
       if (moves.length > 1 && g.kind === 'chess') { // превращение пешки — выбор фигуры
         const col = g.turn === g.white ? 'pw' : 'pb';
-        openSheet(t('b_promo'), `<div class="promo">${['q', 'r', 'b', 'n'].map(p => `<button class="sheet-opt" data-p="${p}">${pieceFlat((col === 'pw' ? 'w' : 'b') + p.toUpperCase())}</button>`).join('')}</div>`,
+        openSheet(t('b_promo'), `<div class="promo">${['q', 'r', 'b', 'n'].map(p => `<button class="sheet-opt" data-p="${p}">${chessPiece((col === 'pw' ? 'w' : 'b') + p.toUpperCase())}</button>`).join('')}</div>`,
           el => el.querySelectorAll('[data-p]').forEach(o => o.onclick = () => { closeSheet(); send({ t: 'move', m: bsel + name + o.dataset.p }); bsel = null; }));
         return;
       }
@@ -3199,11 +3203,39 @@ function showInvite(m) {
 const SHOP = {
   hearts: [['red', '❤️', 0], ['orange', '🧡', 80], ['yellow', '💛', 80], ['green', '💚', 80], ['blue', '💙', 80], ['purple', '💜', 80],
     ['star', '⭐', 180], ['bolt', '⚡', 180], ['pizza', '🍕', 180], ['flower', '🌸', 180], ['cat', '🐱', 270], ['gem', '💎', 270], ['fire', '🔥', 360], ['crown', '👑', 450]],
+  chess: [['base', '♟', 0], ['wood', '♟', 150], ['green', '♟', 150], ['ice', '♟', 250], ['candy', '♟', 250], ['cute', '♟', 350], ['neon', '♟', 450], ['gold', '♟', 600]],
   tiles: [['base', 'AB', 0], ['candy', 'AB', 180], ['ice', 'AB', 180], ['neon', 'AB', 180], ['pixel', 'AB', 270], ['gold', 'AB', 360], ['lava', 'AB', 360], ['matrix', 'AB', 450]],
 };
-const SLOT = { hearts: 'heart', tiles: 'tile' };
+const SLOT = { hearts: 'heart', tiles: 'tile', chess: 'chess' };
+// Скины шахмат: цвета доски и фигур (видит только сам игрок, на своей доске)
+const CHESS_SKINS = {
+  base: { lt: '#dce7f7', dk: '#6f8fc8', w: ['#ffffff', '#9fb2cf'], b: ['#14244a', '#7f98c8'] },
+  wood: { lt: '#f0d9b5', dk: '#b58863', w: ['#fffaf0', '#c9a27a'], b: ['#3b2414', '#8a6a4a'] },
+  green: { lt: '#eeeed2', dk: '#769656', w: ['#ffffff', '#a9b88f'], b: ['#262421', '#6f6a5f'] },
+  ice: { lt: '#eef9ff', dk: '#8fc9e8', w: ['#ffffff', '#a6d3ea'], b: ['#0e4c6e', '#6fb3d6'] },
+  candy: { lt: '#ffe3f1', dk: '#9fe3d0', w: ['#ffffff', '#f3a6c8'], b: ['#c2185b', '#ff9cc4'] },
+  cute: { lt: '#fff4d6', dk: '#ffc2b5', cute: true },
+  neon: { lt: '#1c1c3a', dk: '#2c1f55', w: ['#3af2ff', '#0a6f7a'], b: ['#ff4fd8', '#7a1a66'], glow: true },
+  gold: { lt: '#2e2e2e', dk: '#141414', w: ['#ffd76a', '#9a6e12'], b: ['#e6e6e6', '#7c7c7c'], glow: true },
+};
+const chessSkin = () => CHESS_SKINS[S.eq && S.eq.chess] || CHESS_SKINS.base;
+function chessPiece(code, sk) { // фигура в выбранном скине
+  sk = sk || chessSkin();
+  if (sk.cute) return pieceSvg(code);
+  const white = code[0] === 'w', [fill, cut] = white ? sk.w : sk.b;
+  return `<svg class="piece flat ${white ? 'pw' : 'pb'} ${sk.glow ? 'pglow' : ''}" viewBox="0 0 45 45" aria-hidden="true" style="--pg:${fill}"><g fill="${fill}">${FLAT[code[1]](cut)}</g></svg>`;
+}
+const skinVars = sk => `--lt:${sk.lt};--dk:${sk.dk}`;
+// мини-доска 2×2 (плитка в магазине) или 4×4 (витрина)
+function miniBoard(id, n) {
+  const sk = CHESS_SKINS[id] || CHESS_SKINS.base;
+  const P = n === 2 ? ['', 'bN', 'wK', ''] : ['bR', '', 'bK', '', '', 'bP', '', 'wN', 'wP', '', '', '', '', 'wQ', '', 'wK'];
+  let c = '';
+  for (let i = 0; i < n * n; i++) c += `<i class="${(Math.floor(i / n) + i) % 2 ? 'dk' : 'lt'}">${P[i] ? chessPiece(P[i], sk) : ''}</i>`;
+  return `<span class="minib m${n}" style="${skinVars(sk)}">${c}</span>`;
+}
 const cosIcon = (cat, id) => (SHOP[cat].find(x => x[0] === id) || SHOP[cat][0])[1];
-const myCos = () => ({ heart: S.eq.heart || 'red', tile: S.eq.tile || 'base' });
+const myCos = () => ({ heart: S.eq.heart || 'red', tile: S.eq.tile || 'base', chess: S.eq.chess || 'base' });
 let shopCat = 'frames', shopPick = null, starBusy = null;
 // рамка оплачена звёздами (подтвердил сервер): открыть, надеть, праздновать
 function starGot(key) {
@@ -3222,7 +3254,7 @@ function shopItems() {
 }
 
 function renderShop() {
-  const cats = [['frames', '🖼️'], ['hearts', '❤️'], ['tiles', '🔤']];
+  const cats = [['frames', '🖼️'], ['hearts', '❤️'], ['tiles', '🔤'], ['chess', '♟️']];
   $app.innerHTML = `${topBar()}
     <h2 class="h">${t('shop')}</h2>
     <p class="small sub">${t('shop_sub')}</p>
@@ -3244,7 +3276,7 @@ function drawShop() {
   if (shopCat !== 'frames') c[SLOT[shopCat]] = pick.id;
   const u = inTelegram && tg.initDataUnsafe && tg.initDataUnsafe.user;
   const letter = esc(((u && u.first_name) || t('guest'))[0].toUpperCase());
-  document.getElementById('showcase').innerHTML = `<div class="rays" aria-hidden="true"></div>
+  document.getElementById('showcase').innerHTML = shopCat === 'chess' ? `<div class="rays" aria-hidden="true"></div>${miniBoard(pick.id, 4)}` : `<div class="rays" aria-hidden="true"></div>
     <div class="sc-player"><div class="avatar fr-${fr.id}" style="--ring:${fr.ring}">${deco(fr.id)}<div>${letter}${avaImg(myTgId, myAv)}</div></div>
       <div class="sc-hearts noico">${cosIcon('hearts', c.heart).repeat(3)}</div></div>
     <div class="sc-bomb"><span class="sc-bombicon">💣</span>
@@ -3252,6 +3284,7 @@ function drawShop() {
   document.getElementById('sgrid').innerHTML = items.map(i => `
     <button class="sitem ${i.id === pick.id ? 'pick' : ''} ${i.on ? 'on' : ''}" data-item="${i.id}">
       ${shopCat === 'frames' ? `<i class="sring fr-${i.id}" style="--ring:${i.ring}"></i>`
+        : shopCat === 'chess' ? miniBoard(i.id, 2)
         : shopCat === 'tiles' ? `<span class="ptile small tile-${i.id}">${L2('АБ', 'AB')}</span>` : `<span class="sicon noico">${i.icon}</span>`}
       ${i.lim && !i.owned ? `<em class="slim">${L2('до 15.01', 'until Jan 15')}</em>` : ''}<small>${i.on ? t('equipped') : i.owned ? t('equip') : i.earn ? '🏆' : i.stars ? i.stars + ' ⭐' : i.price + ' 🪙'}</small></button>`).join('');
   document.querySelectorAll('[data-item]').forEach(b => b.onclick = () => { shopPick = b.dataset.item; tap(); drawShop(); });

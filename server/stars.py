@@ -6,7 +6,7 @@ import re
 import time
 
 # рамка → цена в звёздах. Цену меняем только здесь (клиент показывает то, что пришлёт сервер).
-STAR_FRAMES = {"cat": 50, "stars": 50, "plane": 75, "angel": 100}
+STAR_FRAMES = {"cat": 100, "stars": 50, "plane": 75, "angel": 100}
 NAMES = {"cat": ("Котик", "Kitty"), "stars": ("Звёздная", "Starry"), "plane": ("Бумажный самолётик", "Paper plane"), "angel": ("Ангел", "Angel")}
 PAYLOAD_RE = re.compile(r"\Afr:([a-z]{1,16}):([0-9]{1,15})\Z")
 pending = {}  # (uid, item) → время одобренного pre_checkout: второй счёт за то же не пропускаем, пока не придёт оплата
