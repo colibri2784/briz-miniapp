@@ -1408,3 +1408,13 @@ img.life.l-lost { animation: none !important; opacity: .9; }
 .board8.skin-jelly .sq.dk:nth-child(3n+1), .minib.skin-jelly i.dk:nth-child(3n+1) { background-image: url(img/chess/jelly_d1.webp) !important; }
 .board8.skin-lava .sq:nth-child(5n+2), .minib.skin-lava i:nth-child(5n+2) { animation: clava 2.4s ease-in-out infinite alternate; }
 @keyframes clava { to { filter: brightness(1.25) saturate(1.15); } }
+
+/* украшения-картинки */
+.fr-cat .ears { transform-origin: 72px 40px; animation: fears 3.6s ease-in-out infinite; }
+@keyframes fears { 0%, 80%, 100% { transform: none; } 85% { transform: rotate(-4deg) translateY(-1px); } 90% { transform: rotate(3deg); } }
+.fr-angel .wL { transform-origin: 46px 70px; }
+.fr-hero .capei { transform-origin: 72px 60px; animation: fcape 1.8s ease-in-out infinite; }
+@keyframes fcape { 50% { transform: skewX(-5deg) scaleX(1.04); } }
+.fr-wreath .wr { transform-origin: 72px 72px; animation: fwr 3s ease-in-out infinite; } @keyframes fwr { 50% { filter: brightness(1.15) drop-shadow(0 0 4px rgb(255 220 120 / .6)); } }
+.fr-butterfly .flap { transform-box: fill-box; transform-origin: center; animation: fflap .35s ease-in-out infinite alternate; } @keyframes fflap { to { transform: scaleX(.55); } }
+.fr-moon .moon { filter: drop-shadow(0 0 6px rgb(255 30 50 / .7)); }

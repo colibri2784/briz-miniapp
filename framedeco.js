@@ -197,6 +197,40 @@
         <path d="M75 114 L66 125 H71.5 L68.5 134 L78 121.5 H72.5Z" fill="#e62429" stroke="#5a000a" stroke-width="1" stroke-linejoin="round"/></g>`,
     },
   };
+  // ---- украшения-картинки (нарисованы нейросетью: Qwen-Image / FLUX, фон вырезан) ----
+  const im = (n, x, y, w, extra = '') => `<image href="img/deco/${n}.webp?v=1" x="${x}" y="${y}" width="${w}" height="${w}" preserveAspectRatio="xMidYMid meet" ${extra}/>`;
+  const mir = inner => `<g transform="translate(144 0) scale(-1 1)">${inner}</g>`;
+  const starsImg = (r, n, size, cls, off) => {
+    let o = '';
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2 + off, x = 72 + Math.cos(a) * r, y = 72 + Math.sin(a) * r, w = size * (i % 3 === 0 ? 1.3 : i % 3 === 1 ? .8 : 1);
+      o += `<g class="st" style="animation-delay:${((i * .37) % 1.6).toFixed(2)}s">${im('star', (x - w / 2).toFixed(1), (y - w / 2).toFixed(1), w.toFixed(1))}</g>`;
+    }
+    return `<g class="${cls}">${o}</g>`;
+  };
+  Object.assign(window.FRAME_DECO, {
+    cat: { front: `<g class="ears">${im('ear', 16, -30, 112)}</g>` },
+    angel: {
+      back: `<g class="wL">${im('wing', -30, 22, 82)}</g>${mir(`<g class="wL">${im('wing', -30, 22, 82)}</g>`)}`,
+      front: window.FRAME_DECO.angel.front,
+    },
+    hero: {
+      back: `<g class="capei">${im('cape', 4, 52, 136)}</g>`,
+      front: `<g class="emblem">${im('emblem', 55, 106, 34)}</g>`,
+    },
+    wreath: { front: `<g class="wr">${im('wreath', -20, -18, 184)}</g>` },
+    chess: { front: `<g class="king">${im('king', 54, -22, 36)}</g><g class="knight">${im('knight', 100, 92, 44)}</g>` },
+    plane: { front: `<g class="orbit"><path d="M72 9 A63 63 0 0 0 20 36" fill="none" stroke="#bfe6ff" stroke-width="2" stroke-dasharray="2 5" stroke-linecap="round" opacity=".7"/>${im('plane', 58, -8, 34)}</g>` },
+    stars: { front: starsImg(63, 7, 13, 'belt1', 0) + starsImg(57, 5, 8, 'belt2', .45) },
+    butterfly: { front: [['bfblue', 4, 6, 40, 0], ['bfpink', 106, 44, 32, .4], ['bforange', 10, 104, 30, .8]].map(([n, x, y, w, d]) =>
+      `<g class="bfly" style="animation-delay:${d}s"><g class="flap" style="animation-delay:${d}s">${im(n, x, y, w)}</g></g>`).join('') },
+    cards: { back: window.FRAME_DECO.cards.back, front: `<g class="corbit">${[['cardace', 0], ['cardking', 90], ['cardace', 180], ['cardking', 270]].map(([n, a]) =>
+      `<g transform="rotate(${a} 72 72)"><g class="cwob" style="animation-delay:${a / 200}s">${im(n, 58, -10, 28)}</g></g>`).join('')}</g>` },
+    angry: { front: `<g class="vein">${im('anger', 100, 4, 42)}</g><g class="rage" fill="none" stroke="#ff4d4d" stroke-linecap="round"><path d="M14 46 A62 62 0 0 0 20 112" stroke-width="2.5"/><path d="M6 56 A70 70 0 0 0 12 104" stroke-width="1.6" opacity=".7"/></g>` },
+    moon: { back: window.FRAME_DECO.moon.back + `<g class="moon">${im('moon', -30, 6, 92)}</g>` },
+    comic: { front: `<g class="lines" stroke="#111" stroke-width="2.5" stroke-linecap="round"><path d="M14 40 l-9-5 M10 72 h-9 M14 104 l-9 5 M130 104 l9 5"/></g><g class="bam">${im('bam', 92, -6, 54)}</g>` },
+  });
+
   // разметка украшения для рамки id (или '')
   window.frameDecoHTML = id => {
     const d = window.FRAME_DECO[id];
