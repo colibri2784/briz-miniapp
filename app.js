@@ -3224,7 +3224,7 @@ const CHESS_SKINS = {
   retro: { lt: '#9bbc0f', dk: '#8bac0f', w: ['#e0f8cf', '#306230'], b: ['#0f380f', '#306230'] },
   jelly: { lt: '#fff0f5', dk: '#ffc9dc', jelly: true },
   space: { lt: '#262d66', dk: '#121640', w: ['#eaf6ff', '#7fb2ff'], b: ['#c08cff', '#4a1f9a'], glow: true },
-  lava: { lt: '#3a1a10', dk: '#160a07', w: ['#ffb347', '#c2410c'], b: ['#1c1c22', '#ff5a1f'], glow: 'w' },
+  lava: { lt: '#3a1a10', dk: '#160a07', w: ['#ffb347', '#c2410c'], b: ['#3a3a46', '#ff7a2f'], glow: 'w' },
   neon: { lt: '#1c1c3a', dk: '#2c1f55', w: ['#3af2ff', '#0a6f7a'], b: ['#ff4fd8', '#7a1a66'], glow: true },
   gold: { lt: '#2e2e2e', dk: '#141414', w: ['#ffd76a', '#9a6e12'], b: ['#e6e6e6', '#7c7c7c'], glow: true },
 };
