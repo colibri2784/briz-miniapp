@@ -1201,6 +1201,7 @@ body.inroom #snow { display: none; } /* в играх с друзьями сне
 /* комикс */
 .avatar.fr-comic { padding: 6px; box-shadow: 0 0 0 3px #111, 4px 5px 0 3px #111 !important; }
 .avatar.fr-hero { margin-bottom: 26px; }
+.avatar.fr-wreath { margin-bottom: 18px; }
 .sc-player .avatar.fr-hero { margin-bottom: 14px; }
 .fr-comic { background: radial-gradient(circle, #000 1.1px, transparent 1.6px) 0 0 / 5px 5px, conic-gradient(from var(--a), #ffd400, #ff3b3b, #ffd400, #3aa0ff, #ffd400) !important;
   animation: spin 3s linear infinite; box-shadow: 0 0 0 2px #111; }
@@ -1248,3 +1249,12 @@ body.inroom #snow { display: none; } /* в играх с друзьями сне
 .fr-hero .emblem { transform-origin: 72px 124px; animation: femb 2.4s ease-in-out infinite; }
 @keyframes femb { 50% { transform: scale(1.08); filter: drop-shadow(0 0 4px #ffcc00); } }
 @media (prefers-reduced-motion: reduce) { .avatar .deco * { animation: none !important; } }
+/* новогодний венок (ограниченный) */
+.fr-wreath { background: conic-gradient(from var(--a), #1f6b3a, #3a9d5d, #174f2c, #d7263d, #1f6b3a) !important; animation: spin 9s linear infinite; box-shadow: 0 0 18px rgb(255 216 77 / .35); }
+.fr-wreath .bulb { animation: fbulb 1.4s ease-in-out infinite; }
+@keyframes fbulb { 50% { opacity: .25; } }
+.fr-wreath .bow { transform-origin: 72px 122px; animation: fbow 3s ease-in-out infinite; }
+@keyframes fbow { 50% { transform: rotate(-4deg); } }
+.sitem { position: relative; }
+.slim { position: absolute; top: 6px; left: 50%; transform: translateX(-50%); padding: 1px 7px; border-radius: 8px; background: #d7263d; color: #fff;
+  font-size: 10px; font-weight: 800; font-style: normal; white-space: nowrap; }

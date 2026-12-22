@@ -1757,21 +1757,23 @@ const FRAMES = [
 
 // Рамки из магазина (покупаются за Briz)
 const SHOP_FRAMES = [
-  { id: 'ice', price: 300, ring: 'conic-gradient(#e0f7ff, #7fd8ff, #ffffff, #4fb3ff, #e0f7ff)' },
-  { id: 'sakura', price: 380, ring: 'conic-gradient(#ffd1e8, #ff8fc7, #fff0f6, #ff6fae, #ffd1e8)' },
-  { id: 'toxic', price: 450, ring: 'conic-gradient(#aaff00, #33cc33, #eaff66, #00aa55, #aaff00)' },
-  { id: 'space', price: 680, ring: 'conic-gradient(#1a1a6e, #7b2ff7, #00d4ff, #ff4fd8, #1a1a6e)' },
-  { id: 'rainbow', price: 900, ring: 'conic-gradient(#ff3b3b, #ff9f1c, #ffe066, #3ddc84, #3aa0ff, #9166ff, #ff3b3b)' },
-  { id: 'cat', price: 500, ring: 'conic-gradient(#f0a66d, #ffd7b0, #c97a45, #f0a66d)' },
-  { id: 'pixel', price: 700, ring: 'conic-gradient(#3ddc84, #3aa0ff, #ffd400, #ff3b6b, #3ddc84)' },
-  { id: 'glitch', price: 900, ring: 'linear-gradient(90deg, #00f0ff, #fff, #ff2bd6)' },
-  { id: 'angel', price: 1200, ring: 'conic-gradient(#fffbe8, #ffe27a, #ffffff, #ffd84d, #fffbe8)' },
+  { id: 'ice', price: 220, ring: 'conic-gradient(#e0f7ff, #7fd8ff, #ffffff, #4fb3ff, #e0f7ff)' },
+  { id: 'sakura', price: 280, ring: 'conic-gradient(#ffd1e8, #ff8fc7, #fff0f6, #ff6fae, #ffd1e8)' },
+  { id: 'toxic', price: 340, ring: 'conic-gradient(#aaff00, #33cc33, #eaff66, #00aa55, #aaff00)' },
+  { id: 'space', price: 500, ring: 'conic-gradient(#1a1a6e, #7b2ff7, #00d4ff, #ff4fd8, #1a1a6e)' },
+  { id: 'rainbow', price: 680, ring: 'conic-gradient(#ff3b3b, #ff9f1c, #ffe066, #3ddc84, #3aa0ff, #9166ff, #ff3b3b)' },
+  { id: 'pixel', price: 400, ring: 'conic-gradient(#3ddc84, #3aa0ff, #ffd400, #ff3b6b, #3ddc84)' },
+  { id: 'glitch', price: 500, ring: 'linear-gradient(90deg, #00f0ff, #fff, #ff2bd6)' },
+  { id: 'chess', price: 550, ring: 'repeating-conic-gradient(#15151a 0 30deg, #f3efe6 30deg 60deg)' },
+  { id: 'comic', price: 650, ring: 'conic-gradient(#ffd400, #ff3b3b, #ffd400, #3aa0ff, #ffd400)' },
+  { id: 'hero', price: 800, ring: 'conic-gradient(#e62429, #8b0000, #ffcc00, #e62429)' },
+  // ограниченная: купить можно только до 15 января (потом видна лишь тем, у кого есть)
+  { id: 'wreath', price: 300, until: '2027-01-16', ring: 'conic-gradient(#1f6b3a, #3a9d5d, #174f2c, #d7263d, #1f6b3a)' },
   // за Telegram Stars (оплата через бота, сервер помнит покупку; цены — как на сервере в stars.py)
+  { id: 'cat', stars: 50, ring: 'conic-gradient(#f0a66d, #ffd7b0, #c97a45, #f0a66d)' },
   { id: 'stars', stars: 50, ring: 'conic-gradient(#ffb800, #fff2a8, #ff9500, #ffb800)' },
-  { id: 'chess', stars: 50, ring: 'repeating-conic-gradient(#15151a 0 30deg, #f3efe6 30deg 60deg)' },
-  { id: 'comic', stars: 75, ring: 'conic-gradient(#ffd400, #ff3b3b, #ffd400, #3aa0ff, #ffd400)' },
   { id: 'plane', stars: 75, ring: 'conic-gradient(#2AABEE, #7fd4ff, #229ED9, #2AABEE)' },
-  { id: 'hero', stars: 100, ring: 'conic-gradient(#e62429, #8b0000, #ffcc00, #e62429)' },
+  { id: 'angel', stars: 100, ring: 'conic-gradient(#fffbe8, #ffe27a, #ffffff, #ffd84d, #fffbe8)' },
 ];
 SHOP_FRAMES.forEach(f => FRAMES.push(Object.assign({ test: () => owns('frame:' + f.id) }, f)));
 // «Туман» — особая рамка организатора (не продаётся, остальным не видна в списках)
@@ -3213,7 +3215,7 @@ function starGot(key) {
 }
 
 function shopItems() {
-  if (shopCat === 'frames') return FRAMES.filter(f => !f.admin || isAdmin).map(f => ({ id: f.id, price: f.price || 0, stars: f.stars || 0, earn: !f.price && !f.stars && f.id !== 'breeze', ring: f.ring,
+  if (shopCat === 'frames') return FRAMES.filter(f => (!f.admin || isAdmin) && (!f.until || new Date() < new Date(f.until) || owns('frame:' + f.id))).map(f => ({ id: f.id, price: f.price || 0, stars: f.stars || 0, earn: !f.price && !f.stars && f.id !== 'breeze', ring: f.ring, lim: !!f.until,
     owned: isAdmin || f.id === 'breeze' || (f.price || f.stars ? owns('frame:' + f.id) : !!f.test(profileStats())), on: (S.frame || 'breeze') === f.id, need: f.need }));
   const slot = SLOT[shopCat], cur = myCos()[slot];
   return SHOP[shopCat].map(([id, icon, price]) => ({ id, icon, price, owned: price === 0 || owns(slot + ':' + id), on: cur === id }));
@@ -3251,7 +3253,7 @@ function drawShop() {
     <button class="sitem ${i.id === pick.id ? 'pick' : ''} ${i.on ? 'on' : ''}" data-item="${i.id}">
       ${shopCat === 'frames' ? `<i class="sring fr-${i.id}" style="--ring:${i.ring}"></i>`
         : shopCat === 'tiles' ? `<span class="ptile small tile-${i.id}">${L2('АБ', 'AB')}</span>` : `<span class="sicon noico">${i.icon}</span>`}
-      <small>${i.on ? t('equipped') : i.owned ? t('equip') : i.earn ? '🏆' : i.stars ? i.stars + ' ⭐' : i.price + ' 🪙'}</small></button>`).join('');
+      ${i.lim && !i.owned ? `<em class="slim">${L2('до 15.01', 'until Jan 15')}</em>` : ''}<small>${i.on ? t('equipped') : i.owned ? t('equip') : i.earn ? '🏆' : i.stars ? i.stars + ' ⭐' : i.price + ' 🪙'}</small></button>`).join('');
   document.querySelectorAll('[data-item]').forEach(b => b.onclick = () => { shopPick = b.dataset.item; tap(); drawShop(); });
   const btn = document.getElementById('sact');
   btn.disabled = false;

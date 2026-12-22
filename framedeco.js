@@ -47,6 +47,7 @@
     <filter id="glow" x="-50%" y="-200%" width="200%" height="500%"><feGaussianBlur stdDeviation="2.5"/></filter>
     <linearGradient id="cape" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6d000c"/><stop offset=".25" stop-color="#c8121c"/><stop offset=".5" stop-color="#ff3a3a"/><stop offset=".75" stop-color="#c8121c"/><stop offset="1" stop-color="#6d000c"/></linearGradient>
     <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3a8"/><stop offset=".5" stop-color="#ffc400"/><stop offset="1" stop-color="#b37800"/></linearGradient>
+    <linearGradient id="bowg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff5a5f"/><stop offset="1" stop-color="#a50e1c"/></linearGradient>
     <linearGradient id="ivory" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#efe8d8"/><stop offset="1" stop-color="#cbbf9f"/></linearGradient>
   </defs>`;
 
@@ -64,7 +65,39 @@
     return `<g class="${cls}">${s}</g>`;
   };
 
+
+  // новогодний венок: хвоя, ягоды, мигающая гирлянда, бант, снег сверху (детерминированный «случай» — одинаково у всех)
+  function wreath() {
+    let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    const G = ['#174f2c', '#1f6b3a', '#2e8b4e', '#3a9d5d', '#0f3d22'];
+    let n = '';
+    for (let i = 0; i < 150; i++) {
+      const a = i / 150 * Math.PI * 2 + rnd() * .05, r = 51 + rnd() * 10, x = 72 + Math.cos(a) * r, y = 72 + Math.sin(a) * r;
+      const d = a + Math.PI / 2 + (rnd() - .5) * 1.6, L = 5 + rnd() * 4;
+      n += `<path d="M${(x - Math.cos(d) * L / 2).toFixed(1)} ${(y - Math.sin(d) * L / 2).toFixed(1)} L${(x + Math.cos(d) * L / 2).toFixed(1)} ${(y + Math.sin(d) * L / 2).toFixed(1)}" stroke="${G[i % 5]}" stroke-width="${(1.8 + rnd()).toFixed(1)}" stroke-linecap="round"/>`;
+    }
+    let b = '';
+    [20, 55, 95, 140, 200, 235, 300, 335].forEach(deg => {
+      const a = deg * Math.PI / 180, x = 72 + Math.cos(a) * 58, y = 72 + Math.sin(a) * 58;
+      [[0, 0], [3.4, 1.6], [.8, 3.6]].forEach(([dx, dy]) => {
+        b += `<circle cx="${(x + dx).toFixed(1)}" cy="${(y + dy).toFixed(1)}" r="2.4" fill="#d7263d" stroke="#8e1020" stroke-width=".5"/><circle cx="${(x + dx - .7).toFixed(1)}" cy="${(y + dy - .7).toFixed(1)}" r=".7" fill="#fff" opacity=".8"/>`;
+      });
+    });
+    let l = '';
+    const LC = ['#ffd84d', '#ff4d6d', '#4dc3ff', '#7dff8a'];
+    for (let i = 0; i < 16; i++) {
+      const a = (i / 16) * Math.PI * 2 + .2, x = 72 + Math.cos(a) * 54, y = 72 + Math.sin(a) * 54;
+      l += `<circle class="bulb" style="animation-delay:${(i % 4) * .35}s" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.3" fill="${LC[i % 4]}"/>`;
+    }
+    const snow = '<g fill="#fff" opacity=".92"><ellipse cx="60" cy="15" rx="9" ry="3.2"/><ellipse cx="78" cy="14" rx="8" ry="3"/><ellipse cx="44" cy="21" rx="6" ry="2.5" transform="rotate(-25 44 21)"/><ellipse cx="96" cy="19" rx="6" ry="2.4" transform="rotate(22 96 19)"/></g>';
+    const bow = `<g class="bow"><path d="M72 122 C60 110 46 112 48 122 C50 132 62 128 72 122Z" fill="url(#bowg)" stroke="#7a0a16" stroke-width="1.2"/>
+      <path d="M72 122 C84 110 98 112 96 122 C94 132 82 128 72 122Z" fill="url(#bowg)" stroke="#7a0a16" stroke-width="1.2"/>
+      <path d="M69 124 L60 142 L66 139 L69 144 L72 126Z M75 124 L84 142 L78 139 L75 144 L72 126Z" fill="#c8121c" stroke="#7a0a16" stroke-width="1"/>
+      <ellipse cx="72" cy="122.5" rx="4.5" ry="5" fill="#e62429" stroke="#7a0a16" stroke-width="1.2"/></g>`;
+    return `<g>${n}</g>${snow}<g>${b}</g><g>${l}</g>${bow}`;
+  }
   window.FRAME_DECO = {
+    wreath: { front: wreath() },
     defs: DEFS,
     chess: {
       front: `<g class="king"><rect x="61" y="27" width="22" height="5" rx="1.5" fill="#15151a" stroke="#f3efe6" stroke-width="1.5"/>

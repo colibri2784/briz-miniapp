@@ -526,7 +526,7 @@ async def health(request):
 FRAME_RE = re.compile(r"\A[a-z]{1,16}\Z")  # \Z, а не $: «$» пропускает перевод строки в конце
 FREE_COS = {"heart": "red", "bomb": "classic", "boom": "boom", "tile": "base"}
 CLIENT_MIN_VER = 11  # старые копии (Briz считали сами) обязаны обновиться
-SHOP_FRAMES = {"ice", "sakura", "toxic", "space", "rainbow", "cat", "pixel", "glitch", "angel"}
+SHOP_FRAMES = {"ice", "sakura", "toxic", "space", "rainbow", "pixel", "glitch", "chess", "comic", "hero", "wreath"}
 ADMIN_FRAMES = {"fog"}  # «Туман» — только у организатора
 
 
