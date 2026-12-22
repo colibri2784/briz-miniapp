@@ -1658,7 +1658,7 @@ function renderDetective() {
     $app.innerHTML = `${gameBar()}
       <div class="progress"><div style="width:${i / cases.length * 100}%"></div></div>
       <div class="meta"><span class="tag">🔎 ${L2('Дело', 'Case')} ${i + 1} / ${cases.length}</span><span>${'⭐'.repeat(c.d)}</span></div>
-      <article class="dcase">${c.pic ? `<img class="dpic" src="img/det/${esc(c.id)}${lg === 'ru' ? '' : '_en'}.webp?v=2" alt="" loading="eager">` : ''}<h2 class="dtitle">${esc(c.title)}</h2><p class="dstory">${esc(c.story)}</p></article>
+      <article class="dcase">${c.pic ? `<img class="dpic" src="img/det/${esc(c.id)}${lg === 'ru' ? '' : '_en'}.webp?v=3" alt="" loading="eager">` : ''}<h2 class="dtitle">${esc(c.title)}</h2><p class="dstory">${esc(c.story)}</p></article>
       <h2 class="question">${esc(c.q)}</h2>
       <div class="options">${opts.map((o, k) => `<button class="opt" data-k="${k}">${esc(o)}</button>`).join('')}</div>
       <div id="why"></div>`;
