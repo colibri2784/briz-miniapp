@@ -1845,9 +1845,9 @@ function renderProfile() {
     ${inTelegram && myCc ? `<button class="uilang cctoggle" id="cctog"><span>${flagOf(myCc)} ${t('cc_show')}</span><i class="sw ${myCcHide ? '' : 'on'}"></i></button>` : ''}
 
     <h3 class="h">${t('frames')}</h3>
-    <div class="frames">${frames.map(f => `
+    <div class="frames">${frames.filter(f => f.id === 'breeze' || hasDeco(f.id) || f.id === cur.id || (trying && f.id === trying.id) || (f.open && !isAdmin)).map(f => `
       <button class="frame ${f.open ? '' : 'locked'} ${f.id === cur.id ? 'sel' : ''} ${trying && f.id === trying.id ? 'try' : ''}" data-frame="${f.id}">
-        <i class="fr-${f.id}" style="--ring:${f.ring}"></i><b>${f.name}</b>
+        ${hasDeco(f.id) ? `<span class="avatar mini fr-${f.id}" style="--ring:${f.ring}">${deco(f.id)}<div></div></span>` : `<i class="fr-${f.id}" style="--ring:${f.ring}"></i>`}<b>${f.name}</b>
         <small>${f.open ? (f.id === cur.id ? t('worn') : t('wear')) : trying && f.id === trying.id ? t('trying') : '🔒 ' + f.need}</small></button>`).join('')}
     </div>
     <p class="note">${inTelegram ? t('saved_server') : t('saved_local')}</p>`;

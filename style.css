@@ -1291,8 +1291,9 @@ body.inroom #snow { display: none; } /* в играх с друзьями сне
 .minib.m4 { grid-template-columns: repeat(4, 1fr); width: 150px; margin: 0 auto; position: relative; border-radius: 12px; }
 
 /* мини-аватарка с украшением в плитке магазина */
-.sitem .avatar.mini { width: 46px; height: 46px; padding: 3px !important; margin: 4px 0 0 !important; box-shadow: none; }
-.sitem .avatar.mini > div { border-width: 2px; }
+.frame .avatar.mini, .sitem .avatar.mini { width: 46px; height: 46px; padding: 3px !important; margin: 4px 0 0 !important; box-shadow: none; }
+.frame .avatar.mini > div, .sitem .avatar.mini > div { border-width: 2px; }
+.frame .avatar.mini { margin: 6px auto 8px !important; }
 
 /* жизни (lives.js) */
 .life { width: 1.15em; height: 1.15em; vertical-align: -.2em; margin: 0 1px; overflow: visible; animation: lbeat 1.4s ease-in-out infinite; transform-origin: 50% 60%; }
