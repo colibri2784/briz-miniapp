@@ -2177,7 +2177,7 @@ function inviteByLink() {
 const deco = id => (typeof frameDecoHTML === 'function' && /^[a-z]{1,16}$/.test(id || '') ? frameDecoHTML(id) : ''); // украшение рамки (framedeco.js)
 const hasDeco = id => typeof FRAME_DECO === 'object' && !!FRAME_DECO[id] && id !== 'defs';
 const frameRing = id => (FRAMES.find(f => f.id === id) || FRAMES[0]).ring;
-const ava = (p, cls) => `<span class="mava fr-${esc(p.frame || 'breeze')} ${cls || ''}" style="--ring:${frameRing(p.frame)}">${cls === 'big' ? deco(p.frame) : ''}<span>${esc(([...(p.name || '?')][0] || '?').toUpperCase())}${p.id === myTgId && myPhoto ? myPhotoImg(p.av) : avaImg(p.id, p.av)}</span>${(p.id === myTgId ? (myCcHide ? '' : myCc) : p.cc) ? `<i class="ccf">${flagOf(p.id === myTgId ? myCc : p.cc)}</i>` : ''}</span>`;
+const ava = (p, cls) => `<span class="mava fr-${esc(p.frame || 'breeze')} ${cls || ''}" style="--ring:${frameRing(p.frame)}">${cls === 'big' || cls === 'rk' ? deco(p.frame) : ''}<span>${esc(([...(p.name || '?')][0] || '?').toUpperCase())}${p.id === myTgId && myPhoto ? myPhotoImg(p.av) : avaImg(p.id, p.av)}</span>${(p.id === myTgId ? (myCcHide ? '' : myCc) : p.cc) ? `<i class="ccf">${flagOf(p.id === myTgId ? myCc : p.cc)}</i>` : ''}</span>`;
 const pcos = p => (p && p.cos) || {};
 const hearts = p => Array.from({ length: Math.max(0, p.lives) }, (_, i) => lifeIcon(pcos(p).heart, i)).join('') + lifeLost(pcos(p).heart).repeat(Math.max(0, 3 - p.lives));
 const OLD_SKINS = new Set(['wood', 'green', 'ice', 'candy']); // старые скины шахмат — только у купивших
@@ -3358,7 +3358,7 @@ function renderTop() {
     const el = document.getElementById('toplist');
     if (!el || screen !== 'top' || board !== topBoard) return;
     const rows = data.top.map((r, i) => `<div class="trow ${r.me ? 'me' : ''}" data-uid="${r.id}">
-        <span class="tplace">${['🥇', '🥈', '🥉'][i] || i + 1}</span>${ava(r)}
+        <span class="tplace">${['🥇', '🥈', '🥉'][i] || i + 1}</span>${ava(r, 'rk')}
         <b>${esc(r.name)}${r.me ? ' ' + t('you') : ''}</b><span class="twins">${r.v} ${icon}</span></div>`).join('');
     el.innerHTML = `<div class="tme">${t('tb_me', { v: '<b>' + data.me.v + ' ' + icon + '</b>' })}${data.me.place ? ' · ' + t('place', { n: '<b>' + data.me.place + '</b>' }) : ''}
       <span class="small"> · ${t('online', { n: data.online })}</span></div>

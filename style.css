@@ -1182,10 +1182,10 @@ body.inroom #snow { display: none; } /* в играх с друзьями сне
   #app[data-screen="detective"] .dpic { grid-row: 1 / span 2; width: 100%; margin: 0; border-radius: 14px; } }
 
 /* ---------- Украшения рамок (framedeco.js) ---------- */
-.avatar, .mava.big { isolation: isolate; }
-.mava.big .deco, .avatar .deco { position: absolute; left: -22%; top: -22%; width: 144%; height: 144%; pointer-events: none; overflow: visible; z-index: 2; }
-.avatar .deco.back, .mava.big .deco.back { z-index: -1; }
-.mava.big .deco * { transform-box: view-box; }
+.avatar, .mava.big, .mava.rk { isolation: isolate; }
+.mava.big .deco, .mava.rk .deco, .avatar .deco { position: absolute; left: -22%; top: -22%; width: 144%; height: 144%; pointer-events: none; overflow: visible; z-index: 2; }
+.avatar .deco.back, .mava.big .deco.back, .mava.rk .deco.back { z-index: -1; }
+.mava.big .deco *, .mava.rk .deco * { transform-box: view-box; }
 .avatar .deco * { transform-box: view-box; }
 @keyframes frot { to { transform: rotate(360deg); } }
 @keyframes ftw { 0%, 100% { opacity: 0; transform: scale(.3); } 50% { opacity: 1; transform: scale(1); } }
@@ -1427,3 +1427,4 @@ img.life.l-lost { animation: none !important; opacity: .9; }
 .fr-fog .fog2 { transform-origin: 72px 72px; animation: ffog2 10s linear infinite; opacity: .55; }
 @keyframes ffog2 { from { transform: rotate(0) scale(1); } 50% { transform: rotate(-180deg) scale(1.04); } to { transform: rotate(-360deg) scale(1); } }
 .avatar.fr-fog { margin-bottom: 16px; }
+.mava.rk { width: 42px; height: 42px; margin: 0 6px; }
