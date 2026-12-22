@@ -1201,8 +1201,8 @@ body.inroom #snow { display: none; } /* в играх с друзьями сне
 .fr-plane .orbit { transform-origin: 72px 72px; animation: frot 4.5s linear infinite; }
 /* комикс */
 .avatar.fr-comic { padding: 6px; box-shadow: 0 0 0 3px #111, 4px 5px 0 3px #111 !important; }
-.avatar.fr-hero { margin-bottom: 26px; }
-.avatar.fr-wreath { margin-bottom: 18px; }
+.avatar.fr-hero { margin-bottom: 18px; }
+.avatar.fr-wreath { margin-bottom: 10px; }
 .sc-player .avatar.fr-hero { margin-bottom: 14px; }
 .fr-comic { background: radial-gradient(circle, #000 1.1px, transparent 1.6px) 0 0 / 5px 5px, conic-gradient(from var(--a), #ffd400, #ff3b3b, #ffd400, #3aa0ff, #ffd400) !important;
   animation: spin 3s linear infinite; box-shadow: 0 0 0 2px #111; }

@@ -211,24 +211,24 @@
   Object.assign(window.FRAME_DECO, {
     cat: { back: `<g transform="rotate(-4 40 40)"><g class="earL">${im('ear1', 22, -6, 48)}</g></g>${mir(`<g transform="rotate(-4 40 40)"><g class="earR">${im('ear1', 22, -6, 48)}</g></g>`)}` },
     angel: {
-      back: `<g class="wL">${im('wing', -30, 22, 82)}</g>${mir(`<g class="wL">${im('wing', -30, 22, 82)}</g>`)}`,
+      back: `<g class="wL">${im('wing', -22, 28, 70)}</g>${mir(`<g class="wL">${im('wing', -22, 28, 70)}</g>`)}`,
       front: window.FRAME_DECO.angel.front,
     },
     hero: {
-      back: `<g class="capei">${im('cape', 4, 52, 136)}</g>`,
-      front: `<g class="emblem">${im('emblem', 55, 106, 34)}</g>`,
+      back: `<g class="capei">${im('cape', 18, 66, 108)}</g>`,
+      front: `<g class="emblem">${im('emblem', 58, 106, 28)}</g>`,
     },
-    wreath: { front: `<g class="wr">${im('wreath', -20, -18, 184)}</g>` },
-    chess: { front: `<g class="king">${im('king', 54, -22, 36)}</g><g class="knight">${im('knight', 100, 92, 44)}</g>` },
-    plane: { front: `<g class="orbit"><path d="M72 9 A63 63 0 0 0 20 36" fill="none" stroke="#bfe6ff" stroke-width="2" stroke-dasharray="2 5" stroke-linecap="round" opacity=".7"/>${im('plane', 58, -8, 34)}</g>` },
+    wreath: { back: `<g class="wr">${im('wreath', 4, 6, 136)}</g>` }, // за аватаркой: ветки и бант выглядывают по краю
+    chess: { front: `<g class="king">${im('king', 58, -8, 28)}</g><g class="knight">${im('knight', 102, 98, 34)}</g>` },
+    plane: { front: `<g class="orbit"><path d="M72 9 A63 63 0 0 0 20 36" fill="none" stroke="#bfe6ff" stroke-width="2" stroke-dasharray="2 5" stroke-linecap="round" opacity=".7"/>${im('plane', 60, -4, 28)}</g>` },
     stars: { front: starsImg(63, 7, 13, 'belt1', 0) + starsImg(57, 5, 8, 'belt2', .45) },
     butterfly: { front: [['bfblue', 4, 6, 40, 0], ['bfpink', 106, 44, 32, .4], ['bforange', 10, 104, 30, .8]].map(([n, x, y, w, d]) =>
       `<g class="bfly" style="animation-delay:${d}s"><g class="flap" style="animation-delay:${d}s">${im(n, x, y, w)}</g></g>`).join('') },
     cards: { back: window.FRAME_DECO.cards.back, front: `<g class="corbit">${[['cardace', 0], ['cardking', 90], ['cardace', 180], ['cardking', 270]].map(([n, a]) =>
-      `<g transform="rotate(${a} 72 72)"><g class="cwob" style="animation-delay:${a / 200}s">${im(n, 58, -10, 28)}</g></g>`).join('')}</g>` },
+      `<g transform="rotate(${a} 72 72)"><g class="cwob" style="animation-delay:${a / 200}s">${im(n, 61, -2, 22)}</g></g>`).join('')}</g>` },
     angry: { front: `<g class="vein">${im('anger', 100, 4, 42)}</g><g class="rage" fill="none" stroke="#ff4d4d" stroke-linecap="round"><path d="M14 46 A62 62 0 0 0 20 112" stroke-width="2.5"/><path d="M6 56 A70 70 0 0 0 12 104" stroke-width="1.6" opacity=".7"/></g>` },
     moon: { back: `<g class="moon">${im('moonfull', -4, -4, 124)}</g>` }, // затмение: аватарка закрывает кровавую луну, виден серп
-    comic: { front: `<g class="lines" stroke="#111" stroke-width="2.5" stroke-linecap="round"><path d="M14 40 l-9-5 M10 72 h-9 M14 104 l-9 5 M130 104 l9 5"/></g><g class="bam">${im('bam', 92, -6, 54)}</g>` },
+    comic: { front: `<g class="lines" stroke="#111" stroke-width="2.5" stroke-linecap="round"><path d="M14 40 l-9-5 M10 72 h-9 M14 104 l-9 5 M130 104 l9 5"/></g><g class="bam">${im('bam', 96, 0, 44)}</g>` },
   });
 
   // разметка украшения для рамки id (или '')

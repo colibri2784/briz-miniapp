@@ -1767,7 +1767,6 @@ const SHOP_FRAMES = [
   { id: 'chess', price: 550, ring: 'repeating-conic-gradient(#15151a 0 30deg, #f3efe6 30deg 60deg)' },
   { id: 'comic', price: 650, ring: 'conic-gradient(#ffd400, #ff3b3b, #ffd400, #3aa0ff, #ffd400)' },
   { id: 'hero', price: 800, ring: 'conic-gradient(#e62429, #8b0000, #ffcc00, #e62429)' },
-  { id: 'angry', price: 300, ring: 'conic-gradient(#ff2a3d, #ff8a3d, #ff2a3d, #8a0010, #ff2a3d)' },
   { id: 'butterfly', price: 450, ring: 'conic-gradient(#7fe0ff, #ff8fd0, #ffd36b, #7fe0ff)' },
   { id: 'cards', price: 600, ring: 'conic-gradient(#d14dff, #ff4fa3, #6b2bff, #d14dff)' },
   { id: 'moon', price: 700, ring: 'conic-gradient(#2a0005, #b3001b, #ff3b3b, #3d0008, #2a0005)' },
