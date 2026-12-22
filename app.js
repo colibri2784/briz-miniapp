@@ -2176,6 +2176,7 @@ function inviteByLink() {
 
 // ---------- Экран комнаты ----------
 const deco = id => (typeof frameDecoHTML === 'function' && /^[a-z]{1,16}$/.test(id || '') ? frameDecoHTML(id) : ''); // украшение рамки (framedeco.js)
+const hasDeco = id => typeof FRAME_DECO === 'object' && !!FRAME_DECO[id] && id !== 'defs';
 const frameRing = id => (FRAMES.find(f => f.id === id) || FRAMES[0]).ring;
 const ava = (p, cls) => `<span class="mava fr-${esc(p.frame || 'breeze')} ${cls || ''}" style="--ring:${frameRing(p.frame)}"><span>${esc(([...(p.name || '?')][0] || '?').toUpperCase())}${p.id === myTgId && myPhoto ? myPhotoImg(p.av) : avaImg(p.id, p.av)}</span>${(p.id === myTgId ? (myCcHide ? '' : myCc) : p.cc) ? `<i class="ccf">${flagOf(p.id === myTgId ? myCc : p.cc)}</i>` : ''}</span>`;
 const pcos = p => (p && p.cos) || {};
@@ -3248,7 +3249,9 @@ function starGot(key) {
 
 function shopItems() {
   if (shopCat === 'frames') return FRAMES.filter(f => (!f.admin || isAdmin) && (!f.until || new Date() < new Date(f.until) || owns('frame:' + f.id))).map(f => ({ id: f.id, price: f.price || 0, stars: f.stars || 0, earn: !f.price && !f.stars && f.id !== 'breeze', ring: f.ring, lim: !!f.until,
-    owned: isAdmin || f.id === 'breeze' || (f.price || f.stars ? owns('frame:' + f.id) : !!f.test(profileStats())), on: (S.frame || 'breeze') === f.id, need: f.need }));
+    owned: isAdmin || f.id === 'breeze' || (f.price || f.stars ? owns('frame:' + f.id) : !!f.test(profileStats())), on: (S.frame || 'breeze') === f.id, need: f.need }))
+    // в магазине — только рамки с украшениями; старые простые кольца видны лишь тем, у кого они есть (и в профиле)
+    .filter(i => i.id === 'breeze' || i.on || hasDeco(i.id) || (i.owned && !isAdmin));
   const slot = SLOT[shopCat], cur = myCos()[slot];
   return SHOP[shopCat].map(([id, icon, price]) => ({ id, icon, price, owned: price === 0 || owns(slot + ':' + id), on: cur === id }));
 }
@@ -3283,7 +3286,7 @@ function drawShop() {
       <span class="ptile tile-${c.tile}">${LANG === 'ru' || LANG === 'uk' ? 'РА' : 'LE'}</span></div>`;
   document.getElementById('sgrid').innerHTML = items.map(i => `
     <button class="sitem ${i.id === pick.id ? 'pick' : ''} ${i.on ? 'on' : ''}" data-item="${i.id}">
-      ${shopCat === 'frames' ? `<i class="sring fr-${i.id}" style="--ring:${i.ring}"></i>`
+      ${shopCat === 'frames' ? (hasDeco(i.id) ? `<span class="avatar mini fr-${i.id}" style="--ring:${i.ring}">${deco(i.id)}<div></div></span>` : `<i class="sring fr-${i.id}" style="--ring:${i.ring}"></i>`)
         : shopCat === 'chess' ? miniBoard(i.id, 2)
         : shopCat === 'tiles' ? `<span class="ptile small tile-${i.id}">${L2('АБ', 'AB')}</span>` : `<span class="sicon noico">${i.icon}</span>`}
       ${i.lim && !i.owned ? `<em class="slim">${L2('до 15.01', 'until Jan 15')}</em>` : ''}<small>${i.on ? t('equipped') : i.owned ? t('equip') : i.earn ? '🏆' : i.stars ? i.stars + ' ⭐' : i.price + ' 🪙'}</small></button>`).join('');

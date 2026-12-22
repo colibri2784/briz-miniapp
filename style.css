@@ -1288,3 +1288,7 @@ body.inroom #snow { display: none; } /* в играх с друзьями сне
 .minib .piece { width: 86%; height: 86%; }
 .minib.m2 { grid-template-columns: repeat(2, 1fr); width: 52px; }
 .minib.m4 { grid-template-columns: repeat(4, 1fr); width: 150px; margin: 0 auto; position: relative; border-radius: 12px; }
+
+/* мини-аватарка с украшением в плитке магазина */
+.sitem .avatar.mini { width: 46px; height: 46px; padding: 3px !important; margin: 4px 0 0 !important; box-shadow: none; }
+.sitem .avatar.mini > div { border-width: 2px; }
