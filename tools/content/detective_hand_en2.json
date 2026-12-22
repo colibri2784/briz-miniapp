@@ -2,92 +2,92 @@
  {
   "id": "h31",
   "d": 1,
-  "title": "The Wet Dog",
-  "story": "A neighbor's umbrella went missing from the hallway. It had been pouring rain all morning. Dog owner Timofey: \"I didn't go out today, Baron and I were home all day.\" Student Yana: \"I came back from university in the pouring rain.\" Grandma Klava: \"I was knitting all day.\" Postman Savva: \"I was delivering newspapers, got soaked to the bone.\" At Timofey's feet lay Baron — his fur was wet, his paws muddy.",
-  "q": "Who is lying?",
+  "title": "A Wet Day",
+  "story": "An umbrella belonging to a neighbor went missing from the shared hallway. It has been raining non-stop since morning. Timofey: 'Baron and I haven't been out today. He's wet because I just gave him a bath after yesterday's walk.' Timofey's sweater is dry, but Baron's fur is wet and there is brown mud between the pads of his paws. Student Yana returned from classes, her hair is wet: 'I forgot my umbrella at home.' Grandma Klava is knitting a sock. Postman Savva is soaked to the bone.",
+  "q": "Who took the umbrella?",
   "a": [
    "Timofey",
-   "Yana",
-   "Grandma Klava",
-   "Postman Savva"
+   "Student Yana",
+   "Postman Savva",
+   "Grandma Klava"
   ],
-  "why": "If they were home all day, why is Baron's fur wet and his paws muddy? Timofey took the dog out in the rain."
+  "why": "After a bath, the dog's paws would be clean. The mud between the pads means the dog walked outside in the rain today. But Timofey himself is dry. The only way to stay dry in this rain is to have an umbrella, and he never mentioned his own umbrella. Yana and Savva got wet precisely because they didn't have one."
  },
  {
   "id": "h32",
   "d": 1,
-  "title": "The Watchmaker's Riddle",
-  "story": "A gold watch was stolen from the watchmaker's workshop. Apprentice Yefim said: \"I spent the whole evening repairing an alarm clock under the desk lamp.\" Apprentice Raya: \"I was sweeping.\" Client Boris: \"I picked up my watch at six and left immediately.\" Courier Tikhon: \"I was waiting outside.\" The detective looked at Yefim's workbench: the lamp was cold, and the alarm clock was still in its box, not even opened.",
+  "title": "The Alarm Clock",
+  "story": "A gold watch went missing from the watchmaker's workshop. Apprentice Yefim: 'I spent the whole evening repairing a client's alarm clock under the lamp, just finished.' Apprentice Raya was sweeping; there were wood shavings and dust in her dustpan. Client Boris: 'I picked up my pocket watch at six and left.' Courier Tikhon was waiting for a package outside. On Yefim's workbench sits a box with the alarm clock, tied with twine and sealed with the workshop's wax seal. The master says the seal is applied when an item is received, and only the person who opens the box breaks it.",
   "q": "Who is lying?",
   "a": [
    "Yefim",
-   "Raya",
-   "Boris",
-   "Tikhon"
+   "Apprentice Raya",
+   "Client Boris",
+   "Courier Tikhon"
   ],
-  "why": "A lamp that had been on all evening would be hot, and Yefim hadn't even taken the alarm clock out of the box. He wasn't repairing it."
+  "why": "To repair the alarm clock, you'd have to open the box, which means breaking the seal. The seal on the box is intact, meaning no one has touched the alarm clock. Yefim did not repair it; he was doing something else."
  },
  {
   "id": "h33",
   "d": 1,
-  "title": "The Jar of Jam",
-  "story": "A jar of raspberry jam vanished from the pantry. Grandma called her grandchildren. Gosha: \"I don't like raspberries, they give me a rash.\" Ksyusha: \"I was doing homework all day.\" Tyoma: \"I was playing football in the yard all day, I didn't even come inside.\" Marusya: \"I was sleeping.\" Grandma noticed: Tyoma's lips and tongue were bright raspberry red, and there was a sticky red stain on his T-shirt.",
+  "title": "The Jam Jar",
+  "story": "A jar of raspberry jam went missing from the pantry. Gosha: 'I don't put raspberries in my mouth—they give me a rash.' He keeps scratching his neck, which has red spots on it. Ksyusha was doing homework all day. Tyoma was kicking a ball in the yard, his lips are bright raspberry-colored. 'It's a popsicle!' he says, and shows the stick. Marusya was sleeping with her teddy bear. Grandma remembered that Gosha only gets a rash from raspberries, and the rest of the time his skin is clear.",
   "q": "Who ate the jam?",
   "a": [
-   "Tyoma",
    "Gosha",
+   "Tyoma",
    "Ksyusha",
    "Marusya"
   ],
-  "why": "Raspberry jam stains lips and tongue, and the sticky stain on the T-shirt is from jam. Tyoma wasn't just in the yard."
+  "why": "Tyoma's raspberry-colored lips are explained by the popsicle—here's the stick. But Gosha's rash only appears from raspberries, and he has it now. Therefore, Gosha did eat raspberries, even though he claims he doesn't put them in his mouth."
  },
  {
   "id": "h34",
   "d": 1,
-  "title": "The Key Under the Mat",
-  "story": "The landlady went away and left the key under the doormat. In the evening, a laptop was stolen from the apartment, and the lock wasn't forced. The landlady had only told three people about the key: her sister Tanya, her friend Lila, and the plumber Oleg. The fourth suspect, neighbor Marat, says: \"I didn't even know the key was there, I've never touched that mat in my life.\" But the detective found Marat's fingerprints on the key.",
+  "title": "Key Under the Mat",
+  "story": "The landlady left town, leaving a spare key under the doormat in a small plastic bag to keep it from getting damp. She only told her sister Tanya, her friend Lila, and the plumber Oleg about the key. In the evening, a laptop went missing; the lock was intact. Neighbor Marat immediately denied it: 'I had no idea about the key. And anyway, who does that—hiding a key under a mat, and in a bag, no less! Anyone would find it.' Tanya, Lila, and Oleg were at Oleg's birthday party that evening, all together.",
   "q": "Who is lying?",
   "a": [
    "Neighbor Marat",
    "Sister Tanya",
-   "Friend Lila",
-   "Plumber Oleg"
+   "Plumber Oleg",
+   "Friend Lila"
   ],
-  "why": "Marat insists he never touched the mat and didn't know about the key, but his fingerprints are on the key itself."
+  "why": "Marat says he didn't know about the key, but he himself mentioned the plastic bag. Only someone who had seen the key could know about the bag. The three people the landlady told were together all evening and provide alibis for each other."
  },
  {
   "id": "h35",
   "d": 1,
-  "title": "The Broken Umbrella",
-  "story": "At the bus stop, a girl's wallet was pulled from her bag. Four people were standing nearby. A man with a newspaper: \"I was reading.\" A teenager with headphones: \"I was listening to music, my ringer is off, I didn't hear anything.\" A woman with a shopping cart: \"I was watching for the bus.\" An old man with a cane: \"I was dozing.\" The detective asked the teenager to show his player: the headphones weren't connected to anything — the wire was dangling loose.",
+  "title": "The Bus Stop",
+  "story": "In the morning at the bus stop, a wallet was snatched from a young woman's bag. A man with a newspaper: 'I just bought it fresh from the kiosk, was reading about the match.' A teenager with large headphones: 'I didn't turn the music on, I wear them for quiet.' His cord dangles without a phone. A woman with a shopping cart was looking out for the bus. An old man with a cane was dozing. The kiosk at the stop is closed: there's a sign on the window saying 'Closed for repairs until the end of the month,' but the man's newspaper smells of fresh printer's ink.",
   "q": "Who is lying?",
   "a": [
+   "The man with the newspaper",
    "The teenager with headphones",
-   "The man with a newspaper",
-   "The woman with a shopping cart",
-   "The old man with a cane"
+   "The woman with the cart",
+   "The old man with the cane"
   ],
-  "why": "You can't listen to music through headphones that aren't plugged in. The teenager was only pretending."
+  "why": "You couldn't have bought the newspaper 'just now at the kiosk': the kiosk is closed for repair until the end of the month. The fresh newspaper only means it was bought somewhere else, earlier. The teenager with the switched-off headphones himself said he wasn't listening to music."
  },
  {
   "id": "h36",
   "d": 1,
-  "title": "Fresh Snow",
-  "story": "In the morning, a broken window and a stone were found by the school. It had snowed all night, stopping at 7 a.m. The security guard, Gena, was on duty all night: \"I never left my booth, I didn't go near the window.\" The janitor, a student, and the shop teacher all arrived after nine. The detective arrived at 8:30 a.m. and saw: there wasn't a single snowflake on the stone, and a single trail of fresh footprints, not dusted with snow, led from the guard's booth to the window and back.",
+  "title": "Stone on the Snow",
+  "story": "In the morning, a broken window was found at the school with a stone underneath it. It snowed all night and stopped at seven a.m. Security guard Gena: \"I didn't leave my booth from seven until eight-thirty.\" Janitor Mikhalych, student Petrov, and shop teacher Kuzmich arrived after nine. At 8:30, the detective inspected the yard: the stone was lying on top of the snow, with not a single snowflake on it. A single trail of footprints with sharp edges and no snow inside them led from the booth to the window and back.",
   "q": "Who is lying?",
   "a": [
-   "Security Guard Gena",
+   "Security guard Gena",
    "Janitor Mikhalych",
-   "Student Petrov",
-   "Kuzmich"
+   "Shop teacher Kuzmich",
+   "Student Petrov"
   ],
-  "why": "The snow stopped at 7 a.m. The footprints and the stone aren't covered—so the window was broken after seven. The others arrived after nine, and the footprints lead from Gena's booth and back."
+  "why": "A clean stone on top of the snow means it was thrown after seven, when the snow stopped. The sharp footprints with no snow inside were also made after seven. They lead from the booth and back, and between seven and nine, Gena was the only one in the yard."
  },
  {
   "id": "h37",
   "d": 1,
-  "title": "Scrambled Eggs",
-  "story": "On a camping trip, a bar of chocolate went missing from a backpack. In the morning, everyone said what they had been doing. Maxim: \"I went to fetch water from the spring.\" Alisa: \"I was frying eggs over the campfire.\" Fedya: \"I was gathering firewood.\" Nina: \"I was sleeping in the tent.\" Detective Dasha noticed: the campfire had been out for a long time, the coals were cold, and the frying pan was clean and dry.",
+  "title": "Morning on the Hike",
+  "story": "On a camping trip, a chocolate bar went missing from a backpack. Maxim: \"I went to the spring for water.\" Both his bottles are full and cold. Alisa: \"I fried eggs for everyone on the campfire while you were sleeping.\" Fedya: \"I was gathering firewood,\" he's holding an armful of dry branches. Nina: \"I was sleeping.\" Dasha checked the campfire: the coals are cold, with dew on top. The frying pan hangs on a branch, clean and dry. By the way, nobody actually saw the eggs.",
   "q": "Who is lying?",
   "a": [
    "Alisa",
@@ -95,69 +95,69 @@
    "Fedya",
    "Nina"
   ],
-  "why": "If Alisa had been frying eggs, the campfire would have been burning and the frying pan would be dirty. She was doing something else."
+  "why": "Dew only forms on cold surfaces: if there had been a campfire in the morning, the coals would be warm and dry. And a frying pan used for eggs would be greasy. Therefore, Alisa did not light a fire."
  },
  {
   "id": "h38",
   "d": 1,
-  "title": "Flowers for the Teacher",
-  "story": "A bouquet of roses gifted to the teacher went missing from the classroom windowsill. The students on duty said: Vova — \"I was watering the flowers on the other window,\" Lena — \"I was wiping the blackboard,\" Stas — \"I was taking out the trash,\" Anya — \"I was in the cafeteria.\" The teacher noticed: Stas had a fresh scratch on his finger, and there was a red petal on his sleeve.",
+  "title": "The Bouquet",
+  "story": "A bouquet of roses gifted to the teacher went missing from the classroom windowsill. Vova: \"I was watering the flowers on the other window.\" His watering can is full to the brim, but the soil in the pots is dry and cracked. Lena was wiping the blackboard. Stas: \"I was taking out the trash,\" he has a fresh scratch on his finger and a red petal on his sleeve. The trash bag he took out contains yesterday's wilted roses. Anya was eating a bun in the cafeteria.",
   "q": "Who took the bouquet?",
   "a": [
-   "Stas",
    "Vova",
+   "Stas",
    "Lena",
    "Anya"
   ],
-  "why": "Roses are thorny—the fresh scratch and the red petal on his sleeve give Stas away."
+  "why": "Stas's scratch and petal can be explained by the yesterday's roses in the trash he was handling. But Vova claims he was 'watering,' yet the can is full and the soil is dry. That means no watering happened, so he's lying about where he was."
  },
  {
   "id": "h39",
   "d": 1,
-  "title": "Bicycle in the Park",
-  "story": "A bicycle was stolen in the park. Witnesses described the thief: \"They were wearing a bright yellow jacket.\" Four people are under suspicion: Ruslan in a black coat, Kira in a yellow raincoat, Oleg in a green sweater, and Mila in a blue jacket. Kira says: \"I sat on the bench the whole time feeding the pigeons.\" She's holding a bag of bread—it's full and unopened.",
+  "title": "The Yellow Jacket",
+  "story": "A bicycle was stolen in the park. Witnesses: \"The thief was wearing a bright yellow jacket.\" Kira, in a yellow raincoat: \"I was feeding pigeons with seeds the whole time,\" pigeons are pecking seeds around her bench, and she's carrying a bag of bread home. Ruslan is in a black coat, Oleg in a green sweater. Mila is in a blue jacket. When she raised her hand to fix her hair, a bright yellow lining flashed under her cuff: the jacket is reversible.",
   "q": "Who is most likely the thief?",
   "a": [
+   "Mila",
    "Kira",
    "Ruslan",
-   "Oleg",
-   "Mila"
+   "Oleg"
   ],
-  "why": "The thief wore yellow—Kira is in a yellow raincoat. And her story about the pigeons doesn't add up: the bag of bread is full and unopened."
+  "why": "Kira's yellow raincoat is a red herring: the pigeons with seeds confirm her story. But Mila's reversible jacket could be worn yellow-side-out to steal the bike, then flipped back to become 'blue' again."
  },
  {
   "id": "h40",
   "d": 1,
-  "title": "Warm Hood",
-  "story": "A storefront window was smashed at night, and the thief drove away in a car. In the morning, the police checked the neighbors' cars. The owner of the blue car: \"I haven't driven it in three days.\" The owner of the red car: \"I returned yesterday afternoon.\" The owner of the white car: \"I'm on vacation.\" The owner of the black car: \"I drove to work yesterday morning.\" The detective placed his hand on the hood of the blue car—it was warm, even though the night had been freezing.",
+  "title": "Snow on the Rooftops",
+  "story": "A store window was smashed during the night, and the thief drove away in a car. According to the weather report, it snowed from one to three a.m., and the theft was around two. In the morning, the detective inspected four cars near the store. The red, white, and black cars have an identical three-finger-thick cap of snow on their roofs. The blue car's roof has a thin layer, one finger thick, and the asphalt under its wheels is bare. The owner of the blue car: \"I haven't driven for three days.\" The owner of the white car is on vacation, the owner of the red car returned yesterday afternoon, and the owner of the black car drove yesterday morning.",
   "q": "Who is lying?",
   "a": [
-   "Owner of the blue car",
-   "Owner of the red car",
-   "Owner of the white car",
-   "Owner of the black car"
+   "The owner of the blue car",
+   "The owner of the black car",
+   "The owner of the red car",
+   "The owner of the white car"
   ],
-  "why": "If the car had been sitting in the freezing cold for three days, the hood would be icy. A warm hood means the engine was running very recently."
+  "why": "A car that stood there all night would have gathered a full layer of snow, like the others. The thin layer and bare asphalt under the wheels mean the blue car left during the snowfall, around two, and returned before three. The owner of the blue car is lying about 'three days.'"
  },
  {
   "id": "h41",
   "d": 2,
-  "title": "The Postmarked Letter",
-  "story": "A businessman received an anonymous threatening letter. The envelope bore a postal stamp: 'Sochi, March 3rd.' The suspects: his partner Heinrich (was in Sochi for a conference on March 3rd), the accountant Louisa (never left Moscow), the driver Karp (was in Sochi in January), and the secretary Sofia (claims she's never even heard of Sochi). The detective noticed a 'Sochi — 2026' magnet and a Moscow-Sochi train ticket dated March 1st on Sofia's desk.",
+  "title": "The Postmark",
+  "story": "A businessman received an anonymous threatening letter. The envelope had a postmark reading 'Sochi, March 3rd'. His partner, Heinrich, was in Sochi for a conference at the beginning of March—everyone knew this, and he showed off his badge. The accountant, Luisa, never left Moscow in March. The driver, Karp, was in Sochi in January. The secretary, Sophia, said: 'Sochi? I've never been there.' In her desk drawer, the detective found a fresh ticket stub for 'Moscow — Adler, March 1st'.",
   "q": "Who most likely sent the letter?",
   "a": [
-   "Secretary Sofia",
+   "Secretary Sophia",
    "Partner Heinrich",
-   "Accountant Louisa",
-   "Driver Karp"
+   "Driver Karp",
+   "Accountant Luisa"
   ],
-  "why": "The letter was mailed from Sochi on March 3rd. Heinrich was there openly, while Sofia is hiding her trip despite having a ticket for March 1st. The person concealing the trip is the prime suspect."
+  "why": "Adler is the airport and railway station serving Sochi. Sophia traveled to Sochi on March 1st but is hiding it. Heinrich was openly in Sochi, so he has no reason to lie. The secret trip on the relevant dates gives Sophia away."
  },
  {
   "id": "h42",
   "d": 2,
-  "title": "The Nighttime Call",
-  "story": "At 2 a.m., a vase was smashed and money stolen in the Vershinins' apartment. The downstairs neighbor Fyodor says: 'I was dead asleep, didn't hear a thing.' The upstairs neighbor Larisa: 'I heard a crash around two.' Student Kesha: 'I was gaming with headphones on.' The concierge Aristarkh: 'I was sitting by the entrance, no one came in.' The detective called Fyodor on the phone at 9 a.m.—he immediately said: 'Yes, at two o'clock I heard the sound of breaking glass and thought a chandelier had fallen.'",
+  "title": "The Crash in the Night",
+  "story": "At two in the morning, a vase was smashed and money was stolen at the Vershinins' apartment. During the night, the downstairs neighbor, Fyodor, told the police officer: 'I was dead asleep, didn't hear a thing.' The upstairs neighbor, Larisa, heard a crash. The student, Kesha, was gaming with headphones on. The concierge, Aristarkh, said: 'No one entered.' In the morning, the detective met Fyodor by the elevator, and he sighed: 'What a night. When it clanged at two, I thought their chandelier had fallen.' The police hadn't told anyone about the vase.",
   "q": "Who is lying?",
   "a": [
    "Fyodor",
@@ -165,111 +165,111 @@
    "Kesha",
    "Aristarkh"
   ],
-  "why": "First, Fyodor said he was asleep and heard nothing, but then he himself let slip that he heard the sound at two o'clock. His story doesn't add up."
+  "why": "At night, Fyodor claimed he was asleep and heard nothing. In the morning, he himself mentioned the exact time of the crash. Therefore, he wasn't asleep at night, and since he's lying, he has something to hide."
  },
  {
   "id": "h43",
   "d": 2,
-  "title": "Summer Camp",
-  "story": "A counselor's camera went missing at summer camp. The kids say: Ilya—'I was at the beach all day, sunbathing,' Vika—'I was sitting in the library,' Zakhar—'I went on a hike in the woods,' Lera—'I was playing table tennis under the awning.' In the evening, Ilya's skin was completely white with no tan, while Zakhar's legs were covered in mosquito bites and burrs from burdock.",
+  "title": "Cleaning Day",
+  "story": "At the summer camp, the counselor's camera went missing. Ilya: 'I was at the beach all day.' He's very pale: 'Mom gave me SPF 50 cream, I reapplied it every hour.' Zakhar went to the forest; his legs are covered in mosquito bites and scratches. Lera played tennis under the awning. Vika: 'I sat in the library all day, reading.' A sign on the library door reads: 'Tuesday — cleaning day,' and the day of the theft was a Tuesday.",
   "q": "Who is lying?",
   "a": [
-   "Ilya",
    "Vika",
+   "Ilya",
    "Zakhar",
    "Lera"
   ],
-  "why": "Spending a whole day at the beach without a hint of tan or sunburn is suspicious. And Zakhar, judging by the bites and burrs, really did go to the woods."
+  "why": "Ilya's paleness is explained by the strong SPF cream. Zakhar's bites and scratches confirm the forest. But the library is closed on Tuesdays, so Vika couldn't have been sitting there all day."
  },
  {
   "id": "h44",
   "d": 2,
-  "title": "The Left-Handed Note",
-  "story": "A note appeared on the office door: 'Leave, or you'll regret it.' The letters were crooked, slanting to the left. A handwriting expert said: the note was written by a right-handed person using their left hand to disguise their writing. The suspects: Vitaly (left-handed), Emma (right-handed), Rodion (right-handed, right arm in a cast), Bella (right-handed). Emma and Bella were together at a meeting all evening, seen by twenty people.",
+  "title": "The Note",
+  "story": "A note saying 'Leave, or you'll regret it' was pinned to the office door. It was written with a fountain pen, the letters slanted to the left, drawn confidently and evenly. The ink along the lines was smudged, as if a palm had been dragged over it. Vitaly writes with his left hand. Rodion is right-handed, but his right arm is in a cast, and with his left he produces scribbles. Emma and Bella were at a meeting all evening, seen by twenty people.",
   "q": "Who wrote the note?",
   "a": [
-   "Rodion",
    "Vitaly",
+   "Rodion",
    "Emma",
    "Bella"
   ],
-  "why": "It was written by a right-handed person using their left hand—so it wasn't Vitaly the lefty. Emma and Bella were at the meeting. That leaves Rodion: with his right hand in a cast, he couldn't write with it, so he used his left."
+  "why": "When writing with the left hand, the palm drags over the fresh ink and smudges the line. So, it was written left-handed. But the letters are confident and even, while Rodion's left-hand writing is scribbles. That leaves Vitaly, who is accustomed to using his left hand."
  },
  {
   "id": "h45",
   "d": 2,
-  "title": "The Morning Train",
-  "story": "A jewelry store robbery happened at 9:00 a.m. in Tver. Suspect Artemy says: 'At nine I was in Moscow, here's a photo: I'm at the station, the board shows the time 9:05.' The detective looked at the photo: behind Artemy, the board shows 'Moscow—Tver, departure 9:05,' while Artemy himself is standing on a platform with a sign that reads 'Tver.' The others—Stefania, Olzhas, and Nelly—were together in a cafe and confirm each other's alibis.",
-  "q": "Why does Artemy's alibi not hold up?",
+  "title": "The Departure Board",
+  "story": "A jewelry store in Tver was robbed at 9:00. Artemy: 'At that time I was in Moscow, at the train station, waiting for a train to Tver—here's a photo.' In the photo, the departure board behind him shows: 'No. 742 Tver — Moscow, departure 9:05'. The time on the photo is 8:58. Stefania, Olzhas, and Nellie were together in a cafe and confirm each other's alibis.",
+  "q": "Why does Artemy's alibi not work?",
   "a": [
-   "He was photographed at the station in Tver, not Moscow",
+   "The train 'Tver — Moscow' departs from Tver—meaning Artemy was at the station in Tver",
+   "The face isn't visible in the photo",
    "The train was delayed",
-   "The photo was taken in the evening",
-   "The board shows St. Petersburg"
+   "The departure board doesn't work at 8:58"
   ],
-  "why": "The board shows a train to Tver, and the platform sign says 'Tver'—Artemy was in Tver at the time of the robbery."
+  "why": "A train is named by its route 'from — to', and the 'Tver — Moscow' service departs from Tver. A departure board showing this departure would be at the Tver station. Therefore, at 8:58 Artemy was in Tver, near the jewelry store."
  },
  {
   "id": "h46",
   "d": 2,
-  "title": "Two Pairs of Footprints",
-  "story": "A flower bed was dug up in the garden of an old house during the night. After the rain, two pairs of footprints are visible in the mud: large men's boots and small women's high-heeled shoes. The suspects are: gardener Tit (wears rubber boots), neighbor Zoya (always in sneakers), nephew Lavrentiy (wears size 45 boots), and his fiancée Zlata (wears high heels). Each claims they were asleep all night.",
-  "q": "Who dug the flower bed?",
+  "title": "The Flowerbed",
+  "story": "After a night of rain, someone dug up a flowerbed in the garden. Two sets of tracks are left in the mud: large soles, completely smooth with no tread pattern, and small ones with sharp indentations from high heels. The gardener, Tit, wears rubber boots with deep tread. The neighbor, Zoya, wears sneakers. Lavrenty wears size 45 leather boots with old, worn-out soles. His fiancée, Zlata, always wears stilettos. Everyone claims they were asleep that night.",
+  "q": "Who dug up the flowerbed?",
   "a": [
-   "Lavrentiy and Zlata",
+   "Lavrenty and Zlata",
    "Gardener Tit",
-   "Neighbor Zoya",
-   "Tit and Zoya"
+   "Tit and Zoya",
+   "Neighbor Zoya"
   ],
-  "why": "The large boot prints and high-heeled shoe prints match the footwear of Lavrentiy and Zlata. Rubber boots and sneakers would have left different impressions."
+  "why": "The large, smooth tracks without a pattern are from worn-out leather soles, not boots with tread. That's Lavrenty. The indentations from heels were left by Zlata in her stilettos. They were in it together."
  },
  {
   "id": "h47",
   "d": 2,
   "title": "The Ice Rink",
-  "story": "A girl's phone was stolen from the bench at the ice rink. Suspects: hockey player Roma (practiced on the ice the whole hour), figure skater Maya (was skating), tea vendor Arkasha (stood by his thermos), and visitor Vlad (says: \"I skated the whole hour and never once sat down\"). The detective looked at Vlad: his skate guards were on, the blades were dry, without a single speck of ice.",
+  "story": "A phone disappeared from a bench at the ice rink. Hockey player Roma was training, which the coach confirms. Figure skater Maya was skating to music. Tea seller Arkasha was standing by his thermos. Vlad said, 'I was skating the whole hour, never once sat down.' His skates have plastic guards on them. The detective asked him to remove one: the blade was dry, shiny, with not a speck of ice or a drop of water.",
   "q": "Who is lying?",
   "a": [
    "Vlad",
+   "Arkasha",
    "Roma",
-   "Maya",
-   "Arkasha"
+   "Maya"
   ],
-  "why": "After an hour of skating, ice and water remain on the blades, and guards are put on when leaving the ice. Dry blades mean Vlad wasn't skating."
+  "why": "You can't skate with guards on; you only put them on when you step off the ice. But after an hour on the ice, the blade would be wet or covered in ice shavings. A dry, clean blade means Vlad didn't set foot on the ice today."
  },
  {
   "id": "h48",
   "d": 2,
-  "title": "The Talking Parrot",
-  "story": "Earrings went missing from Grandma Vera's apartment. Grandma recalls four people visited: grandson Daniil, nurse Alevtina, neighbor Porfiriy, and courier Edik. All say they didn't go near the jewelry box. The parrot Kesha, who sits by the box, has been repeating one phrase all evening: \"Da-niil is a good boy! Da-niil is a good boy!\" Grandma says he never said that before.",
+  "title": "The Parrot",
+  "story": "Grandmother Vera's earrings were stolen from her jewelry box. Her grandson Danil, nurse Alevtina, neighbor Porfiry, and courier Edik had all visited. The box sits next to the cage of the parrot, Kesha. Kesha repeats things he hears many times nearby. That evening, he suddenly started repeating a new phrase: 'Quiet, Kesha, quiet! Quiet, Kesha!' The voice was low and hoarse. Danil has a clear tenor voice, Alevtina's voice is high. Porfiry has been hoarse since catching a cold. Edik was only in the apartment for a minute.",
   "q": "Who was most likely at the jewelry box?",
   "a": [
-   "Grandson Daniil",
+   "Neighbor Porfiry",
+   "Grandson Danil",
    "Nurse Alevtina",
-   "Neighbor Porfiriy",
    "Courier Edik"
   ],
-  "why": "Parrots repeat what they've heard many times. Kesha could only have learned this new phrase with Daniil's name if Daniil spent a long time by his cage—right next to the jewelry box—calling himself that."
+  "why": "The parrot learned a new phrase, meaning it was repeated many times near the cage. This often happens when a thief is trying to quiet the bird near the box. Kesha is speaking in a low, hoarse voice, like the cold-stricken Porfiry. Edik couldn't have taught him anything in just a minute."
  },
  {
   "id": "h49",
   "d": 2,
-  "title": "The Iron",
-  "story": "An expensive dress disappeared from the theater's costume room. Costume designer Veronika says: \"I was ironing costumes for the play all evening.\" Actor Phil: \"I was rehearsing on stage.\" Makeup artist Taya: \"I was doing makeup.\" Stagehand Gosha: \"I was moving scenery.\" The detective checked Veronika's iron—it was cold, and all the costumes were wrinkled.",
+  "title": "Fresh Paint",
+  "story": "An expensive dress went missing from the theater's costume room. The costume mistress, Veronika, said, 'I was ironing all evening.' The iron is still warm, and the costumes are neatly pressed. Actor Phil was rehearsing on stage, and the director was sitting in the auditorium. Makeup artist Taya was applying makeup to the extras. Stagehand Gosha said, 'I was moving the set pieces all evening.' The set pieces were painted green in the morning and have a sign hanging on them that says, 'Wet Paint — Do Not Touch.' Gosha's work gloves are clean, without a single spot.",
   "q": "Who is lying?",
   "a": [
+   "Gosha",
    "Veronika",
    "Phil",
-   "Taya",
-   "Gosha"
+   "Taya"
   ],
-  "why": "If you iron all evening, the iron would be hot and the costumes would be pressed. Veronika wasn't ironing."
+  "why": "If you were moving freshly painted set pieces all evening, your gloves would be covered in green paint. Gosha's are clean. He didn't touch the set pieces and is lying about where he was."
  },
  {
   "id": "h50",
   "d": 2,
-  "title": "The Evening Call",
-  "story": "At 8:00 PM, the cash box was stolen from the movie theater's ticket office. Manager Samuil says: \"At eight, I was on the phone with my mom for half an hour.\" The detective checked his phone: there was a call to his mom, but it lasted 2 minutes, at 7:40 PM. Cashier Ada, ticket checker Nikon, and cleaner Faina were all drinking tea together in the back room at 8:00 PM—the security guard saw them through the glass door.",
+  "title": "The Call to Mom",
+  "story": "At 8:00 PM, the cash receipts disappeared from the movie theater's box office. The manager, Samuil, said, 'At eight, I was on the phone with my mom for half an hour, in my office.' His call log shows: 'Mom — 7:40 PM, 2 min'; there are no other calls that evening. The cashier Ada, the ticket inspector Nikon, and the cleaner Faina were having tea in the back room from five to eight, and the security guard saw them through the glass door.",
   "q": "Who is lying?",
   "a": [
    "Samuil",
@@ -277,13 +277,13 @@
    "Nikon",
    "Faina"
   ],
-  "why": "The call was at 7:40 PM and lasted two minutes, not half an hour at eight. Samuil's alibi is fabricated."
+  "why": "The phone log shows Samuil spoke to his mom for two minutes at 7:40 PM, not for half an hour at eight. His alibi for 8:00 PM is empty. The other three were sitting in plain sight of the guard the entire time."
  },
  {
   "id": "h51",
   "d": 2,
-  "title": "The Fishing Trip",
-  "story": "A new boat was stolen from a shed in the village. The suspects explain where they were. Stepan: 'I was fishing all day at the far lake, here's my catch — three perch.' Platon: 'I was chopping firewood.' Ulyana: 'I was baking pies.' Korney: 'I was fixing the fence.' The detective looked into Stepan's bucket: the perch were dry, hard, and covered in frost — clearly from a freezer.",
+  "title": "The Catch",
+  "story": "A new boat went missing from a shed in the village. Stepan: 'I was fishing at the distant lake since morning, got back two hours ago, here's my catch.' It's a hot day, +25°C. His bucket holds three perch: they are stiff, their tails don't bend, there's a white coating on the scales, and the bucket is dry. Platon was chopping firewood, wood chips everywhere. Ulyana was baking pies. Korney was fixing the fence, the new boards still smell of pine resin.",
   "q": "Who is lying?",
   "a": [
    "Stepan",
@@ -291,55 +291,55 @@
    "Ulyana",
    "Korney"
   ],
-  "why": "Freshly caught fish is wet and soft. Frost and hardness mean the perch were taken from a freezer to fake the catch."
+  "why": "Fish caught two hours ago would be soft and moist. Stiff perch with a white coating in a dry bucket are frozen—they came from a freezer. Stepan wasn't fishing."
  },
  {
   "id": "h52",
   "d": 2,
   "title": "The Missing Cat",
-  "story": "The neighbors' pedigree cat went missing. Suspects: Margo (she's allergic to cats), Filipp (loves cats), the janitor Tagir, and schoolgirl Sveta. Margo says: 'I didn't go anywhere near that cat.' The detective noticed Margo was sneezing the whole time, her eyes were red, and there was long white fur on her black coat.",
-  "q": "Who is lying?",
+  "story": "The neighbors' pedigreed British Shorthair cat is missing. It only eats expensive 'for British Shorthairs' food. Margo, in a black coat, is sneezing, her eyes are red, and there's white fur on her coat: 'I'm allergic. I spent the whole evening sitting on the bench by the entrance.' That's the bench where the cat usually sleeps. Filipp is carrying a bag of that same 'for British Shorthairs' food: 'This is for my Murzik.' His Murzik is a ginger alley cat that eats anything. The janitor, Tagir, is sweeping the yard. Schoolgirl Sveta is walking home from school.",
+  "q": "Who most likely took the cat?",
   "a": [
-   "Margo",
    "Filipp",
-   "Tagir",
-   "Sveta"
+   "Margo",
+   "Janitor Tagir",
+   "Schoolgirl Sveta"
   ],
-  "why": "Margo is allergic: the sneezing and red eyes, plus the white cat fur on her coat, mean she recently held the cat."
+  "why": "The white fur and sneezing on Margo are from the bench where the cat sleeps—she was sitting there herself. But Filipp bought expensive food that only the pedigreed cat needs, even though his alley cat Murzik eats anything."
  },
  {
   "id": "h53",
   "d": 2,
-  "title": "The Pie on the Windowsill",
-  "story": "Grandma Dusa's cherry pie, left to cool on the windowsill, disappeared. On the sill were fresh flour traces and a small handprint. Suspects: tall Uncle Fedot, granddaughter Masha (age 5), the neighbor-basketball player Arseny, and postwoman Lyusya. The window is high — only an adult could reach it from the ground, but there's an upturned bucket nearby.",
+  "title": "Pie on the Windowsill",
+  "story": "A cherry pie has gone missing from a high windowsill. Flour is spilled on the sill, along with a small handprint. Under the window sits an overturned bucket with marks of little sandals on it. Uncle Fedot is nearly two meters tall. Neighbor Arseniy plays basketball. Postwoman Lyusya is of average height. Granddaughter Masha is five years old; there are red spots on her dress: 'That's from compote!'",
   "q": "Who took the pie?",
   "a": [
    "Granddaughter Masha",
    "Uncle Fedot",
-   "Arseny",
+   "Arseniy",
    "Postwoman Lyusya"
   ],
-  "why": "The handprint is small — a child's. Masha couldn't have reached the window, but that's why she turned the bucket over to stand on."
+  "why": "Tall Fedot and Arseniy wouldn't need the bucket—they could reach anyway. The bucket was used by someone short, and it has marks of little sandals. The small handprint in the flour confirms this."
  },
  {
   "id": "h54",
   "d": 2,
-  "title": "The Bell on the Door",
-  "story": "A figurine went missing from an antique shop. A bell hangs above the entrance door, ringing every time it opens. The owner was in the back room and heard the bell only once — when the courier Mitrofan entered the shop. He swears he delivered a box and left. The others — the restorer Glafira, the cat Barsik, and the cleaner Nyura — were inside since morning. The bell did not ring a second time.",
-  "q": "What does this mean?",
+  "title": "The Bell",
+  "story": "A figurine is missing from an antique shop. A bell hangs above the door; it rings every time the door opens or closes. The shopkeeper was in the back room and heard the bell ring only once all day—when courier Mitrofan entered. He swears: 'I handed over the box and left immediately.' Restorer Glafira and cleaner Nyura have been in the shop since morning. There is no back door, and the windows don't open.",
+  "q": "What does the bell's ringing imply?",
   "a": [
-   "The thief is someone from inside: Glafira or Nyura, and Mitrofan might still be in the shop",
-   "The thief is the courier; he left through the door",
-   "The cat took the figurine",
-   "The bell is broken"
+   "Mitrofan didn't leave—the bell would have rung again; he's still inside",
+   "The thief is Glafira",
+   "The thief is Nyura",
+   "The bell is simply broken"
   ],
-  "why": "The bell rang once — when the courier entered. If someone had left with the figurine, the bell would have rung again. Therefore, the figurine is still in the shop, with someone who was already inside."
+  "why": "The bell rang only once, upon entry. If Mitrofan had left, the bell would have rung again. Therefore, he lied and is still inside the shop, and there is no other exit."
  },
  {
   "id": "h55",
   "d": 3,
-  "title": "The Melting Snowman",
-  "story": "The boys built a snowman in the yard, and by evening it was gone: someone had scattered the snow. During the day it was +5°C (41°F), the snow was wet and sticky. Suspects: Kostya (was at the movies all day), Grisha (was sledding down the hill), Lyova (says he was home sick), and Arina (was walking her dog). On Lyova's mittens, drying on the radiator, were still-unmelted lumps of snow.",
+  "title": "The Snowman",
+  "story": "During the day, at +5°C, some boys built a snowman in the yard, but by evening it was destroyed. Kostya: 'I was at the movies all day,' and shows a ticket for a 5:00 PM show. Grisha was sledding. Lyova: 'I'm at home sick, didn't go outside.' His mittens are drying on a hot radiator, and there are still unmelted clumps of snow inside them. Arina was walking her dog.",
   "q": "Who destroyed the snowman?",
   "a": [
    "Lyova",
@@ -347,41 +347,41 @@
    "Grisha",
    "Arina"
   ],
-  "why": "Lyova claims he was home sick all day, but the snow on his mittens hasn't melted yet — meaning he was outside very recently."
+  "why": "Snow melts in minutes on a hot radiator. Unmelted clumps in the mittens mean Lyova was just out in the snow, even though he claims he's sick at home."
  },
  {
   "id": "h56",
   "d": 3,
-  "title": "The Call from the Plane",
-  "story": "A witness, Oksana, stated that the suspect, Vyacheslav, called her at 2:00 PM and talked for half an hour—meaning he couldn't have robbed the warehouse at 2:15 PM. Vyacheslav confirmed: 'I called her from a plane, I was flying to Novosibirsk.' The detective checked: Vyacheslav's flight was from 1:30 PM to 5:30 PM. The other suspects—Ilona and Kuzma—were at the warehouse with the security guard at that time.",
+  "title": "The Call from Above",
+  "story": "The warehouse was robbed at 14:15. Oksana: 'From 14:00, Vyacheslav called me for half an hour, we were chatting.' Vyacheslav: 'Yes, I called using regular cellular service, I was just flying to Novosibirsk.' His flight ticket showed the trip was from 13:30 to 17:30, and the operator's call log confirms the call. Ilona and Kuzma were at the warehouse at that time along with the security guard.",
   "q": "Why didn't the detective believe the alibi?",
   "a": [
-   "Phones usually don't have service during a flight—you can't talk for half an hour",
+   "Cellular service doesn't work at flight altitude — so Vyacheslav was calling from the ground",
    "Novosibirsk is too far away",
    "Oksana has poor hearing",
    "Planes don't fly during the day"
   ],
-  "why": "There is no cellular service during a flight, so Vyacheslav couldn't have talked for half an hour. Therefore, he wasn't on the plane—and Oksana is covering for him."
+  "why": "At an altitude of ten kilometers, a phone can't connect to cell towers; you can't talk on a cell phone for half an hour. Since the operator's log shows the call, Vyacheslav was calling from the ground, meaning he wasn't on the plane."
  },
  {
   "id": "h57",
   "d": 3,
-  "title": "The Sunbeam",
-  "story": "A witness, Demyan, says: 'I saw the thief through the window opposite at exactly noon—the sun was shining in my eyes, so I didn't get a good look.' Demyan's window faces north. The detective nodded: 'You saw him perfectly well, and the sun has nothing to do with it—you just don't want to give him away.' Other witnesses—Liana, Svyatoslav, and Eva—saw the thief on the street.",
-  "q": "How did the detective figure it out?",
+  "title": "Sun in the Eyes",
+  "story": "Witness Demyan: 'I saw the thief in the window opposite exactly at noon, but the sun was shining right in my eyes — I couldn't make out the face.' Demyan's windows face north. The detective checked a compass and calmly said: 'You did see him. You just don't want to give him away.' Liana, Svyatoslav, and Eva only saw the thief from behind on the street.",
+  "q": "How did the detective know?",
   "a": [
-   "At noon, the sun is in the south—it can't shine into a north-facing window",
+   "At noon, the sun is in the south — it can't shine into a north-facing window",
    "Demyan wears glasses",
    "It's dark at noon",
-   "The window was covered by a curtain"
+   "The opposite windows are always curtained"
   ],
-  "why": "In Russia, at noon, the sun is in the south. A north-facing window is always in shadow at that time, so the sun couldn't have been shining in Demyan's eyes."
+  "why": "At noon, the sun is in the south. If a window faces north, then someone looking out of it is looking north, and the sun is behind them. It couldn't have been blinding them, so Demyan made up an excuse."
  },
  {
   "id": "h58",
   "d": 3,
-  "title": "Too-Clean Hands",
-  "story": "An expensive car stereo was stolen from the garage. Mechanic Yevsey says: 'I spent the whole day repairing a tractor engine.' His assistant Kesha and the watchman Platonych confirm they didn't see what he was doing. Driver Nestor was on a route all day. The detective shook Yevsey's hand: his palms were clean, his nails without a single spot of grease.",
+  "title": "Clean Hands",
+  "story": "An expensive stereo was stolen from the garage. Mechanic Yevsey: 'I spent the whole day overhauling the tractor engine.' The tractor's hood is open, parts are laid out. Assistant Kesha and the watchman Platonych didn't see what he was doing. Driver Nestor was on a delivery run all day. The detective shook Yevsey's hand: his palms were clean, his nails without a single trace of black grime. There is no sink or soap in the garage, and the water was shut off since morning.",
   "q": "Who is lying?",
   "a": [
    "Yevsey",
@@ -389,13 +389,13 @@
    "Platonych",
    "Nestor"
   ],
-  "why": "After a whole day of working on an engine, a mechanic's hands would be covered in grease. Clean palms and nails mean Yevsey wasn't repairing the tractor."
+  "why": "It's impossible to overhaul an engine and not get dirty with oil, and there was no way to wash up: no water, no sink. Clean hands mean Yevsey didn't touch the engine."
  },
  {
   "id": "h59",
   "d": 3,
-  "title": "Lunch on the Train",
-  "story": "A passenger's wallet went missing in a train compartment. The compartment neighbors: Rostislav says he slept on the top bunk all day, Dina was reading, Matilda went to the dining car and returned, and Yevgeny says: 'I spent the whole day looking out the window at the mountains.' The detective learned: the train had been traveling through the steppe all day, where there isn't a single mountain for hundreds of kilometers.",
+  "title": "The View from the Window",
+  "story": "A passenger's wallet went missing in a train compartment. Rostislav slept on the top bunk all day. Dina was reading. Matilda went to the dining car and returned with tea. Yevgeny: 'I sat by the window all day, admiring the mountains, so beautiful!' The route map shows the entire day's journey passes through flat steppe.",
   "q": "Who is lying?",
   "a": [
    "Yevgeny",
@@ -403,20 +403,20 @@
    "Dina",
    "Matilda"
   ],
-  "why": "There are no mountains in the steppe—Yevgeny couldn't have been looking at them all day. He made up his activity."
+  "why": "The train traveled through flat steppe all day; there are no mountains there. So, Yevgeny wasn't looking out the window and most likely wasn't even sitting by it."
  },
  {
   "id": "h60",
   "d": 3,
   "title": "Five Minutes to Midnight",
-  "story": "On New Year's Eve, a gift was stolen from an apartment. A guest, Taisiya, says: 'I was with you all evening, I only stepped out onto the balcony at 11:55 PM to call my mom—to wish her a Happy New Year, she's in Moscow.' All the other guests are in Novosibirsk. The host was surprised: 'Strange to wish your mom a Happy New Year five minutes before midnight.' The other guests—Gleb, Agata, and Miron—were at the table all evening.",
+  "story": "A group was celebrating New Year's Eve in Novosibirsk. At 23:55, a gift disappeared. Taisiya: 'I went out on the balcony to call my mom in Moscow and wish her a Happy New Year.' Gleb, Agata, and Miron sat at the table all evening. The host was surprised: 'But you told me yesterday you'd call your mom when her clock strikes midnight.'",
   "q": "What gave Taisiya away?",
   "a": [
-   "In Moscow, it was only 7:55 PM at that time—four hours until the New Year",
+   "In Moscow, at 23:55 Novosibirsk time, it's only 19:55 — too early for congratulations",
    "They don't celebrate New Year in Moscow",
-   "There's no signal on the balcony",
+   "There's no cell reception on the balcony",
    "Her mom lives in Novosibirsk"
   ],
-  "why": "Novosibirsk is 4 hours ahead of Moscow. When it's 11:55 PM in Novosibirsk, it's only 7:55 PM in Moscow—too early to congratulate her mom. Taisiya went out for a different reason."
+  "why": "Novosibirsk is four hours ahead of Moscow. When it's five minutes to midnight in Novosibirsk, it's only 19:55 in Moscow, and the clock will strike midnight there in four hours. It was too early to congratulate her mom, so the reason was made up."
  }
 ]

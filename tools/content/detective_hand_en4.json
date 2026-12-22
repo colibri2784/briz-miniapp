@@ -3,77 +3,77 @@
   "id": "h91",
   "d": 1,
   "title": "The Mitten",
-  "story": "During winter, a child's sled was stolen from the top of a hill. Four people were nearby. Petya: 'I was sledding on a toboggan.' Sonya: 'I was building a snowman.' Gosha: 'I was sitting in the car with my dad, warming up.' Lera: 'I was taking photos.' At the spot where the sled had been, there lay a red mitten with an embroidered letter 'G'. On one of Gosha's hands was an exact match to that mitten, while his other hand was bare and red from the cold.",
-  "q": "Who took the sled?",
+  "story": "A little boy's sled went missing from the hill. In its place lay a red mitten embroidered with a 'G'. Gosha is wearing an identical mitten on one hand; the other hand is bare. 'I lost mine this morning, on this very slope. My mom can confirm.' His mom nods: they were looking for it in the morning. Petya was sledding on a saucer sled. Sonya was building a snowman; her cheeks are covered in snow. Lera was taking photos. Her latest pictures show the sled still in place, but the mitten is already lying next to it. The photos were taken a minute before the sled vanished, and they show Petya's 'pancake' sled right next to the missing sled.",
+  "q": "Who most likely took the sled?",
   "a": [
-   "Gosha",
    "Petya",
+   "Gosha",
    "Sonya",
    "Lera"
   ],
-  "why": "The mitten with the letter 'G' is the pair to the one on Gosha's hand, and his other hand is bare. He wasn't sitting in the car."
+  "why": "Gosha's mitten had been lying on the slope since morning, and Lera's photo confirms this: it was there even before the sled went missing. So, it's not evidence. But Petya's sled was right next to the missing sled just a minute before it disappeared."
  },
  {
   "id": "h92",
   "d": 1,
-  "title": "The Sweet Clue",
-  "story": "A pastry went missing from a table in a cafe. Suspects: waiter Rinat says he didn't go near the table; cleaner Valya was wiping the windows; a boy named Vanya was waiting for his mom; cook Foma was chopping vegetables in the kitchen. The detective noticed: Rinat had white powdered sugar on his mustache, just like the missing pastry.",
+  "title": "Powdered Sugar",
+  "story": "A pastry dusted with powdered sugar vanished from a cafe table. Waiter Rinat didn't approach the table; there's white dust on his mustache. 'Flour — I was helping the cook roll out dough.' Indeed, his sleeves are covered in flour. Cleaner Valya was wiping the windows. A boy, Vanya, was waiting for his mom. Cook Foma was chopping vegetables. Mom returned for Vanya and wiped his palms with a napkin. The napkin is sticky and sweet, even though Vanya didn't order anything.",
   "q": "Who ate the pastry?",
   "a": [
+   "Vanya",
    "Rinat",
    "Valya",
-   "Vanya",
    "Foma"
   ],
-  "why": "The powdered sugar on Rinat's mustache is the same as on the pastry. His claim that he didn't go near the table is a lie."
+  "why": "The white dust on Rinat's mustache is flour, and his sleeves confirm it. But Vanya has sweet, sticky palms, even though nothing was brought to him. That means he ate something from someone else's table."
  },
  {
   "id": "h93",
   "d": 1,
-  "title": "Earthworms",
-  "story": "Fishing rods went missing from old man Matvey's shed. Suspects: grandson Yarik (says he was at school all day), neighbor Khariton (was digging in the garden), fisherman Fyodor (says he hasn't been fishing for a week), and postman Lyonya. Next to Fyodor stood a jar of live earthworms, and his boots were covered in mud, as if from a riverbank.",
-  "q": "Who most likely took the fishing rods?",
+  "title": "Fishing Rods",
+  "story": "Fishing rods went missing from Grandpa Matvey's shed. His grandson Yarik was at school all day. Neighbor Khariton was digging in the garden; his boots are muddy, and his shovel is shiny. Fisherman Fyodor: 'Haven't been fishing for a week, pulled a muscle.' His boots are caked in mud, and there's a jar of worms nearby. 'Dug up the worms for Khariton's garden — he asked me to, for his vegetable beds.' Postman Lyonya was delivering newspapers; a fishing rod is sticking out of his bag. 'That's my radio antenna!' The rod has a cork handle, and the letter 'M' is burned into it.",
+  "q": "Who took the fishing rods?",
   "a": [
+   "Postman Lyonya",
    "Fisherman Fyodor",
-   "Grandson Yarik",
-   "Khariton",
-   "Postman Lyonya"
+   "Neighbor Khariton",
+   "Grandson Yarik"
   ],
-  "why": "A jar of fresh worms and boots muddy with river silt mean Fyodor was planning to go or had just been fishing, even though he says he hasn't fished for a week."
+  "why": "The worms and mud look like evidence against Fyodor, but he explained them, and it matches Khariton's garden. But sticking out of Lyonya's bag is a rod with a cork handle and the letter 'M' for Matvey. Radio antennas don't have cork handles."
  },
  {
   "id": "h94",
   "d": 1,
-  "title": "The Gum",
-  "story": "Someone stuck gum under the desk in the principal's office and broke the handle. Four students were in the office that morning: Danya, Rita, Akhmed, and Polina. They all say they don't chew gum. The gum was mint-flavored and bright blue. The detective noticed: Rita's tongue was blue.",
+  "title": "Chewing Gum",
+  "story": "Someone stuck blue mint gum under the principal's desk and broke the chair's armrest. In the morning, the office was visited by Danya, Rita, Akhmed, and Polina. They all claim they don't chew gum. Rita has a blue tongue. 'I ate a blueberry lollipop,' she says, showing the wrapper. Akhmed was reading. Polina was braiding her hair. Danya is holding his backpack: an empty mint gum wrapper rustles in the side pocket. And Danya's breath smells of mint.",
   "q": "Who stuck the gum?",
   "a": [
-   "Rita",
    "Danya",
+   "Rita",
    "Akhmed",
    "Polina"
   ],
-  "why": "Bright blue gum stains the tongue. The blue tongue gives Rita away."
+  "why": "Rita's blue tongue is explained by the blueberry lollipop. But Danya has an empty mint gum wrapper in his pocket and minty breath, even though he insists he wasn't chewing gum."
  },
  {
   "id": "h95",
   "d": 1,
-  "title": "The Hot Stove",
-  "story": "A pot of meatballs went missing from the cafeteria. Cook Anna: 'I haven't turned the stove on since morning, it's cleaning day today.' Dishwasher Zarema: 'I was washing dishes.' Supply manager Ostap: 'I was counting forks.' Guard Sava: 'I was at my post.' The detective held his hand near the stove—it was radiating heat, and oil was sizzling in a frying pan.",
-  "q": "Who is lying?",
+  "title": "Cleaning Day",
+  "story": "A pot of meatballs went missing from the cafeteria. Cook Anna: 'It's cleaning day today; I haven't turned the stove on since morning.' The stove is cold and empty. Dishwasher Zarema was washing dishes; her hands are soapy. Supply manager Ostap was counting forks. Guard Sava: 'I've been at my post all day, didn't go near the food.' His uniform smells of fried onions. In the bin by his post lies crumpled, oily foil that's still warm.",
+  "q": "Who most likely took the meatballs?",
   "a": [
+   "Guard Sava",
    "Cook Anna",
-   "Zarema",
-   "Ostap",
-   "Sava"
+   "Supply manager Ostap",
+   "Dishwasher Zarema"
   ],
-  "why": "The stove is hot and the oil is sizzling—it was turned on recently, even though Anna says she hasn't turned it on since morning."
+  "why": "The cold stove confirms Anna's story: nothing was fried today. So, the meatballs were leftovers. The warm, oily foil by the post and the smell of fried food on his uniform give Sava away."
  },
  {
   "id": "h96",
   "d": 1,
-  "title": "Bicycle Tracks",
-  "story": "Someone trampled the flower beds in the park at night. In the morning, there were tracks from narrow wheels on the wet path, one wheel with a funny 'herringbone' pattern. Suspects: Gleb (on a scooter), Mira (on rollerblades), Stas (on a bicycle, tires with a 'herringbone' pattern), and Kira (on foot). Stas says: 'I didn't ride at all yesterday.'",
+  "title": "The Herringbone",
+  "story": "The flowerbeds in the park were trampled at night. On the wet path, there's a track from a narrow tire with a herringbone pattern. Gleb rides a scooter, Mira uses rollerblades, and Kira walks. Stas has a bicycle with herringbone tires: \"I didn't ride yesterday, look, the wheels are clean.\" His wheels are indeed spotless. The detective noticed a wet rag in Stas's hands and dried mud under his fingernails. A bucket of murky water is standing by the entrance.",
   "q": "Who is lying?",
   "a": [
    "Stas",
@@ -81,55 +81,55 @@
    "Mira",
    "Kira"
   ],
-  "why": "The tire tracks with the 'herringbone' pattern are from Stas's bicycle. He was riding, even though he says otherwise."
+  "why": "Clean wheels don't prove the bike wasn't ridden: they could have been washed. The murky water in the bucket, the wet rag, and the dirt under his nails indicate Stas just cleaned his bicycle, and only he has the 'herringbone' tires."
  },
  {
   "id": "h97",
   "d": 1,
-  "title": "The Empty Cage",
-  "story": "A hamster went missing from the pet store. Phil the clerk was feeding the fish, customer Nelli was choosing pet food, a boy named Timur was looking at puppies, and a girl named Anya said: 'I don't even like hamsters.' At that moment, something rustled loudly from Anya's pocket and a little pink nose poked out.",
+  "title": "The Hamster",
+  "story": "A hamster went missing from the pet store. The clerk, Phil, was feeding the fish. Timur was looking at the puppies. A girl, Anya, said: \"I don't like hamsters at all.\" Suddenly, something rustled in her pocket. \"That's mine! My mom and I bought it yesterday at another store,\" she said, showing a receipt for a hamster from the day before. A customer, Nelly, was choosing pet food, holding a bag. The bag was 'breathing,' and tiny air holes had been neatly poked in its bottom.",
   "q": "Who took the hamster?",
   "a": [
+   "Nelly",
    "Anya",
    "Phil",
-   "Nelli",
    "Timur"
   ],
-  "why": "The nose poking out of Anya's pocket belongs to the missing hamster."
+  "why": "Anya's hamster was bought yesterday, which the receipt confirms. A bag of pet food shouldn't 'breathe,' and air holes are only made when there's a living creature inside."
  },
  {
   "id": "h98",
   "d": 1,
   "title": "The Broken Glasses",
-  "story": "A vase was broken in the library. The witness—librarian Tamara—says: 'I saw every detail from the other end of the hall: the culprit was wearing a blue cap.' The detective noticed: Tamara's glasses lay broken on the table, and without them, by her own admission, she 'can't even see the clock on the wall.' The others—Borya, Inna, and Kuzma—say they didn't see anything.",
-  "q": "Whose words can't be trusted?",
+  "story": "A vase was broken in the library. The librarian, Tamara, said: \"I saw everything from the other end of the hall: the culprit was wearing a blue cap.\" Her glasses were lying on the table with a cracked lens. \"I dropped them when I rushed to the vase—that was after.\" She claims that without her glasses, she can't even see the clock on the wall. Borya was reading and saw nothing. Inna was holding a stack of books. Kuzma was wearing a blue cap. He said he was sitting with his back to the vase. Borya added: \"Tamara took her glasses off to clean them even before the vase fell.\"",
+  "q": "Whose story can't be trusted?",
   "a": [
    "Tamara's",
    "Borya's",
    "Inna's",
    "Kuzma's"
   ],
-  "why": "Without her glasses, Tamara can't even see the clock on the wall—she couldn't have made out a blue cap at the other end of the hall."
+  "why": "Tamara says her glasses broke afterwards. But Borya saw her take them off before the vase fell. Without her glasses, she can't even see the clock, so she couldn't have seen a cap from across the hall."
  },
  {
   "id": "h99",
   "d": 1,
-  "title": "The Cooled Soup",
-  "story": "Mom left soup on the stove and went to the store for an hour. When she returned, she saw her favorite cup was broken. Son Misha: 'I spent the whole hour eating soup in the kitchen, then went to my room.' Daughter Katya: 'I was in my room.' The cat was asleep. Dad was at work. Mom looked into Misha's bowl—the soup in it was untouched, and the spoon was clean.",
+  "title": "The Soup",
+  "story": "Mom left for an hour and, upon returning, saw her favorite cup broken. Misha said: \"I spent the whole hour eating soup in the kitchen, then went to my room.\" His bowl of soup had a film of fat on top. The spoon next to it was dry. Katya said: \"I was in my room with headphones on.\" The cat was sleeping on a chair. Dad was at work. The cup shards were swept into a corner of the kitchen. A broom with a piece of carrot from the soup stuck to it was in the trash.",
   "q": "Who is lying?",
   "a": [
    "Misha",
    "Katya",
-   "The Cat",
-   "Dad"
+   "Dad",
+   "The cat"
   ],
-  "why": "If Misha had been eating soup for a whole hour, the bowl wouldn't be full and the spoon wouldn't be clean. He made up an alibi."
+  "why": "If someone had been eating the soup, the film of fat would be disturbed and the spoon would be wet. Misha didn't eat the soup. However, he was in the kitchen: the carrot from the soup on the broom means he swept up the shards near the bowl."
  },
  {
   "id": "h100",
   "d": 1,
-  "title": "Sand in the Shoes",
-  "story": "A bag went missing from a beach changing hut. The suspects say where they were. Dima: 'I was at the hotel all day, didn't go to the beach.' Vika: 'I was swimming.' Fyodor: 'I was playing volleyball on the beach.' Liza: 'I was sunbathing.' The detective asked Dima to take off his shoes—a pile of sand poured out of them.",
+  "title": "The Sand",
+  "story": "A bag went missing from a beach cabana. Dima said: \"I was at the hotel all day, didn't go to the beach.\" Sand was spilling from his shoes. \"The hotel paths are covered in sand, see for yourself.\" The paths were indeed sandy, but the sand there was coarse and yellow. The sand in Dima's shoes was fine, gray, and had shell fragments, just like the beach sand. Vika had been swimming, her hair was wet. Fyodor was playing volleyball. Liza was sunbathing.",
   "q": "Who is lying?",
   "a": [
    "Dima",
@@ -137,83 +137,83 @@
    "Fyodor",
    "Liza"
   ],
-  "why": "You get sand in your shoes at the beach. Dima was there, even though he says he spent the whole day at the hotel."
+  "why": "Dima explained the sand in his shoes by the hotel paths, but the hotel sand is coarse and yellow. Fine, gray sand with shell fragments is only found on the beach. Therefore, he was at the beach."
  },
  {
   "id": "h101",
   "d": 2,
-  "title": "The Green Traffic Light",
-  "story": "Witness Ippolit says: 'I was standing at the intersection and saw clearly: the blue car had a green light, and the truck ran a red light.' The detective asked what color the pedestrian signal was at that moment. 'Also green, I was just crossing the road,' replied Ippolit. The other witnesses—Glafira, Arthur, and Nelly—saw the accident from a window.",
-  "q": "Where is Ippolit mistaken or lying?",
+  "title": "The Intersection",
+  "story": "A blue car and a truck collided at an intersection. Ippolit: 'I was crossing North Street on the crosswalk, with the pedestrian light green. The blue car was driving on North Street, its light was also green, while the truck on East Street ran a red light.' Glafira, from her window, only saw the impact itself. Arthur, with his coffee, heard a horn. Nelly, with her dachshund, says the truck was driving fast.",
+  "q": "Who gave an impossible statement?",
   "a": [
-   "Pedestrians and cars on the same road don't get a green light at the same time",
-   "Trucks don't run red lights",
-   "Traffic lights are only yellow",
-   "He couldn't have been standing at the intersection"
+   "Ippolit",
+   "Glafira",
+   "Arthur",
+   "Nelly"
   ],
-  "why": "If Ippolit was crossing the same road on a green pedestrian signal, the cars on that road would have had a red light. His story contradicts itself."
+  "why": "Ippolit was crossing North Street on a green pedestrian light. This means the traffic light for vehicles on North Street must have been red at that time: pedestrian and vehicle green lights for the same road are not given simultaneously. The blue car could not have been driving there on a green light."
  },
  {
   "id": "h102",
   "d": 2,
-  "title": "The Runaway Iron",
-  "story": "A fire almost broke out in the house: an iron was left switched on, sitting on the ironing board. The owner asks who ironed last. Husband Sergei: 'I ironed a shirt this morning and turned it off.' Daughter Alina: 'I ironed a dress an hour ago.' Grandmother: 'I don't iron.' Son Tosha: 'I ironed jeans before leaving.' The detective noticed: Alina's dress is on the board, still wrinkled on one side, and the iron is sitting on top of it.",
+  "title": "The Iron",
+  "story": "A switched-on iron was found on the ironing board. Sergei: 'I ironed a shirt this morning and turned it off.' Alina: 'I ironed a dress an hour ago, turned it off.' The dress is lying on the board, the iron is standing nearby on its stand. Tosha: 'I ironed jeans before leaving.' Grandma doesn't iron. Tosha's jeans have fresh creases, and blue lint is left on the board under the iron. Grandma remembered that Tosha left ten minutes ago and was in a big hurry.",
   "q": "Who left the iron on?",
   "a": [
+   "Tosha",
    "Alina",
    "Sergei",
-   "Grandmother",
-   "Tosha"
+   "Grandma"
   ],
-  "why": "The iron is sitting on Alina's unironed dress—she was the last one to iron and didn't turn it off."
+  "why": "The blue lint on the board is from jeans, not from a dress. The last one to iron was Tosha, and he was in a hurry. Alina's dress is just lying nearby; the iron is not on it."
  },
  {
   "id": "h103",
   "d": 2,
-  "title": "The Engraving",
-  "story": "A gold pen engraved with 'P. S. L.' was stolen from a professor. In a cafe near the university, the detective found four students. One of them, Pavel, had a gold pen in his breast pocket. Pavel says: 'It's mine, a gift from my grandfather, with my initials on it.' His name is Pavel Andreyevich Ivanov. The other students—Sveta, Lev, and Marina—are writing with ordinary pens.",
+  "title": "The Initials",
+  "story": "The professor lost a gold pen engraved with 'P. S. L.'. In the cafe near the university, student Pavel has a gold pen in his pocket. 'A gift from my grandfather, Pyotr Semyonovich Lavrov, those are his initials.' Pavel's name is Pavel Andreyevich Ivanov. He shows a photo: his grandfather is handing him the pen. The professor is Pyotr Sergeyevich Losev. In the photo, the grandfather is holding a pen with a blunt cap, while the pen from Pavel's pocket has a sharp cap with a feather-shaped clip.",
   "q": "Why didn't the detective believe Pavel?",
   "a": [
-   "The initials 'P. S. L.' don't match his 'P. A. I.'",
-   "Gold pens don't exist",
-   "Pavel's grandfather doesn't know how to engrave",
+   "The pen in the photo is different — the cap doesn't match",
+   "The initials don't fit the grandfather",
+   "Gold pens aren't given as gifts",
    "Pavel writes with a pencil"
   ],
-  "why": "Pavel's initials are P. A. I., but the pen says P. S. L. It's the professor's pen."
+  "why": "The initials 'P. S. L.' fit both the grandfather and the professor, so that's not proof. But the pen in the photo is a different shape, meaning the pen in Pavel's pocket is not his grandfather's."
  },
  {
   "id": "h104",
   "d": 2,
-  "title": "May Snow",
-  "story": "Suspect Taras says: 'I spent all of May at a resort in Sochi, sunbathing and swimming.' As proof, he shows a photo: he's in shorts on a beach, with palm trees covered in snow in the background. The others—Ksenia, Matvei, and Ustinya—worked in the city in May.",
+  "title": "Sochi",
+  "story": "Taras: 'I spent all of May at a resort in Sochi.' He shows a photo: he's standing on the promenade in shorts, palm trees behind him, and snow lies on the mountain slopes in the distance. 'So what? Snow lasts a long time in the mountains.' The detective nodded: true. Then he zoomed in on the photo: in the corner, a cafe with a sign reading 'Mulled Wine and Hot Chocolate,' and passersby in the background are wearing hats. Ksenia, Matvei, and Ustinya worked in the city in May.",
   "q": "What's wrong with the photo?",
   "a": [
-   "In May, palm trees in Sochi aren't covered in snow—the photo was taken in winter or is fake",
-   "There are no palm trees in Sochi",
-   "You can't swim in May",
-   "The photo is too bright"
+   "Mulled wine and people in hats — that's winter, the photo wasn't taken in May",
+   "There are no mountains in Sochi",
+   "You don't wear shorts in May",
+   "There's no snow in the mountains"
   ],
-  "why": "Snow on palm trees in Sochi is rare even in winter and impossible in May. The photo is not from May."
+  "why": "Snow in the mountains in May is true, it happens. But passersby in hats and a sign for mulled wine indicate winter. Taras is posing in shorts for a photo taken during a different season."
  },
  {
   "id": "h105",
   "d": 2,
-  "title": "The Empty Gas Tank",
-  "story": "A van was stolen from a store at night and found in a forest 50 km from the city in the morning with an empty gas tank. Suspect Dobrynya says: 'I didn't touch it, I was home all night.' His sneakers have pine needles and clay like in that forest, and his hand smells of gasoline. The other suspects—Zhanna, Klim, and Fedora—live in neighboring houses and were asleep at night.",
-  "q": "Why is Dobrynya suspected?",
+  "title": "The Empty Tank",
+  "story": "A van was stolen at night and found in the woods 50 km from the city in the morning, its fuel tank empty. Dobrynya: 'I was at home at night.' There is pine needles and red clay on his sneakers. 'I walked in the city park during the day.' The park has spruce trees, but the soil is black, without clay. His hand smells of gasoline. 'I refueled the lawnmower.' His lawnmower is electric.",
+  "q": "What contradicts Dobrynya's story?",
   "a": [
-   "Pine needles, forest clay on his shoes, and the smell of gasoline on his hand",
+   "The clay isn't from the park, and the mower is electric — there's no source for the gasoline smell",
    "He is tall",
    "He doesn't have a car",
    "He lives far away"
   ],
-  "why": "The clay and pine needles from that specific forest and the smell of gasoline on his hands link Dobrynya to the stolen van."
+  "why": "He explained the pine needles by the park, but there is no red clay in the park. He explained the gasoline smell by the mower, but an electric mower doesn't need fuel. Both explanations fall apart."
  },
  {
   "id": "h106",
   "d": 2,
-  "title": "The Birthday Cake",
-  "story": "At a birthday party, the birthday boy's gift went missing. Guest Seva says: 'I left before they blew out the candles.' The detective looked at a photo from the party: the moment the candles were being blown out, and in the background, near the door, stood Seva holding a gift box. The other guests—Dasha, Ilya, and Lena—are at the table in all the photos.",
+  "title": "The Candles",
+  "story": "A birthday gift went missing. Seva: 'I left before they blew out the candles—I was rushing to practice.' The coach confirms Seva arrived at practice at 7:10 PM. The candles were blown out at 7:00 PM. The guests—Dasha, Ilya, and Lena—were at the table all evening. In the photo with the candles, the door is visible in the background, and Seva's jacket is hanging on the coat rack by the door.",
   "q": "Who is lying?",
   "a": [
    "Seva",
@@ -221,55 +221,55 @@
    "Ilya",
    "Lena"
   ],
-  "why": "In the photo from the candle-blowing moment, Seva is standing by the door with the box—he did not leave earlier, as he claims."
+  "why": "In the photo taken at 7:00 PM, Seva's jacket is still hanging by the door, meaning he hadn't left yet. The 7:10 PM practice doesn't contradict this: he could run there in ten minutes if he left right after the candles. Seva was at the party when the candles were lit."
  },
  {
   "id": "h107",
   "d": 2,
-  "title": "Tea Time",
-  "story": "The Countess lost her ring during tea at 5:00 PM. The maid Ulyana says: 'At five, I was in the garden cutting roses, see, here.' She is holding a basket of roses. The detective noticed: the roses are tightly closed in buds, and there is dew on the petals. The gardener explained: 'Dew on roses only occurs early in the morning; by evening it would have dried long ago.' The others—butler Oscar, cook Yan, and gardener Tit—were together in the kitchen.",
+  "title": "The Roses",
+  "story": "The Countess lost her ring during tea at 5:00 PM. The maid Ulyana: 'At five o'clock, I cut roses in the garden,' she holds a basket of roses. The buds are tightly closed, with droplets of water on the petals. 'I sprayed them with a watering can so they wouldn't wilt.' At the bottom of the basket lie the morning newspaper and garden shears, both dry. The day is hot. The gardener says roses open by noon and are closed in the morning. The butler Oscar, the cook Yan, and the gardener Tit were together in the kitchen.",
   "q": "What gave Ulyana away?",
   "a": [
-   "Dew on the roses: they were cut in the morning, not at five in the evening",
+   "The closed buds—the roses were cut in the morning, not at five in the evening",
+   "Droplets of water on the petals",
    "The roses were red",
-   "There are no roses in the garden",
    "Maids don't cut flowers"
   ],
-  "why": "Dew on flowers only happens early in the morning. The roses were cut in the morning—Ulyana was not in the garden at five."
+  "why": "Ulyana explained the water droplets with the watering can. But on a hot day, by five in the evening, roses are open, while tightly closed buds are typical in the morning. The roses were cut in the morning, so at five o'clock Ulyana was doing something else."
  },
  {
   "id": "h108",
   "d": 2,
-  "title": "The Shoebox",
-  "story": "In the gym locker room, a new pair of size 46 sneakers went missing. Suspects: Vanya (shoe size 38), Liza (36), Artur (46), and Zakhar (40). All say they didn't open the locker. The detective noticed: Artur is wearing old, torn sneakers, even though he was bragging in the morning that he would buy new sneakers 'any day now.'",
-  "q": "Who most likely took the sneakers?",
+  "title": "The Sneakers",
+  "story": "A pair of new size 46 sneakers went missing from the gym. Vanya wears size 38, Lisa size 36, Zakhar size 40. Arthur wears size 46. He's in old, worn-out sneakers: 'I'll buy new ones soon.' Zakhar is holding a basketball, his bag is stuffed and won't close. A shoebox is sticking out of it, and the box has a store sticker with the price and size: 46.",
+  "q": "Who took the sneakers?",
   "a": [
-   "Artur",
+   "Zakhar",
+   "Arthur",
    "Vanya",
-   "Liza",
-   "Zakhar"
+   "Lisa"
   ],
-  "why": "The size 46 sneakers only fit Artur, and he specifically wanted new sneakers."
+  "why": "Arthur matches the size and dreams of new sneakers, but that's just a reason to suspect him. Meanwhile, Zakhar's bag contains a box marked size 46. He won't wear them himself—he might resell them or give them as a gift."
  },
  {
   "id": "h109",
   "d": 2,
-  "title": "Time Zone",
-  "story": "Suspect Kirill claims that at the time of the robbery in Moscow—3:00 PM—he was on a video call with a colleague from Vladivostok. The detective called the colleague. He confirmed: 'Yes, we had a call at three in the afternoon, I was just having lunch.' The others—Anastasia, Pyotr, and Liya—were together in the office.",
-  "q": "Why does Kirill's alibi not add up?",
+  "title": "The Video Call",
+  "story": "A robbery in Moscow happened at 3:00 PM. Kirill: 'At that time, I was on a video call with a colleague from Vladivostok.' The colleague confirms: 'Yes, we had a call, it was right during my lunch break.' Vladivostok time is seven hours ahead of Moscow time. Anastasia, Pyotr, and Liya were together in the office.",
+  "q": "Why doesn't the alibi add up?",
   "a": [
-   "Vladivostok is 7 hours ahead: at 3:00 PM Moscow time it's 10:00 PM there, not lunchtime",
+   "At 3:00 PM Moscow time, it's 10:00 PM in Vladivostok—that's not lunchtime",
    "There's no internet in Vladivostok",
    "Meetings only happen in the morning",
    "The colleague lives in Moscow"
   ],
-  "why": "Vladivostok is 7 hours ahead of Moscow. If the colleague was having lunch, it would have been early morning in Moscow, not 3:00 PM. The call time does not match the robbery."
+  "why": "If it was lunchtime in Vladivostok, around 1:00 PM, then it would have been around 6:00 AM in Moscow. But at 3:00 PM Moscow time, it's already 10:00 PM in Vladivostok. The call must have happened at a different time."
  },
  {
   "id": "h110",
   "d": 2,
-  "title": "The Burning Candle",
-  "story": "In an old house, a jewelry box went missing. The owner found a candle burning in the room when he entered. A new candle burns for 8 hours, and this one was half burned down. The candle was lit by whoever was in the room. Suspects say: nephew Phil—'I was here at lunch, 7 hours ago,' housekeeper Grunya—'In the morning,' cousin Vil—'I came in 4 hours ago,' driver Tikhon—'I don't go in there.'",
+  "title": "The Candle",
+  "story": "A jewelry box went missing in an old house. When the owner entered the room, a candle was burning, exactly half burned down. Such candles burn for eight hours. The candle was lit by whoever was in the room. Nephew Phil: 'I was here at lunch, seven hours ago.' Housekeeper Grunya: 'In the morning, about nine hours ago.' Cousin Vil: 'I stopped by about four hours ago.' Driver Tikhon: 'I don't go in there.'",
   "q": "Who most likely lit the candle?",
   "a": [
    "Cousin Vil",
@@ -277,27 +277,27 @@
    "Housekeeper Grunya",
    "Driver Tikhon"
   ],
-  "why": "Half a candle equals 4 hours of burn time. The candle was lit 4 hours ago—exactly when Vil was in the room."
+  "why": "An eight-hour candle burned halfway, meaning it's been burning for about four hours. Vil was in the room exactly four hours ago. A candle lit by Phil or Grunya would have been almost completely burned out by now."
  },
  {
   "id": "h111",
   "d": 3,
-  "title": "Echo in the Mountains",
-  "story": "Mountaineer Demid recounts: 'I shouted from the summit of Mount Elbrus, and the echo returned to me after a full minute!' His companions—Zhanna, Erik, and Maya—said nothing. The detective noted: sound travels about 340 meters per second. For an echo to return after a minute, the sound would need to travel roughly 20 kilometers round trip—to a cliff 10 kilometers away.",
+  "title": "Echo",
+  "story": "Mountaineer Demid: 'I shouted at the summit, and the echo came back exactly one minute later — loud and clear!' Zhanna, Erik, and Maya stayed silent. Sound travels about 340 meters per second.",
   "q": "Why is Demid's story suspicious?",
   "a": [
-   "An echo from a cliff 10 km away would be too faint to hear",
-   "There are no mountains on Elbrus",
-   "Echoes only happen in forests",
-   "Sound doesn't travel in mountains"
+   "An echo after a minute would be a reflection from a cliff 10 km away; such an echo couldn't be clear",
+   "There is no echo at a summit",
+   "Sound doesn't travel in the mountains",
+   "An echo returns instantly"
   ],
-  "why": "For an echo to arrive after a minute, the sound must reflect off a cliff ~10 km away. At that distance, a shout would dissipate and the echo would be inaudible."
+  "why": "In one minute, sound travels about 20 km, meaning 10 km to a cliff and 10 km back. From that distance, a shout would fade to almost nothing; there would be no loud, clear echo."
  },
  {
   "id": "h112",
   "d": 3,
-  "title": "Ice Cubes",
-  "story": "At a pool party, money was stolen from a safe. The host suspects Arseny, who says: 'I was by the pool all evening—here's my cocktail, I poured it an hour ago and never left.' It's 32°C outside. The glass contains whole ice cubes with sharp edges. The other guests—Varya, Roma, and Yulia—were in the water all evening, as seen by the entertainer.",
+  "title": "Cocktail",
+  "story": "At a pool party, money was stolen from a safe inside the house. Arseny: 'I was by the pool all evening. I poured my cocktail an hour ago and never left.' It's +32°C outside. The ice in his glass is intact, with sharp edges. 'I got the ice from a thermos bucket.' The bucket is on a table, but it contains only warm water. Varya, Roma, and Yulia were swimming, seen by the entertainer.",
   "q": "Who is lying?",
   "a": [
    "Arseny",
@@ -305,118 +305,118 @@
    "Roma",
    "Yulia"
   ],
-  "why": "In the heat, ice would melt or become rounded within an hour. Sharp edges mean the ice came straight from the freezer—Arseny must have gone inside the house."
+  "why": "Ice from the bucket could have backed up Arseny's story, but the bucket has long contained only warm water, and there was nowhere to get fresh ice. Fresh ice was only inside the house, in the freezer — right where the safe is."
  },
  {
   "id": "h113",
   "d": 3,
-  "title": "Northern Lights",
-  "story": "Suspect Isabella presents a photo as her alibi: 'At the time of the theft, on July 15 at midnight, I was in Murmansk photographing the northern lights.' The picture shows bright green aurora against a dark starry sky. The detective shook his head. The other suspects—Vadim, Rimma, and Oskar—were at work.",
-  "q": "Why didn't the detective believe her?",
+  "title": "Aurora",
+  "story": "Isabella: 'At midnight on July 15th, I photographed the northern lights in Murmansk.' The photo shows a dark starry sky with green streaks. The detective knows: Murmansk is above the Arctic Circle, and from late May to late July the sun doesn't set there. Vadim, Rimma, and Oskar were at work.",
+  "q": "Why did the detective not believe her?",
   "a": [
-   "In July, Murmansk has polar day—it's light at night and the aurora isn't visible",
-   "The northern lights are only red",
-   "Murmansk has no night",
+   "On July 15th, Murmansk has polar day: it's light at night, so stars and the aurora aren't visible",
+   "The aurora is only ever red",
+   "Murmansk doesn't have winter",
    "The aurora is only visible during the day"
   ],
-  "why": "In summer, Murmansk experiences polar day: the sun doesn't set, the sky is bright, and the northern lights cannot be seen. The photo was taken at a different time."
+  "why": "In mid-July, the sun doesn't set in Murmansk, and it's light at midnight. In a bright sky, there are no stars and no aurora, meaning the photo was taken at a different time."
  },
  {
   "id": "h114",
   "d": 3,
-  "title": "Shadow from a Streetlight",
-  "story": "A thief broke into a house through a window at night. Witness Roman says: 'I saw his shadow on the wall—the shadow was small, so the thief must have been short.' The detective noted the thief was standing right next to the streetlight, and the wall was far behind him. Suspects: tall Gordey, short Zina, average-height Luka, and little Timosha.",
+  "title": "Shadow",
+  "story": "A thief broke in through a window at night. Roman: 'I saw his shadow on the wall of the house: a small one. That means the thief is short.' The detective found out: the thief was standing right next to a streetlamp, and the wall was twenty meters behind him. Gordey is tall, Zina is short, Luka is average height, Timosha is a child.",
   "q": "Why is Roman's conclusion wrong?",
   "a": [
-   "The closer a person is to a light source, the larger their shadow on a distant wall",
+   "Right next to the lamp, a shadow on a distant wall is huge — a small shadow means Roman didn't see it that way",
    "There are no shadows at night",
-   "A streetlight doesn't cast a shadow",
-   "A shadow is always the same size as the person"
+   "A streetlamp doesn't cast a shadow",
+   "A shadow is always equal to a person's height"
   ],
-  "why": "A shadow from a nearby light source enlarges: a person next to a streetlight casts a huge shadow on a distant wall. You can't determine height from the shadow's size."
+  "why": "The closer a person is to a light source, the larger their shadow on a distant wall. Standing by the lamp, 20 meters from the wall, even a child would cast a huge shadow. A small shadow couldn't exist there."
  },
  {
   "id": "h115",
   "d": 3,
-  "title": "Leap Year",
-  "story": "Suspect Yevgeny says: 'On February 29, 2025, I was celebrating my birthday at a restaurant, everyone knows that.' That was the exact day the bank was robbed. The detective laughed: 'That's a very convenient date.' The other suspects—Mila, Taras, and Lukyan—were at work during the robbery.",
+  "title": "A Convenient Birthday",
+  "story": "Yevgeny: 'On February 29th, I celebrated my birthday at a restaurant; all the guests can confirm.' The robbery happened on the night of March 1st, 2025. The detective smiled: 'Convenient. And what day of the week was that?' Yevgeny hesitated. Mila, Taras, and Lukyan were at work.",
   "q": "What's wrong with Yevgeny's alibi?",
   "a": [
-   "There is no February 29, 2025—it's not a leap year",
-   "Restaurants aren't open in February",
-   "Birthdays only happen in summer",
-   "Banks don't get robbed in winter"
+   "There is no February 29th in 2025 — it's not a leap year",
+   "Restaurants are closed in February",
+   "Birthdays aren't celebrated at night",
+   "Banks don't work in March"
   ],
-  "why": "2025 is not a leap year; February has 28 days. The date February 29, 2025, does not exist."
+  "why": "February 29th only occurs in leap years, which are divisible by four. 2025 is not divisible by four. That February had 28 days, so such a celebration couldn't have happened."
  },
  {
   "id": "h116",
   "d": 3,
-  "title": "The Warm Dog",
-  "story": "An elderly owner says her dog Pirate slept all night in his kennel in the yard, and a thief walked past without him barking. Therefore, the thief must be someone familiar. Suspects: her grandson Mitya, neighbor Ada, mailman Boris, and veterinarian Tamara. The night was freezing, -20°C. In the morning, the detective noticed: the bedding in the kennel was cold and covered in frost, and Pirat was covered in the neighbor's cat's fur.",
+  "title": "The Watchdog",
+  "story": "The homeowner insists: Pirate the dog slept in his kennel all night, and a thief walked right past without the dog barking. That must mean the thief is someone familiar. It was freezing at -20°C that night. In the morning, the bedding in the kennel was cold and covered in frost, as if no one had lain there. Pirate is covered in long gray fur. The neighbor Ada's cat has fur just like that, and it sleeps on her couch. Ada says: 'I let Pirate in to warm up, I felt sorry for him.'",
   "q": "What does this mean?",
   "a": [
-   "Pirat didn't sleep in the kennel—someone took him, so the thief isn't necessarily familiar",
-   "Pirat is a bad guard dog",
-   "The thief is the veterinarian",
-   "The night was warm"
+   "The dog spent the night at Ada's, not in the kennel — the silence says nothing about the thief being familiar",
+   "Pirate is a bad watchdog",
+   "The thief is Ada",
+   "It was warm during the night"
   ],
-  "why": "If the dog had slept in the kennel, the bedding would be warm, not frosted over. Pirat spent the night elsewhere, which is why he didn't bark, and the conclusion 'the thief is familiar' is wrong."
+  "why": "The cold, frost-covered bedding means no one was in the kennel overnight. The cat's fur and Ada's words explain that the dog was warming up at her place. Pirate wasn't in the yard, so he didn't bark, and the thief could have been anyone."
  },
  {
   "id": "h117",
   "d": 3,
-  "title": "A Pen in Ink",
-  "story": "An antique letter was stolen from a museum and replaced with a forgery. An expert noticed: the forgery was written with a ballpoint pen, while the original is 200 years old. Suspects: restorer Varfolomei (works only with a quill and ink), tour guide Zlata (always has a ballpoint pen), guard Anton (carries a pencil), and caretaker Klara (writes with a gel pen). Zlata stated: 'I didn't even know such a letter existed.'",
+  "title": "The Forgery",
+  "story": "An antique letter in the museum was swapped for a forgery. The expert says: 'The forgery was written with a goose quill and iron-gall ink, just like two hundred years ago. The work is masterful.' Restorer Varfolomey only works with a quill and such ink. Tour guide Zlata writes with a ballpoint pen. Guard Anton keeps a pencil behind his ear. Curator Klara uses a gel pen. Varfolomey says: 'My ink ran out a month ago.' The storekeeper showed the log: yesterday Varfolomey received a new bottle.",
   "q": "Who most likely made the forgery?",
   "a": [
+   "Restorer Varfolomey",
    "Tour guide Zlata",
-   "Restorer Varfolomei",
    "Guard Anton",
-   "Caretaker Klara"
+   "Curator Klara"
   ],
-  "why": "The forgery was written with a ballpoint pen—only Zlata uses one. And a tour guide who doesn't know about a letter in her own museum sounds unconvincing."
+  "why": "The forgery was made with an antique quill and rare ink; only Varfolomey is capable of that. He lied about his ink running out: the log shows he received a new bottle just yesterday."
  },
  {
   "id": "h118",
   "d": 3,
-  "title": "The Stopped Watch",
-  "story": "A thief's broken wristwatch was found on the floor by the safe—the hands stopped at 9:47 PM. Suspect Georgy says: 'At 9:47 PM I was at the theater; the play ended at 10:00 PM.' But Georgy isn't wearing a watch, and on his wrist there's a pale strip of untanned skin, as if from a watch strap. The others—Inga, Yefrem, and Zlata—all wear watches.",
+  "title": "The Broken Watch",
+  "story": "A thief's broken wristwatch was found by the safe; the hands had stopped at 9:47 PM. Georgy says: 'At 9:47 PM I was at the theater.' He isn't wearing a watch; there's a pale stripe on his tanned wrist. 'My watch has been at the repair shop for a week.' The stripe on his wrist still shows fresh indentations from the watch strap, like you get right after taking a watch off. Inga, Yefrem, and Zlata are all wearing their watches right now.",
   "q": "What points to Georgy?",
   "a": [
-   "The pale strap mark: he wore a watch recently, but now it's missing",
+   "The fresh strap indentations: he took the watch off very recently, not a week ago",
+   "The pale stripe from the tan",
    "He loves the theater",
-   "He doesn't have a ticket",
    "He wears glasses"
   ],
-  "why": "The strip of untanned skin means Georgy always wears a watch. He isn't wearing one now—and the broken watch by the safe is presumably his."
+  "why": "A pale stripe is common for anyone who wears a watch and could have lasted a week. But indentations from a strap smooth out within an hour or two. Georgy took his watch off just now, not a week ago."
  },
  {
   "id": "h119",
   "d": 3,
   "title": "Invisible Ink",
-  "story": "A spy left a note written in lemon juice—such letters appear when the paper is heated. The detective found the paper in the study. Suspects: Eduard (on his desk: a glass of lemonade and a fresh lemon slice), Ninel (drinks only coffee), Rafail (allergic to citrus), and Iya (drinks water). Eduard says: 'I just drink the lemonade.'",
+  "story": "A spy wrote a note in lemon juice: the letters appear if you heat the paper. Eduard has a glass of lemonade and a lemon slice on his desk. Ninel drinks only coffee. Rafail is sneezing and keeps away from oranges: he's allergic to citrus fruits. Iya drinks water. Under Iya's fingernails, there are yellowish stains. In her drawer lies a squeezed-out lemon and a thin brush with stiff, dried bristles.",
   "q": "Who most likely wrote the note?",
   "a": [
+   "Iya",
    "Eduard",
    "Ninel",
-   "Rafail",
-   "Iya"
+   "Rafail"
   ],
-  "why": "Lemon juice is needed for invisible ink. The fresh lemon slice on Eduard's desk is a source of 'ink.'"
+  "why": "Eduard's lemonade is a red herring; you wouldn't write from a glass. For invisible letters, you need juice and a fine brush. A squeezed lemon, a dried stiff brush, and stains under the nails were all found with Iya."
  },
  {
   "id": "h120",
   "d": 3,
-  "title": "The Other Side",
-  "story": "A thief left a photo at the crime scene with a note on the back: 'Meeting at the fountain at 12.' The photo shows a square, a fountain, and a clock tower reading 12:00. Suspects: Neil (lives in a house on that square), Elza (visiting the city for the first time), Taras (lives in another district), and Gloria (works at a cafe on the square). Elza says: 'I've never seen this square before.' The detective noticed the exact same photo in her phone, taken three days ago.",
+  "title": "Photo from the Square",
+  "story": "A thief left behind a photo with the caption 'Meet by the fountain at 12.' The photo shows a square, a fountain, and a tower clock reading 12:00. Nil lives on the square. Gloria works at a café there. Taras is from another district. Elza says: 'This is my first time in this city, I've never seen the square.' Her phone has the exact same photo, taken three days ago. 'A friend sent it to me, I saved it.' The photo's metadata shows: camera model — Elza's own phone, coordinates — this very square.",
   "q": "Who is lying?",
   "a": [
    "Elza",
-   "Neil",
+   "Nil",
    "Taras",
    "Gloria"
   ],
-  "why": "Elza says she's never seen the square, but she has the same photo in her phone, taken three days ago."
+  "why": "A photo saved from a friend wouldn't mean much. But the photo's metadata records the camera as Elza's own phone and the coordinates as the square. She took it herself, here, three days ago, meaning it's not her first time in the city."
  }
 ]

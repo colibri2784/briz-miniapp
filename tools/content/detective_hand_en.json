@@ -2,8 +2,8 @@
  {
   "id": "h01",
   "d": 1,
-  "title": "The Snowman Witness",
-  "story": "A new bicycle disappeared from a garage overnight. In the morning, the detective questioned the neighbors. Oleg: 'It snowed all night, I didn't go out anywhere.' Marina: 'I walked the dog at six in the morning; I didn't see any tracks near the garage.' Pyotr: 'I got back from the night shift at seven; it had already stopped snowing.' Igor: 'I slept until nine.' The detective looked out the window: the snow lay in an even, untouched layer, but the path from the garage to Marina's house was trodden down and already dusted with fresh snow.",
+  "title": "The White Yard",
+  "story": "A bicycle disappeared from the garage in the yard overnight. According to the weather report, snow fell from ten in the evening and stopped exactly at five in the morning. Oleg: 'I looked out at three in the morning—it was coming down in sheets, the yard was clean.' Marina: 'At six, I walked the dog across the yard to the gate, didn't meet anyone.' Pyotr: 'I came home from my shift at seven, from the bus stop down the street—and went straight through the back entrance.' Igor: 'I slept until nine, I don't know anything.' At eight o'clock, the detective inspected the yard: a single trodden path stretched from the garage to the gate—thin, fresh snow lay in the footprints' hollows. There were no other tracks in the yard—neither human nor dog.",
   "q": "Who is lying?",
   "a": [
    "Marina",
@@ -11,29 +11,29 @@
    "Pyotr",
    "Igor"
   ],
-  "why": "Marina walked the dog at six in the morning—so her footprints should be there, but she says she didn't see any. The freshly dusted path leads straight to her house.",
+  "why": "It stopped snowing after five in the morning, so anyone who walked across the yard later would have left clear, unsprinkled tracks. Marina 'at six' walked her dog across the yard—but there are no fresh tracks from her or the dog. Pyotr did not cross the yard, and the lightly dusted path is the thief's tracks from before five in the morning.",
   "img": "snowy night yard with a small garage with open door, footprints in snow leading to one house, four neighbors standing in winter clothes: a man, a woman with a dog on a leash, a tired man in work uniform, a sleepy man in pajamas"
  },
  {
   "id": "h02",
   "d": 1,
-  "title": "Ice Cream at Noon",
-  "story": "On a hot July afternoon, the cash proceeds disappeared from a summer cafe. There are four suspects. Waitress Lena: 'I spent the whole hour delivering orders to the veranda.' Cook Timur: 'I was at the stove in the kitchen.' Courier Dima: 'I just arrived—see, I haven't even had time to eat my ice cream yet.' Administrator Vera: 'I was counting cups in the storeroom.' Dima handed the detective an ice cream cone—the ice cream inside was hard as a rock.",
-  "q": "Who is lying?",
+  "title": "Hot Afternoon",
+  "story": "On a July afternoon, at +34°C, the cash register takings disappeared from a summer cafe. The ice cream freezer stands behind the counter, right by the register. Waitress Lena carried orders to the veranda—the guests saw her. Cook Timur didn't leave the kitchen, but complained in the morning that he had nothing to pay his rent with. Administrator Vera has the only key to the register. Courier Dima says: 'I rode my scooter for twenty minutes from the store, bought this ice cream on the way.' The cone in his hand is hard as a rock, with frost on the wafer.",
+  "q": "Who took the money?",
   "a": [
    "Courier Dima",
-   "Waitress Lena",
    "Cook Timur",
-   "Administrator Vera"
+   "Administrator Vera",
+   "Waitress Lena"
   ],
-  "why": "In the heat, ice cream melts in minutes. Since it's hard, Dima just took it from the cafe's freezer, not from outside in the street.",
+  "why": "After twenty minutes in the sun at +34°C, the ice cream would have turned into a puddle. Frost on the wafer means the cone was just taken from the freezer, and the freezer is behind the counter by the register. So, Dima was behind the counter. The key to the register and the others' debts are just red herrings.",
   "img": "sunny summer street cafe with a veranda, a waitress with a tray, a cook in a white hat at a window, a delivery guy holding an ice cream cone, an administrator with a clipboard near boxes, an empty cash box on the counter"
  },
  {
   "id": "h03",
   "d": 1,
-  "title": "Light in the Window",
-  "story": "At nine in the evening, the power went out in the house for an hour. During that time, a laptop was stolen from a third-floor apartment. The neighbors told what they were doing. Anna: 'I was drinking tea by candlelight.' Boris: 'I was watching a soccer match on TV without looking away.' Vika: 'I was playing the guitar.' Gleb: 'I was sleeping.' The detective nodded at one of them: 'Must have been an interesting match, I bet.'",
+  "title": "Dark Evening",
+  "story": "At nine in the evening, the power went out in the entire block for exactly one hour. During that time, a laptop disappeared from an apartment on the third floor. Anna: 'I sat by candlelight, drinking tea from a thermos.' Boris: 'I was watching the match—the second half was from nine to ten to ten, our team scored in the last minute.' Vika: 'I was playing guitar, it even sounds better in the dark.' Gleb: 'I went to bed early.' Boris keeps grumbling that he doesn't trust 'those smartphones of yours,' and shows an old push-button phone.",
   "q": "Who is lying?",
   "a": [
    "Boris",
@@ -41,29 +41,29 @@
    "Vika",
    "Gleb"
   ],
-  "why": "There was no electricity—the TV couldn't have been working. Boris made up an activity and gave himself away.",
+  "why": "The power went out right during the second half, so the TV wasn't working. Boris couldn't watch on his phone either: he only has a push-button one. So, he couldn't have seen the match, and the last-minute goal is something he could have learned about later. Tea from a thermos and a guitar don't require electricity.",
   "img": "apartment building at night with dark windows, candles in one window, four neighbors on a stairway: a woman with a teacup and a candle, a man with a TV remote, a girl with a guitar, a sleepy man in a robe"
  },
  {
   "id": "h04",
   "d": 1,
-  "title": "Left-Handed",
-  "story": "Someone wrote an offensive word on a mirror in the school locker room with a marker. The teacher noticed: the letters slanted to the left, as left-handed people write, and the marker was lying to the left of the mirror. Four students are under suspicion. Kostya wrote a test with his right hand. Sonya held a pen in her right hand. Misha, at the teacher's request, signed his name on the board—with his left hand. Alina had a cast on her right arm.",
+  "title": "Writing on the Mirror",
+  "story": "In the school locker room, someone wrote an offensive word on the mirror with a marker. The letters are wobbly: different heights, crooked, slanted to the left, as if written under strain. The marker was lying by the left edge. Kostya was writing a test all morning. Sonya was copying notes into her notebook. Misha has been writing with his left hand since first grade—and writes quickly and neatly, the whole class knows that. Alina broke her right arm a week ago and is now wearing a cast.",
   "q": "Who wrote it?",
   "a": [
+   "Alina",
    "Misha",
    "Kostya",
-   "Sonya",
-   "Alina"
+   "Sonya"
   ],
-  "why": "The writing was done by a left-handed person. Of the four, only Misha writes with his left hand—Alina, with a cast on her right arm, simply can't write at all.",
+  "why": "The leftward slant and the marker on the left point to the left hand, but the crooked, jumping letters betray an unaccustomed hand. Misha has been writing with his left hand for a long time and does it neatly. But Alina, with a cast on her right, is forced to write with her left—clumsily and crookedly.",
   "img": "school locker room with a mirror, a teacher looking at it, four students: a boy writing with right hand, a girl with a pen, a boy writing on a chalkboard with left hand, a girl with a cast on her right arm"
  },
  {
   "id": "h05",
   "d": 1,
-  "title": "The Wet Umbrella",
-  "story": "An expensive phone belonging to the director disappeared from the office. It happened during lunch, while it was pouring rain outside. Secretary Ira: 'I didn't go out anywhere.' Manager Stas: 'I had lunch at the cafe across the street.' Programmer Fyodor: 'I ate my lunch at my desk.' Cleaner Nina: 'I was mopping the floors on the first floor.' Next to Ira's desk stood an open umbrella, from which water was still dripping.",
+  "title": "Rainy Lunch",
+  "story": "At lunchtime, while it was pouring rain, a phone disappeared from the director's office. An underground passage leads from the office to the cafe across the street. Secretary Ira: 'I didn't go anywhere, I stayed at my desk.' Manager Stas: 'I went to the cafe across the street, here's the bag with my lunch.' Stas's suit and shoes are completely dry. Programmer Fyodor ate from his own container at his desk. Cleaner Nina was washing the floor on the first floor. By Ira's desk stands her open umbrella, and water is still dripping from it onto the floor.",
   "q": "Who is lying?",
   "a": [
    "Secretary Ira",
@@ -71,134 +71,134 @@
    "Programmer Fyodor",
    "Cleaner Nina"
   ],
-  "why": "Water is dripping from Ira's umbrella—meaning she was recently outside in the rain, even though she says she didn't go out.",
+  "why": "Stas's dry suit isn't strange: an underground passage leads to the cafe. But water is still dripping from Ira's umbrella, meaning it was just brought in from outside. By saying she didn't go out, Ira lied.",
   "img": "office on a rainy day, rain outside the window, an open dripping umbrella next to a secretary's desk, a secretary, a manager in a wet coat, a programmer eating lunch at his desk, a cleaner with a mop"
  },
  {
   "id": "h06",
   "d": 1,
-  "title": "The Birthday Cake",
-  "story": "At a children's party, someone ate a slice of cake before the candles were blown out. The mother questioned the guests. Vanya: 'I didn't eat any, I was playing hide-and-seek in the wardrobe.' Liza: 'I was drawing in the room.' Petya: 'I don't even like chocolate.' Roma: 'I was feeding the cat.' The mother looked at Petya: there was a brown smear of cream on his cheek.",
-  "q": "Who ate the cake?",
+  "title": "A Piece of Cake",
+  "story": "At a children's birthday party, even before the candles were lit, someone cut a slice of the chocolate cake—the very one with the large white cream rose on it. The mother questioned the guests. Vanya: 'I was hiding in the closet; we were playing hide-and-seek.' Liza: 'I was drawing, and then I was painting the boys' faces—we were playing Indians.' Petya: 'I don't even like chocolate.' Petya has a brown streak on his cheek. Roma: 'I was feeding the cat.' The cat is licking its chops contentedly, with white droplets on its whiskers.",
+  "q": "Who took the cake?",
   "a": [
+   "Roma",
    "Petya",
    "Vanya",
-   "Liza",
-   "Roma"
+   "Liza"
   ],
-  "why": "The cream on his cheek gave Petya away. And his claim 'I don't even like chocolate' was an attempt to deflect suspicion—the cake was chocolate, after all.",
+  "why": "The missing slice had the white cream rose, and white cream is on the cat's whiskers. Roma was feeding the cat. The brown streak on Petya's cheek is face paint; Liza was painting the boys' faces.",
   "img": "kids birthday party room, a chocolate cake with a missing slice and candles, four kids: a boy peeking from a wardrobe, a girl drawing, a boy with a brown smudge on his cheek, a boy feeding a cat, a mom with hands on hips"
  },
  {
   "id": "h07",
   "d": 1,
-  "title": "The Alarm Clock",
-  "story": "Early in the morning, a shovel went missing from a summer cottage. The owner asked the neighbors. Grandpa Semyon: 'I got up at five and was weeding the vegetable beds.' Aunt Lyuba: 'I woke up to the rooster crowing at half past six.' Student Kirill: 'I slept until noon, I'm on vacation.' Vova: 'I've been fishing at the lake since dawn.' On Kirill's porch stood his sneakers, smeared with fresh dirt, while he himself was yawning in the doorway.",
-  "q": "Who is lying?",
+  "title": "The Early Loss",
+  "story": "Early in the morning, a shovel went missing from the summer cottage. It rained until two in the morning. Grandfather Semyon: 'I got up at five and weeded the vegetable beds with a hoe.' Aunt Lyuba: 'I woke up at half past six; the rooster woke me up.' Student Kirill is yawning in the doorway; his sneakers are on the porch, covered in dried mud: 'I got back from the disco at one and slept until noon.' Vova: 'I've been fishing at the lake since dawn.' Three crucian carp are splashing in his bucket, and next to it stands a jar full of fresh earthworms. The fishing shop in the village doesn't open until nine.",
+  "q": "Who took the shovel?",
   "a": [
+   "Vova",
    "Student Kirill",
-   "Grandpa Semyon",
-   "Aunt Lyuba",
-   "Vova"
+   "Grandfather Semyon",
+   "Aunt Lyuba"
   ],
-  "why": "If Kirill slept until noon, how did fresh dirt get on his sneakers? He was digging in the morning—with the shovel.",
+  "why": "You couldn't buy worms at dawn: the shop opens at nine. So, Vova dug them up himself, and for that you need a shovel. The mud on Kirill's sneakers dried overnight, because it rained until two, and he got back at one.",
   "img": "summer countryside garden with vegetable beds, a missing shovel outline near a shed, an old man weeding, a woman with a rooster nearby, a yawning student at a door with muddy sneakers on the porch, a man with a fishing rod"
  },
  {
   "id": "h08",
   "d": 1,
-  "title": "The Puddle by the Fridge",
-  "story": "Someone else's frozen dumplings went missing from the freezer in a dorm. Four roommates are under suspicion. Anya: 'I was at the library all evening.' Sasha: 'I was making soup.' Tyoma: 'I just got back ten minutes ago.' Dasha: 'I was drying my hair with a hairdryer.' The detective peeked into Sasha's pot: instead of soup, dumplings were boiling inside, and a small puddle of melted ice had formed by the fridge.",
+  "title": "Dumplings from the Freezer",
+  "story": "A pack of homemade dumplings disappeared from the shared freezer in the dorm. Anya: 'I was in the library all evening.' Sasha is stirring a pot of boiling dumplings with a ladle. An empty pack of store-bought 'Siberian' dumplings lies in the trash can. Tyoma: 'I just got here, about ten minutes ago.' His backpack is leaning against the radiator; underneath it is a puddle of cold water, and the fabric on the bottom is darkened. Dasha is drying her hair with a hairdryer. Outside, it's a dry, frosty evening.",
   "q": "Who took the dumplings?",
   "a": [
+   "Tyoma",
    "Sasha",
    "Anya",
-   "Tyoma",
    "Dasha"
   ],
-  "why": "Sasha had dumplings boiling in his pot, even though he said he was making soup.",
+  "why": "Sasha is cooking his own dumplings; the empty pack in the trash is from 'Siberian' ones. Cold water pooled under Tyoma's backpack. It's dry and frosty outside, so it's not snow or rain, but something melting inside the backpack by the radiator. That's the frozen pack.",
   "img": "student dorm kitchen, an open freezer, a small puddle on the floor, a pot with dumplings boiling on a stove, four students: a girl with library books, a guy with a ladle, a guy with a backpack at the door, a girl with a hair dryer"
  },
  {
   "id": "h09",
   "d": 1,
   "title": "The Beach Bag",
-  "story": "At the beach, a sunbather's wallet went missing from her bag. Four people were sunbathing nearby. A man in a hat: 'I slept on the sunbed for two hours.' A girl with a book: 'I was reading and didn't go anywhere.' A boy with a ball: 'I was playing in the water, I just got out.' A woman with an umbrella: 'I was sitting in the shade.' The detective noticed: the boy was completely dry, and his hair wasn't even damp.",
+  "story": "A wallet disappeared from a bag on the beach. Wet barefoot tracks of an adult lead from the sea to the bag and back again to the water. A man in a hat: 'I slept on the sunbed for two hours, face up.' A girl with a book: 'I was reading; I didn't see anything.' A boy with a ball: 'I was playing ball by the water the whole time; I didn't go swimming.' A woman with an umbrella: 'I was sitting in the shade; I'm allergic to the sun.' The man took off his hat to fan himself—his hair is wet and sandy.",
   "q": "Who is lying?",
   "a": [
-   "The boy with the ball",
    "The man in the hat",
+   "The boy with the ball",
    "The girl with the book",
    "The woman with the umbrella"
   ],
-  "why": "If the boy had just gotten out of the water, he would be wet. But he's dry—meaning he was on the shore the whole time.",
+  "why": "The thief came from the sea: wet adult tracks lead from the water to the bag and back. In the heat, hair dries quickly, so wet hair under the hat means the man went swimming recently. The two hours of sleep is a lie. The boy is dry, but he never said he went swimming.",
   "img": "sunny beach with sunbeds and an open beach bag, four people: a man in a straw hat sleeping on a sunbed, a girl reading a book, a dry boy holding a ball, a woman under a beach umbrella"
  },
  {
   "id": "h10",
   "d": 1,
-  "title": "The Candle on the Table",
-  "story": "During a thunderstorm at a country house, the power went out, and a jewelry box went missing. Half an hour later, the power came back on. The detective questioned the guests. Tamara: 'I went straight to bed.' Yuri: 'I was looking for a flashlight in the car.' Polina: 'I was sitting by the fireplace.' Denis: 'I lit a candle and was reading.' The detective looked at Denis's candle: it was brand new, the wick was white, with not a single drop of wax dripped.",
+  "title": "The Thunderstorm",
+  "story": "During a thunderstorm at a country house, the lights went out for half an hour, and a jewelry box went missing. Tamara: 'I went straight to bed.' Yuri: 'I ran to the garage for a flashlight—I found it, here it is.' The garage is attached to the house, with a door leading to it from the hallway. Polina: 'I was sitting by the fireplace'—the fireplace in the living room is electric. Denis: 'I lit a candle and read until the lights came back on.' The detective picked up the candle from Denis's nightstand and held a match to it: the wick was reluctant to catch fire for a long time, crackling, and the wax around it was smooth and even.",
   "q": "Who is lying?",
   "a": [
    "Denis",
-   "Tamara",
    "Yuri",
-   "Polina"
+   "Polina",
+   "Tamara"
   ],
-  "why": "If the candle had been burning for half an hour, the wick would be blackened and wax would have dripped. The candle was never lit.",
+  "why": "A candle that burned for half an hour would leave a charred wick and a melted pool of wax. A wick that's reluctant to catch fire and smooth wax only happen with a brand new candle. Yuri didn't go out into the rain to the garage; there's a door to it from the hallway.",
   "img": "country house living room during a thunderstorm, lightning in the window, an empty jewelry box, a brand new unlit candle on a table, four guests: a woman in a nightgown, a man with a flashlight, a woman by a fireplace, a man with a book"
  },
  {
   "id": "h11",
   "d": 2,
-  "title": "The Wall Clock",
-  "story": "A figurine was stolen from a museum. Security guard Viktor said: 'I was doing my rounds and saw the figurine in its place exactly at 2:00 PM — I checked the time on the wall clock.' Tour guide Olga: 'I was leading a group in another wing at two o'clock.' Restorer Gena: 'I was in the workshop.' Janitor Rafael: 'I was washing the stairs.' The detective learned that the clock in the hall had been stopped for a week — its hands frozen at 11:35.",
+  "title": "The Hall Clock",
+  "story": "A statuette has gone missing from the museum hall. The detective arrived at 3:10 PM. Security guard Viktor said: 'Exactly at 2:00 PM, I walked past and the statuette was there—I checked the time against the wall clock.' Tour guide Olga was leading schoolchildren in another wing at two o'clock, which the teacher confirms. Restorer Gena's apron is covered in golden dust, as he's been gilding a frame for an exhibition. Janitor Rafael was washing the stairs. The large clock in the hall shows 11:35.",
   "q": "Who is lying?",
   "a": [
    "Security guard Viktor",
-   "Tour guide Olga",
    "Restorer Gena",
+   "Tour guide Olga",
    "Janitor Rafael"
   ],
-  "why": "The clock has been showing 11:35 for a week — Viktor couldn't have seen 2:00 PM on it. He invented an alibi.",
+  "why": "At 3:10 PM, the hall clock shows 11:35, meaning it's stopped. It would have been impossible to tell it was exactly 2:00 PM by looking at it. Viktor invented the precise time. The golden dust on Gena is explained by his work.",
   "img": "museum hall with an empty pedestal, a big wall clock, a security guard with a flashlight, a tour guide with a small group, a restorer with a brush in apron, a janitor with a mop on stairs"
  },
  {
   "id": "h12",
   "d": 2,
-  "title": "The New Year Tree",
-  "story": "On December 31st, a gift disappeared from under the Christmas tree. The adults told what they were doing. Uncle Kolya: 'I was at work all day and came home for dinner.' Aunt Galya: 'I was making dumplings.' Cousin Arthur: 'I was hanging the garland on the tree.' Grandmother: 'I was watching TV.' Detective Masha noticed: the garland was lying in its unopened factory packaging, and there wasn't a single light bulb on the tree.",
+  "title": "The Gift Under the Tree",
+  "story": "On December 31st, a gift disappeared from under the Christmas tree. Uncle Kolya: 'I was at work all day and came home for dinner.' Aunt Galya: 'I was making dumplings'—her hands are covered in flour, and there are white fingerprints on the cupboard door. Cousin Arthur: 'I decorated the tree, and then spent the whole evening admiring the twinkling lights.' Grandma was watching 'The Irony of Fate.' The tree has ornaments and tinsel, but at its base lies a box with a string of lights, its plastic wrap still intact.",
   "q": "Who is lying?",
   "a": [
    "Cousin Arthur",
-   "Uncle Kolya",
    "Aunt Galya",
-   "Grandmother"
+   "Uncle Kolya",
+   "Grandma"
   ],
-  "why": "Arthur says he was hanging the garland, but it's still in the box, and the tree has no lights. So, he was doing something else — near the tree.",
+  "why": "The string of lights is lying in its box, the plastic wrap untouched. This means the lights were never taken out, so there was nothing to admire. The floury fingerprints on the cupboard were left by Galya, who was making dumplings. This is a false trail.",
   "img": "cozy new year living room with a decorated christmas tree without lights, a garland in a box on the floor, gifts under the tree with an empty spot, an uncle in a coat, an aunt making dumplings, a teenage cousin, a grandmother on a sofa, a little girl detective with a magnifying glass"
  },
  {
   "id": "h13",
   "d": 2,
-  "title": "Coffee with Milk",
-  "story": "Documents were stolen from the office safe. The editor questioned the employees who arrived first. Journalist Lev: 'I came at 7:30 and made myself coffee.' Photographer Zoya: 'I arrived at eight.' Layout designer Makar: 'At eight fifteen.' Intern Nika: 'I was the first to arrive, at seven, and waited by the locked door for half an hour.' There's no microwave or kettle in the office, and the coffee machine broke down the previous evening. The detective touched Lev's cup — the coffee in it was still hot, even though the clock showed 9:00 AM.",
+  "title": "Hot Coffee",
+  "story": "Overnight, the safe with documents was broken into at the editorial office. In the morning, the staff stated their arrival times. Journalist Lev: 'I came in at 7:30 AM, made coffee, and started working.' Photographer Zoya—at 8:00 AM. Layout designer Makar—at 8:15 AM. Intern Nika: 'I was the first one here, at seven o'clock, and waited by the door for half an hour.' The coffee machine broke down the previous evening, and there is no kettle or microwave in the office. At 9:00 AM, the detective approached Lev's desk: steam was rising from his cup.",
   "q": "Who is lying?",
   "a": [
    "Journalist Lev",
+   "Intern Nika",
    "Photographer Zoya",
-   "Layout designer Makar",
-   "Intern Nika"
+   "Layout designer Makar"
   ],
-  "why": "The coffee machine is broken, and there's no way to reheat it — coffee poured at 7:30 would have cooled down by nine. Lev's hot coffee means he brought it with him, so he arrived recently.",
+  "why": "The coffee machine is broken, and there's no kettle, so Lev couldn't have made coffee in the office. Coffee made at 7:30 AM would have cooled down by nine. The hot cup means Lev brought coffee from outside very recently, and did not arrive at 7:30 AM. Nika waited by the door precisely because there was no one inside.",
   "img": "newspaper office in the morning, an open safe, a steaming coffee cup on a desk, a journalist, a woman photographer with a camera, a layout designer at a computer, a young intern with a backpack"
  },
  {
   "id": "h14",
   "d": 2,
-  "title": "The Tan",
-  "story": "Money disappeared from an apartment while the owners were away at the seaside for two weeks. Suspicion falls on those who had keys. The owner's sister Sveta: 'I was also on vacation in Sochi those two weeks.' Neighbor Maya: 'I watered the plants once every three days.' Family friend Ilya: 'I was on a business trip in Murmansk; it's polar night there now.' Nephew Gosha: 'I stayed home studying for exams.' Sveta was pale, while Ilya had a bright tan and a peeling nose.",
+  "title": "Two Weeks",
+  "story": "While the owners were away on a two-week vacation, money disappeared from the apartment. Four people had keys. The owner's sister Sveta: 'I was on vacation too—in Sochi, by the sea.' Sveta is pale and wearing a wide-brimmed hat: 'I lay under an umbrella; my skin burns in five minutes.' Neighbor Maya watered the plants every three days. Family friend Ilya: 'I was on a business trip above the Arctic Circle, in Murmansk.' Ilya has a bright tan and a peeling nose. It's December. Nephew Gosha was studying for exams at home.",
   "q": "Who is lying?",
   "a": [
    "Family friend Ilya",
@@ -206,239 +206,239 @@
    "Neighbor Maya",
    "Nephew Gosha"
   ],
-  "why": "During polar night, the sun doesn't rise at all in Murmansk — it's impossible to get a tan there. Ilya wasn't on a business trip.",
+  "why": "In December, above the Arctic Circle, it's polar night—there is no sun at all, so getting a tan there is impossible. The fresh tan with a peeling nose reveals that Ilya was somewhere sunny. Sveta's paleness is explained by her staying under an umbrella.",
   "img": "apartment entrance, four people with keys: a pale woman with a sun hat, a neighbor with a watering can, a tanned man with a peeling red nose holding a suitcase, a teenager with textbooks"
  },
  {
   "id": "h15",
   "d": 2,
-  "title": "Tire Tracks",
-  "story": "A tractor was stolen from a farm overnight. In the morning, the detective examined the road: after the night's rain, large tractor tire tracks and, next to them, bicycle tracks were left in the mud. Farmhand Taras: 'I slept at home, in the city; I drive a car.' Milkmaid Zina: 'I walk to work.' Mechanic Arseny: 'I ride a motorcycle.' Watchman Yefim: 'I sat in my booth all night; I have a bicycle.' The watchman insists he didn't hear a sound.",
+  "title": "Tractor in the Fog",
+  "story": "A tractor was stolen from the farm overnight. The rain stopped at midnight, and by morning the mud on the road had dried into a crust. On the road, the tracks of the tractor's large wheels are visible, and on top of them runs the narrow track of a bicycle tire. Taras drives a car and spent the night in the city. Zina walks everywhere. Arseniy rides a motorcycle and owes money to the farm owner. Watchman Yefim: 'I sat in my booth all night, didn't hear a sound. My bicycle was standing by the booth since evening.'",
   "q": "Who is involved?",
   "a": [
    "Watchman Yefim",
-   "Farmhand Taras",
-   "Milkmaid Zina",
-   "Mechanic Arseny"
+   "Mechanic Arseniy",
+   "Worker Taras",
+   "Milkmaid Zina"
   ],
-  "why": "Next to the tractor tracks are bicycle tracks. Of all of them, only the watchman rides a bicycle, and he 'didn't hear anything,' even though a tractor is very noisy.",
+  "why": "The bicycle track runs on top of the tractor tracks, meaning the bicycle rode after the tractor was taken, while the mud was still soft. The only bicycle on the farm belongs to Yefim. He didn't spend the night in his booth but rode down the road following the tractor.",
   "img": "farm at dawn after rain, muddy road with large tractor tire tracks and thin bicycle tracks, an empty barn, a farm worker with car keys, a milkmaid with a bucket, a mechanic with a motorcycle helmet, an old watchman next to a bicycle and a booth"
  },
  {
   "id": "h16",
   "d": 2,
-  "title": "Two Teacups",
-  "story": "An elderly writer said she was alone all evening, but in the morning she discovered her manuscript was missing. The detective inspected the kitchen: two teacups with tea residue were on the table, one had a bright red lipstick mark. The writer does not wear lipstick. Suspects: her niece Karina (wears bright lipstick), the mailman Foma, the neighbor Rima (never wears makeup), the gardener Luka.",
+  "title": "Two Cups",
+  "story": "An elderly writer claims she spent the evening alone, but in the morning she discovered her manuscript was missing. Two cups are on the table. One has the imprint of bright red lipstick, but the writer herself doesn't wear makeup. Her niece Karina wears bright red lipstick, but that evening she was at a wedding in another city—there's a photo as proof. The mailman Foma came by during the day. Her neighbor Rimma never wears makeup, but she has that exact lipstick in her cabinet—a gift from Karina for her birthday. The gardener Luka is in the garden.",
   "q": "Who visited the writer?",
   "a": [
+   "Neighbor Rimma",
    "Niece Karina",
    "Mailman Foma",
-   "Neighbor Rima",
    "Gardener Luka"
   ],
-  "why": "The second cup has red lipstick. Of the suspects, only Karina wears bright lipstick.",
+  "why": "The lipstick points to Karina, but she has an ironclad alibi: a wedding in another city with a photo. Rimma has the same lipstick, a gift from Karina. The lipstick print on the cup was left by Rimma, who decided to wear makeup that evening.",
   "img": "cozy old kitchen, two teacups on a table, one with a red lipstick mark, an elderly woman writer with glasses, a young woman with bright red lips, a mailman with a bag, a plain neighbor woman, a gardener with gloves"
  },
  {
   "id": "h17",
   "d": 2,
-  "title": "The Hot Radiator",
-  "story": "In winter, a grade book went missing from the teachers' lounge after school. The janitor said: 'I've been sitting in my little room since four o'clock; the radiator there is ice-cold, I'm completely frozen.' Teacher Alla: 'I was checking notebooks in the classroom.' Vice Principal Robert: 'I went home at three.' Student Vlad: 'I was waiting for my mom on the porch.' The detective shook the janitor's hand—his palm was warm, and there was a white paint stain on his jacket sleeve, like from the freshly painted radiator in the teachers' lounge.",
-  "q": "Who is lying?",
+  "title": "The Cold Cubbyhole",
+  "story": "In winter, after classes, a gradebook went missing from the teachers' lounge at school. The radiator in the lounge was painted white at lunchtime. The janitor says: \"From four o'clock I was sitting in my cubbyhole—the radiator there is ice-cold, I was frozen stiff.\" Teacher Alla was checking notebooks in the classroom. Vice Principal Robert left at three, but came back for a forgotten phone; the doorman saw him at 3:40 PM. Student Vlad was waiting for his mom on the front steps. The detective shook the janitor's hand: his palm was warm, and there was a white stripe on his jacket sleeve.",
+  "q": "Who was in the teachers' lounge?",
   "a": [
    "The Janitor",
-   "Teacher Alla",
    "Vice Principal Robert",
+   "Teacher Alla",
    "Student Vlad"
   ],
-  "why": "The janitor claims he was freezing by an ice-cold radiator, but his hands are warm and there's fresh paint from the teachers' lounge radiator on his sleeve—meaning he was there.",
+  "why": "The radiator in the teachers' lounge was painted at lunch, and the white paint stripe on the janitor's sleeve means he leaned against it. If he had been freezing in an ice-cold cubbyhole for two hours, his hand wouldn't be warm. Robert did return, but at 3:40 PM, before the janitor supposedly started 'sitting in his cubbyhole.'",
   "img": "school teachers room in winter, a freshly painted white radiator with a wet paint sign, a missing journal spot on a shelf, a janitor watchman with a white paint smear on his sleeve, a teacher with notebooks, a vice principal in a coat, a schoolboy on a porch"
  },
  {
   "id": "h18",
   "d": 2,
-  "title": "The Elevator",
-  "story": "A watch was stolen from an apartment on the 15th floor. The building's only elevator broke down at 7 a.m.—there's an 'Out of Order' sign, and the theft happened at noon. Courier Ahmed: 'I took the elevator up, delivered a package, and left right away.' Plumber Boris: 'I walked up the stairs, look, I'm all sweaty.' Nanny Oksana: 'I was walking with the child in the yard.' The neighbors' daughter Tanya: 'I was at school.' Ahmed looked completely fresh and calm.",
+  "title": "The Fifteenth Floor",
+  "story": "At noon, a watch was stolen from an apartment on the 15th floor. The elevator broke down at seven in the morning and was under repair until evening. Courier Akhmed says: \"I went up, delivered a package on the fifteenth floor, and left right away.\" He is calm and breathing evenly, but there's not a drop of sweat on his forehead, even though the stairwell is hot. Plumber Boris says: \"I walked up to the fourteenth floor with my toolbox,\" and he's drenched in sweat. Nanny Oksana was walking a stroller in the yard. Schoolgirl Tanya was at school until two o'clock.",
   "q": "Who is lying?",
   "a": [
-   "Courier Ahmed",
+   "Courier Akhmed",
    "Plumber Boris",
    "Nanny Oksana",
-   "Tanya"
+   "Schoolgirl Tanya"
   ],
-  "why": "The elevator broke down at 7 a.m., and Ahmed came during the day—he couldn't have taken the elevator up. Therefore, he was in the building for another reason, or he was there earlier.",
+  "why": "The elevator wasn't working since seven in the morning, so the only way to the fifteenth floor was on foot. After such a climb in a hot stairwell, a person would be drenched in sweat, like Boris. Akhmed is breathing evenly and dry, meaning he didn't climb to the fifteenth floor but was somewhere nearby all along.",
   "img": "apartment building hallway with an elevator and an out of order sign, a calm delivery man with a parcel, a sweaty plumber with a toolbox on stairs, a nanny with a stroller, a schoolgirl with a backpack"
  },
  {
   "id": "h19",
   "d": 2,
-  "title": "The Broken Branch",
-  "story": "All the apples were stolen from the owner's favorite apple tree in the garden. On the ground are prints from small boots. A branch is broken at a height of two meters. Suspects: tall basketball player Yaroslav, his younger sister Sonya (wears small boots), the retired neighbor Arkady with a bad back, and mail carrier Rima in shoes. Sonya says: 'I can't even reach that branch!'",
-  "q": "Who picked the apples?",
+  "title": "The High Branch",
+  "story": "All the apples were stripped from the homeowner's favorite apple tree overnight. A branch is broken at a height of two meters. Under the tree are many small footprints from rubber boots and two deep impressions from large sneakers, as if someone stood in place for a long time bearing a heavy weight. Yaroslav is 195 cm tall: \"Me? I don't even need those apples.\" His sister Sonya, in small boots: \"I can't even reach that branch!\" Pensioner Arkady is holding his back. The mail carrier Rimma wears shoes. Sonya's boots are covered in dirt, and Yaroslav wears size 46 sneakers.",
+  "q": "Who stripped the apples?",
   "a": [
-   "Sonya and Yaroslav together",
-   "Only Yaroslav",
-   "Arkady",
-   "Mail carrier Rima"
+   "Sonya together with Yaroslav",
+   "Sonya alone",
+   "Yaroslav alone",
+   "Arkady"
   ],
-  "why": "The small boot prints belong to Sonya, but she can't reach the branch two meters up herself. Therefore, her tall brother lifted her up: they worked together.",
+  "why": "The small footprints and dirty boots show Sonya was under the tree, but she can't reach two meters up. The deep impressions from large sneakers without surrounding footprints mean a tall person stood in place with a heavy weight on their shoulders. Yaroslav held Sonya on his shoulders, and they picked them together.",
   "img": "garden with an apple tree with a broken branch high up, small boot prints on the ground, a very tall basketball player teen, a little girl in small rubber boots, an elderly man holding his back, a mail carrier in shoes"
  },
  {
   "id": "h20",
   "d": 2,
   "title": "Treasure Map",
-  "story": "At summer camp, the map for the 'Treasure Hunt' game went missing. The counselor questioned the group. Lyosha: 'I was fishing all day.' Katya: 'I was memorizing poems in the cabin.' Grisha: 'I was playing soccer.' Olya: 'I was drawing the camp newspaper.' In the evening, Lyosha was the first to find the 'treasure,' which was hidden under a rock by the distant campfire—its location was only known from the map.",
+  "story": "At summer camp, a map for the 'Treasure Hunt' game went missing. The treasure was buried under a rock by the old fire pit on the far shore, and only the map showed this location. Lyosha: \"I was fishing on the far shore all day.\" Katya: \"I was memorizing poems in the cabin.\" Grisha: \"I was kicking a ball on the field.\" Olya: \"I was drawing the camp newspaper.\" In the evening, Olya was the first to 'accidentally' find the treasure. Later, the counselor noticed: in the corner of her camp newspaper, she had drawn the far shore, the old fire pit, and the rock next to it.",
   "q": "Who took the map?",
   "a": [
+   "Olya",
    "Lyosha",
    "Katya",
-   "Grisha",
-   "Olya"
+   "Grisha"
   ],
-  "why": "The hiding spot under the rock could only be found using the map. Lyosha found it immediately and was the first—meaning he had the map.",
+  "why": "Lyosha was on the far shore, which makes him suspicious, but the shore itself doesn't prove anything. The rock by the old fire pit was only known from the map, and Olya drew it exactly without leaving camp. Therefore, she must have seen the map.",
   "img": "summer camp in the forest, a counselor with a whistle, four kids: a boy with a fishing rod, a girl reading poems, a boy with a soccer ball, a girl painting a wall newspaper, a treasure chest under a rock near a campfire"
  },
  {
   "id": "h21",
   "d": 3,
-  "title": "Ice in the Glass",
-  "story": "The homeowner was found unconscious, the safe open. Guest Eduard said: 'I was sitting on the veranda with lemonade, poured it an hour ago and didn't leave for a second.' It's +30°C outside. The detective looked at his glass: the lemonade was warm, but the ice cubes in it were almost whole, only the edges had melted. The other guests—Lydia, Arkady, and Nonna—had been swimming in the pool together the whole time and confirm each other's alibi. The freezer with ice is in the kitchen, next to the study.",
+  "title": "Iced Lemonade",
+  "story": "The villa owner was found unconscious, the safe open. It's +32°C (90°F) outside. Guest Eduard: \"I've been sitting on the veranda for an hour with lemonade. I poured it over ice as soon as I arrived.\" The detective glanced at the glass: the ice cubes were almost whole, only the edges had melted. The freezer with ice is in the kitchen, next to the owner's study. Lidiya, Arkadiy, and Nonna were swimming in the pool that whole hour, seen by the gardener. Nonna is still in her swim cap, Lidiya is wrapped in a towel.",
   "q": "Who is lying?",
   "a": [
    "Eduard",
-   "Lydia",
-   "Arkady",
+   "Lidiya",
+   "Arkadiy",
    "Nonna"
   ],
-  "why": "In the heat, ice would have melted completely in an hour. Almost whole cubes mean the ice was put in just a minute ago—Eduard had just returned to the veranda.",
+  "why": "At +32°C, ice in a glass would have melted completely in an hour. Almost whole cubes mean the ice was put in recently. Therefore, Eduard was just in the kitchen by the freezer, next to the study, and did not spend the last hour on the veranda.",
   "img": "summer villa veranda in heat, a glass of lemonade with nearly whole ice cubes on a table, a well dressed man on a chair, a pool in the background with three people waving, an open safe visible through a window"
  },
  {
   "id": "h22",
   "d": 3,
-  "title": "Frost on the Window",
-  "story": "On a frosty morning, a neighbor's car was stolen from in front of the house. Taxi driver Garik said: 'I've been parked here since six a.m., waiting for a client, didn't see anything—the engine was running the whole time, I was warming up and looking out the window.' Mail carrier Rita: 'I arrived at eight.' Janitor Ahmed: 'I was shoveling snow at the neighboring house.' Schoolboy Danya: 'I left at half past seven.' The detective approached Garik's taxi at 8:15 a.m.: the engine was cold, and all the windows were covered in thick frost.",
+  "title": "Frost on the Windows",
+  "story": "On a frosty morning, a car was stolen from the yard. The detective arrived at 8:15. Taxi driver Garik: \"I've been parked here since six, waiting for a client. I kept the engine running to stay warm and watched out the window—I saw no one.\" Mail carrier Rita arrived at eight. Janitor Akhmed was clearing snow at the neighboring house. Schoolboy Danya came out of the building at 7:30. The detective approached the taxi: the windows were covered in a thick layer of frost, both inside and out, and the hood was cold.",
   "q": "Who is lying?",
   "a": [
    "Taxi driver Garik",
+   "Janitor Akhmed",
    "Mail carrier Rita",
-   "Janitor Ahmed",
    "Schoolboy Danya"
   ],
-  "why": "If Garik had been warming up the engine and looking out the window for two hours, the windows would be clear and the engine warm. The frost means the car was standing empty and turned off—he wasn't there.",
+  "why": "If the engine and heater had been running for two hours straight, the windows would have defrosted and the hood would be warm. Thick frost and a cold hood mean the car was parked with the engine off and no one was sitting inside. Garik couldn't have seen anything 'out the window'.",
   "img": "frosty winter morning street, a taxi car with windows fully covered in thick frost, an empty parking spot, a taxi driver in a cap, a mail carrier woman, a janitor with a snow shovel, a schoolboy with a backpack"
  },
  {
   "id": "h23",
   "d": 3,
-  "title": "Letter from Rome",
-  "story": "An antique dealer received a letter from his partner: 'Writing from Rome, it's December 25th, winter, but we're swimming in the sea and sunbathing, it's +30°C. Send money to buy the vase.' The dealer's assistant, Gleb, said: 'We need to send it urgently.' Secretary Inga was doubtful. Courier Styopa delivered the letter. The detective said: 'Don't send the money—the letter is fake.'",
-  "q": "How did the detective know?",
+  "title": "A Letter from Rome",
+  "story": "An antique dealer received a letter from his partner: \"Writing from Rome. Today is Christmas, the twenty-fifth of December. We swam in the sea this morning, sunbathed in the afternoon—it's so hot! I'm buying a rare vase for us, transfer the money urgently.\" Assistant Gleb urges: \"We must send it before someone else gets the vase.\" Secretary Inga is silent. Courier Styopa says a stranger handed him the letter. The detective finished reading and shook his head: \"Don't transfer a single cent.\"",
+  "q": "Why did the detective not believe the letter?",
   "a": [
-   "In Rome, it's not +30°C and people don't swim in December",
-   "The letter has no signature",
-   "Courier Styopa was late",
-   "The vase is too cheap"
+   "In Rome in late December it's cold, you can't swim in the sea or sunbathe",
+   "Courier Styopa doesn't know the sender",
+   "Christmas in Italy is celebrated in January",
+   "Vases don't sell that quickly"
   ],
-  "why": "Rome is in the Northern Hemisphere: in late December it's around +10–13°C. People swim and sunbathe at that time only in the Southern Hemisphere.",
+  "why": "Rome is in the Northern Hemisphere, and in late December it's winter, around +10°C (50°F). You can't swim or sunbathe there. The letter's author describes weather that is impossible, meaning he wasn't in Rome, and the letter is fake.",
   "img": "antique shop with old vases, an antique dealer holding a letter, an assistant pointing at the letter, a doubtful secretary, a courier in a cap, a detective with a pipe, a snowy window"
  },
  {
   "id": "h24",
   "d": 3,
-  "title": "The Upside-Down Book",
-  "story": "A rare book went missing from the library. Reader Zakhar insisted: 'I sat here all evening reading this detective novel, didn't get up once.' He shows a book open to the middle. Librarian Regina was at the front desk, student Vera was at the computer, and pensioner Semyon was dozing in an armchair. The detective approached Zakhar: he was holding the book upside down and couldn't say the detective's name in the novel.",
+  "title": "The Reader",
+  "story": "A rare book disappeared from the reading room. Zakhar: \"I spent the whole evening reading this detective novel, didn't get up once.\" The book is open in the middle, but Zakhar couldn't name the main detective's name. Librarian Regina sat at the counter. Student Vera was typing on her laptop. Pensioner Semyon was dozing in an armchair, his glasses on his lap. The detective sat down next to Zakhar and noticed: he was holding the book so that the page numbers were at the top edge, upside down.",
   "q": "Who is lying?",
   "a": [
-   "Reader Zakhar",
-   "Librarian Regina",
+   "Zakhar",
+   "Pensioner Semyon",
    "Student Vera",
-   "Pensioner Semyon"
+   "Librarian Regina"
   ],
-  "why": "It's impossible to read an upside-down book all evening—Zakhar grabbed it at the last moment to pretend he was reading.",
+  "why": "Page numbers at the top edge and upside down mean the book is inverted. You can't read it like that. Also, after a whole evening with a detective novel, it's hard not to know the main character's name. Therefore, Zakhar was just holding the book for show. Semyon with his glasses wasn't reading, but he never claimed he was.",
   "img": "cozy library reading room, a man in an armchair holding a book upside down, a librarian at the desk, a student at a computer, an old man dozing in a chair, an empty spot on a bookshelf"
  },
  {
   "id": "h25",
   "d": 3,
-  "title": "The Dog Didn't Bark",
-  "story": "Overnight, a jewelry box disappeared from a farmer's house. A fierce dog named Baron sits chained by the gate—he barks at any stranger. The neighbors and the farmer's wife all say the night was quiet. Suspects: an unfamiliar merchant who stayed at the inn; farmhand Nikita, whom Baron has known since he was a puppy; the mailman, whom Baron barks at hoarsely every week; and a tourist who was passing by.",
+  "title": "A Quiet Night",
+  "story": "During the night, a jewelry box was stolen from the farmer's house. A dog named Baron is chained by the gate: he barks furiously at anyone he doesn't know. The farmer's wife and neighbors say the night was completely quiet. A traveling merchant spent the night in the village. Nikita has worked on the farm since Baron was a puppy. The mailman comes once a week, and Baron barks himself hoarse at him every time. A tourist with a backpack passed by.",
   "q": "Who is most likely the thief?",
   "a": [
-   "Farmhand Nikita",
+   "Worker Nikita",
    "The Merchant",
    "The Mailman",
    "The Tourist"
   ],
-  "why": "The dog barks at strangers, and the night was quiet. That means the person who approached the house was someone Baron knows well—Nikita.",
+  "why": "The main clue is what didn't happen: the dog didn't bark at night. That means the person who approached the house was someone Baron knows well. He barks at the mailman every week, and would have barked at the merchant and tourist too. That leaves Nikita.",
   "img": "farmhouse at night under the moon, a big guard dog on a chain sleeping calmly by the gate, a farmer and his wife in nightclothes, four suspects: a traveling merchant, a farm worker, a mailman, a tourist with a backpack"
  },
  {
   "id": "h26",
   "d": 3,
   "title": "The Note",
-  "story": "A note was found in the director's office: 'I will open the safe at 21:00, when everyone is gone.' The handwriting is printed, and there is no signature. There are four suspects: Arina only writes with mistakes like 'safe' and 'when', Erik never uses commas, Timofey always writes time as '9 in the evening', and Kseniya writes 'at 21:00' in all her reports. The note contains no mistakes.",
+  "story": "A note was found in the director's office, written in block letters: 'I will open the safe at 21:00, when everyone is gone.' There are no spelling mistakes, and the comma is in the right place. Arina's reports are full of spelling errors like 'safe' and 'when'. Erik writes correctly but never uses commas. Timofey always writes out the time in words: 'at nine in the evening'. Ksenia writes the time in numbers in all her reports and carefully uses commas.",
   "q": "Who wrote the note?",
   "a": [
-   "Kseniya",
-   "Arina",
+   "Ksenia",
+   "Timofey",
    "Erik",
-   "Timofey"
+   "Arina"
   ],
-  "why": "The note has the time in the '21:00' format, a comma is correctly placed, and there are no spelling errors — only Kseniya writes this way.",
+  "why": "The note has three telltale signs: no spelling errors, a comma is used, and the time is written in numbers. Arina makes spelling errors, Erik doesn't use commas, and Timofey writes the time in words. All three signs match only Ksenia.",
   "img": "director's office with a safe, a printed note on the desk, a detective with a magnifying glass, four office workers holding papers: a woman, a young man, a man with glasses, a neat woman with a folder"
  },
  {
   "id": "h27",
   "d": 3,
-  "title": "Store Receipt",
-  "story": "The cash register at the cinema was robbed at 19:30. Ticket collector Ostap says: 'I was at a store on the other side of town at that time — here's the receipt!' The receipt shows the time 19:28 and the purchase: ice cream and a newspaper. The detective noticed: the receipt shows a card number, but Ostap doesn't have a card — he only pays in cash, everyone knows that. Cashier Lyuba, mechanic Frol, and cleaner Galina were together in the auditorium at 19:30 — they were seen by the audience throughout the entire show.",
-  "q": "Why doesn't Ostap's alibi work?",
+  "title": "The Receipt",
+  "story": "Money went missing from the cinema cash register at 7:30 PM. Ticket collector Oleg said: 'I was at a store on the other side of town at that time, here's the receipt: 19:28, ice cream and a newspaper.' Printed at the bottom of the receipt: 'Paid by card **** 4417.' Oleg has long complained that his bank blocked all his cards, and he only pays in cash. Cashier Lyuba, mechanic Frol, and cleaner Galina were together in the auditorium from 7:00 to 8:30 PM: they were seen by moviegoers.",
+  "q": "Why is Oleg's alibi unreliable?",
   "a": [
-   "The purchase on the receipt was made by someone else, using a card",
-   "The receipt has no date",
-   "The store is closed at that time",
-   "They don't sell ice cream in the evening"
+   "The purchase was paid by card, but Oleg has no cards—someone else paid",
+   "The receipt doesn't show the date",
+   "The store was closed at that time",
+   "Ice cream isn't sold in the evenings"
   ],
-  "why": "Ostap only pays in cash, but the receipt shows a card payment. Therefore, an accomplice made the purchase, and the receipt was given to Ostap for his alibi.",
+  "why": "The receipt only proves that someone bought ice cream at 7:28 PM. The purchase was paid for by card, but Oleg's cards are blocked and he pays in cash. Therefore, someone else was at the store, and Oleg got the receipt to cover for himself.",
   "img": "cinema lobby with a ticket booth and an open cash register, a ticket collector holding a receipt, a detective comparing it, a cashier woman, a projectionist mechanic, a cleaner with a broom, movie posters"
  },
  {
   "id": "h28",
   "d": 3,
-  "title": "Snow on Boots",
-  "story": "On a winter evening, someone broke into an apartment via the balcony. Four neighbors were at Irina's birthday party. Each says they arrived at six o'clock and didn't leave. The detective arrived at 21:00 and inspected the hallway: the mat under three pairs of shoes was dry, but under Valery's boots there was a fresh puddle of melted snow.",
+  "title": "The Wet Mat",
+  "story": "On a winter evening, around eight o'clock, the neighbors' apartment was entered via the balcony. It started snowing at seven in the evening. Four of Irina's guests insist they arrived by six and never left. The detective arrived at nine and inspected the hallway. Valery's boots, washed by the hostess, are drying on the radiator. The guest with the gift's boots are on a dry mat, and the guest in the cap's sneakers are too. Irina's own boots are standing in a puddle of melted snow.",
   "q": "Who went outside?",
   "a": [
-   "Valery",
    "Irina",
-   "All the guests together",
-   "No one — snow can stick to shoes even in the hallway"
+   "Valery",
+   "The guest with the gift",
+   "The guest in the cap"
   ],
-  "why": "Snow brought in at six would have melted and dried up long ago over three hours in a warm apartment. A fresh puddle means Valery went out recently.",
+  "why": "It only started snowing at seven, and everyone arrived by six, in dry weather. Therefore, melted snow could only be on the shoes of someone who went out after seven. Valery's boots were washed by the hostess, and being on the radiator tells us nothing. The puddle is under Irina's own boots.",
   "img": "apartment hallway in winter evening, a row of shoes on a mat, one pair of boots standing in a fresh puddle of melted snow, a birthday party with balloons in the background, four guests and a hostess"
  },
  {
   "id": "h29",
   "d": 3,
-  "title": "The Photograph",
-  "story": "Mark, a suspect in a theft, sent a photo: him in front of the Eiffel Tower, captioned 'Paris, yesterday, 12:00.' Yesterday was June 21st. The detective examined the picture: the watch on Mark's wrist shows 12:00, the sun is high in the sky, but Mark's shadow is very long, stretching several meters. The other suspects — Elia, Vadim, and Roza — were in the city and saw each other.",
-  "q": "Why didn't the detective believe the photo?",
+  "title": "Photo by the Tower",
+  "story": "Suspect Mark sent a photo as proof of his alibi: he's by the Eiffel Tower, captioned 'Paris, June 21, exactly noon.' Mark is wearing a watch, its hands pointing to twelve. The sky is cloudless, and Mark is squinting. His shadow on the cobblestones stretches for several meters, about three times longer than his own figure. Elia, Vadim, and Rosa were in the city that day and saw each other.",
+  "q": "Why did the detective doubt the photo?",
   "a": [
-   "At noon, shadows are short, but in the photo it's long — the time was faked",
-   "The Eiffel Tower is shorter than in the photo",
-   "Mark doesn't wear a watch",
-   "It was snowing in Paris yesterday"
+   "At noon in June, the sun is high and shadows are short—the photo was taken in the morning or evening",
+   "The Eiffel Tower in the photo is too short",
+   "It's cloudy in Paris in June",
+   "Mark doesn't wear a watch"
   ],
-  "why": "On June 21st at noon, the sun in Paris is at its highest point of the year, and shadows are short. A long shadow occurs in the morning or evening — meaning the photo wasn't taken at 12:00 (or it's a fake).",
+  "why": "June 21 is the longest day, and at noon the sun is at its highest. Shadows are shorter than a person then. A shadow three times longer than a figure only occurs early in the morning or in the evening. The watch was set, but the photo was taken at a different time.",
   "img": "a printed photo of a smiling man in front of the Eiffel tower with a very long shadow on the ground, a wristwatch on his hand, a detective holding a magnifying glass over the photo, three people in the background"
  },
  {
   "id": "h30",
   "d": 3,
-  "title": "Wet Footprints",
-  "story": "In the swimming pool locker room, a wallet disappeared from an open locker. The floor is dry, and only from this locker to the pool exit are there wet footprints of bare feet, large ones with a wide sole. The suspects: coach Matvey in flip-flops, swimmer Eva with small feet, gymnast Lyonya in socks, and swimmer Stepan — he has the biggest feet on the team and just got out of the water.",
+  "title": "Footprints in the Locker Room",
+  "story": "In the swimming pool locker room, a wallet was stolen from an open locker. The floor is dry, but between that locker and the door to the pool stretches a chain of wet footprints: barefoot, large, with a wide foot. Coach Matvey wears rubber flip-flops. Swimmer Eva has size 5 (US) feet. Gymnast Lyonya is always in socks, he protects his feet. Swimmer Stepan: 'I swam for an hour non-stop, the coach was timing me.' Matvey confirms: 'He swam, I only stepped away for about three minutes—to get a new stopwatch.' Stepan has the biggest feet on the team.",
   "q": "Who took the wallet?",
   "a": [
    "Swimmer Stepan",
@@ -446,7 +446,7 @@
    "Swimmer Eva",
    "Gymnast Lyonya"
   ],
-  "why": "Wet footprints of large bare feet: the coach in flip-flops and Lyonya in socks wouldn't leave bare footprints, Eva has small feet — only Stepan fits, who was wet.",
+  "why": "The footprints were left by a barefoot person, with wet feet, and a large, wide foot. Flip-flops and socks would leave different prints, and Eva's feet are small. Stepan's alibi isn't solid: for three minutes the coach didn't see him, and that's enough time to run to the locker.",
   "img": "swimming pool locker room with an open empty locker, wet big bare footprints on a dry floor leading to the pool door, a coach in flip flops, a petite swimmer girl, a gymnast in socks, a tall wet swimmer with big feet"
  }
 ]
