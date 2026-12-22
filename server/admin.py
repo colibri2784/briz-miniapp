@@ -19,7 +19,7 @@ HERE = Path(__file__).resolve().parent
 COOKIE = "briz_adm"
 SESSION_SEC = 30 * 86400
 MSK = 3 * 3600
-EV_RE = {"open", "view", "end", "room", "share", "buy", "invite"}
+EV_RE = {"open", "view", "end", "room", "share", "buy", "invite", "link"}
 EV_DAY_CAP = 600  # событий от одного игрока в день — больше не пишем (защита базы)
 
 S = {}  # db, hub, admins, secret, db_path
@@ -34,7 +34,8 @@ def setup(db, db_path, hub, admin_ids, bot_token):
                   ev TEXT, game TEXT, val TEXT)""")
     db.execute("CREATE INDEX IF NOT EXISTS events_ts ON events (ts)")
     db.execute("CREATE INDEX IF NOT EXISTS events_uid ON events (uid, ts)")
-    for col, decl in (("platform", "TEXT"), ("app_ver", "INTEGER")):
+    db.execute("CREATE TABLE IF NOT EXISTS ad_links (code TEXT PRIMARY KEY, label TEXT, created INTEGER)")
+    for col, decl in (("platform", "TEXT"), ("app_ver", "INTEGER"), ("src", "TEXT")):
         if col not in [c[1] for c in db.execute("PRAGMA table_info(users)")]:
             db.execute(f"ALTER TABLE users ADD COLUMN {col} {decl}")
     db.commit()
@@ -72,11 +73,19 @@ def on_client_event(uid, msg):
     S["db"].commit()
 
 
-def note_open(uid, platform, ver):
+SRC_RE = __import__("re").compile(r"^(s_[A-Za-z0-9_-]{1,40}|friend|room|aq)$")
+
+
+def note_open(uid, platform, ver, src=None):
+    """Вход в приложение. src — откуда пришёл: рекламная ссылка s_КОД или приглашение (friend/room/aq).
+    Источник игрока запоминаем один раз — для новых (первые 10 минут после регистрации)."""
     pf = str(platform or "")[:16] if isinstance(platform, str) else ""
     av = ver if isinstance(ver, int) and not isinstance(ver, bool) and 0 <= ver < 10000 else None
     S["db"].execute("UPDATE users SET platform = ?, app_ver = ? WHERE id = ?", (pf, av, uid))
     track(uid, "open", None, pf or None)
+    if isinstance(src, str) and SRC_RE.match(src):
+        track(uid, "link", src)
+        S["db"].execute("UPDATE users SET src = ? WHERE id = ? AND src IS NULL AND created_at >= ?", (src, uid, int(time.time()) - 600))
 
 
 def wrap_win(on_win):
@@ -344,6 +353,66 @@ async def rooms_now(request):
     return web.json_response({"rooms": out, "online": len(hub.conns)})
 
 
+# ---------- рекламные ссылки ----------
+def _slug(label):
+    tr = dict(zip("абвгдеёжзийклмнопрстуфхцчшщъыьэюя", ["a","b","v","g","d","e","e","zh","z","i","y","k","l","m","n","o","p","r","s","t","u","f","h","c","ch","sh","sch","","y","","e","yu","ya"]))
+    out = "".join(tr.get(ch, ch) for ch in label.lower())
+    out = __import__("re").sub(r"[^a-z0-9]+", "_", out).strip("_")[:24]
+    return out or "link"
+
+
+async def links(request):
+    _need(request)
+    now = int(time.time())
+    rows = q("SELECT code, label, created FROM ad_links ORDER BY created DESC")
+    auto = [("friend", "Приглашения в друзья", 0), ("room", "Приглашения в комнату", 0), ("aq", "Викторина про меня", 0)]
+    out = []
+    for code, label, created in [(f"s_{c}", l, t) for c, l, t in rows] + auto:
+        opens, people = q("SELECT COUNT(*), COUNT(DISTINCT uid) FROM events WHERE ev = 'link' AND game = ?", (code,))[0]
+        new = [r[0] for r in q("SELECT id FROM users WHERE src = ?", (code,))]
+        played = ret = 0
+        if new:
+            ph = ",".join("?" * len(new))
+            played = q(f"SELECT COUNT(DISTINCT uid) FROM (SELECT uid FROM briz_log WHERE uid IN ({ph}) AND src != 'migrate' UNION SELECT uid FROM events WHERE uid IN ({ph}) AND ev IN ('end','room'))", new + new)[0][0]
+            for uid, created_u in q(f"SELECT id, created_at FROM users WHERE id IN ({ph})", new):
+                d0 = (created_u + MSK) // 86400
+                if q("SELECT 1 FROM events WHERE uid = ? AND (ts + ?) / 86400 > ? LIMIT 1", (uid, MSK, d0)):
+                    ret += 1
+        out.append({"code": code, "label": label, "created": created, "auto": code[:2] != "s_", "opens": opens, "people": people,
+                    "new": len(new), "played": played, "returned": ret})
+    return web.json_response({"links": out, "bot": S.get("bot_username", "brizgames_bot"), "app": S.get("app_name", "Briz")})
+
+
+async def link_new(request):
+    _need(request)
+    try:
+        body = await request.json()
+    except ValueError:
+        body = None
+    label = " ".join(str((body or {}).get("label", "")).split())[:60] if isinstance(body, dict) else ""
+    if not label:
+        return web.json_response({"error": "Напиши название ссылки"}, status=400)
+    base = _slug(label)
+    code = base
+    while q("SELECT 1 FROM ad_links WHERE code = ?", (code,)):
+        code = f"{base}_{secrets.token_hex(2)}"
+    S["db"].execute("INSERT INTO ad_links (code, label, created) VALUES (?, ?, ?)", (code, label, int(time.time())))
+    S["db"].commit()
+    return web.json_response({"ok": True, "code": "s_" + code})
+
+
+async def link_del(request):
+    _need(request)
+    try:
+        body = await request.json()
+    except ValueError:
+        body = None
+    code = str((body or {}).get("code", "")) if isinstance(body, dict) else ""
+    S["db"].execute("DELETE FROM ad_links WHERE code = ?", (code.removeprefix("s_"),))
+    S["db"].commit()
+    return web.json_response({"ok": True})
+
+
 # ---------- SQL только для чтения ----------
 _OK_ACTIONS = {sqlite3.SQLITE_SELECT, sqlite3.SQLITE_READ, sqlite3.SQLITE_FUNCTION, getattr(sqlite3, "SQLITE_RECURSIVE", 33)}
 
@@ -402,3 +471,6 @@ def routes(app):
     app.router.add_get("/admin/api/feed", feed)
     app.router.add_get("/admin/api/rooms", rooms_now)
     app.router.add_post("/admin/api/sql", sql)
+    app.router.add_get("/admin/api/links", links)
+    app.router.add_post("/admin/api/links/new", link_new)
+    app.router.add_post("/admin/api/links/del", link_del)

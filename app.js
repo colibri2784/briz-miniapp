@@ -1903,7 +1903,7 @@ function net() {
   if (!inTelegram || authBad) return false;
   if (ws && ws.readyState <= 1) return true;
   ws = new WebSocket(WS_URL);
-  ws.onopen = () => ws.send(JSON.stringify({ initData: tg.initData, frame: S.frame || 'breeze', cos: myCos(), pf: tg.platform || '', v: APP_VER }));
+  ws.onopen = () => ws.send(JSON.stringify({ initData: tg.initData, frame: S.frame || 'breeze', cos: myCos(), pf: tg.platform || '', v: APP_VER, src: openSrc() }));
   ws.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch (x) { return; } onNet(m); };
   ws.onclose = e => {
     wsOpen = false; ws = null;
@@ -3283,6 +3283,15 @@ function renderTop() {
 const START = [...GAMES.map(g => g.id), 'contests', 'friends', 'shop', 'top', 'profile', 'blitz', 'wordfree', 'lies', 'tquiz', 'emojifree', 'detective', 'about'];
 // комната приходит либо в start_param (прямая ссылка), либо в ?room= (кнопка от бота)
 const startParam = inTelegram && tg.initDataUnsafe && tg.initDataUnsafe.start_param || '';
+// Откуда открыли: рекламная ссылка (s_метка) или приглашение — для статистики в админке
+function openSrc() {
+  const qp = new URLSearchParams(location.search), sp = startParam || qp.get('src') || '';
+  if (/^s_[A-Za-z0-9_-]{1,40}$/.test(sp)) return sp;
+  if (/^r_/.test(sp) || qp.get('room')) return 'room';
+  if (/^f_/.test(sp) || qp.get('friend')) return 'friend';
+  if (/^q_/.test(sp) || qp.get('aq')) return 'aq';
+  return '';
+}
 const roomParam = (new URLSearchParams(location.search).get('room') || '').toUpperCase();
 const inviteCode = /^r_[A-Z0-9]{5}$/.test(startParam) ? startParam.slice(2) : /^[A-Z0-9]{5}$/.test(roomParam) ? roomParam : '';
 const friendParam = /^f_\d{1,15}$/.test(startParam) ? startParam.slice(2) : (new URLSearchParams(location.search).get('friend') || '');

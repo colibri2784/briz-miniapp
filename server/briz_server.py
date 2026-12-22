@@ -759,7 +759,7 @@ async def ws_handler(request):
         if cc:
             note_country(uid, cc)
         cc_cache.pop(uid, None)
-        admin.note_open(uid, hello.get("pf"), hello.get("v"))
+        admin.note_open(uid, hello.get("pf"), hello.get("v"), hello.get("src"))
         db.commit()
         old = hub.conns.get(uid)
         hub.conns[uid] = ws
@@ -1240,6 +1240,7 @@ def html_escape(s):
 # ---------- Конкурсы ----------
 ADMIN_IDS = {int(x) for x in os.environ.get("ADMIN_IDS", "").split(",") if x.strip().isdigit()}  # организаторы — только из .env
 admin.setup(db, DATA / "briz.db", hub, ADMIN_IDS, BOT_TOKEN)
+admin.S.update(bot_username=BOT_USERNAME, app_name=os.environ.get("APP_SHORT_NAME", "Briz"))
 hub.on_win = admin.wrap_win(hub.on_win)  # партии в комнатах — в журнал событий
 
 
@@ -1708,6 +1709,7 @@ async def bot_loop():
             m = re.fullmatch(r"r_([A-Z0-9]{5})", arg.strip())
             mf = re.fullmatch(r"f_([0-9]{1,15})", arg.strip())
             mq = re.fullmatch(r"q_([A-Z0-9]{6})", arg.strip())
+            ms = re.fullmatch(r"s_[A-Za-z0-9_-]{1,40}", arg.strip())
             lc = (msg.get("from") or {}).get("language_code")
             if cmd == "/start" and m:  # пришёл по приглашению в комнату
                 code = m.group(1)
@@ -1716,6 +1718,11 @@ async def bot_loop():
                     "text": tx(lc, "called", code=code),
                     "reply_markup": {"inline_keyboard": [[{"text": tx(lc, "enter"),
                                                            "web_app": {"url": f"{WEBAPP_URL}?room={code}"}}]]},
+                })
+            elif cmd == "/start" and ms:  # пришёл по рекламной ссылке на бота — метку передаём в приложение
+                await tg("sendMessage", {
+                    "chat_id": msg["chat"]["id"], "text": tx(lc, "welcome"), "parse_mode": "HTML",
+                    "reply_markup": {"inline_keyboard": [[{"text": tx(lc, "play"), "web_app": {"url": f"{WEBAPP_URL}?src={ms.group(0)}"}}]]},
                 })
             elif cmd == "/start" and mq:  # пришёл по ссылке на «Викторину про меня»
                 await tg("sendMessage", {

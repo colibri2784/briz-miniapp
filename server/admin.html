@@ -69,6 +69,7 @@ textarea { width: 100%; min-height: 120px; font: 14px/1.4 ui-monospace, Menlo, m
 .kv span { display: block; color: var(--mut); font-size: 12px; }
 .login { max-width: 460px; margin: 18vh auto; text-align: center; }
 .chips span { display: inline-block; margin: 0 6px 6px 0; }
+.lk { font: 12px ui-monospace, Menlo, monospace; color: var(--mut); user-select: all; }
 </style>
 </head>
 <body>
@@ -101,7 +102,7 @@ function showLogin() {
   $('#root').innerHTML = `<div class="login card"><h1>Briz · Админка</h1><p class="mut">Чтобы войти, напиши боту <b>/admin</b> — он пришлёт ссылку для входа (действует 10 минут).<br>Или открой «Профиль → Админка» в приложении.</p></div>`;
 }
 function shell(inner) {
-  const T = [['overview', 'Обзор'], ['games', 'Игры'], ['users', 'Пользователи'], ['feed', 'Лента'], ['rooms', 'Комнаты'], ['sql', 'Запросы']];
+  const T = [['overview', 'Обзор'], ['games', 'Игры'], ['users', 'Пользователи'], ['feed', 'Лента'], ['rooms', 'Комнаты'], ['links', 'Ссылки'], ['sql', 'Запросы']];
   $('#root').innerHTML = `<header><h1>Админка</h1><span class="upd" id="upd"></span><span class="sp"></span><button id="refresh">Обновить</button><button id="out">Выйти</button></header>
     <nav class="tabs">${T.map(([id, n]) => `<button data-tab="${id}" class="${(tab.split(':')[0] === id) ? 'on' : ''}">${n}</button>`).join('')}</nav><main id="main">${inner || ''}</main>`;
   document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => go(b.dataset.tab));
@@ -227,6 +228,30 @@ async function rRooms() {
       <div class="v" style="font-size:22px">${esc(r.name)}</div><div class="s">${r.state === 'play' ? 'идёт игра' : r.state === 'lobby' ? 'ждут игроков' : 'закончили'} · ${esc(r.lang)}</div>
       <p>${r.players.map(p => `<a class="pill" href="#user:${p.id}">${p.online ? '● ' : ''}${esc(p.name)}</a>`).join(' ')}</p></div>`).join('') || '<p class="mut">Сейчас никто не играет в комнатах.</p>'}</div>`;
 }
+async function rLinks() {
+  const d = await api('links');
+  const url = c => `https://t.me/${d.bot}/${d.app}?startapp=${c}`;
+  const pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '—';
+  const own = d.links.filter(l => !l.auto), auto = d.links.filter(l => l.auto);
+  const row = l => `<tr><td><b>${esc(l.label)}</b>${l.auto ? '' : `<div class="s"><span class="lk">${esc(url(l.code))}</span></div>`}</td>
+    <td class="n">${fmt(l.opens)}</td><td class="n">${fmt(l.people)}</td><td class="n">${fmt(l.new)}</td>
+    <td class="n">${fmt(l.played)} <span class="mut">${pct(l.played, l.new)}</span></td><td class="n">${fmt(l.returned)} <span class="mut">${pct(l.returned, l.new)}</span></td>
+    <td>${l.auto ? '' : `<button data-copy="${esc(url(l.code))}">Копировать</button> <button data-del="${esc(l.code)}" title="Удалить">✕</button>`}</td></tr>`;
+  const head = `<thead><tr><th>Ссылка</th><th class="n">Открытий</th><th class="n">Людей</th><th class="n">Новых</th><th class="n">Сыграли</th><th class="n">Вернулись</th><th></th></tr></thead>`;
+  $('#main').innerHTML = `<div class="card"><h3>Рекламные ссылки</h3>
+    <p class="s">Создай отдельную ссылку для каждой рекламы — и увидишь, сколько людей она привела и сколько из них остались. «Новых» — кто впервые открыл Briz именно по этой ссылке.</p>
+    <div class="toolbar"><input id="lname" placeholder="Название, например: канал «Игры», декабрь" style="min-width:320px"><button id="lnew" style="background:var(--acc);color:var(--bg)">Создать ссылку</button><span id="lmsg" class="mut"></span></div>
+    <div class="tbl"><table>${head}<tbody>${own.map(row).join('') || '<tr><td colspan="7" class="mut">Пока нет ссылок</td></tr>'}</tbody></table></div></div>
+    <div class="card" style="margin-top:14px"><h3>Приглашения от игроков</h3><div class="tbl"><table>${head}<tbody>${auto.map(row).join('')}</tbody></table></div></div>`;
+  $('#lnew').onclick = async () => {
+    const label = $('#lname').value.trim(); if (!label) return;
+    try { const r = await api('links/new', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ label }) });
+      await navigator.clipboard.writeText(url(r.code)).catch(() => {}); await rLinks(); $('#lmsg').textContent = 'Создана и скопирована ✓'; } catch (e) { $('#lmsg').textContent = e.message; }
+  };
+  document.querySelectorAll('[data-copy]').forEach(b => b.onclick = async () => { await navigator.clipboard.writeText(b.dataset.copy).catch(() => {}); b.textContent = 'Скопировано ✓'; });
+  document.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => { if (!confirm('Удалить ссылку? Статистика по ней останется в базе, но ссылка пропадёт из списка.')) return;
+    await api('links/del', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: b.dataset.del }) }); rLinks(); });
+}
 const SQL_EX = [
   ['Кто во что играл сегодня', "SELECT u.first_name, e.game, COUNT(*) AS раз\nFROM events e JOIN users u ON u.id = e.uid\nWHERE e.ev = 'end' AND e.ts > strftime('%s','now','-1 day')\nGROUP BY 1, 2 ORDER BY 3 DESC"],
   ['Самые активные за неделю', "SELECT u.first_name, u.username, COUNT(*) AS событий\nFROM events e JOIN users u ON u.id = e.uid\nWHERE e.ts > strftime('%s','now','-7 days')\nGROUP BY e.uid ORDER BY 3 DESC LIMIT 30"],
@@ -259,7 +284,7 @@ async function render(manual) {
   const [t, arg] = tab.split(':');
   if (!$('#main')) shell();
   document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === (t === 'user' ? 'users' : t)));
-  const fn = { overview: rOverview, games: rGames, users: rUsers, user: () => rUser(arg), feed: rFeed, rooms: rRooms, sql: rSql }[t] || rOverview;
+  const fn = { links: rLinks, overview: rOverview, games: rGames, users: rUsers, user: () => rUser(arg), feed: rFeed, rooms: rRooms, sql: rSql }[t] || rOverview;
   try { await fn(); stamp(['overview', 'feed', 'rooms'].includes(t)); } catch (e) { if (e.message !== 'auth') $('#main').innerHTML = `<p class="err">${esc(e.message)}</p>`; return; }
   if (['overview', 'feed', 'rooms'].includes(t)) timer = setInterval(async () => { if (document.hidden) return; try { await fn(); stamp(true); } catch (_) {} }, 15000);
 }
