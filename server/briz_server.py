@@ -34,6 +34,7 @@ from PIL import Image, ImageDraw, ImageFont
 import rooms
 import admin
 import aboutme
+import stars
 
 BASE = Path(__file__).resolve().parent
 DATA = Path(os.environ.get("BRIZ_DATA", BASE / "data"))
@@ -177,6 +178,8 @@ async def api_state(request):
     uid = user["id"]
     row = db.execute("SELECT state, rev FROM users WHERE id = ?", (uid,)).fetchone()
     cur_state, cur_rev = (json.loads(row[0]) if row and row[0] else None), (row[1] if row else 0)
+    if isinstance(cur_state, dict):  # рамки за звёзды — только оплаченные (и при чтении тоже)
+        cur_state["owned"] = stars.fix_owned(uid, cur_state.get("owned") if isinstance(cur_state.get("owned"), list) else [])
     if "state" not in body:
         return reply(request, {"state": cur_state, "rev": cur_rev})
 
@@ -195,6 +198,11 @@ async def api_state(request):
         state["owned"] = list(dict.fromkeys([x for x in cur_state["owned"] + new_owned if isinstance(x, str)]))[:300]
         if not isinstance(state.get("eq"), dict) and isinstance(cur_state.get("eq"), dict):
             state["eq"] = cur_state["eq"]
+        raw = json.dumps(state, ensure_ascii=False, allow_nan=False)
+    # рамки за звёзды: только те, что реально оплачены (клиент сам дописать не может)
+    fixed = stars.fix_owned(uid, state.get("owned") if isinstance(state.get("owned"), list) else [])
+    if fixed != state.get("owned"):
+        state["owned"] = fixed
         raw = json.dumps(state, ensure_ascii=False, allow_nan=False)
     # 4: общий потолок размера базы — чтобы не занять диск соседей по серверу
     if (DATA / "briz.db").stat().st_size > 300 * 1024 * 1024:
@@ -515,10 +523,10 @@ async def health(request):
 
 
 # ---------- Мультиплеер ----------
-FRAME_RE = re.compile(r"^[a-z]{1,16}$")
+FRAME_RE = re.compile(r"\A[a-z]{1,16}\Z")  # \Z, а не $: «$» пропускает перевод строки в конце
 FREE_COS = {"heart": "red", "bomb": "classic", "boom": "boom", "tile": "base"}
 CLIENT_MIN_VER = 11  # старые копии (Briz считали сами) обязаны обновиться
-SHOP_FRAMES = {"ice", "sakura", "toxic", "space", "rainbow"}
+SHOP_FRAMES = {"ice", "sakura", "toxic", "space", "rainbow", "cat", "pixel", "glitch", "angel"}
 ADMIN_FRAMES = {"fog"}  # «Туман» — только у организатора
 
 
@@ -740,7 +748,8 @@ async def ws_handler(request):
         is_admin = uid in ADMIN_IDS  # организатору открыты все украшения
         cos = {k: v for k, v in raw_cos.items() if k in ("heart", "bomb", "boom", "tile")
                and isinstance(v, str) and FRAME_RE.match(v) and (is_admin or v in FREE_COS.values() or f"{k}:{v}" in owned)}
-        if not is_admin and (frame in ADMIN_FRAMES or (frame in SHOP_FRAMES and f"frame:{frame}" not in owned)):
+        if not is_admin and (frame in ADMIN_FRAMES or (frame in SHOP_FRAMES and f"frame:{frame}" not in owned)
+                             or (frame in stars.STAR_FRAMES and f"frame:{frame}" not in stars.paid(uid))):
             frame = "breeze"
         pending_ws -= 1
         authed = True
@@ -855,6 +864,8 @@ async def ws_handler(request):
                 continue
             elif msg.get("t") == "admin_link" and uid in ADMIN_IDS:  # кнопка «Админка» в профиле
                 out = {"t": "admin_link", "url": f"{PUBLIC_URL}/admin/login?t={admin.make_link_token(uid)}"}
+            elif msg.get("t") == "star_buy":  # рамка за Telegram Stars — ссылка на оплату
+                out = await stars.invoice(uid, msg, lc)
             elif str(msg.get("t", "")).startswith("aq_"):  # «Викторина про меня»
                 out = await aboutme.handle(uid, name, msg)
             elif msg.get("t") == "earn":
@@ -1683,11 +1694,18 @@ async def bot_loop():
                 continue
             if u.get("pre_checkout_query"):  # оплата звёздами: пополнение баланса бота организатором
                 q = u["pre_checkout_query"]
+                if await stars.on_pre_checkout(q):
+                    continue
                 ok = q.get("invoice_payload") == "topup" and q.get("currency") == "XTR" and (q.get("from") or {}).get("id") in ADMIN_IDS
                 await tg("answerPreCheckoutQuery", {"pre_checkout_query_id": q["id"], "ok": ok,
                                                      **({} if ok else {"error_message": "Unknown payment"})})
                 continue
             msg = u.get("message") or {}
+            if msg.get("successful_payment") and await stars.on_payment(msg):
+                continue
+            if msg.get("refunded_payment"):
+                await stars.on_refund(msg)
+                continue
             if msg.get("successful_payment"):
                 p = msg["successful_payment"]
                 log.info("stars topup: %s XTR from %s", p.get("total_amount"), (msg.get("from") or {}).get("id"))
@@ -1734,6 +1752,21 @@ async def bot_loop():
                     "chat_id": msg["chat"]["id"], "text": tx(lc, "addfr"),
                     "reply_markup": {"inline_keyboard": [[{"text": tx(lc, "play"), "web_app": {"url": f"{WEBAPP_URL}?friend={mf.group(1)}"}}]]},
                 })
+            elif cmd in ("/paysupport", "/terms"):  # Telegram требует поддержку по оплатам у ботов, принимающих Stars
+                ru = (lc or "ru")[:2] in ("ru", "uk", "be", "kk")
+                if cmd == "/terms":
+                    txt = ("Покупки за ⭐ — это украшения внутри Briz (рамки). Они не имеют денежной ценности и не обмениваются на деньги. "
+                           "Если что-то пошло не так — напиши /paysupport и опиши проблему." if ru else
+                           "⭐ purchases are cosmetic items in Briz (frames). They have no cash value. If something went wrong, write /paysupport and describe the problem.")
+                elif arg.strip():
+                    who = msg.get("from") or {}
+                    for a in ADMIN_IDS:
+                        await tg("sendMessage", {"chat_id": a, "text": f"🆘 /paysupport от {who.get('first_name', '')} @{who.get('username', '')} (id {who.get('id')}):\n{arg.strip()[:1500]}"}, timeout=8)
+                    txt = "✅ Передали организатору, он ответит тебе здесь." if ru else "✅ Sent to the organizer, they will reply here."
+                else:
+                    txt = ("Проблема с оплатой? Напиши одним сообщением: /paysupport и что случилось (например: «/paysupport оплатил рамку, но она не появилась»)." if ru else
+                           "Payment problem? Send one message: /paysupport and what happened (e.g. “/paysupport paid for a frame but it didn't appear”).")
+                await tg("sendMessage", {"chat_id": msg["chat"]["id"], "text": txt})
             elif cmd in ("/start", "/play", "/help"):
                 await tg("sendMessage", {
                     "chat_id": msg["chat"]["id"], "text": tx(lc, "welcome"), "parse_mode": "HTML",
@@ -1741,6 +1774,7 @@ async def bot_loop():
                 })
 
 
+stars.setup(db, tg, hub, ADMIN_IDS, log)
 db.execute("CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT)")
 db.commit()
 

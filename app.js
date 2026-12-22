@@ -1762,6 +1762,16 @@ const SHOP_FRAMES = [
   { id: 'toxic', price: 450, ring: 'conic-gradient(#aaff00, #33cc33, #eaff66, #00aa55, #aaff00)' },
   { id: 'space', price: 680, ring: 'conic-gradient(#1a1a6e, #7b2ff7, #00d4ff, #ff4fd8, #1a1a6e)' },
   { id: 'rainbow', price: 900, ring: 'conic-gradient(#ff3b3b, #ff9f1c, #ffe066, #3ddc84, #3aa0ff, #9166ff, #ff3b3b)' },
+  { id: 'cat', price: 500, ring: 'conic-gradient(#f0a66d, #ffd7b0, #c97a45, #f0a66d)' },
+  { id: 'pixel', price: 700, ring: 'conic-gradient(#3ddc84, #3aa0ff, #ffd400, #ff3b6b, #3ddc84)' },
+  { id: 'glitch', price: 900, ring: 'linear-gradient(90deg, #00f0ff, #fff, #ff2bd6)' },
+  { id: 'angel', price: 1200, ring: 'conic-gradient(#fffbe8, #ffe27a, #ffffff, #ffd84d, #fffbe8)' },
+  // за Telegram Stars (оплата через бота, сервер помнит покупку; цены — как на сервере в stars.py)
+  { id: 'stars', stars: 50, ring: 'conic-gradient(#ffb800, #fff2a8, #ff9500, #ffb800)' },
+  { id: 'chess', stars: 50, ring: 'repeating-conic-gradient(#15151a 0 30deg, #f3efe6 30deg 60deg)' },
+  { id: 'comic', stars: 75, ring: 'conic-gradient(#ffd400, #ff3b3b, #ffd400, #3aa0ff, #ffd400)' },
+  { id: 'plane', stars: 75, ring: 'conic-gradient(#2AABEE, #7fd4ff, #229ED9, #2AABEE)' },
+  { id: 'hero', stars: 100, ring: 'conic-gradient(#e62429, #8b0000, #ffcc00, #e62429)' },
 ];
 SHOP_FRAMES.forEach(f => FRAMES.push(Object.assign({ test: () => owns('frame:' + f.id) }, f)));
 // «Туман» — особая рамка организатора (не продаётся, остальным не видна в списках)
@@ -1769,11 +1779,11 @@ FRAMES.push({ id: 'fog', admin: true, ring: 'conic-gradient(#07070c, #3c3c4a, #0
 let isAdmin = (() => { try { return localStorage.getItem('briz-admin') === '1'; } catch (e) { return false; } })();
 FRAMES.forEach(f => Object.defineProperties(f, {
   name: { get() { return t('fr_' + f.id); } },
-  need: { get() { return f.price ? `🛒 ${f.price} 🪙` : t('nd_' + f.id); } },
+  need: { get() { return f.stars ? `🛒 ${f.stars} ⭐` : f.price ? `🛒 ${f.price} 🪙` : t('nd_' + f.id); } },
 }));
 function owns(key) { return isAdmin || S.owned.includes(key); } // организатору открыто всё
 // Заработанную рамку можно и подарить: ключ frame:<id> в S.owned открывает её без условия
-FRAMES.forEach(f => { if (!f.price) { const t0 = f.test; f.test = s => owns('frame:' + f.id) || !!t0(s); } });
+FRAMES.forEach(f => { if (!f.price && !f.stars) { const t0 = f.test; f.test = s => owns('frame:' + f.id) || !!t0(s); } });
 
 function profileStats() {
   const days = Object.values(S.days);
@@ -1799,7 +1809,7 @@ function renderProfile() {
 
   $app.innerHTML = `${topBar()}
     <section class="pcard">
-      <div class="avatar fr-${shown.id} ${trying ? 'trying' : ''}" style="--ring:${shown.ring}"><div>${esc((name[0] || '?').toUpperCase())}${u && u.photo_url ? '' : avaImg(myTgId, myAv)}
+      <div class="avatar fr-${shown.id} ${trying ? 'trying' : ''}" style="--ring:${shown.ring}">${deco(shown.id)}<div>${esc((name[0] || '?').toUpperCase())}${u && u.photo_url ? '' : avaImg(myTgId, myAv)}
         ${u && u.photo_url ? `<img src="${esc(u.photo_url)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}</div></div>
       ${trying ? `<div class="tryon">${t('tryon')} <b>${trying.name}</b> · ${t('opens')} ${trying.need}
         <button class="tryoff" id="tryoff">${t('take_off')}</button></div>` : ''}
@@ -2000,6 +2010,14 @@ function joinRoom(code) {
 }
 
 function onNet(m) {
+  if (m.t === 'star_invoice' && m.url) {
+    try {
+      tg.openInvoice(m.url, st => { if (st === 'paid') starGot('frame:' + m.item); else { starBusy = null; if (screen === 'shop') drawShop(); } });
+    } catch (e) { starBusy = null; toast(L2('Обнови Telegram, чтобы платить звёздами', 'Update Telegram to pay with Stars')); }
+    return;
+  }
+  if (m.t === 'star_paid' || m.t === 'star_owned') { starGot(m.key); return; }
+  if (m.t === 'star_err') { starBusy = null; toast(L2('Не получилось открыть оплату, попробуй ещё раз', 'Could not open payment, try again')); if (screen === 'shop') drawShop(); return; }
   if (m.t === 'admin_link' && m.url) { try { tg.openLink(m.url); } catch (e) { location.href = m.url; } return; }
   if (m.t === 'hello') {
     wsOpen = true; wsRetry = 0; myId = m.me;
@@ -2151,6 +2169,7 @@ function inviteByLink() {
 }
 
 // ---------- Экран комнаты ----------
+const deco = id => (typeof frameDecoHTML === 'function' && /^[a-z]{1,16}$/.test(id || '') ? frameDecoHTML(id) : ''); // украшение рамки (framedeco.js)
 const frameRing = id => (FRAMES.find(f => f.id === id) || FRAMES[0]).ring;
 const ava = (p, cls) => `<span class="mava fr-${esc(p.frame || 'breeze')} ${cls || ''}" style="--ring:${frameRing(p.frame)}"><span>${esc(([...(p.name || '?')][0] || '?').toUpperCase())}${p.id === myTgId && myPhoto ? myPhotoImg(p.av) : avaImg(p.id, p.av)}</span>${(p.id === myTgId ? (myCcHide ? '' : myCc) : p.cc) ? `<i class="ccf">${flagOf(p.id === myTgId ? myCc : p.cc)}</i>` : ''}</span>`;
 const pcos = p => (p && p.cos) || {};
@@ -3113,7 +3132,7 @@ function playerPage(p, loading) {
   const r = p.ratings || {};
   return `<button class="back pback" id="pback">${t('back')}</button>
     <section class="pcard ppcard">
-      <div class="avatar fr-${esc(p.frame || 'breeze')}" style="--ring:${frameRing(p.frame)}"><div>${esc(([...(p.name || '?')][0] || '?').toUpperCase())}${avaImg(p.id, p.av)}</div></div>
+      <div class="avatar fr-${esc(p.frame || 'breeze')}" style="--ring:${frameRing(p.frame)}">${deco(p.frame)}<div>${esc(([...(p.name || '?')][0] || '?').toUpperCase())}${avaImg(p.id, p.av)}</div></div>
       <div class="pname">${esc(p.name)} ${p.cc ? `<span class="pflag" title="${esc(p.cc)}">${flagOf(p.cc)}</span>` : ''}</div>
       ${p.level ? `<div class="small">${t('level', { n: p.level })}</div>` : ''}
       ${WAVE}
@@ -3183,11 +3202,19 @@ const SHOP = {
 const SLOT = { hearts: 'heart', tiles: 'tile' };
 const cosIcon = (cat, id) => (SHOP[cat].find(x => x[0] === id) || SHOP[cat][0])[1];
 const myCos = () => ({ heart: S.eq.heart || 'red', tile: S.eq.tile || 'base' });
-let shopCat = 'frames', shopPick = null;
+let shopCat = 'frames', shopPick = null, starBusy = null;
+// рамка оплачена звёздами (подтвердил сервер): открыть, надеть, праздновать
+function starGot(key) {
+  if (!/^frame:[a-z]{1,16}$/.test(key || '')) return;
+  if (!S.owned.includes(key)) S.owned.push(key);
+  S.frame = key.slice(6); starBusy = null; save(); confetti(); haptic('success'); toast(t('bought'));
+  if (ws) { try { ws.close(); } catch (e) {} } // переподключимся с новой рамкой
+  if (screen === 'shop') drawShop(); else if (screen === 'profile') renderProfile();
+}
 
 function shopItems() {
-  if (shopCat === 'frames') return FRAMES.filter(f => !f.admin || isAdmin).map(f => ({ id: f.id, price: f.price || 0, earn: !f.price && f.id !== 'breeze', ring: f.ring,
-    owned: isAdmin || f.id === 'breeze' || (f.price ? owns('frame:' + f.id) : !!f.test(profileStats())), on: (S.frame || 'breeze') === f.id, need: f.need }));
+  if (shopCat === 'frames') return FRAMES.filter(f => !f.admin || isAdmin).map(f => ({ id: f.id, price: f.price || 0, stars: f.stars || 0, earn: !f.price && !f.stars && f.id !== 'breeze', ring: f.ring,
+    owned: isAdmin || f.id === 'breeze' || (f.price || f.stars ? owns('frame:' + f.id) : !!f.test(profileStats())), on: (S.frame || 'breeze') === f.id, need: f.need }));
   const slot = SLOT[shopCat], cur = myCos()[slot];
   return SHOP[shopCat].map(([id, icon, price]) => ({ id, icon, price, owned: price === 0 || owns(slot + ':' + id), on: cur === id }));
 }
@@ -3216,7 +3243,7 @@ function drawShop() {
   const u = inTelegram && tg.initDataUnsafe && tg.initDataUnsafe.user;
   const letter = esc(((u && u.first_name) || t('guest'))[0].toUpperCase());
   document.getElementById('showcase').innerHTML = `<div class="rays" aria-hidden="true"></div>
-    <div class="sc-player"><div class="avatar fr-${fr.id}" style="--ring:${fr.ring}"><div>${letter}${avaImg(myTgId, myAv)}</div></div>
+    <div class="sc-player"><div class="avatar fr-${fr.id}" style="--ring:${fr.ring}">${deco(fr.id)}<div>${letter}${avaImg(myTgId, myAv)}</div></div>
       <div class="sc-hearts noico">${cosIcon('hearts', c.heart).repeat(3)}</div></div>
     <div class="sc-bomb"><span class="sc-bombicon">💣</span>
       <span class="ptile tile-${c.tile}">${LANG === 'ru' || LANG === 'uk' ? 'РА' : 'LE'}</span></div>`;
@@ -3224,16 +3251,23 @@ function drawShop() {
     <button class="sitem ${i.id === pick.id ? 'pick' : ''} ${i.on ? 'on' : ''}" data-item="${i.id}">
       ${shopCat === 'frames' ? `<i class="sring fr-${i.id}" style="--ring:${i.ring}"></i>`
         : shopCat === 'tiles' ? `<span class="ptile small tile-${i.id}">${L2('АБ', 'AB')}</span>` : `<span class="sicon noico">${i.icon}</span>`}
-      <small>${i.on ? t('equipped') : i.owned ? t('equip') : i.earn ? '🏆' : i.price + ' 🪙'}</small></button>`).join('');
+      <small>${i.on ? t('equipped') : i.owned ? t('equip') : i.earn ? '🏆' : i.stars ? i.stars + ' ⭐' : i.price + ' 🪙'}</small></button>`).join('');
   document.querySelectorAll('[data-item]').forEach(b => b.onclick = () => { shopPick = b.dataset.item; tap(); drawShop(); });
   const btn = document.getElementById('sact');
   btn.disabled = false;
   if (pick.on) { btn.textContent = t('equipped'); btn.disabled = true; }
   else if (pick.owned) btn.textContent = t('equip');
   else if (pick.earn) { btn.textContent = '🏆 ' + pick.need; btn.disabled = true; }
+  else if (pick.stars) { btn.textContent = starBusy ? '⏳' : L2(`Купить за ${pick.stars} ⭐`, `Buy for ${pick.stars} ⭐`); btn.disabled = starBusy || !inTelegram; }
   else if (coins() < pick.price) { btn.textContent = t('not_enough', { n: pick.price - coins() }); btn.disabled = true; }
   else btn.textContent = t('buy', { p: pick.price });
   btn.onclick = () => {
+    if (!pick.owned && pick.stars) { // оплата звёздами: ссылку на счёт даёт сервер, рамку выдаёт он же после оплаты
+      if (starBusy || !inTelegram) return;
+      starBusy = pick.id; tap(); send({ t: 'star_buy', item: pick.id }); drawShop();
+      setTimeout(() => { if (starBusy === pick.id) { starBusy = null; if (screen === 'shop') drawShop(); } }, 15000);
+      return;
+    }
     if (!pick.owned) {
       if (pick.earn || coins() < pick.price) return;
       const key = (shopCat === 'frames' ? 'frame' : SLOT[shopCat]) + ':' + pick.id;
