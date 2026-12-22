@@ -1,0 +1,422 @@
+[
+ {
+  "id": "h121",
+  "d": 1,
+  "title": "Soap Bubbles",
+  "story": "At the kindergarten, someone spilled a jar of soap bubbles on the floor, and the teacher slipped. The children say: Kostya — 'I was building a tower', Lila — 'I was drawing', Fedya — 'I was sleeping', Asya — 'I was playing with a doll'. The teacher noticed that Fedya's hands were wet and sticky, and in his pocket was an empty bubble wand.",
+  "q": "Who spilled the bubbles?",
+  "a": [
+   "Fedya",
+   "Kostya",
+   "Lila",
+   "Asya"
+  ],
+  "why": "The sticky, wet hands and the bubble wand in his pocket give Fedya away — he wasn't sleeping."
+ },
+ {
+  "id": "h122",
+  "d": 1,
+  "title": "Bird Feed",
+  "story": "Someone raided the bird feeder on the neighbor's balcony and scattered seeds everywhere. Suspects: the cat Murzik (was sleeping on the sofa), the parrot Gosha (was in its cage), a squirrel from the park, and a magpie that often steals shiny things. The detective noticed: on the railing — tiny footprints with claws and gnawed husks, and on the floor — a tuft of reddish fur.",
+  "q": "Who raided the feeder?",
+  "a": [
+   "Squirrel",
+   "Cat Murzik",
+   "Parrot Gosha",
+   "Magpie"
+  ],
+  "why": "Gnawed husks, gripping paw prints, and reddish fur — these are the traces a squirrel leaves. Birds don't shed fur, and the cat was asleep."
+ },
+ {
+  "id": "h123",
+  "d": 1,
+  "title": "The Last Tram",
+  "story": "Overnight, someone painted graffiti on a tram in the depot. Witnesses say they saw a person in an orange vest. Suspects: driver Nina (in a blue uniform), repairman Gleb (in an orange vest, says he was in the break room all evening), cashier Vova (in a jacket), and cleaner Toma (in a smock). On Gleb's sleeve — fresh pink paint stains, just like the paint on the tram.",
+  "q": "Who painted the tram?",
+  "a": [
+   "Repairman Gleb",
+   "Driver Nina",
+   "Cashier Vova",
+   "Cleaner Toma"
+  ],
+  "why": "The orange vest and fresh pink paint on his sleeve point to Gleb, even though he says he was in the break room."
+ },
+ {
+  "id": "h124",
+  "d": 1,
+  "title": "Candy Dish",
+  "story": "Mom put out a vase of candy for guests and left. An hour later, the vase was empty. The eldest son, Lyova: 'I was sitting with headphones on'. The middle child, Dasha: 'I was doing my nails'. The youngest, Syoma: 'I was napping after lunch'. The cat Timka was lying under the sofa. Under the sofa, Mom found a pile of candy wrappers — and Syoma was lying right there next to Timka, covered in chocolate.",
+  "q": "Who ate the candy?",
+  "a": [
+   "Syoma",
+   "Lyova",
+   "Dasha",
+   "Cat Timka"
+  ],
+  "why": "The wrappers were hidden under the sofa, and Syoma was lying there covered in chocolate. He wasn't napping after lunch."
+ },
+ {
+  "id": "h125",
+  "d": 1,
+  "title": "The Balloon",
+  "story": "At the birthday girl's party, a balloon popped and she burst into tears. Guests: Slava (was holding the cake), Olya (was playing the piano), Roma (was sitting with a needle, sewing a button on his shirt), and Vera (was pouring juice). Roma says: 'I didn't go near the balloons at all.' But the popped balloon was hanging directly above his chair.",
+  "q": "Who most likely popped the balloon?",
+  "a": [
+   "Roma",
+   "Slava",
+   "Olya",
+   "Vera"
+  ],
+  "why": "The balloon was hanging above Roma's chair, and he had a needle in his hands. Most likely, he accidentally poked it."
+ },
+ {
+  "id": "h126",
+  "d": 1,
+  "title": "The Crumpled Note",
+  "story": "During class, someone threw a note at the teacher. The students say: Alyona — 'I was writing notes,' Misha — 'I was looking out the window,' Kirill — 'I was solving a problem,' Tanya — 'I was reading the textbook.' The teacher unfolded the note: it was torn from a notebook with grid paper and blue margins. The only notebook with blue margins and a torn-out page belongs to Misha.",
+  "q": "Who threw the note?",
+  "a": [
+   "Misha",
+   "Alyona",
+   "Kirill",
+   "Tanya"
+  ],
+  "why": "The page was torn from a notebook with blue margins — the only one with a missing page is Misha's."
+ },
+ {
+  "id": "h127",
+  "d": 1,
+  "title": "The Honey Trail",
+  "story": "A beekeeper's jar of honey went missing. Suspects: a bear from the nearby forest, the beekeeper's grandson Petya, the neighbor Vera, and the bee Zhuzha. Petya says: 'I was at the river all day.' But bees are sticking to Petya, and there are sticky golden stains on his T-shirt. The bear, by the way, was sleeping in its den at the time — it's winter.",
+  "q": "Who took the honey?",
+  "a": [
+   "Petya",
+   "The Bear",
+   "Neighbor Vera",
+   "Bee Zhuzha"
+  ],
+  "why": "Bears hibernate in winter. The bees sticking to Petya and the honey stains on his T-shirt give him away."
+ },
+ {
+  "id": "h128",
+  "d": 1,
+  "title": "The Classroom Distraction",
+  "story": "During a test, the teacher's phone rang, and in the commotion, one of the students swapped her answer sheet. The students: Vika sat at the front desk, Dima — at the back desk, Zakhar had asked to go to the bathroom, Sveta was sharpening a pencil at the teacher's desk. Sveta says: 'I didn't go near the desk.' But her sharpener was lying right on the teacher's desk.",
+  "q": "Who is lying?",
+  "a": [
+   "Sveta",
+   "Vika",
+   "Dima",
+   "Zakhar"
+  ],
+  "why": "If Sveta didn't go near the desk, how did her sharpener end up there?"
+ },
+ {
+  "id": "h129",
+  "d": 1,
+  "title": "The Puddle in the Hallway",
+  "story": "Someone spilled water in the office hallway, and a courier slipped. The employees: Igor (was drinking coffee), Dasha (says she never left her office all day), Mark (was watering flowers on the windowsill in his office), and Yulia (was calling a client). Wet footprints from the puddle lead to Dasha's door, and an empty watering can is by her desk.",
+  "q": "Who spilled the water?",
+  "a": [
+   "Dasha",
+   "Igor",
+   "Mark",
+   "Yulia"
+  ],
+  "why": "Footprints from the puddle lead to Dasha's door, and she has an empty watering can. So, she went out into the hallway with it."
+ },
+ {
+  "id": "h130",
+  "d": 1,
+  "title": "The Snowball",
+  "story": "A snowball broke the window in the teachers' lounge. Kids in the yard: Denis — 'I don't even have mittens, my hands are freezing, I didn't make any,' Grisha — 'I was sledding,' Anya — 'I was building a fort,' Petya — 'I was doing exercises.' Denis's palms are bright red and wet, and there's snow under his fingernails.",
+  "q": "Who threw the snowball?",
+  "a": [
+   "Denis",
+   "Grisha",
+   "Anya",
+   "Petya"
+  ],
+  "why": "Red, wet palms and snow under the fingernails happen when you make snowballs with bare hands. Denis made them."
+ },
+ {
+  "id": "h131",
+  "d": 2,
+  "title": "Clean Boots",
+  "story": "In the autumn, a passerby had their bag snatched in the park, and the thief ran away across the lawn, where after the rain there was ankle-deep mud. Suspects were stopped at the park exit. Valentin: 'I was walking on the asphalt path.' Nelli: 'I was sitting on a bench.' Gleb: 'I run on the lawn every morning; it's soft.' Oscar: 'I was waiting for the bus.' Everyone's shoes are clean, except for Valentin's — his boots are covered in fresh mud up to the ankles.",
+  "q": "Who is lying?",
+  "a": [
+   "Valentin",
+   "Nelli",
+   "Gleb",
+   "Oscar"
+  ],
+  "why": "An asphalt path wouldn't get boots muddy up to the ankles. The fresh mud is from the very lawn the thief ran across."
+ },
+ {
+  "id": "h132",
+  "d": 2,
+  "title": "The Sleeping City",
+  "story": "Suspect Oscar says: 'At 4 a.m., I saw the thief leaving the jewelry store, and the sun was shining so brightly that I got a good look at him.' The incident happened in December in Moscow. The other witnesses — Varya, Emil, and Rimma — were asleep at that time.",
+  "q": "Why is Oscar not believed?",
+  "a": [
+   "In December in Moscow, 4 a.m. is still the middle of the night; there is no sun",
+   "There are no jewelry stores in Moscow",
+   "The sun is never bright",
+   "At 4 a.m., stores are open"
+  ],
+  "why": "In December in Moscow, dawn is around 9 a.m. There is no sun at 4 a.m. — Oscar made it up."
+ },
+ {
+  "id": "h133",
+  "d": 2,
+  "title": "Paw Prints",
+  "story": "A fish went missing from the kitchen table. The owner blames the cat, Barsik. But the detective noticed: there are tracks on the flour-dusted floor. Cats have retractable claws, so their paw prints are round, without claw marks. These tracks have clear claw imprints. Suspects: the cat Barsik, the dog Rex, the hamster Pushok, and the parrot Kesha.",
+  "q": "Who most likely stole the fish?",
+  "a": [
+   "The dog Rex",
+   "The cat Barsik",
+   "The hamster Pushok",
+   "The parrot Kesha"
+  ],
+  "why": "Cats walk with their claws retracted — their prints have no claw marks. Prints with claw marks are left by a dog. A hamster or a parrot couldn't carry a fish off the table."
+ },
+ {
+  "id": "h134",
+  "d": 2,
+  "title": "The Delayed Flight",
+  "story": "Suspect Marianna says: 'During the theft, I was sitting at the airport; my flight was delayed for 5 hours, here's my boarding pass.' The detective checked: the flight departed on time, with no delay, and Marianna did not check in for it — the pass was printed, but she did not board. The others — Timofey, Zlata, and Daniil — were at work at the time.",
+  "q": "Why does Marianna's alibi not work?",
+  "a": [
+   "The flight wasn't delayed, and she didn't board — she wasn't at the airport",
+   "Boarding passes aren't printed",
+   "The airport was closed",
+   "She is afraid of flying"
+  ],
+  "why": "The flight departed on time, and Marianna did not board. A printed boarding pass doesn't prove she was at the airport."
+ },
+ {
+  "id": "h135",
+  "d": 2,
+  "title": "The Flower on the Windowsill",
+  "story": "The homeowner left for a month and asked four people to water the violets in turn: Galya — the first week, Pasha — the second, Lida — the third, Styopa — the fourth. Upon returning, he discovered his watch was missing. All the violets had dried up, except for one, which had been watered just a week ago. Styopa says: 'I honestly watered all the flowers during my week.'",
+  "q": "Who is most likely lying?",
+  "a": [
+   "Styopa",
+   "Galya",
+   "Pasha",
+   "Lida"
+  ],
+  "why": "It was Styopa's turn a week ago. If he had watered all the flowers, they wouldn't all be dried up. He only watered one — and was apparently busy with something else."
+ },
+ {
+  "id": "h136",
+  "d": 2,
+  "title": "The Mysterious Coffee Spill",
+  "story": "Someone spilled coffee on important documents in the office. The employees: Renata (drinks only tea), Ahmed (drinks coffee without sugar), Vika (drinks coffee with three spoons of sugar), and Ostap (doesn't drink coffee). The documents are sticky and sweet to the touch. Vika says: \"I haven't had coffee today.\"",
+  "q": "Who spilled the coffee?",
+  "a": [
+   "Vika",
+   "Renata",
+   "Ahmed",
+   "Ostap"
+  ],
+  "why": "The documents are sticky and sweet — the spilled coffee had sugar. The only one who drinks sweet coffee is Vika."
+ },
+ {
+  "id": "h137",
+  "d": 2,
+  "title": "The Fresh Fingerprint",
+  "story": "Documents disappeared from the director's office. On the polished desk — a fresh fingerprint in blue ink. Suspects: secretary Lera (has been typing on the computer all day), courier Gleb (just signed invoices with a blue pen, and his pen is leaking), accountant Nonna (writes only with a black pen), and security guard Tikhon (doesn't write anything). Gleb says: \"I didn't go into the office.\"",
+  "q": "Who is lying?",
+  "a": [
+   "Courier Gleb",
+   "Secretary Lera",
+   "Accountant Nonna",
+   "Security guard Tikhon"
+  ],
+  "why": "The fingerprint in blue ink was left by someone with fingers stained by a leaking blue pen — Gleb. Therefore, he did enter the office."
+ },
+ {
+  "id": "h138",
+  "d": 2,
+  "title": "The Stain on the Tablecloth",
+  "story": "At a party, someone spilled cherry juice on the white tablecloth and hid the stain under a plate. The guests were drinking different things: Tanya — orange juice, Misha — milk, Gena — cherry juice, Alia — water. Gena says: \"I only drank milk.\" He has a dark red streak on his lips.",
+  "q": "Who spilled the juice?",
+  "a": [
+   "Gena",
+   "Tanya",
+   "Misha",
+   "Alia"
+  ],
+  "why": "Cherry juice leaves a dark red mark on the lips. Gena was drinking cherry juice, even though he says he only drank milk."
+ },
+ {
+  "id": "h139",
+  "d": 2,
+  "title": "The Bowstring Sabotage",
+  "story": "At an archery tournament, someone sawed through the bowstring of last year's champion. Suspects: Vadim (left-handed), Zlata (right-handed), Erik (right-handed), and Nelly (right-handed). The saw cut was made from a side convenient only for a left-handed person: the notch goes from right to left. Vadim says: \"I was training on the far field all day.\" But his quiver is full — not a single arrow has been fired.",
+  "q": "Who sawed the bowstring?",
+  "a": [
+   "Vadim",
+   "Zlata",
+   "Erik",
+   "Nelly"
+  ],
+  "why": "The cut was made by a left-handed person, and Vadim is the only left-hander. The full quiver gives away that there was no 'training'."
+ },
+ {
+  "id": "h140",
+  "d": 2,
+  "title": "The Renovation",
+  "story": "A power drill went missing from an apartment after renovations. The workers: Albert (was wallpapering), Timofey (was painting the ceiling white), Zakhar (says he was plastering the walls all day), and Boris (was laying tiles). There's not a single speck of plaster on Zakhar's clothes, and his hands are clean.",
+  "q": "Who is lying?",
+  "a": [
+   "Zakhar",
+   "Albert",
+   "Timofey",
+   "Boris"
+  ],
+  "why": "After a whole day of plastering, clothes and hands would be covered in gray stains. Clean Zakhar did not do any plastering."
+ },
+ {
+  "id": "h141",
+  "d": 3,
+  "title": "The Impossible Photograph",
+  "story": "Suspect Yevgeny provides an alibi with a photo: 'I took a picture of myself with a sunset over the sea in Sochi at 7:00 PM on the day of the theft.' The theft occurred on December 22. The detective checked a reference book: on December 22, the sun sets in Sochi around 4:45 PM. The others—Rimma, Kuzma, and Varvara—were at work at the time of the theft.",
+  "q": "Why couldn't the photo have been taken at 7:00 PM?",
+  "a": [
+   "On December 22 in Sochi, the sun sets around 4:45 PM—it's already dark by 7:00 PM",
+   "There are no sunsets in Sochi",
+   "The sea freezes in December",
+   "The photo was taken during the day"
+  ],
+  "why": "In December, the days are short: sunset in Sochi is at 4:45 PM. There can't be a sunset at 7:00 PM—the photo was taken on a different day or at a different time."
+ },
+ {
+  "id": "h142",
+  "d": 3,
+  "title": "Frost on the Car Window",
+  "story": "On a frosty night (-15°C), a shop window was smashed near a house. Suspect Ostap says: 'I slept at home all night; my car has been parked in the yard since yesterday evening.' At 7 AM, the detective inspected the cars in the yard: all were covered in a thick layer of frost, except for Ostap's car—its windows had only a thin layer of frost, and the snow beneath it had melted down to the asphalt. The others—Tamara, Filipp, and Galya—don't own cars and slept at home.",
+  "q": "Who is lying?",
+  "a": [
+   "Ostap",
+   "Tamara",
+   "Filipp",
+   "Galya"
+  ],
+  "why": "The melted snow under the car and the thin frost mean the engine was warm very recently. The car was driven during the night."
+ },
+ {
+  "id": "h143",
+  "d": 3,
+  "title": "Countdown",
+  "story": "Cosmonaut Leonid recounts: 'On the ISS, I poured tea into a cup and placed it on the table, just like at home.' His colleagues—Olga, Artyom, and Yevgenia—exchanged glances. An amateur detective noticed an error in the story.",
+  "q": "What's wrong with the story?",
+  "a": [
+   "In zero gravity, liquid doesn't pour into a cup—cosmonauts drink from sealed pouches with straws",
+   "There is no tea on the ISS",
+   "There are no tables on the ISS",
+   "Cosmonauts don't drink hot beverages"
+  ],
+  "why": "On the ISS, there's zero gravity: water forms floating blobs and doesn't stay in an open cup. Cosmonauts drink from sealed pougs through straws."
+ },
+ {
+  "id": "h144",
+  "d": 3,
+  "title": "Northern Forest",
+  "story": "Hunter Yefrem says: 'I got lost in the taiga and found my way to a house by using the moss as a guide: it always grows on the south side of trees.' His friends—Marfa, Demid, and Agata—doubted he was ever in the taiga at all.",
+  "q": "What is Yefrem's mistake?",
+  "a": [
+   "Moss typically grows thicker on the north, shaded side of trees",
+   "Moss doesn't grow in the taiga",
+   "You can't determine anything from moss",
+   "Moss only grows on rocks"
+  ],
+  "why": "Moss prefers shade and moisture, so it usually grows thicker on the north side. An experienced hunter would know this—Yefrem made up the story."
+ },
+ {
+  "id": "h145",
+  "d": 3,
+  "title": "Stone in the Water",
+  "story": "A stolen ring was found at the bottom of a swimming pool. Suspect Matvey says: 'I was jumping off the diving board all evening; I didn't see any ring.' The detective noticed: Matvey's hair and towel were dry, while the pool water was cool and fresh. The others—Yevgenia, Taras, and Lika—were soaked from head to toe.",
+  "q": "Who is lying?",
+  "a": [
+   "Matvey",
+   "Yevgenia",
+   "Taras",
+   "Lika"
+  ],
+  "why": "If Matvey had been jumping into the water all evening, his hair and towel would be wet. He didn't jump in."
+ },
+ {
+  "id": "h146",
+  "d": 3,
+  "title": "The Map and the Compass",
+  "story": "A tourist named Felix says he got lost at night and walked the whole time towards the north, using the North Star to navigate, and ended up at a village which, according to the map, is directly south of the campsite. His companions—Lada, Miron, and Zinaida—stayed overnight at the camp.",
+  "q": "What's wrong with Felix's story?",
+  "a": [
+   "If you walk north, you won't get to a place that's south—he either walked the wrong way or made it up",
+   "The North Star isn't visible at night",
+   "A compass always points south",
+   "There are no villages in the north"
+  ],
+  "why": "The North Star points north. By walking north, it's impossible to reach a village located to the south—the story doesn't add up."
+ },
+ {
+  "id": "h147",
+  "d": 3,
+  "title": "The Voice on the Phone",
+  "story": "A grandmother received a call from her \"grandson\" who urgently asked her to send money: \"Granny, it's me, Kolya, I'm in trouble, just don't tell Mom!\" The grandmother grew suspicious and asked: \"What's our dog's name?\" \"Sharik,\" replied the voice. The real Kolya, as well as his granddaughter Dasha, their neighbor Petrovich, and the postwoman Lyuda all know the dog's name is Naida, and the grandmother never had a dog named Sharik.",
+  "q": "Who made the call?",
+  "a": [
+   "A scammer—not Kolya or anyone who knows her",
+   "Grandson Kolya",
+   "Granddaughter Dasha",
+   "Neighbor Petrovich"
+  ],
+  "why": "Anyone who knows the grandmother would have said the dog's name is Naida. \"Sharik\" was a random guess. The caller was a scammer."
+ },
+ {
+  "id": "h148",
+  "d": 3,
+  "title": "The Downpour and the Dry Ground",
+  "story": "The gardener Kuzma says that during a downpour at 3:00 PM, he was sitting under a canopy and saw a thief run through the garden. The detective inspected the garden at 4:00 PM: the ground under the trees was wet, but under the canopy where Kuzma claimed to have been sitting, there was dry dust without a single footprint. The others—the maid Ada, the driver Yevgeny, and the cook Luiza—were inside the house.",
+  "q": "Why don't they believe Kuzma?",
+  "a": [
+   "There are no footprints under the canopy—he wasn't sitting there at 3:00 PM",
+   "You can't see the garden during a downpour",
+   "Gardeners don't sit under canopies",
+   "The downpour happened at night"
+  ],
+  "why": "If Kuzma had been sitting under the canopy, his footprints would be in the dry dust. There are none—meaning he wasn't there."
+ },
+ {
+  "id": "h149",
+  "d": 3,
+  "title": "Too Fast",
+  "story": "Suspect Arseny claims he was at his dacha, 120 km from the city, at 12:00 PM, and was already at a meeting in the city center by 12:30 PM, where he was seen. The robbery happened at 12:15 PM on the road between the dacha and the city. The detective asked: \"How did you get there in half an hour?\" \"In my car, driving calmly, no more than 90 km/h.\" The others—Bella, Vadim, and Nonna—were at the office all day.",
+  "q": "What's wrong with Arseny's story?",
+  "a": [
+   "At 90 km/h, you can't cover 120 km in half an hour—he was in the city earlier",
+   "You can't drive a car to a dacha",
+   "The robbery happened in the evening",
+   "The dacha is inside the city"
+  ],
+  "why": "At 90 km/h, you can only travel 45 km in half an hour, not 120 km. Therefore, at 12:00 PM, Arseny was definitely not at his dacha."
+ },
+ {
+  "id": "h150",
+  "d": 3,
+  "title": "A New Year's Miracle",
+  "story": "A jewelry box went missing from an apartment at 11:00 PM on December 31st. A guest named Svyatoslav says: \"I was outside all evening, rowing a boat on the river.\" The detective looked out the window: the river was covered in thick ice, with people skating on it. The other guests—Alla, Demyan, and Milana—were at the table all evening.",
+  "q": "Why don't they believe Svyatoslav?",
+  "a": [
+   "The river is frozen in winter—you can't row a boat on it",
+   "You can't go boating at night",
+   "There's no river in the city",
+   "You can't go boating on New Year's"
+  ],
+  "why": "The river is covered in thick ice, with people skating on it. Svyatoslav couldn't have been rowing a boat."
+ }
+]

@@ -97,7 +97,20 @@ open(os.path.join(APP, "extra.js"), "w", encoding="utf-8").write(
     "const GROUPS2 = " + json.dumps({lg: _ld(f"groups_{lg}_ok.json", []) for lg in ("ru", "en")}, ensure_ascii=False, separators=(",", ":")) + ";\n")
 print("words ru", len(_ld("ru5_answers.json", [])), "groups", {lg: len(_ld(f"groups_{lg}_ok.json", [])) for lg in ("ru", "en")})
 # «Мини-детектив» (detective.py → проверка GPT → detective_{lang}_ok.json) → detectivedb.js (подгружается при входе в игру)
-det = {lg: _ld(f"detective_{lg}_ok.json", []) for lg in ("ru", "en")}
+def _det(lg):  # свои дела (detective_hand_*.json, с картинками) + прошедшие проверку сгенерированные
+    import glob
+    hand = []
+    for fn in sorted(glob.glob(os.path.join(Q, f"detective_hand_{lg}*.json"))):  # detective_hand_ru.json, _ru2 … _ru5 (и en)
+        hand += json.load(open(fn, encoding="utf-8"))
+    out = []
+    for x in hand:
+        y = {k: v for k, v in x.items() if k not in ("img", "bg", "cast")}
+        if not os.path.exists(os.path.join(APP, "img", "det", x["id"] + ".webp")):
+            continue  # дело без картинки ещё не готово — подождёт следующей сборки
+        y["pic"] = 1
+        out.append(y)
+    return out + _ld(f"detective_{lg}_ok.json", [])
+det = {lg: _det(lg) for lg in ("ru", "en")}
 open(os.path.join(APP, "detectivedb.js"), "w", encoding="utf-8").write(
     "// «Мини-детектив»: d — сложность, a[0] — верный ответ, why — разгадка. Составил DeepSeek, вслепую решили Qwen и GLM, проверил GPT.\n"
     "const DETECTIVE = " + json.dumps(det, ensure_ascii=False, separators=(",", ":")) + ";\n")

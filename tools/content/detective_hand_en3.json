@@ -1,0 +1,422 @@
+[
+ {
+  "id": "h61",
+  "d": 1,
+  "title": "The Empty Aquarium",
+  "story": "A goldfish went missing from the school's nature corner. The students on duty explained: Petya fed the hamster, Dasha watered the cacti, Sasha cleaned the parrot's cage, and Nika said, 'I didn't go near the aquarium.' Detective Vera noticed: Nika's sleeve was wet up to the elbow, and in her pocket was a small bag of water.",
+  "q": "Who took the fish?",
+  "a": [
+   "Nika",
+   "Petya",
+   "Dasha",
+   "Sasha"
+  ],
+  "why": "A wet sleeve and a bag of water in the pocket mean the fish was caught by hand and carried away in the bag. Nika is lying about not going near the aquarium."
+ },
+ {
+  "id": "h62",
+  "d": 1,
+  "title": "The Night Light",
+  "story": "Someone ate another person's cake from the shared fridge in the dormitory at night. In the morning, the roommates made excuses. Rustam: 'I was asleep from ten in the evening.' Liza: 'I was writing my term paper until three in the morning, but I didn't go to the kitchen.' Gena: 'I was watching a movie with headphones on.' Olya: 'I spent the night at my friend's place.' The detective noticed cake crumbs on Liza's keyboard.",
+  "q": "Who ate the cake?",
+  "a": [
+   "Liza",
+   "Rustam",
+   "Gena",
+   "Olya"
+  ],
+  "why": "Liza was awake until three, and the cake crumbs on her keyboard give away that she was eating it while working on her paper."
+ },
+ {
+  "id": "h63",
+  "d": 1,
+  "title": "The Failed Picnic",
+  "story": "A family's camera went missing during a picnic. Four people were relaxing nearby. A fisherman: 'I've been sitting by the water since morning.' A cyclist: 'I just rode up.' A girl with an easel: 'I was painting the lake.' A man with a dog: 'I was walking in the woods.' The detective looked at the easel: the canvas was completely blank, and the brushes were dry.",
+  "q": "Who is lying?",
+  "a": [
+   "The girl with the easel",
+   "The fisherman",
+   "The cyclist",
+   "The man with the dog"
+  ],
+  "why": "If she was painting the lake, there would be a picture on the canvas and paint on the brushes. The canvas is empty."
+ },
+ {
+  "id": "h64",
+  "d": 1,
+  "title": "The Sleeping Watchman",
+  "story": "A box of candy was stolen from the warehouse at night. The watchman, Afanasy, says: 'I didn't close my eyes for a minute, I walked around the warehouse all night.' The loaders Misha and Kolya arrived in the morning, and the storekeeper Rimma did too. The detective noticed an imprint from a sweater sleeve on Afanasy's cheek and his alarm clock on the table, set for 5:30 AM.",
+  "q": "Who is lying?",
+  "a": [
+   "Watchman Afanasy",
+   "Loader Misha",
+   "Loader Kolya",
+   "Storekeeper Rimma"
+  ],
+  "why": "An imprint from a sleeve on the cheek happens when someone sleeps with their face pressed into their arm, and an alarm clock is set to wake up. Afanasy was sleeping on duty."
+ },
+ {
+  "id": "h65",
+  "d": 1,
+  "title": "Tulips at the Market",
+  "story": "All the red tulips were cut from a neighbor's garden overnight. In the morning, four people were selling tulips at the market. Zinaida: 'Mine are from a greenhouse, see, they're yellow.' Gosha: 'I only sell roses.' Marfa: 'Mine are white, from my own garden.' Kuzya: 'My red ones were brought from Holland, they traveled for a week.' The detective touched Kuzya's bouquet: the stems had fresh garden soil, and morning dew still glistened on the petals.",
+  "q": "Who cut the tulips?",
+  "a": [
+   "Kuzya",
+   "Zinaida",
+   "Gosha",
+   "Marfa"
+  ],
+  "why": "Flowers that traveled for a week from Holland wouldn't have fresh soil and dew. Kuzya's red tulips were cut last night."
+ },
+ {
+  "id": "h66",
+  "d": 1,
+  "title": "Chalk on the Sleeve",
+  "story": "Someone drew a funny caricature of the teacher on the classroom blackboard. The kids say: Alik — 'I sat at my desk the whole lesson,' Borya — 'I went out to the bathroom,' Vika — 'I'm on duty, but I didn't take any chalk,' Gera — 'I was sleeping.' The teacher noticed: Alik's jacket sleeve has white chalk on it, and Vika's hands are clean and wet — she just washed the board.",
+  "q": "Who drew the caricature?",
+  "a": [
+   "Alik",
+   "Borya",
+   "Vika",
+   "Gera"
+  ],
+  "why": "A chalk mark on the sleeve happens when you write or draw on the board. Alik did not sit at his desk the whole lesson."
+ },
+ {
+  "id": "h67",
+  "d": 1,
+  "title": "The Empty Wallet",
+  "story": "Money went missing from the teacher's bag. Four students stayed in the classroom after the lesson. Zoya: 'I was watering the plants.' Misha: 'I was wiping the blackboard.' Denis: 'I was packing my backpack.' Ira: 'I left first.' Ten minutes later, Ira bought the most expensive cake at the snack bar, even though she complained in the morning that she didn't have a penny.",
+  "q": "Who most likely took the money?",
+  "a": [
+   "Ira",
+   "Zoya",
+   "Misha",
+   "Denis"
+  ],
+  "why": "In the morning, Ira had no money, yet ten minutes after the theft she buys an expensive cake. The money appeared suddenly."
+ },
+ {
+  "id": "h68",
+  "d": 1,
+  "title": "Fresh Paint",
+  "story": "Overnight, someone painted graffiti on the garage wall. In the morning, the neighbors said: Arseny — 'I was sleeping,' Tim — 'I can't draw at all,' Lyosha — 'I was working the night shift at the factory,' Kira — 'I was watching a series.' On Tim's sneakers were drops of the same bright green paint as on the wall.",
+  "q": "Who painted the graffiti?",
+  "a": [
+   "Tim",
+   "Arseny",
+   "Lyosha",
+   "Kira"
+  ],
+  "why": "Drops of the same bright green paint on Tim's sneakers give him away, even though he says he can't draw."
+ },
+ {
+  "id": "h69",
+  "d": 1,
+  "title": "The Thunderstorm",
+  "story": "During a thunderstorm, a crate of lemonade disappeared from the store near the house. The shopkeeper only saw the thief from behind. Suspects: Senya says he was at home, Yarik — that he was sitting in a cafe, Nonna — that she was walking in the park, Ernest — that he was at the gym all evening. The detective who came to the store saw that everyone's clothes were dry, except for Senya's — he was soaked to the bone.",
+  "q": "Who is lying?",
+  "a": [
+   "Senya",
+   "Yarik",
+   "Nonna",
+   "Ernest"
+  ],
+  "why": "If Senya was at home all evening, why are his clothes soaking wet? He was outside in the thunderstorm."
+ },
+ {
+  "id": "h70",
+  "d": 1,
+  "title": "The Apple with a Bite",
+  "story": "The last apple disappeared from the kitchen table, and an hour later the core was found in a flower pot. Mom questioned the children. Andryusha — 'My front tooth fell out, I've only been eating porridge for a week.' Polina — 'I don't like apples.' Savva — 'I was reading the whole hour.' Vera — 'I was drawing.' On the core was a clear bite mark with a gap in the middle — exactly where a front tooth is missing.",
+  "q": "Who ate the apple?",
+  "a": [
+   "Andryusha",
+   "Polina",
+   "Savva",
+   "Vera"
+  ],
+  "why": "The bite mark on the core has an empty space — Andryusha just lost his front tooth."
+ },
+ {
+  "id": "h71",
+  "d": 2,
+  "title": "The Ski Trail",
+  "story": "Expensive skis have gone missing from the ski lodge. A fresh ski trail leads from the lodge into the forest. Suspects: instructor Oleg (spent the whole day giving lessons to kids near the lodge), rental clerk Lora (was handing out skis), tourist Marat (says: \"I spent the whole day drinking tea in the lodge cafe\"), and forest ranger Frol (was patrolling the forest on a snowmobile). The detective noticed: Marat's cheeks are wind-chapped, and there is snow behind his collar.",
+  "q": "Who is lying?",
+  "a": [
+   "Tourist Marat",
+   "Instructor Oleg",
+   "Rental clerk Lora",
+   "Forest ranger Frol"
+  ],
+  "why": "You don't get wind-chapped cheeks from spending the whole day in a warm cafe, and snow behind your collar would have melted. Marat was in the forest."
+ },
+ {
+  "id": "h72",
+  "d": 2,
+  "title": "The Warm Kettle",
+  "story": "A gradebook has gone missing from the teachers' lounge. The janitor says: \"Everyone left by six in the evening, I locked the door, and no one entered until morning.\" At seven in the morning, the detective arrived with the principal: the kettle on the table was still warm, and there was a fresh tea bag in a cup. Suspects: the janitor, PE teacher Vadim, chemistry teacher Ella, and the supply manager Taras. Only the janitor and the supply manager have a key to the teachers' lounge.",
+  "q": "Who is lying?",
+  "a": [
+   "The janitor",
+   "PE teacher Vadim",
+   "Chemistry teacher Ella",
+   "Supply manager Taras"
+  ],
+  "why": "If no one had entered until morning, the kettle would have gone cold long ago. Someone made tea recently—meaning the janitor is lying about no one entering."
+ },
+ {
+  "id": "h73",
+  "d": 2,
+  "title": "The Soccer Ball",
+  "story": "Aunt Nadya's window was broken by a ball. The boys in the yard say: Mitya—\"I was standing at the goal,\" Vlad—\"I was sitting on the bench, my foot hurts,\" Roma—\"I was drinking water,\" Zhenya—\"I wasn't even playing.\" The window was broken at the height of the second floor, and Vlad has a fresh ball mark on his right sneaker and a dirt stain on the toe—as if from a powerful kick.",
+  "q": "Who broke the window?",
+  "a": [
+   "Vlad",
+   "Mitya",
+   "Roma",
+   "Zhenya"
+  ],
+  "why": "A fresh ball mark and dirt on the toe of a sneaker are left from kicking a ball. Vlad says he was sitting with a sore foot, but he was the one who kicked the ball."
+ },
+ {
+  "id": "h74",
+  "d": 2,
+  "title": "The Height",
+  "story": "A rare book is missing from the top shelf in the library—the shelf is two and a half meters high. The ladder is standing at the other end of the hall, and no one approached it: there are no footprints in the dusty floor near it. Suspects: tall basketball player Vasilisa (190 cm), librarian Olga Petrovna (160 cm), schoolboy Tyoma (140 cm), and retiree Arkady Lvovich (170 cm). They all claim they didn't touch the shelf.",
+  "q": "Who most likely took the book?",
+  "a": [
+   "Vasilisa",
+   "Olga Petrovna",
+   "Tyoma",
+   "Arkady Lvovich"
+  ],
+  "why": "The ladder wasn't used. Without a ladder, only a very tall person could reach a shelf at 2.5 m—Vasilisa."
+ },
+ {
+  "id": "h75",
+  "d": 2,
+  "title": "Weather Forecast",
+  "story": "Suspect Ignat claims he spent all day yesterday sunbathing on the beach in Anapa, so he couldn't have robbed the kiosk in Moscow. The detective checked the weather archive: yesterday in Anapa it rained heavily all day and was +15°C (59°F). The others—Renata, Kirill, and Agniya—worked at the kiosk in shifts yesterday and were seen by customers.",
+  "q": "Why doesn't Ignat's alibi work?",
+  "a": [
+   "No one sunbathes all day in heavy rain and +15°C (59°F)",
+   "Anapa is too far from the sea",
+   "The beaches in Anapa are closed",
+   "Ignat can't swim"
+  ],
+  "why": "According to the weather archive, it was heavy rain and cold in Anapa yesterday—Ignat couldn't have been sunbathing all day. His story is made up."
+ },
+ {
+  "id": "h76",
+  "d": 2,
+  "title": "Permafrost",
+  "story": "Geologist Saveliy claims he found a hoard of ancient coins in the taiga: 'They've been lying in the ground for two hundred years!' The coins are shiny, like new, without a single spot. His colleagues — Liana, Evdokim, and Rostislav — are skeptical. The detective examined the coins: one of them bears the minting year 2019.",
+  "q": "Why didn't the detective believe Saveliy?",
+  "a": [
+   "The coin is dated 2019 — it couldn't have been buried for two hundred years",
+   "There are no treasures in the taiga",
+   "The coins are too heavy",
+   "Geologists don't look for coins"
+  ],
+  "why": "The minting year 2019 means the coin couldn't possibly have been in the ground for two hundred years. The 'treasure' is a fake."
+ },
+ {
+  "id": "h77",
+  "d": 2,
+  "title": "Hot Sand",
+  "story": "On a beach on a hot afternoon, a vacationer's phone went missing. Suspects: corn seller Timur (walking along the beach), lifeguard Ada (sitting in the tower), a boy named Petya (building a sandcastle), and a man in a suit, Leonid, who said: 'I just walked barefoot half a kilometer from the hotel along the beach.' Leonid's feet were cool and clean, without a single grain of sand.",
+  "q": "Who is lying?",
+  "a": [
+   "Leonid",
+   "Timur",
+   "Ada",
+   "Petya"
+  ],
+  "why": "It's impossible to walk half a kilometer barefoot on scorching hot sand and have cool, clean feet. Leonid did not arrive the way he claims."
+ },
+ {
+  "id": "h78",
+  "d": 2,
+  "title": "The Late Guest",
+  "story": "At a dinner party, the hostess's brooch went missing. Guest Veniamin insists: 'I arrived when dessert was already being served, and I didn't leave the table for a second.' The others — Izolda, Mark, and Taisiya — arrived on time. The detective asked Veniamin if he enjoyed the soup. 'The soup was magnificent!' he replied. The soup had been served at the very beginning, an hour before dessert.",
+  "q": "Who is lying?",
+  "a": [
+   "Veniamin",
+   "Izolda",
+   "Mark",
+   "Taisiya"
+  ],
+  "why": "If Veniamin arrived for dessert, he couldn't have tasted the soup. Therefore, he was in the house earlier than he claims."
+ },
+ {
+  "id": "h79",
+  "d": 2,
+  "title": "Multiplication Table",
+  "story": "A teacher found identical tests with complex problems in several notebooks — someone cheated. Vanya, Vera, Grisha, and Lena's answers match. But in one notebook, the answer '48' is written as '4B' — as if someone copied it without realizing it was a number. This is Grisha's notebook. The other three each solved the problems with their own rough drafts.",
+  "q": "Who cheated?",
+  "a": [
+   "Grisha",
+   "Vanya",
+   "Vera",
+   "Lena"
+  ],
+  "why": "The mistake '4B' instead of '48' occurs when someone copies another's scribbles without understanding the meaning. Grisha cheated."
+ },
+ {
+  "id": "h80",
+  "d": 2,
+  "title": "Seasickness",
+  "story": "On a pleasure boat, a passenger's purse went missing. Suspects: sailor Kuzma, waitress Raya, photographer Emil, and passenger Zhora. Zhora declared: 'I was terribly seasick the whole trip, I was lying in my cabin and didn't get up.' The detective saw Zhora holding a plate with a third helping of greasy shashlik.",
+  "q": "Who is most likely lying?",
+  "a": [
+   "Zhora",
+   "Kuzma",
+   "Raya",
+   "Emil"
+  ],
+  "why": "When someone is severely seasick, they can't handle greasy food. A third helping of shashlik indicates Zhora was feeling fine and wasn't lying in his cabin."
+ },
+ {
+  "id": "h81",
+  "d": 2,
+  "title": "The Handwriting on the Postcard",
+  "story": "The director received a postcard with congratulations and a request to transfer money 'for a collective gift.' The signature read: 'Yours, Galina Sergeyevna.' The real Galina Sergeyevna always writes without errors. The postcard has three mistakes: 'congratulations on your birth-day' (incorrect case), 'collective' (misspelled), and 'transfer' (misspelled as 'perevidite'). Suspects: intern Mitya (often writes 'perevidite'), accountant Anfisa, security guard Semyon, and Galina Sergeyevna herself.",
+  "q": "Who most likely wrote the postcard?",
+  "a": [
+   "Intern Mitya",
+   "Galina Sergeyevna",
+   "Accountant Anfisa",
+   "Security guard Semyon"
+  ],
+  "why": "Galina Sergeyevna writes without errors, and 'perevidite' is Mitya's characteristic mistake. He forged the postcard."
+ },
+ {
+  "id": "h82",
+  "d": 3,
+  "title": "Moonlight",
+  "story": "Witness Felix says: 'At night I clearly saw a thief climbing through the window—the full moon was shining brightly.' The detective checked the calendar: that night was a new moon. Other witnesses—Veronika, Kondrat, and Liya—saw nothing because they were asleep.",
+  "q": "Why is Felix not believed?",
+  "a": [
+   "During a new moon, the moon is not visible in the sky",
+   "The moon is never bright",
+   "You can't look out the window at night",
+   "A full moon only happens in winter"
+  ],
+  "why": "During a new moon, the dark side of the moon faces Earth and it is not visible. It couldn't have been shining brightly—Felix made it up."
+ },
+ {
+  "id": "h83",
+  "d": 3,
+  "title": "The Buttered Sandwich",
+  "story": "A cake for a celebration went missing from the office kitchen. Manager Yan claims: 'I was eating a sandwich, it fell butter-side down—I had to wipe the floor, and I didn't see anything.' The detective looked at the floor: it was clean, and there were no napkins or sandwich in the trash. The others—Zlata, Timur, and Ulyana—were in a meeting at that time, seen by their boss.",
+  "q": "Who is lying?",
+  "a": [
+   "Yan",
+   "Zlata",
+   "Timur",
+   "Ulyana"
+  ],
+  "why": "If the sandwich fell and Yan wiped up the butter, there would be napkins and the sandwich itself in the trash. It's empty—the story is made up."
+ },
+ {
+  "id": "h84",
+  "d": 3,
+  "title": "The Desert",
+  "story": "Traveler Luka recounts: 'I got lost in the Sahara, walked for three days without water, and on the way I was saved by a penguin that led me to an oasis.' His companions—Aglaya, Bronislav, and Elvira—exchanged glances. The detective said there was an obvious lie in the story, even if everything else was true.",
+  "q": "What in the story is definitely untrue?",
+  "a": [
+   "Penguins don't live in the Sahara",
+   "There are no oases in the Sahara",
+   "The Sahara is a sea",
+   "You can't survive an hour without water"
+  ],
+  "why": "Penguins live in the Southern Hemisphere, near cold seas, not in the Sahara Desert."
+ },
+ {
+  "id": "h85",
+  "d": 3,
+  "title": "Summer in Australia",
+  "story": "Suspect Henry sent a postcard: 'Greetings from Sydney! It's terribly hot here in July, we swim every day.' His alibi was that he was in Australia in July. The detective said: 'This postcard was written by someone who has never been to Australia.' Other suspects—Iya, Robert, and Zlata—were at home in July.",
+  "q": "Why did the detective think so?",
+  "a": [
+   "In Australia, July is winter, not hot",
+   "There is no sea in Sydney",
+   "You can't send a postcard from Australia",
+   "Everyone is on vacation in July"
+  ],
+  "why": "Australia is in the Southern Hemisphere: in July it's winter there, around 50–63°F (10–17°C). There is no heat or daily swimming in Sydney in July."
+ },
+ {
+  "id": "h86",
+  "d": 3,
+  "title": "The Top Floor",
+  "story": "A painting was stolen from an apartment on the 9th, the top floor. Suspect Boris says: 'At that time, I was taking the elevator up to the tenth floor to visit a friend.' The concierge Yevdokiya, electrician Platon, and cleaner Varvara saw who entered the building and confirm that only Boris and the electrician got into the elevator.",
+  "q": "What gave Boris away?",
+  "a": [
+   "The building only has 9 floors — there is no tenth floor to go to",
+   "The elevator wasn't working",
+   "Boris's friend lives on the first floor",
+   "The concierge was asleep"
+  ],
+  "why": "The ninth floor is the top floor. There is no tenth floor in the building; Boris invented his alibi."
+ },
+ {
+  "id": "h87",
+  "d": 3,
+  "title": "The Schedule",
+  "story": "The robbery happened on Sunday at 11:00 AM. Suspect Rimma says: 'At that time I was at work at the bank — ask my colleagues.' The detective learned that this bank is closed on Sundays, and Rimma's colleagues — Oleg, Nina, and Zakhar — were together at a dacha on Sunday and confirm each other's alibis.",
+  "q": "Why is Rimma's alibi false?",
+  "a": [
+   "The bank is closed on Sundays",
+   "Rimma doesn't work at the bank",
+   "The robbery happened at night",
+   "Oleg is her brother"
+  ],
+  "why": "The bank is closed on Sundays — Rimma couldn't have been at work at 11:00 AM, and her colleagues were at the dacha at that time."
+ },
+ {
+  "id": "h88",
+  "d": 3,
+  "title": "The Children's Drawing",
+  "story": "At the kindergarten, someone drew on the wallpaper with a marker. The teacher asked four children: Sasha — 'I only draw with paints,' Liza — 'I don't have any markers,' Timosha — 'I'm left-handed, but the drawing was done with the right hand — see how the lines go,' Masha — 'I was sleeping.' The teacher smiled: Timosha is five years old, yet he reasons like an expert. And a marker is sticking out of his pocket.",
+  "q": "Who drew on the wallpaper?",
+  "a": [
+   "Timosha",
+   "Sasha",
+   "Liza",
+   "Masha"
+  ],
+  "why": "The marker in his pocket and his overly prepared explanation give Timosha away — that's how someone answers who thought up an excuse in advance."
+ },
+ {
+  "id": "h89",
+  "d": 3,
+  "title": "The Sundial",
+  "story": "Witness Yelisey insists he saw the thief 'exactly at midnight, when I checked the time by the sundial in the garden.' The detective immediately knew this wasn't true. The others — the gardener Prov, maid Fenya, and cook Zinovy — were asleep at midnight.",
+  "q": "Why didn't the detective believe Yelisey?",
+  "a": [
+   "Sundials don't work at night — there's no sun",
+   "Sundials are always fast",
+   "There are no clocks in the garden",
+   "Midnight is noon"
+  ],
+  "why": "Sundials tell time by the shadow cast by the sun. At midnight there is no sun — it's impossible to tell the time using them."
+ },
+ {
+  "id": "h90",
+  "d": 3,
+  "title": "The Unplugged Fridge",
+  "story": "The landlady went away for a week, and upon returning, she discovered her jewelry was missing. Her neighbor Albina, who had a key, says: 'I only went in once, on the first day, to water the plants.' The detective opened the fridge: it was unplugged, everything inside had spoiled, except for the milk — it was fresh, with a sell-by date starting yesterday. The other suspects — courier Tamerlan, plumber Achilles, and nephew Erik — did not have keys.",
+  "q": "What gave Albina away?",
+  "a": [
+   "The fresh milk with yesterday's date: someone was in the apartment yesterday, and only she had the key",
+   "The plants had dried up",
+   "The fridge was broken",
+   "She waters the plants poorly"
+  ],
+  "why": "The milk with a production date of yesterday was put there very recently. Only Albina had the key, yet she claims she only went in on the first day."
+ }
+]
