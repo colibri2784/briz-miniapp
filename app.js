@@ -2178,9 +2178,9 @@ function inviteByLink() {
 const deco = id => (typeof frameDecoHTML === 'function' && /^[a-z]{1,16}$/.test(id || '') ? frameDecoHTML(id) : ''); // украшение рамки (framedeco.js)
 const hasDeco = id => typeof FRAME_DECO === 'object' && !!FRAME_DECO[id] && id !== 'defs';
 const frameRing = id => (FRAMES.find(f => f.id === id) || FRAMES[0]).ring;
-const ava = (p, cls) => `<span class="mava fr-${esc(p.frame || 'breeze')} ${cls || ''}" style="--ring:${frameRing(p.frame)}"><span>${esc(([...(p.name || '?')][0] || '?').toUpperCase())}${p.id === myTgId && myPhoto ? myPhotoImg(p.av) : avaImg(p.id, p.av)}</span>${(p.id === myTgId ? (myCcHide ? '' : myCc) : p.cc) ? `<i class="ccf">${flagOf(p.id === myTgId ? myCc : p.cc)}</i>` : ''}</span>`;
+const ava = (p, cls) => `<span class="mava fr-${esc(p.frame || 'breeze')} ${cls || ''}" style="--ring:${frameRing(p.frame)}">${cls === 'big' ? deco(p.frame) : ''}<span>${esc(([...(p.name || '?')][0] || '?').toUpperCase())}${p.id === myTgId && myPhoto ? myPhotoImg(p.av) : avaImg(p.id, p.av)}</span>${(p.id === myTgId ? (myCcHide ? '' : myCc) : p.cc) ? `<i class="ccf">${flagOf(p.id === myTgId ? myCc : p.cc)}</i>` : ''}</span>`;
 const pcos = p => (p && p.cos) || {};
-const hearts = p => cosIcon('hearts', pcos(p).heart).repeat(Math.max(0, p.lives)) + '🖤'.repeat(Math.max(0, 3 - p.lives));
+const hearts = p => Array.from({ length: Math.max(0, p.lives) }, (_, i) => lifeIcon(pcos(p).heart, i)).join('') + lifeLost().repeat(Math.max(0, 3 - p.lives));
 const promptText = r => r.mode === 'chain' ? t('on_letter', { p: r.prompt.toUpperCase() }) : r.prompt.toUpperCase();
 
 // ---------- Лобби: кратко что выбрано + настройки ведущего в шторке ----------
@@ -3281,14 +3281,14 @@ function drawShop() {
   const letter = esc(((u && u.first_name) || t('guest'))[0].toUpperCase());
   document.getElementById('showcase').innerHTML = shopCat === 'chess' ? `<div class="rays" aria-hidden="true"></div>${miniBoard(pick.id, 4)}` : `<div class="rays" aria-hidden="true"></div>
     <div class="sc-player"><div class="avatar fr-${fr.id}" style="--ring:${fr.ring}">${deco(fr.id)}<div>${letter}${avaImg(myTgId, myAv)}</div></div>
-      <div class="sc-hearts noico">${cosIcon('hearts', c.heart).repeat(3)}</div></div>
+      <div class="sc-hearts noico">${[0, 1, 2].map(i => lifeIcon(c.heart, i)).join('')}</div></div>
     <div class="sc-bomb"><span class="sc-bombicon">💣</span>
       <span class="ptile tile-${c.tile}">${LANG === 'ru' || LANG === 'uk' ? 'РА' : 'LE'}</span></div>`;
   document.getElementById('sgrid').innerHTML = items.map(i => `
     <button class="sitem ${i.id === pick.id ? 'pick' : ''} ${i.on ? 'on' : ''}" data-item="${i.id}">
       ${shopCat === 'frames' ? (hasDeco(i.id) ? `<span class="avatar mini fr-${i.id}" style="--ring:${i.ring}">${deco(i.id)}<div></div></span>` : `<i class="sring fr-${i.id}" style="--ring:${i.ring}"></i>`)
         : shopCat === 'chess' ? miniBoard(i.id, 2)
-        : shopCat === 'tiles' ? `<span class="ptile small tile-${i.id}">${L2('АБ', 'AB')}</span>` : `<span class="sicon noico">${i.icon}</span>`}
+        : shopCat === 'tiles' ? `<span class="ptile small tile-${i.id}">${L2('АБ', 'AB')}</span>` : shopCat === 'hearts' ? `<span class="sicon noico">${lifeIcon(i.id)}</span>` : `<span class="sicon noico">${i.icon}</span>`}
       ${i.lim && !i.owned ? `<em class="slim">${L2('до 15.01', 'until Jan 15')}</em>` : ''}<small>${i.on ? t('equipped') : i.owned ? t('equip') : i.earn ? '🏆' : i.stars ? i.stars + ' ⭐' : i.price + ' 🪙'}</small></button>`).join('');
   document.querySelectorAll('[data-item]').forEach(b => b.onclick = () => { shopPick = b.dataset.item; tap(); drawShop(); });
   const btn = document.getElementById('sact');

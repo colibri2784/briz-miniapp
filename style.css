@@ -1182,9 +1182,10 @@ body.inroom #snow { display: none; } /* в играх с друзьями сне
   #app[data-screen="detective"] .dpic { grid-row: 1 / span 2; width: 100%; margin: 0; border-radius: 14px; } }
 
 /* ---------- Украшения рамок (framedeco.js) ---------- */
-.avatar { isolation: isolate; }
-.avatar .deco { position: absolute; left: -22%; top: -22%; width: 144%; height: 144%; pointer-events: none; overflow: visible; z-index: 2; }
-.avatar .deco.back { z-index: -1; }
+.avatar, .mava.big { isolation: isolate; }
+.mava.big .deco, .avatar .deco { position: absolute; left: -22%; top: -22%; width: 144%; height: 144%; pointer-events: none; overflow: visible; z-index: 2; }
+.avatar .deco.back, .mava.big .deco.back { z-index: -1; }
+.mava.big .deco * { transform-box: view-box; }
 .avatar .deco * { transform-box: view-box; }
 @keyframes frot { to { transform: rotate(360deg); } }
 @keyframes ftw { 0%, 100% { opacity: 0; transform: scale(.3); } 50% { opacity: 1; transform: scale(1); } }
@@ -1292,3 +1293,16 @@ body.inroom #snow { display: none; } /* в играх с друзьями сне
 /* мини-аватарка с украшением в плитке магазина */
 .sitem .avatar.mini { width: 46px; height: 46px; padding: 3px !important; margin: 4px 0 0 !important; box-shadow: none; }
 .sitem .avatar.mini > div { border-width: 2px; }
+
+/* жизни (lives.js) */
+.life { width: 1.15em; height: 1.15em; vertical-align: -.2em; margin: 0 1px; overflow: visible; animation: lbeat 1.4s ease-in-out infinite; transform-origin: 50% 60%; }
+@keyframes lbeat { 0%, 60%, 100% { transform: scale(1); } 15% { transform: scale(1.14); } 30% { transform: scale(.96); } 42% { transform: scale(1.06); } }
+.life.l-lost { animation: none; opacity: .8; }
+.life.l-fire { animation: lflick .5s ease-in-out infinite alternate; transform-origin: 50% 100%; }
+@keyframes lflick { to { transform: scale(1.06, .94) skewX(3deg); } }
+.life.l-gem .glint, .life.l-star { animation: ltw 1.8s ease-in-out infinite; }
+@keyframes ltw { 50% { transform: rotate(8deg) scale(1.08); } }
+.life.l-gem { animation: none; } .life.l-gem .glint { transform-box: fill-box; transform-origin: center; }
+.sicon .life { width: 40px; height: 40px; margin: 0; }
+.sc-hearts .life { width: 24px; height: 24px; }
+@media (prefers-reduced-motion: reduce) { .life { animation: none !important; } }
