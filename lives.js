@@ -104,9 +104,13 @@
   // потерянная жизнь — тёмное сердце с трещиной
   ART.lost = `<path d="${HEART}" fill="#3f4766" stroke="#7a84a8" stroke-width="1.2"/><path d="M16 6.5l-2 5 3.2 3-2.6 4.6 1.4 3" stroke="#11141f" stroke-width="1.4" fill="none" stroke-linejoin="round"/>`;
 
+  // нарисованные нейросетью (Qwen-Image) 3D-иконки: img/lives/<id>.webp и <id>_x.webp (потеря)
+  const IMG = new Set(['red', 'pixel', 'balloon', 'battery', 'mushroom', 'potion', 'bomb', 'ghost', 'slime', 'cat', 'fire', 'gem', 'crown']);
+  const img = (id, x, i) => `<img class="life li l-${id}${x ? ' l-lost' : ''}" style="animation-delay:${((i || 0) * .15).toFixed(2)}s" src="img/lives/${id}${x ? '_x' : ''}.webp?v=1" alt="" draggable="false">`;
   window.lifeIcon = (id, i) => {
+    if (IMG.has(id)) return img(id, false, i);
     const k = ART[id] ? id : 'red';
     return `<svg class="life l-${k}" style="animation-delay:${((i || 0) * .15).toFixed(2)}s" viewBox="0 0 32 32" aria-hidden="true">${ART[k]}</svg>`;
   };
-  window.lifeLost = id => `<svg class="life l-lost lost-${LOST[id] ? id : 'heart'}" viewBox="0 0 32 32" aria-hidden="true">${LOST[id] || ART.lost}</svg>`;
+  window.lifeLost = id => IMG.has(id) ? img(id, true) : `<svg class="life l-lost lost-${LOST[id] ? id : 'heart'}" viewBox="0 0 32 32" aria-hidden="true">${LOST[id] || ART.lost}</svg>`;
 })();

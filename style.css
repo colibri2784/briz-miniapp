@@ -1377,3 +1377,20 @@ body.inroom #snow { display: none; } /* в играх с друзьями сне
 @keyframes tjelly { 25% { transform: scale(1.08, .92); } 50% { transform: scale(.95, 1.06); } 75% { transform: scale(1.03, .97); } }
 @media (prefers-reduced-motion: reduce) { .ptile, .ptile::before, .ptile::after { animation: none !important; } }
 .ptile > b { font-weight: inherit; }
+
+/* жизни-картинки: анимация целиком */
+img.life.li { object-fit: contain; filter: drop-shadow(0 2px 2px rgb(0 0 0 / .35)); animation: none; }
+img.life.l-red, img.life.l-pixel { animation: lbeat 1.4s ease-in-out infinite; }
+img.life.l-balloon { transform-origin: 50% 100%; animation: lsway 2.4s ease-in-out infinite; }
+@keyframes lsway { 50% { transform: translateY(-2px) rotate(5deg); } }
+img.life.l-battery { animation: lglow 1.6s ease-in-out infinite; } @keyframes lglow { 50% { filter: drop-shadow(0 0 4px #3dff7a) brightness(1.15); } }
+img.life.l-mushroom { transform-origin: 50% 100%; animation: lsq2 1.6s cubic-bezier(.3, 1.4, .5, 1) infinite; }
+@keyframes lsq2 { 0%, 70%, 100% { transform: none; } 80% { transform: scale(1.1, .88); } 90% { transform: scale(.94, 1.08) translateY(-2px); } }
+img.life.l-potion { transform-origin: 50% 90%; animation: lwig 2.2s ease-in-out infinite; } @keyframes lwig { 25% { transform: rotate(-6deg); } 75% { transform: rotate(6deg); } }
+img.life.l-bomb { animation: lshake .9s steps(2) infinite; } @keyframes lshake { 50% { transform: translate(.6px, -.6px) rotate(2deg); } }
+img.life.l-ghost { animation: lfloat2 2.4s ease-in-out infinite; } @keyframes lfloat2 { 50% { transform: translateY(-3px); } }
+img.life.l-slime { transform-origin: 50% 100%; animation: lwob2 1.8s ease-in-out infinite; } @keyframes lwob2 { 25% { transform: scale(1.08, .92); } 50% { transform: scale(.95, 1.06); } 75% { transform: scale(1.03, .97); } }
+img.life.l-cat { animation: ltilt 3s ease-in-out infinite; } @keyframes ltilt { 0%, 70%, 100% { transform: none; } 80% { transform: rotate(-10deg); } 90% { transform: rotate(6deg); } }
+img.life.l-fire { transform-origin: 50% 100%; animation: lflick .5s ease-in-out infinite alternate; }
+img.life.l-gem, img.life.l-crown { animation: lshine 2.2s ease-in-out infinite; } @keyframes lshine { 50% { filter: drop-shadow(0 0 5px rgb(255 255 255 / .7)) brightness(1.2); transform: scale(1.06); } }
+img.life.l-lost { animation: none !important; opacity: .9; }
