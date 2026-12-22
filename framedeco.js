@@ -227,7 +227,7 @@
     cards: { back: window.FRAME_DECO.cards.back, front: `<g class="corbit">${[['cardace', 0], ['cardking', 90], ['cardace', 180], ['cardking', 270]].map(([n, a]) =>
       `<g transform="rotate(${a} 72 72)"><g class="cwob" style="animation-delay:${a / 200}s">${im(n, 61, -2, 22)}</g></g>`).join('')}</g>` },
     angry: { front: `<g class="vein">${im('anger', 100, 4, 42)}</g><g class="rage" fill="none" stroke="#ff4d4d" stroke-linecap="round"><path d="M14 46 A62 62 0 0 0 20 112" stroke-width="2.5"/><path d="M6 56 A70 70 0 0 0 12 104" stroke-width="1.6" opacity=".7"/></g>` },
-    moon: { back: `<g class="moon">${im('moonfull', -4, -4, 124)}</g>` }, // затмение: аватарка закрывает кровавую луну, виден серп
+    moon: { back: `<g class="moon">${im('moonfull', 6, 6, 132)}</g>` }, // затмение: луна ровно за аватаркой, светится кольцом
     comic: { front: `<g class="lines" stroke="#111" stroke-width="2.5" stroke-linecap="round"><path d="M14 40 l-9-5 M10 72 h-9 M14 104 l-9 5 M130 104 l9 5"/></g><g class="bam">${im('bam', 96, 0, 44)}</g>` },
   });
 
