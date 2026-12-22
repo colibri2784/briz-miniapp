@@ -1417,4 +1417,5 @@ img.life.l-lost { animation: none !important; opacity: .9; }
 @keyframes fcape { 50% { transform: skewX(-5deg) scaleX(1.04); } }
 .fr-wreath .wr { transform-origin: 72px 72px; animation: fwr 3s ease-in-out infinite; } @keyframes fwr { 50% { filter: brightness(1.15) drop-shadow(0 0 4px rgb(255 220 120 / .6)); } }
 .fr-butterfly .flap { transform-box: fill-box; transform-origin: center; animation: fflap .35s ease-in-out infinite alternate; } @keyframes fflap { to { transform: scaleX(.55); } }
-.fr-moon .moon { filter: drop-shadow(0 0 6px rgb(255 30 50 / .7)); }
+.fr-moon .moon { transform-origin: 72px 72px; filter: drop-shadow(0 0 8px rgb(255 40 20 / .8)); animation: fmoon2 6s ease-in-out infinite; }
+@keyframes fmoon2 { 50% { transform: rotate(-12deg); filter: drop-shadow(0 0 14px rgb(255 60 30 / .95)) brightness(1.15); } }
