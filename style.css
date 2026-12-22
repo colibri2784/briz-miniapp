@@ -1419,3 +1419,10 @@ img.life.l-lost { animation: none !important; opacity: .9; }
 .fr-butterfly .flap { transform-box: fill-box; transform-origin: center; animation: fflap .35s ease-in-out infinite alternate; } @keyframes fflap { to { transform: scaleX(.55); } }
 .fr-moon .moon { transform-origin: 72px 72px; filter: drop-shadow(0 0 8px rgb(255 40 20 / .8)); animation: fmoon2 6s ease-in-out infinite; }
 @keyframes fmoon2 { 50% { transform: rotate(-12deg); filter: drop-shadow(0 0 14px rgb(255 60 30 / .95)) brightness(1.15); } }
+
+/* «Туман»: дым вокруг аватарки */
+.avatar.fr-fog::before { display: none; }
+.fr-fog .fog1 { transform-origin: 72px 72px; animation: frot 14s linear infinite; opacity: .95; }
+.fr-fog .fog2 { transform-origin: 72px 72px; animation: ffog2 10s linear infinite; opacity: .55; }
+@keyframes ffog2 { from { transform: rotate(0) scale(1); } 50% { transform: rotate(-180deg) scale(1.04); } to { transform: rotate(-360deg) scale(1); } }
+.avatar.fr-fog { margin-bottom: 16px; }
