@@ -198,7 +198,7 @@
     },
   };
   // ---- украшения-картинки (нарисованы нейросетью: Qwen-Image / FLUX, фон вырезан) ----
-  const im = (n, x, y, w, extra = '') => `<image href="img/deco/${n}.webp?v=2" x="${x}" y="${y}" width="${w}" height="${w}" preserveAspectRatio="xMidYMid meet" ${extra}/>`;
+  const im = (n, x, y, w, extra = '') => `<image href="img/deco/${n}.webp?v=3" x="${x}" y="${y}" width="${w}" height="${w}" preserveAspectRatio="xMidYMid meet" ${extra}/>`;
   const mir = inner => `<g transform="translate(144 0) scale(-1 1)">${inner}</g>`;
   const starsImg = (r, n, size, cls, off) => {
     let o = '';
@@ -219,7 +219,7 @@
       front: `<g class="emblem">${im('emblem', 58, 106, 28)}</g>`,
     },
     wreath: { back: `<g class="wr">${im('wreath', 4, 6, 136)}</g>` }, // за аватаркой: ветки и бант выглядывают по краю
-    chess: { front: `<g class="king">${im('king', 58, -8, 28)}</g><g class="knight">${im('knight', 102, 98, 34)}</g>` },
+    chess: { front: `<g class="king">${im('wcrown', 55, -6, 34)}</g><g class="knight">${im('knight', 102, 98, 34)}</g>` },
     plane: { front: `<g class="orbit"><path d="M72 9 A63 63 0 0 0 20 36" fill="none" stroke="#bfe6ff" stroke-width="2" stroke-dasharray="2 5" stroke-linecap="round" opacity=".7"/>${im('plane', 60, -4, 28)}</g>` },
     stars: { front: starsImg(63, 7, 13, 'belt1', 0) + starsImg(57, 5, 8, 'belt2', .45) },
     butterfly: { front: [['bfblue', 4, 6, 40, 0], ['bfpink', 106, 44, 32, .4], ['bforange', 10, 104, 30, .8]].map(([n, x, y, w, d]) =>

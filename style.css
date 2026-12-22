@@ -1193,7 +1193,7 @@ body.inroom #snow { display: none; } /* в играх с друзьями сне
 /* шахматы */
 .fr-chess { background: repeating-conic-gradient(from var(--a), #15151a 0 15deg, #f3efe6 15deg 30deg) !important; animation: spin 14s linear infinite; box-shadow: 0 0 0 2px #15151a, 0 0 18px rgb(255 255 255 / .15); }
 .fr-chess .king { transform-origin: 72px 30px; animation: kbob 2.4s ease-in-out infinite; }
-@keyframes kbob { 50% { transform: translateY(-3px) rotate(-4deg); } }
+@keyframes kbob { 50% { transform: translateY(-1.5px) rotate(-3deg); } }
 .fr-chess .knight { transform-origin: 120px 140px; animation: kjump 3.4s ease-in-out infinite; }
 @keyframes kjump { 0%, 55%, 100% { transform: none; } 65% { transform: translate(-3px, -9px) rotate(-8deg); } 75% { transform: translate(-5px, 0); } 85% { transform: none; } }
 /* самолётик */
