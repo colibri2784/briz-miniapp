@@ -2180,7 +2180,9 @@ const hasDeco = id => typeof FRAME_DECO === 'object' && !!FRAME_DECO[id] && id !
 const frameRing = id => (FRAMES.find(f => f.id === id) || FRAMES[0]).ring;
 const ava = (p, cls) => `<span class="mava fr-${esc(p.frame || 'breeze')} ${cls || ''}" style="--ring:${frameRing(p.frame)}">${cls === 'big' ? deco(p.frame) : ''}<span>${esc(([...(p.name || '?')][0] || '?').toUpperCase())}${p.id === myTgId && myPhoto ? myPhotoImg(p.av) : avaImg(p.id, p.av)}</span>${(p.id === myTgId ? (myCcHide ? '' : myCc) : p.cc) ? `<i class="ccf">${flagOf(p.id === myTgId ? myCc : p.cc)}</i>` : ''}</span>`;
 const pcos = p => (p && p.cos) || {};
-const hearts = p => Array.from({ length: Math.max(0, p.lives) }, (_, i) => lifeIcon(pcos(p).heart, i)).join('') + lifeLost().repeat(Math.max(0, 3 - p.lives));
+const hearts = p => Array.from({ length: Math.max(0, p.lives) }, (_, i) => lifeIcon(pcos(p).heart, i)).join('') + lifeLost(pcos(p).heart).repeat(Math.max(0, 3 - p.lives));
+const OLD_SKINS = new Set(['wood', 'green', 'ice', 'candy']); // старые скины шахмат — только у купивших
+const OLD_HEARTS = new Set(['orange', 'yellow', 'green', 'blue', 'purple', 'star', 'bolt', 'pizza', 'flower']);
 const promptText = r => r.mode === 'chain' ? t('on_letter', { p: r.prompt.toUpperCase() }) : r.prompt.toUpperCase();
 
 // ---------- Лобби: кратко что выбрано + настройки ведущего в шторке ----------
@@ -2474,7 +2476,7 @@ function updateRoom(prev) {
         <div class="bombwrap"><div class="bomb" id="rbomb" aria-hidden="true">💣</div>
           <div class="fuse" id="rfuse" role="timer" aria-live="off"><b id="rfusen">${Math.ceil(R.left || 0)}</b><small>${t('time_left')}</small></div></div>
         <div class="fusebar"><i id="rfusebar"></i></div>
-        <div class="prompt"><span class="ptile tile-${esc(pcos(turnP).tile || 'base')}">${promptText(R)}</span></div>
+        <div class="prompt"><span class="ptile tile-${esc(pcos(turnP).tile || 'base')}"><b>${promptText(R)}</b></span></div>
         <div class="typing" id="rtyping">${esc(R.typing || '')}</div>
         <div class="turnlabel">${myTurn ? t('your_turn') : t('thinks', { n: esc(turnP.name || '') })}</div>
       </div>`;
@@ -2679,7 +2681,7 @@ function updateBoard(prev, body) {
       cells += `<button class="sq ${dark ? 'dk' : 'lt'} ${lastSq.includes(name) ? 'last' : ''} ${bsel === name ? 'sel' : ''} ${targets.includes(name) ? 'tg' : ''}
         ${kingSq === name ? 'chk' : ''} ${movable.has(name) ? 'mv' : ''}" data-sq="${name}">${pieceOf(g.board[i])}</button>`;
     }
-    boardHtml = `<div class="board8 ${g.kind}" ${g.kind === 'chess' ? `style="${skinVars(chessSkin())}"` : ''}>${cells}</div>`;
+    boardHtml = `<div class="board8 ${g.kind} ${g.kind === 'chess' ? 'skin-' + skinId() : ''}" ${g.kind === 'chess' ? `style="${skinVars(chessSkin())}"` : ''}>${cells}</div>`;
     const top = flip ? g.white : g.black, bottom = flip ? g.black : g.white;
     chips = chipOf(top, top === g.white ? '⚪' : '⚫') + chipOf(bottom, bottom === g.white ? '⚪' : '⚫');
     if (g.kind === 'chess') { // экран шахмат: плашки игроков сверху и снизу, доска в светящейся рамке, кнопки внизу
@@ -2810,7 +2812,7 @@ function updateScored(prev, body, meP) {
     center = R.mode === 'math'
       ? `${head}${fuse}${mathPrompt(R.prompt)}`
       : R.mode === 'anagram'
-      ? `${head}${fuse}<div class="letters">${[...R.prompt].map(ch => `<span class="ptile tile-${tile}">${esc(ch.toUpperCase())}</span>`).join('')}</div>`
+      ? `${head}${fuse}<div class="letters">${[...R.prompt].map(ch => `<span class="ptile tile-${tile}"><b>${esc(ch.toUpperCase())}</b></span>`).join('')}</div>`
       : `${head}${fuse}<div class="twords">${words.map((w, k) => `<span class="tw ${k < mine ? 'done' : k === mine ? 'cur' : ''}">${esc(w)}</span>`).join('')}</div>`;
   }
   ensurePlayForm(body);
@@ -3202,10 +3204,13 @@ function showInvite(m) {
 
 // ---------- Магазин: украшения за Briz ----------
 const SHOP = {
-  hearts: [['red', '❤️', 0], ['orange', '🧡', 80], ['yellow', '💛', 80], ['green', '💚', 80], ['blue', '💙', 80], ['purple', '💜', 80],
-    ['star', '⭐', 180], ['bolt', '⚡', 180], ['pizza', '🍕', 180], ['flower', '🌸', 180], ['cat', '🐱', 270], ['gem', '💎', 270], ['fire', '🔥', 360], ['crown', '👑', 450]],
-  chess: [['base', '♟', 0], ['wood', '♟', 150], ['green', '♟', 150], ['ice', '♟', 250], ['candy', '♟', 250], ['cute', '♟', 350], ['neon', '♟', 450], ['gold', '♟', 600]],
-  tiles: [['base', 'AB', 0], ['candy', 'AB', 180], ['ice', 'AB', 180], ['neon', 'AB', 180], ['pixel', 'AB', 270], ['gold', 'AB', 360], ['lava', 'AB', 360], ['matrix', 'AB', 450]],
+  // жизни: новые «живые» (lives.js); старые цветные сердца и пр. — только у купивших (OLD_HEARTS)
+  hearts: [['red', '❤️', 0], ['pixel', '❤️', 120], ['balloon', '🎈', 120], ['battery', '🔋', 150], ['mushroom', '🍄', 180], ['potion', '🧪', 180],
+    ['bomb', '💣', 200], ['ghost', '👻', 220], ['slime', '🟢', 250], ['cat', '🐱', 270], ['fire', '🔥', 300], ['gem', '💎', 350], ['crown', '👑', 450],
+    ['orange', '🧡', 80], ['yellow', '💛', 80], ['green', '💚', 80], ['blue', '💙', 80], ['purple', '💜', 80], ['star', '⭐', 180], ['bolt', '⚡', 180], ['pizza', '🍕', 180], ['flower', '🌸', 180]],
+  chess: [['base', '♟', 0], ['retro', '♟', 250], ['jelly', '♟', 300], ['cute', '♟', 350], ['space', '♟', 400], ['neon', '♟', 450], ['lava', '♟', 500], ['gold', '♟', 600],
+    ['wood', '♟', 150], ['green', '♟', 150], ['ice', '♟', 250], ['candy', '♟', 250]],
+  tiles: [['base', 'AB', 0], ['comic', 'AB', 120], ['candy', 'AB', 150], ['pixel', 'AB', 180], ['ice', 'AB', 200], ['neon', 'AB', 220], ['jelly', 'AB', 250], ['glitch', 'AB', 280], ['rainbow', 'AB', 300], ['gold', 'AB', 360], ['lava', 'AB', 360], ['matrix', 'AB', 450]],
 };
 const SLOT = { hearts: 'heart', tiles: 'tile', chess: 'chess' };
 // Скины шахмат: цвета доски и фигур (видит только сам игрок, на своей доске)
@@ -3216,6 +3221,10 @@ const CHESS_SKINS = {
   ice: { lt: '#eef9ff', dk: '#8fc9e8', w: ['#ffffff', '#a6d3ea'], b: ['#0e4c6e', '#6fb3d6'] },
   candy: { lt: '#ffe3f1', dk: '#9fe3d0', w: ['#ffffff', '#f3a6c8'], b: ['#c2185b', '#ff9cc4'] },
   cute: { lt: '#fff4d6', dk: '#ffc2b5', cute: true },
+  retro: { lt: '#9bbc0f', dk: '#8bac0f', w: ['#e0f8cf', '#306230'], b: ['#0f380f', '#306230'] },
+  jelly: { lt: '#fff0f5', dk: '#ffc9dc', jelly: true },
+  space: { lt: '#262d66', dk: '#121640', w: ['#eaf6ff', '#7fb2ff'], b: ['#c08cff', '#4a1f9a'], glow: true },
+  lava: { lt: '#3a1a10', dk: '#160a07', w: ['#ffb347', '#c2410c'], b: ['#1c1c22', '#ff5a1f'], glow: 'w' },
   neon: { lt: '#1c1c3a', dk: '#2c1f55', w: ['#3af2ff', '#0a6f7a'], b: ['#ff4fd8', '#7a1a66'], glow: true },
   gold: { lt: '#2e2e2e', dk: '#141414', w: ['#ffd76a', '#9a6e12'], b: ['#e6e6e6', '#7c7c7c'], glow: true },
 };
@@ -3223,17 +3232,27 @@ const chessSkin = () => CHESS_SKINS[S.eq && S.eq.chess] || CHESS_SKINS.base;
 function chessPiece(code, sk) { // фигура в выбранном скине
   sk = sk || chessSkin();
   if (sk.cute) return pieceSvg(code);
+  if (sk.jelly) return jellyPiece(code);
   const white = code[0] === 'w', [fill, cut] = white ? sk.w : sk.b;
-  return `<svg class="piece flat ${white ? 'pw' : 'pb'} ${sk.glow ? 'pglow' : ''}" viewBox="0 0 45 45" aria-hidden="true" style="--pg:${fill}"><g fill="${fill}">${FLAT[code[1]](cut)}</g></svg>`;
+  return `<svg class="piece flat ${white ? 'pw' : 'pb'} ${sk.glow === true || (sk.glow === 'w' && white) ? 'pglow' : ''}" viewBox="0 0 45 45" aria-hidden="true" style="--pg:${fill}"><g fill="${fill}">${FLAT[code[1]](cut)}</g></svg>`;
 }
 const skinVars = sk => `--lt:${sk.lt};--dk:${sk.dk}`;
+const skinId = () => (CHESS_SKINS[S.eq && S.eq.chess] ? S.eq.chess : 'base');
+// «Мармелад»: глянцевые полупрозрачные фигурки-конфеты (вишня против лайма)
+function jellyPiece(code) {
+  const white = code[0] === 'w', id = 'jp' + (++__icoN);
+  const [a, b, rim] = white ? ['#d9ff8a', '#3ec95a', '#1f8a3a'] : ['#ffb0c8', '#ff2f6d', '#a3002f'];
+  return `<svg class="piece jelly" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs>
+    <g fill="url(#${id})" fill-opacity=".92" stroke="${rim}" stroke-width="2.4" stroke-linejoin="round" style="filter:drop-shadow(0 2px 1px rgb(0 0 0 / .3))">${PIECE_SHAPES[code[1]]}</g>
+    <ellipse cx="25" cy="20" rx="5" ry="2.6" fill="#fff" opacity=".85" transform="rotate(-25 25 20)"/><circle cx="38" cy="44" r="1.6" fill="#fff" opacity=".7"/></svg>`;
+}
 // мини-доска 2×2 (плитка в магазине) или 4×4 (витрина)
 function miniBoard(id, n) {
   const sk = CHESS_SKINS[id] || CHESS_SKINS.base;
   const P = n === 2 ? ['', 'bN', 'wK', ''] : ['bR', '', 'bK', '', '', 'bP', '', 'wN', 'wP', '', '', '', '', 'wQ', '', 'wK'];
   let c = '';
   for (let i = 0; i < n * n; i++) c += `<i class="${(Math.floor(i / n) + i) % 2 ? 'dk' : 'lt'}">${P[i] ? chessPiece(P[i], sk) : ''}</i>`;
-  return `<span class="minib m${n}" style="${skinVars(sk)}">${c}</span>`;
+  return `<span class="minib m${n} skin-${CHESS_SKINS[id] ? id : 'base'}" style="${skinVars(sk)}">${c}</span>`;
 }
 const cosIcon = (cat, id) => (SHOP[cat].find(x => x[0] === id) || SHOP[cat][0])[1];
 const myCos = () => ({ heart: S.eq.heart || 'red', tile: S.eq.tile || 'base', chess: S.eq.chess || 'base' });
@@ -3253,7 +3272,9 @@ function shopItems() {
     // в магазине — только рамки с украшениями; старые простые кольца видны лишь тем, у кого они есть (и в профиле)
     .filter(i => i.id === 'breeze' || i.on || hasDeco(i.id) || (i.owned && !isAdmin));
   const slot = SLOT[shopCat], cur = myCos()[slot];
-  return SHOP[shopCat].map(([id, icon, price]) => ({ id, icon, price, owned: price === 0 || owns(slot + ':' + id), on: cur === id }));
+  return SHOP[shopCat].map(([id, icon, price]) => ({ id, icon, price, owned: price === 0 || owns(slot + ':' + id), on: cur === id }))
+    .filter(i => !(shopCat === 'hearts' ? OLD_HEARTS : shopCat === 'chess' ? OLD_SKINS : new Set()).has(i.id) || i.on || (i.owned && !isAdmin));
+
 }
 
 function renderShop() {
@@ -3283,12 +3304,12 @@ function drawShop() {
     <div class="sc-player"><div class="avatar fr-${fr.id}" style="--ring:${fr.ring}">${deco(fr.id)}<div>${letter}${avaImg(myTgId, myAv)}</div></div>
       <div class="sc-hearts noico">${[0, 1, 2].map(i => lifeIcon(c.heart, i)).join('')}</div></div>
     <div class="sc-bomb"><span class="sc-bombicon">💣</span>
-      <span class="ptile tile-${c.tile}">${LANG === 'ru' || LANG === 'uk' ? 'РА' : 'LE'}</span></div>`;
+      <span class="ptile tile-${c.tile}"><b>${LANG === 'ru' || LANG === 'uk' ? 'РА' : 'LE'}</b></span></div>`;
   document.getElementById('sgrid').innerHTML = items.map(i => `
     <button class="sitem ${i.id === pick.id ? 'pick' : ''} ${i.on ? 'on' : ''}" data-item="${i.id}">
       ${shopCat === 'frames' ? (hasDeco(i.id) ? `<span class="avatar mini fr-${i.id}" style="--ring:${i.ring}">${deco(i.id)}<div></div></span>` : `<i class="sring fr-${i.id}" style="--ring:${i.ring}"></i>`)
         : shopCat === 'chess' ? miniBoard(i.id, 2)
-        : shopCat === 'tiles' ? `<span class="ptile small tile-${i.id}">${L2('АБ', 'AB')}</span>` : shopCat === 'hearts' ? `<span class="sicon noico">${lifeIcon(i.id)}</span>` : `<span class="sicon noico">${i.icon}</span>`}
+        : shopCat === 'tiles' ? `<span class="ptile small tile-${i.id}"><b>${L2('АБ', 'AB')}</b></span>` : shopCat === 'hearts' ? `<span class="sicon noico">${lifeIcon(i.id)}${lifeLost(i.id)}</span>` : `<span class="sicon noico">${i.icon}</span>`}
       ${i.lim && !i.owned ? `<em class="slim">${L2('до 15.01', 'until Jan 15')}</em>` : ''}<small>${i.on ? t('equipped') : i.owned ? t('equip') : i.earn ? '🏆' : i.stars ? i.stars + ' ⭐' : i.price + ' 🪙'}</small></button>`).join('');
   document.querySelectorAll('[data-item]').forEach(b => b.onclick = () => { shopPick = b.dataset.item; tap(); drawShop(); });
   const btn = document.getElementById('sact');
