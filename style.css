@@ -1325,14 +1325,8 @@ body.inroom #snow { display: none; } /* в играх с друзьями сне
 .sicon .life.l-lost { width: 22px; height: 22px; margin-left: -6px; vertical-align: bottom; opacity: .85; }
 
 /* скины шахмат: особые доски */
-.board8.skin-lava .sq.dk, .minib.skin-lava i.dk { background: radial-gradient(circle at 25% 75%, rgb(255 90 0 / .75), transparent 42%), radial-gradient(circle at 80% 20%, rgb(255 170 0 / .55), transparent 36%), #24100a !important; animation: clava 2.6s ease-in-out infinite alternate; }
-.board8.skin-lava .sq.lt, .minib.skin-lava i.lt { background: linear-gradient(135deg, #6e3420, #4a2014) !important; }
-@keyframes clava { to { filter: brightness(1.45) saturate(1.2); } }
-.board8.skin-space .sq, .minib.skin-space i { background-image: radial-gradient(1px 1px at 22% 30%, #fff, transparent), radial-gradient(1px 1px at 70% 65%, #cfe2ff, transparent), radial-gradient(1.4px 1.4px at 45% 85%, #fff, transparent) !important; }
-.board8.skin-space .sq.lt, .minib.skin-space i.lt { background-color: #262d66 !important; } .board8.skin-space .sq.dk, .minib.skin-space i.dk { background-color: #121640 !important; }
 .board8.skin-retro, .minib.skin-retro { position: relative; } .board8.skin-retro .piece, .minib.skin-retro .piece { shape-rendering: crispEdges; }
 .board8.skin-retro::after, .minib.skin-retro::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgb(15 56 15 / .12) 0 1px, transparent 1px 3px); }
-.board8.skin-jelly .sq.lt, .minib.skin-jelly i.lt { background: repeating-linear-gradient(45deg, #fff0f5 0 6px, #ffe3ee 6px 12px) !important; }
 .piece.jelly { width: 92%; height: 92%; }
 
 /* ---------- Слоги: живые таблички ---------- */
@@ -1394,3 +1388,23 @@ img.life.l-cat { animation: ltilt 3s ease-in-out infinite; } @keyframes ltilt { 
 img.life.l-fire { transform-origin: 50% 100%; animation: lflick .5s ease-in-out infinite alternate; }
 img.life.l-gem, img.life.l-crown { animation: lshine 2.2s ease-in-out infinite; } @keyframes lshine { 50% { filter: drop-shadow(0 0 5px rgb(255 255 255 / .7)) brightness(1.2); transform: scale(1.06); } }
 img.life.l-lost { animation: none !important; opacity: .9; }
+
+/* скины шахмат с текстурами (FLUX): img/chess/<skin>_<l|d><0|1>.webp, два варианта клеток вперемешку */
+.board8.skin-lava .sq.lt, .minib.skin-lava i.lt { background: url(img/chess/lava_l0.webp) center / cover !important; }
+.board8.skin-lava .sq.lt:nth-child(3n+1), .minib.skin-lava i.lt:nth-child(3n+1) { background-image: url(img/chess/lava_l1.webp) !important; }
+.board8.skin-lava .sq.dk, .minib.skin-lava i.dk { background: url(img/chess/lava_d0.webp) center / cover !important; }
+.board8.skin-lava .sq.dk:nth-child(3n+1), .minib.skin-lava i.dk:nth-child(3n+1) { background-image: url(img/chess/lava_d1.webp) !important; }
+.board8.skin-gold .sq.lt, .minib.skin-gold i.lt { background: url(img/chess/gold_l0.webp) center / cover !important; }
+.board8.skin-gold .sq.lt:nth-child(3n+1), .minib.skin-gold i.lt:nth-child(3n+1) { background-image: url(img/chess/gold_l1.webp) !important; }
+.board8.skin-gold .sq.dk, .minib.skin-gold i.dk { background: url(img/chess/gold_d0.webp) center / cover !important; }
+.board8.skin-gold .sq.dk:nth-child(3n+1), .minib.skin-gold i.dk:nth-child(3n+1) { background-image: url(img/chess/gold_d1.webp) !important; }
+.board8.skin-space .sq.lt, .minib.skin-space i.lt { background: url(img/chess/space_l0.webp) center / cover !important; }
+.board8.skin-space .sq.lt:nth-child(3n+1), .minib.skin-space i.lt:nth-child(3n+1) { background-image: url(img/chess/space_l1.webp) !important; }
+.board8.skin-space .sq.dk, .minib.skin-space i.dk { background: url(img/chess/space_d0.webp) center / cover !important; }
+.board8.skin-space .sq.dk:nth-child(3n+1), .minib.skin-space i.dk:nth-child(3n+1) { background-image: url(img/chess/space_d1.webp) !important; }
+.board8.skin-jelly .sq.lt, .minib.skin-jelly i.lt { background: url(img/chess/jelly_l0.webp) center / cover !important; }
+.board8.skin-jelly .sq.lt:nth-child(3n+1), .minib.skin-jelly i.lt:nth-child(3n+1) { background-image: url(img/chess/jelly_l1.webp) !important; }
+.board8.skin-jelly .sq.dk, .minib.skin-jelly i.dk { background: url(img/chess/jelly_d0.webp) center / cover !important; }
+.board8.skin-jelly .sq.dk:nth-child(3n+1), .minib.skin-jelly i.dk:nth-child(3n+1) { background-image: url(img/chess/jelly_d1.webp) !important; }
+.board8.skin-lava .sq:nth-child(5n+2), .minib.skin-lava i:nth-child(5n+2) { animation: clava 2.4s ease-in-out infinite alternate; }
+@keyframes clava { to { filter: brightness(1.25) saturate(1.15); } }

@@ -3222,11 +3222,11 @@ const CHESS_SKINS = {
   candy: { lt: '#ffe3f1', dk: '#9fe3d0', w: ['#ffffff', '#f3a6c8'], b: ['#c2185b', '#ff9cc4'] },
   cute: { lt: '#fff4d6', dk: '#ffc2b5', cute: true },
   retro: { lt: '#9bbc0f', dk: '#8bac0f', w: ['#e0f8cf', '#306230'], b: ['#0f380f', '#306230'] },
-  jelly: { lt: '#fff0f5', dk: '#ffc9dc', jelly: true },
-  space: { lt: '#262d66', dk: '#121640', w: ['#eaf6ff', '#7fb2ff'], b: ['#c08cff', '#4a1f9a'], glow: true },
-  lava: { lt: '#3a1a10', dk: '#160a07', w: ['#ffb347', '#c2410c'], b: ['#3a3a46', '#ff7a2f'], glow: 'w' },
+  jelly: { lt: '#fff0f5', dk: '#ffc9dc', jelly: true, tex: true },
+  space: { lt: '#262d66', dk: '#121640', w: ['#eaf6ff', '#7fb2ff'], b: ['#c08cff', '#4a1f9a'], glow: true, tex: true, ws: '#0b1030', bs: '#f0e6ff' },
+  lava: { lt: '#3a1a10', dk: '#160a07', w: ['#f6e7c8', '#8a6a4a'], b: ['#141416', '#f6e7c8'], tex: true, ws: '#141416', bs: '#f6e7c8' },
   neon: { lt: '#1c1c3a', dk: '#2c1f55', w: ['#3af2ff', '#0a6f7a'], b: ['#ff4fd8', '#7a1a66'], glow: true },
-  gold: { lt: '#2e2e2e', dk: '#141414', w: ['#ffd76a', '#9a6e12'], b: ['#e6e6e6', '#7c7c7c'], glow: true },
+  gold: { lt: '#e9e6df', dk: '#141414', w: ['#ffd76a', '#9a6e12'], b: ['#1a1a1c', '#d4a93a'], tex: true, ws: '#3a2a00', bs: '#e8c35a' },
 };
 const chessSkin = () => CHESS_SKINS[S.eq && S.eq.chess] || CHESS_SKINS.base;
 function chessPiece(code, sk) { // фигура в выбранном скине
@@ -3234,14 +3234,15 @@ function chessPiece(code, sk) { // фигура в выбранном скине
   if (sk.cute) return pieceSvg(code);
   if (sk.jelly) return jellyPiece(code);
   const white = code[0] === 'w', [fill, cut] = white ? sk.w : sk.b;
-  return `<svg class="piece flat ${white ? 'pw' : 'pb'} ${sk.glow === true || (sk.glow === 'w' && white) ? 'pglow' : ''}" viewBox="0 0 45 45" aria-hidden="true" style="--pg:${fill}"><g fill="${fill}">${FLAT[code[1]](cut)}</g></svg>`;
+  const st = white ? sk.ws : sk.bs; // обводка — чтобы фигура не терялась на текстурной доске
+  return `<svg class="piece flat ${white ? 'pw' : 'pb'} ${sk.glow === true || (sk.glow === 'w' && white) ? 'pglow' : ''}" viewBox="0 0 45 45" aria-hidden="true" style="--pg:${fill}"><g fill="${fill}" ${st ? `stroke="${st}" stroke-width="1.6" stroke-linejoin="round" paint-order="stroke"` : ''}>${FLAT[code[1]](cut)}</g></svg>`;
 }
 const skinVars = sk => `--lt:${sk.lt};--dk:${sk.dk}`;
 const skinId = () => (CHESS_SKINS[S.eq && S.eq.chess] ? S.eq.chess : 'base');
-// «Мармелад»: глянцевые полупрозрачные фигурки-конфеты (вишня против лайма)
+// «Мармелад»: глянцевые фигурки-конфеты (лайм против винограда) на клубничной доске
 function jellyPiece(code) {
   const white = code[0] === 'w', id = 'jp' + (++__icoN);
-  const [a, b, rim] = white ? ['#d9ff8a', '#3ec95a', '#1f8a3a'] : ['#ffb0c8', '#ff2f6d', '#a3002f'];
+  const [a, b, rim] = white ? ['#d9ff8a', '#3ec95a', '#1f8a3a'] : ['#e2c4ff', '#8a3dff', '#3d0f80'];
   return `<svg class="piece jelly" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs>
     <g fill="url(#${id})" fill-opacity=".92" stroke="${rim}" stroke-width="2.4" stroke-linejoin="round" style="filter:drop-shadow(0 2px 1px rgb(0 0 0 / .3))">${PIECE_SHAPES[code[1]]}</g>
     <ellipse cx="25" cy="20" rx="5" ry="2.6" fill="#fff" opacity=".85" transform="rotate(-25 25 20)"/><circle cx="38" cy="44" r="1.6" fill="#fff" opacity=".7"/></svg>`;
