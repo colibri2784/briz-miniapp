@@ -2925,9 +2925,11 @@ function drawFeed() {
   el.scrollTop = el.scrollHeight;
 }
 function updateDraw(prev, body, meP, board, head) {
-  if (DR.code !== R.code || DR.round !== R.round) { // новый раунд — чистый лист
-    const fresh = DR.code === R.code && DR.round + 1 === R.round && !R.between;
-    DR.code = R.code; DR.round = R.round; DR.segs = []; DR.feed = [];
+  const newGame = prev && prev.state !== 'play' && R.state === 'play'; // новая игра в той же комнате: раунды снова с 1
+  if (DR.code !== R.code || DR.round !== R.round || DR.turn !== R.turn || newGame) { // новый раунд / художник / игра — чистый лист
+    const fresh = DR.code === R.code && (DR.round + 1 === R.round || newGame) && !R.between;
+    DR.code = R.code; DR.round = R.round; DR.turn = R.turn; DR.segs = []; DR.feed = [];
+    redrawAll(); // стереть старый рисунок с холста сразу, а не при следующей линии
     if (!fresh) send({ t: 'dsync' }); // зашёл посреди раунда или переподключился — попросим рисунок
   }
   const artist = R.players.find(p => p.id === R.turn);
