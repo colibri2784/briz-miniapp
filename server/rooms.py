@@ -657,6 +657,7 @@ class Hub:
             room.drawn.update(room.choices)
             room.turn, room.answer, room.strokes, room.guessed, room.hint_n, room.tries = drawer.id, "", [], {}, 0, {}
             room.prompt = ""
+            self.broadcast(room, {"t": "dclear"})  # новый раунд — у всех чистый лист (работает и в старых версиях приложения)
             self.send(drawer.ws, {"t": "draw_choices", "words": room.choices, "round": room.round})
             room.round_len = CHOOSE_SEC
             room.deadline = time.time() + CHOOSE_SEC

@@ -2965,7 +2965,7 @@ function updateDraw(prev, body, meP, board, head) {
   const cv = ensureCanvas();
   document.getElementById('dwrap').appendChild(cv);
   cv.classList.toggle('mine', iDraw);
-  if (!prev || prev.round !== R.round) redrawAll();
+  if (!prev || prev.round !== R.round || DR.shown !== R.round) { DR.shown = R.round; redrawAll(); } // холст впервые показан в этом раунде — перерисовать
   drawFeed();
   document.querySelectorAll('[data-dc]').forEach(b => b.onclick = () => { DR.c = +b.dataset.dc; tap(); updateRoom(R); });
   document.querySelectorAll('[data-dw]').forEach(b => b.onclick = () => { DR.w = +b.dataset.dw; tap(); updateRoom(R); });
