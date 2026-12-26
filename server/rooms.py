@@ -472,7 +472,8 @@ class Hub:
         for r in self.rooms.values():
             if r.public and len(r.active()) < MAX_PLAYERS:
                 out.append({"code": r.code, "mode": r.mode, "lang": r.lang, "level": r.level, "tc": r.tc, "state": r.state, "players": len(r.active()),
-                            "host": (r.get(r.host).name if r.get(r.host) else "")})
+                            "host": (r.get(r.host).name if r.get(r.host) else ""),
+                            "ps": [{k: v for k, v in p.view().items() if k in ("id", "name", "frame", "av")} for p in r.active()[:3]]})  # аватарки на главной
         out.sort(key=lambda x: (x["state"] != "lobby", -x["players"]))
         return out[:20]
 
