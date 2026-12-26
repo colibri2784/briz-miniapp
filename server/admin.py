@@ -35,6 +35,7 @@ def setup(db, db_path, hub, admin_ids, bot_token):
     db.execute("CREATE INDEX IF NOT EXISTS events_ts ON events (ts)")
     db.execute("CREATE INDEX IF NOT EXISTS events_uid ON events (uid, ts)")
     db.execute("CREATE TABLE IF NOT EXISTS ad_links (code TEXT PRIMARY KEY, label TEXT, created INTEGER)")
+    db.execute("CREATE TABLE IF NOT EXISTS gifts (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER, uid INTEGER, by INTEGER, stars INTEGER, ok INTEGER, text TEXT)")
     for col, decl in (("platform", "TEXT"), ("app_ver", "INTEGER"), ("src", "TEXT")):
         if col not in [c[1] for c in db.execute("PRAGMA table_info(users)")]:
             db.execute(f"ALTER TABLE users ADD COLUMN {col} {decl}")
@@ -320,6 +321,7 @@ async def user_detail(request):
                  q("SELECT day, src, COUNT(*), SUM(amount) FROM briz_log WHERE uid = ? GROUP BY day, src ORDER BY day DESC LIMIT 200", (uid,))],
         "stats": [dict(zip(["game", "games", "wins"], r)) for r in q("SELECT game, games, wins FROM stats WHERE user_id = ?", (uid,))],
         "ratings": [dict(zip(["game", "rating"], r)) for r in q("SELECT game, rating FROM ratings WHERE user_id = ?", (uid,))],
+        "gifts": [dict(zip(["ts", "ok", "text", "stars"], r)) for r in q("SELECT ts, ok, text, stars FROM gifts WHERE uid = ? ORDER BY id DESC LIMIT 20", (uid,))],
         "friends": [dict(zip(["id", "name"], r)) for r in
                     q("SELECT f.to_id, COALESCE(u.nick, u.first_name) FROM friends f LEFT JOIN users u ON u.id = f.to_id WHERE f.from_id = ? AND f.status = 'ok'", (uid,))],
     })
@@ -461,6 +463,53 @@ async def sql(request):
         return web.json_response({"error": str(e)[:300]}, status=400)
 
 
+# ---------- подарки (мишка 🧸 за звёзды бота) ----------
+# S["gift_info"]() -> (баланс, цена), S["send_gift"](uid, text) -> bool — их задаёт briz_server (там доступ к Telegram)
+_gift_busy = set()
+
+
+async def gift_info(request):
+    _need(request)
+    bal, price = await S["gift_info"]()
+    return web.json_response({"balance": bal, "price": price})
+
+
+async def gift_send(request):
+    admin_id = _need(request)
+    if request.headers.get("Origin", "").split("://", 1)[-1] != request.host:  # тратит звёзды — только со страницы админки
+        raise web.HTTPForbidden()
+    try:
+        body = await request.json()
+        uid = int(body.get("id"))
+    except (ValueError, TypeError, AttributeError):
+        raise web.HTTPBadRequest()
+    text = " ".join(str(body.get("text") or "").split())[:120] or "За активную игру в Briz 🧸"
+    if not q("SELECT 1 FROM users WHERE id = ?", (uid,)):
+        return web.json_response({"error": "Нет такого пользователя"}, status=404)
+    if q("SELECT 1 FROM gifts WHERE uid = ? AND ok IN (2, 3)", (uid,)):
+        return web.json_response({"error": "Подарок этому игроку уже ждёт — он получит его, как только разрешит боту писать"}, status=409)
+    last = q("SELECT ts FROM gifts WHERE uid = ? AND ok = 1 ORDER BY id DESC LIMIT 1", (uid,))
+    if last and time.time() - last[0][0] < 60:  # двойное нажатие не потратит звёзды дважды
+        return web.json_response({"error": "Этому игроку только что отправили подарок — подожди минуту"}, status=429)
+    if uid in _gift_busy:
+        return web.json_response({"error": "Уже отправляется"}, status=429)
+    _gift_busy.add(uid)
+    try:
+        bal, price = await S["gift_info"]()
+        res = await S["send_gift"](uid, text)
+        ok = 2 if res == "pending" else int(bool(res))
+        S["db"].execute("INSERT INTO gifts (ts, uid, by, stars, ok, text) VALUES (?, ?, ?, ?, ?, ?)", (int(time.time()), uid, admin_id, price, ok, text))
+        S["db"].commit()
+        bal2, _ = await S["gift_info"]()
+    finally:
+        _gift_busy.discard(uid)
+    if ok == 2:
+        return web.json_response({"ok": True, "pending": True, "balance": bal2, "price": price})
+    if not ok:
+        return web.json_response({"error": f"Telegram не отправил подарок. Скорее всего, у бота мало звёзд (баланс {bal2}, мишка стоит {price}). Пополни: /topup в боте"}, status=400)
+    return web.json_response({"ok": True, "balance": bal2, "price": price})
+
+
 def routes(app):
     app.router.add_get("/admin", page)
     app.router.add_get("/admin/login", login)
@@ -474,3 +523,5 @@ def routes(app):
     app.router.add_get("/admin/api/links", links)
     app.router.add_post("/admin/api/links/new", link_new)
     app.router.add_post("/admin/api/links/del", link_del)
+    app.router.add_get("/admin/api/gift", gift_info)
+    app.router.add_post("/admin/api/gift", gift_send)

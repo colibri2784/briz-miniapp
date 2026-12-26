@@ -210,12 +210,28 @@ async function rUser(id) {
     ['Рейтинг', d.ratings.map(r => `${gname(r.game)} ${r.rating}`).join(', ') || '—']];
   $('#main').innerHTML = `<button class="back" id="bk">← Все пользователи</button>
     <div class="card"><h3>${esc(u.nick || u.first_name)} ${u.online ? '<span class="dot"></span>' : ''}</h3><div class="kv">${kv.map(([k, v]) => `<div><span>${k}</span>${esc(v)}</div>`).join('')}</div></div>
+    <div class="card gift"><h3>🧸 Подарить мишку</h3>
+      <p class="mut" id="ginfo">Баланс бота: …</p>
+      <div class="toolbar"><input id="gtext" maxlength="120" value="За активную игру в Briz 🧸" style="flex:1;min-width:220px"><button id="gsend">🧸 Отправить мишку</button></div>
+      <div id="glog">${(d.gifts || []).map(g => `<div class="ev"><span class="t">${dt(g.ts)}</span><span>${g.ok === 1 ? '✅ отправлен' : g.ok === 2 || g.ok === 3 ? '⏳ ждёт, пока игрок разрешит боту писать' : '❌ не ушёл'}</span><span class="mut">${esc(g.text || '')}${g.stars ? ' · ' + g.stars + ' ⭐' : ''}</span></div>`).join('') || '<p class="mut">Подарков этому игроку ещё не было.</p>'}</div></div>
     <div class="row2"><div class="card"><h3>Что делал (последние 300 событий)</h3><div class="list">${d.events.map(e => `<div class="ev"><span class="t">${dt(e.ts)}</span><span></span><span>${evText(e)}</span></div>`).join('') || '<p class="mut">Событий пока нет — они пишутся с этого обновления.</p>'}</div></div>
     <div class="card"><h3>Игры с друзьями</h3>${d.stats.map(s => `<span class="pill">${esc(gname(s.game))}: ${s.games} (побед ${s.wins})</span>`).join(' ') || '<p class="mut">—</p>'}
       <h3 style="margin-top:18px">Друзья</h3>${d.friends.map(f => `<a class="pill" href="#user:${f.id}">${esc(f.name)}</a>`).join(' ') || '<p class="mut">—</p>'}
       <h3 style="margin-top:18px">Briz по дням</h3><div class="tbl" style="max-height:420px"><table><thead><tr><th>День</th><th>Источник</th><th class="n">Раз</th><th class="n">Briz</th></tr></thead><tbody>
       ${d.briz.map(b => `<tr><td>${esc(b.day || '—')}</td><td>${esc(gname(b.src))}</td><td class="n">${b.n}</td><td class="n">${b.sum}</td></tr>`).join('')}</tbody></table></div></div></div>`;
   $('#bk').onclick = () => go('users');
+  let price = null;
+  api('gift').then(g => { price = g.price; $('#ginfo').textContent = `Баланс бота: ${g.balance ?? '?'} ⭐ · мишка стоит ${g.price ?? '?'} ⭐`; }).catch(() => {});
+  $('#gsend').onclick = async () => {
+    const who = u.nick || u.first_name || u.id;
+    if (!confirm(`Отправить мишку 🧸 игроку «${who}»${u.username ? ' (@' + u.username + ')' : ''}?\nСпишется ${price ?? '?'} ⭐ с баланса бота.`)) return;
+    const b = $('#gsend'); b.disabled = true; b.textContent = 'Отправляю…';
+    try {
+      const r = await api('gift', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: u.id, text: $('#gtext').value }) });
+      alert(r.pending ? '⏳ Этот игрок ещё не разрешил боту писать, поэтому Telegram пока не даёт отправить подарок.\nМишка поставлен в очередь: при входе в приложение игрок увидит «Тебе подарок 🧸», и как только нажмёт — мишка уйдёт сам. Звёзды спишутся только тогда.'
+        : `✅ Мишка отправлен! Баланс бота: ${r.balance ?? '?'} ⭐`); rUser(u.id);
+    } catch (e) { if (e.message !== 'stale') alert('❌ ' + e.message); b.disabled = false; b.textContent = '🧸 Отправить мишку'; }
+  };
 }
 let feedEv = '';
 async function rFeed() {

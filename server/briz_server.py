@@ -878,11 +878,12 @@ async def ws_handler(request):
                     db.execute("UPDATE users SET tz = ? WHERE id = ?", (tz, uid))
                 if msg.get("granted") is True:
                     db.execute("UPDATE users SET can_write = 1 WHERE id = ?", (uid,))
+                    asyncio.ensure_future(deliver_pending_gifts(uid))
                 if isinstance(msg.get("on"), bool):
                     db.execute("UPDATE users SET notify = ?, notif_ignored = 0 WHERE id = ?", (1 if msg["on"] else 0, uid))
                 db.commit()
                 r = db.execute("SELECT can_write, notify FROM users WHERE id = ?", (uid,)).fetchone() or (0, 1)
-                out = {"t": "notify", "canWrite": bool(r[0]), "on": bool(r[1])}
+                out = {"t": "notify", "canWrite": bool(r[0]), "on": bool(r[1]), "gift": has_pending_gift(uid)}
             elif msg.get("t") in ("report", "mod", "mod_games", "mod_reset", "mod_ban"):
                 out = moderation(uid, msg)
             elif msg.get("t") == "rq_join" and ranked_banned(uid):
@@ -1724,6 +1725,7 @@ async def bot_loop():
             if (msg.get("from") or {}).get("id"):  # человек написал боту — теперь бот может ему писать и дарить подарки
                 db.execute("UPDATE users SET can_write = 1 WHERE id = ?", (msg["from"]["id"],))
                 db.commit()
+                asyncio.ensure_future(deliver_pending_gifts(msg["from"]["id"]))
             m = re.fullmatch(r"r_([A-Z0-9]{5})", arg.strip())
             mf = re.fullmatch(r"f_([0-9]{1,15})", arg.strip())
             mq = re.fullmatch(r"q_([A-Z0-9]{6})", arg.strip())
@@ -1919,6 +1921,50 @@ async def bear_gift_id():
     gifts = ((await tg("getAvailableGifts", {})) or {}).get("gifts", [])
     bears = sorted([g for g in gifts if (g.get("sticker") or {}).get("emoji") == "🧸"], key=lambda g: g.get("star_count", 0))
     return (bears[0]["id"], bears[0].get("star_count")) if bears else (None, None)
+
+
+async def _gift_info():
+    bal = await tg("getMyStarBalance", {}) or {}
+    _, price = await bear_gift_id()
+    return bal.get("amount"), price
+
+
+async def _send_gift(uid, text):
+    """True — отправлен; "pending" — бот ещё не может писать игроку (Telegram: user not found): подарок ждёт разрешения."""
+    if not (db.execute("SELECT can_write FROM users WHERE id = ?", (uid,)).fetchone() or [0])[0]:
+        return "pending"
+    gid, _ = await bear_gift_id()
+    return bool(gid) and bool(await tg("sendGift", {"user_id": uid, "gift_id": gid, "text": text}))
+
+
+gift_sending = set()
+
+
+async def deliver_pending_gifts(uid):
+    """Игрок разрешил боту писать — отправляем подарки, которые его ждали (ok = 2)."""
+    if uid in gift_sending:
+        return
+    gift_sending.add(uid)
+    try:
+        for gid_row, text in db.execute("SELECT id, text FROM gifts WHERE uid = ? AND ok = 2 ORDER BY id", (uid,)).fetchall():
+            db.execute("UPDATE gifts SET ok = 3 WHERE id = ?", (gid_row,))  # 3 — отправляется (повторно не возьмём)
+            db.commit()
+            gid, _ = await bear_gift_id()
+            ok = bool(gid) and bool(await tg("sendGift", {"user_id": uid, "gift_id": gid, "text": text or "Подарок от Briz 🧸"}))
+            db.execute("UPDATE gifts SET ok = ?, ts = ? WHERE id = ?", (1 if ok else 2, int(time.time()), gid_row))
+            db.commit()
+            log.info("pending gift to %s: %s", uid, ok)
+            if not ok:
+                break
+    finally:
+        gift_sending.discard(uid)
+
+
+def has_pending_gift(uid):
+    return bool(db.execute("SELECT 1 FROM gifts WHERE uid = ? AND ok = 2 LIMIT 1", (uid,)).fetchone())
+
+
+admin.S["gift_info"], admin.S["send_gift"] = _gift_info, _send_gift
 
 
 async def admin_cmd(msg):
