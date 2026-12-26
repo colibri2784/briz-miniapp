@@ -611,6 +611,13 @@ const MODES = {
   draw: { icon: '🎨', get title() { return L2('Крокодил', 'Draw & guess'); }, get rule() { return L2('Один рисует загаданное слово, остальные угадывают в поле ввода. Кто угадал быстрее — больше очков, художнику — очки за каждого угадавшего. Рисуют все по очереди.', 'One player draws a secret word, everyone else guesses. Faster guesses score more, and the artist scores for every correct guess. Everyone takes turns drawing.'); } },
   chess: { icon: '♟️', get title() { return t('mode_chess'); }, get rule() { return t('rule_chess'); } },
 };
+// 3D-иконки игр (img/gi, от владельца 26.12): маленькие — webp 128, крупные для комнаты — png 256
+const GI = { draw: 'crocodile', quiz: 'quiz', bomb: 'bomb', anagram: 'anagrams', chain: 'chain', math: 'math', chess: 'chess' };
+const GI_DAILY = { quiz: 'daily-quiz', word: 'daily-word', emoji: 'daily-cinema' };
+const gi = (name, cls) => `<img class="gi ${cls || ''}" src="img/gi/${name}.webp" alt="" draggable="false">`;
+const giMode = (mode, cls) => GI[mode] ? gi(GI[mode], cls) : (MODES[mode] || MODES.bomb).icon;
+const giBig = name => `<img class="gi big" src="img/gi/l/${name}.png" alt="" draggable="false">`;
+const giHead = (name, text) => `<span class="gih">${gi(name)}${String(text).replace(/^\S+\s/, '')}</span>`; // заголовок: иконка вместо эмодзи
 let mpMode = ['bomb', 'chain', 'draw', 'anagram', 'quiz', 'math', 'chess'].includes(S.mpMode) ? S.mpMode : 'draw';
 const WORD_MODES = ['bomb', 'chain', 'draw', 'anagram', 'quiz', 'math'];   // словесные режимы (карточка «Бомба»)
 const LEVELS = ['easy', 'normal', 'hard'];                // уровень «Бомбы» и «Цепочки»
@@ -695,7 +702,7 @@ const IOS = (tg && tg.platform === 'ios') || /iPhone|iPad|iPod/.test(navigator.u
 const myTgId = inTelegram && tg.initDataUnsafe.user ? tg.initDataUnsafe.user.id : null;
 let openRooms = [];
 const modeChips = (cur, attr, disabled) => `<div class="modes-lbl small">${t('pick_game')}</div><div class="modes gamegrid" role="radiogroup" aria-label="${t('pick_game')}">${Object.entries(MODES).filter(([id]) => WORD_MODES.includes(id)).map(([id, m]) =>
-  `<button class="mchip ${id === cur ? 'on' : ''}" ${attr}="${id}" role="radio" aria-checked="${id === cur}" ${disabled ? 'disabled' : ''}><span class="mci">${m.icon}</span><span>${m.title}</span></button>`).join('')}</div>`;
+  `<button class="mchip ${id === cur ? 'on' : ''}" ${attr}="${id}" role="radio" aria-checked="${id === cur}" ${disabled ? 'disabled' : ''}><span class="mci">${giMode(id)}</span><span>${m.title}</span></button>`).join('')}</div>`;
 
 // Игры с друзьями на главной: выбрал игру — и одна кнопка. Настройки — в комнате у ведущего
 const HOME_MODES = ['bomb', 'chain', 'draw', 'anagram', 'quiz', 'math', 'chess'];
@@ -738,13 +745,13 @@ function renderHome() {
   if (!HOME_MODES.includes(mpMode)) mpMode = 'draw';
   const m = MODES[mpMode];
   const solo = [
-    ['blitz', '⚡', t('blitz'), S.arcade.blitz ? '🏆 ' + S.arcade.blitz : t('solo_bz')],
-    ['wordfree', '🔤', t('wordfree'), S.arcade.wordWins ? '✓ ' + S.arcade.wordWins : t('solo_wf_s')],
-    ['tquiz', '🧠', t('tquiz'), S.arcade.tquiz ? '🏆 ' + S.arcade.tquiz + '/10' : t('solo_810')],
-    ['emojifree', '🎬', t('emojifree'), S.arcade.emoji ? '🏆 ' + S.arcade.emoji + '/10' : t('solo_810')],
-    ['detective', '🔎', L2('Мини-детектив', 'Mini detective'), S.arcade.detective ? '🏆 ' + S.arcade.detective + '/3' : L2('кто лжёт?', 'who is lying?')],
-    ['lies', '🕵️', t('lies'), t('solo_45')],
-    ['botchess', '♟️', t('vs_bot'), '🤖 ' + t('lvl_' + myBotLv())],
+    ['blitz', gi('blitz'), t('blitz'), S.arcade.blitz ? '🏆 ' + S.arcade.blitz : t('solo_bz')],
+    ['wordfree', gi('word-unlimited'), t('wordfree'), S.arcade.wordWins ? '✓ ' + S.arcade.wordWins : t('solo_wf_s')],
+    ['tquiz', gi('quiz-topics'), t('tquiz'), S.arcade.tquiz ? '🏆 ' + S.arcade.tquiz + '/10' : t('solo_810')],
+    ['emojifree', gi('emoji-cinema'), t('emojifree'), S.arcade.emoji ? '🏆 ' + S.arcade.emoji + '/10' : t('solo_810')],
+    ['detective', gi('detective'), L2('Мини-детектив', 'Mini detective'), S.arcade.detective ? '🏆 ' + S.arcade.detective + '/3' : L2('кто лжёт?', 'who is lying?')],
+    ['lies', gi('true-false'), t('lies'), t('solo_45')],
+    ['botchess', gi('chess-bot'), t('vs_bot'), '🤖 ' + t('lvl_' + myBotLv())],
   ];
 
   const detOk = typeof DETECTIVE_N !== 'undefined' && DETECTIVE_N[LANG === 'ru' ? 'ru' : 'en'] > 0; // плитка детектива — когда дела готовы
@@ -752,7 +759,7 @@ function renderHome() {
   // Главная (26.12, по просьбе владельца): все игры сразу видны маленькими плитками, без свёрток
   const MP_ORDER = ['draw', 'quiz', 'bomb', 'anagram', 'chain', 'math', 'chess'].filter(id => HOME_MODES.includes(id));
   // пустые места в последнем ряду (по 4 в ряд) — плитка «Скоро», чтобы сетка была ровной
-  const soon = n => Array.from({ length: (4 - n % 4) % 4 }, () => `<div class="gtile soon" aria-hidden="true"><span class="mi">✨</span><b>${L2('Скоро', 'Soon')}</b><small>${L2('новая игра', 'new game')}</small></div>`).join('');
+  const soon = n => Array.from({ length: (4 - n % 4) % 4 }, () => `<div class="gtile soon" aria-hidden="true"><span class="mi">${gi('soon')}</span><b>${L2('Скоро', 'Soon')}</b><small>${L2('новая игра', 'new game')}</small></div>`).join('');
   const mini = (attr, ic, title, sub) => `<button class="gtile press" ${attr}><span class="mi" aria-hidden="true">${ic}</span><b>${title}</b>${sub != null ? `<small>${sub}</small>` : ''}</button>`;
   $app.innerHTML = `${topBar()}
     <div id="cbanner"></div>
@@ -760,7 +767,7 @@ function renderHome() {
     <section class="mp homemp hc-friends">
       <div class="mp-head"><span class="mp-icon noico" aria-hidden="true">${ico('friends', 'orange', 44)}</span>
         <div><b>${t('with_friends')}</b><small>${L2('Выбери игру — и отправь другу ссылку', 'Pick a game and send a friend the link')}</small></div></div>
-      <div class="minis">${MP_ORDER.map(id => mini(`data-fmode="${id}"`, MODES[id].icon, MODES[id].title)).join('')}${soon(MP_ORDER.length)}</div>
+      <div class="minis">${MP_ORDER.map(id => mini(`data-fmode="${id}"`, giMode(id), MODES[id].title)).join('')}${soon(MP_ORDER.length)}</div>
       <div class="mp-row">
         <button class="secondary" id="mpfind">🔎 ${t('find_game')}</button>
         <button class="secondary" id="mpcode">🔑 ${t('by_code')}</button>
@@ -771,11 +778,11 @@ function renderHome() {
       </form>
     </section>
     <div class="hc-daily">
-    <div class="sec-head"><h3 class="h">${t('daily')}</h3><span class="small">${t('daily_meta', { n: issueNo(), d: doneCount })}</span></div>
+    <div class="sec-head"><h3 class="h">${giHead('daily-header', t('daily'))}</h3><span class="small">${t('daily_meta', { n: issueNo(), d: doneCount })}</span></div>
     <div class="tiles" style="--n:3">
       ${GAMES.map(g => `
         <button class="tile g-${g.id} press ${isDone(g.id) ? 'done' : ''}" data-go="${g.id}">
-          <span class="ticon" aria-hidden="true">${g.icon}</span>
+          <span class="ticon" aria-hidden="true">${GI_DAILY[g.id] ? gi(GI_DAILY[g.id]) : g.icon}</span>
           <b>${g.title}${g.id === 'emoji' && !emojiHasLang() ? ' 🇷🇺' : ''}</b>
           <span class="tstatus">${isDone(g.id) ? '✓ ' + status[g.id] : status[g.id] ? '▶ ' + status[g.id] : '+' + g.max + ' 🪙'}</span>
         </button>`).join('')}
@@ -785,10 +792,10 @@ function renderHome() {
       <span><b>${L2('Викторина про меня', 'About me quiz')}</b><small>${L2('Кто из друзей знает тебя лучше всех?', 'Which friend knows you best?')}</small></span><span aria-hidden="true">→</span></button>
     </div>
     <div class="hc-more">
-    <h3 class="h">${t('solo')}</h3>
+    <h3 class="h">${giHead('solo-header', t('solo'))}</h3>
     <div class="minis">${solo.map(([id, ic, title]) => mini(id === 'botchess' ? 'id="botchess"' : `data-go="${id}"`, ic, title)).join('')}${soon(solo.length)}</div>
-    <h3 class="h">🏆 ${t('ranked')}</h3>
-    <div class="minis">${mini('id="rkbomb"', '💣', t('mode_bomb'), `${t('rating')}: ${myRatings.bomb}`)}${mini('id="rkchess"', '♟️', t('mode_chess'), `${t('rating')}: ${myRatings.chess}`)}</div>
+    <h3 class="h">${giHead('ranked-header', '🏆 ' + t('ranked'))}</h3>
+    <div class="minis">${mini('id="rkbomb"', gi('ranked-bomb'), t('mode_bomb'), `${t('rating')}: ${myRatings.bomb}`)}${mini('id="rkchess"', gi('ranked-chess'), t('mode_chess'), `${t('rating')}: ${myRatings.chess}`)}</div>
     </div></div>
     <p class="note">${t('money')}</p>`;
 
@@ -837,7 +844,7 @@ function drawOpenRooms() {
   if (!inTelegram) { el.innerHTML = ''; return; }
   el.innerHTML = `<div class="sec-head"><h3 class="h">${t('open_rooms')}</h3></div>` + (list.length ? `
     <div class="orooms">${list.map(r => `<div class="oroom">
-      <span class="oicon" aria-hidden="true">${(MODES[r.mode] || MODES.bomb).icon}</span>
+      <span class="oicon" aria-hidden="true">${giMode(r.mode)}</span>
       <span class="otext"><b>${esc(r.host)}</b><small>${r.mode === 'chess' ? '⏱ ' + esc(r.tc) : langFlag(r.lang)} ${(MODES[r.mode] || MODES.bomb).title}${['bomb', 'chain'].includes(r.mode) && r.level ? ' · ' + t('lvl_' + r.level) : ''} · ${r.players}/${r.mode === 'chess' ? 2 : 8} · ${r.state === 'lobby' ? t('r_wait') : t('r_play')}</small></span>
       <button class="ojoin" data-join="${esc(r.code)}">${r.state === 'lobby' ? t('enter') : t('watch')}</button></div>`).join('')}</div>`
     : `<div class="oempty"><span class="small">${t('no_rooms')}</span><button class="secondary" id="mkpublic">${t('create_public')}</button></div>`);
@@ -2237,7 +2244,7 @@ function drawRoomSettings() { // перерисовка при каждом об
   const row = (id, label, val) => `<button class="rs-row" id="${id}"><span class="rs-l">${label}</span><span class="rs-v">${val}</span><i class="rs-go">›</i></button>`;
   el.innerHTML = `<div class="rs">${R.mode === 'chess'
     ? `<div class="rs-blk"><span class="rs-l">${noEmo(t('tc_label')).replace(/:$/, '')}</span>${tcChips(R.tc, 'data-rtc')}</div>`
-    : `${row('rs-game', L2('Игра', 'Game'), `<span class="rs-ic">${MODES[R.mode].icon}</span>${MODES[R.mode].title}`)}
+    : `${row('rs-game', L2('Игра', 'Game'), `<span class="rs-ic">${giMode(R.mode)}</span>${MODES[R.mode].title}`)}
       ${R.mode === 'quiz' ? row('rs-topic', L2('Темы', 'Topics'), esc(topicLabel(R.topic || 'all'))) : ''}
       ${SCORED.includes(R.mode) ? `<div class="rs-row nohov"><span class="rs-l">${L2('Раунды', 'Rounds')}</span><span class="rs-step">
         <button class="stp" data-rrnd="-1" aria-label="−">−</button><b>${R.roundsSet || ROUNDS_DEF[R.mode] || 10}</b><button class="stp" data-rrnd="1" aria-label="+">+</button></span></div>` : ''}
@@ -2249,7 +2256,7 @@ function drawRoomSettings() { // перерисовка при каждом об
   // выбор ведущего запоминаем — следующая комната и быстрый поиск будут с теми же настройками
   const keep = (k, v) => { S[k] = v; save(); };
   const on = (sel, f) => { const b = el.querySelector(sel); if (b) b.onclick = () => { tap(); f(b); }; };
-  on('#rs-game', () => roomSubPick(L2('Выбери игру', 'Choose a game'), WORD_MODES.map(id => [id, MODES[id].icon, MODES[id].title]), R.mode,
+  on('#rs-game', () => roomSubPick(L2('Выбери игру', 'Choose a game'), WORD_MODES.map(id => [id, giMode(id), MODES[id].title]), R.mode,
     v => { keep('mpMode', mpMode = v); send({ t: 'mode', mode: v }); }));
   on('#rs-lang', () => roomSubPick(t('lang_pick'), ROOM_LANGS().map(l => [l, langFlag(l), langName(l)]), R.lang,
     v => { keep('wlang', v); send({ t: 'lang', lang: v }); }));
@@ -2574,7 +2581,7 @@ function updateRoom(prev) {
   // лобби
   if (R.ranked) { // рейтинговая: без настроек, отсчёт до старта
     body.innerHTML = `<section class="lobby rklobby">
-      <div class="mp-head"><span class="mp-icon">🏆</span><div><b>${t('ranked')} · ${MODES[R.mode].icon} ${MODES[R.mode].title}</b></div></div>
+      <div class="mp-head"><span class="mp-icon">${R.mode === 'bomb' || R.mode === 'chess' ? giBig('ranked-' + R.mode) : '🏆'}</span><div><b>${t('ranked')} · ${MODES[R.mode].title}</b></div></div>
       <div class="plist vs">${R.players.map(p => `<div class="pl" data-uid="${p.id}">${ava(p, 'big')}<b>${esc(p.name)}</b></div>`).join('<div class="vsx">VS</div>')}</div>
       <p class="center">${t('autostart')} <b id="rauto">${R.autostartIn != null ? R.autostartIn : 0}</b> ${t('sec')}</p></section>`;
     return;
@@ -2588,7 +2595,7 @@ function updateRoom(prev) {
       <button class="lcode" id="lcode" aria-label="${L2('Скопировать код комнаты', 'Copy room code')}"><small>${L2('Код комнаты', 'Room code')}</small><b>${esc(R.code)}</b>${COPY}</button>
       <div class="lgame">
         ${isHost ? `<button class="lgear" id="rsetbtn" aria-label="${t('r_settings')}">⚙️</button>` : ''}
-        <span class="lg-ic" aria-hidden="true">${MODES[R.mode].icon}</span>
+        <span class="lg-ic" aria-hidden="true">${GI[R.mode] ? giBig(GI[R.mode]) : MODES[R.mode].icon}</span>
         <h2>${MODES[R.mode].title}</h2>
         <div class="lg-tags">${lobbyTags().map(x => `<span>${esc(x)}</span>`).join('')}</div>
         <details class="lhow" ${lhowOpen ? 'open' : ''}><summary>${L2('Как играть?', 'How to play?')}</summary><p>${MODES[R.mode].rule}</p></details>
