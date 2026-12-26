@@ -418,7 +418,7 @@ const GAMES = [
 const dayGame = (d, id) => d[id === 'word' && myWordLang() === 'en' ? 'worden' : id];
 const isDone = id => !!(dayGame(today(), id) && dayGame(today(), id).done);
 
-let screen = 'home';
+let screen = 'home', firstViewSent = false;
 let cleanup = null;
 let currentDay = dayKey();
 // Если за время игры наступила полночь — начинаем новый день с главного экрана
@@ -463,7 +463,8 @@ function go(name) {
   const same = name === screen; // перерисовка того же экрана (выбрал уровень и т.п.) — не прыгаем наверх
   if (!same) closeSheet(); // перерисовка того же экрана шторку не закрывает
   if (cleanup) { const c = cleanup; cleanup = null; c(name); } // cleanup знает, куда уходим
-  if (!same) track('view', name === 'arcade' ? 'home' : name);
+  if (!same || !firstViewSent) track('view', name === 'arcade' ? 'home' : name);
+  firstViewSent = true;
   screen = name;
   $app.dataset.screen = name === 'arcade' ? 'home' : name; // на компьютере ширина зависит от экрана (см. style.css)
   const y = window.scrollY;
@@ -610,7 +611,7 @@ const MODES = {
   draw: { icon: '🎨', get title() { return L2('Крокодил', 'Draw & guess'); }, get rule() { return L2('Один рисует загаданное слово, остальные угадывают в поле ввода. Кто угадал быстрее — больше очков, художнику — очки за каждого угадавшего. Рисуют все по очереди.', 'One player draws a secret word, everyone else guesses. Faster guesses score more, and the artist scores for every correct guess. Everyone takes turns drawing.'); } },
   chess: { icon: '♟️', get title() { return t('mode_chess'); }, get rule() { return t('rule_chess'); } },
 };
-let mpMode = ['bomb', 'chain', 'draw', 'anagram', 'quiz', 'math', 'chess'].includes(S.mpMode) ? S.mpMode : 'bomb';
+let mpMode = ['bomb', 'chain', 'draw', 'anagram', 'quiz', 'math', 'chess'].includes(S.mpMode) ? S.mpMode : 'draw';
 const WORD_MODES = ['bomb', 'chain', 'draw', 'anagram', 'quiz', 'math'];   // словесные режимы (карточка «Бомба»)
 const LEVELS = ['easy', 'normal', 'hard'];                // уровень «Бомбы» и «Цепочки»
 const TCS = ['1+0', '3+2', '5+0', '10+0'];                // время шахматной партии
@@ -733,10 +734,9 @@ function renderHome() {
     emoji: d.emoji && d.emoji.done ? `${d.emoji.correct}/5` : d.emoji && d.emoji.i ? `${d.emoji.i}/5` : null,
   };
   const doneCount = GAMES.filter(g => isDone(g.id)).length;
-  const firstVisit = !S.onboarded;
-  if (!HOME_MODES.includes(mpMode)) mpMode = 'bomb';
+  // приветствие новичка убрано (совет GPT + Qwen, 26.12): сразу видно, во что играть
+  if (!HOME_MODES.includes(mpMode)) mpMode = 'draw';
   const m = MODES[mpMode];
-  const nextDaily = GAMES.find(g => !isDone(g.id));
   const solo = [
     ['blitz', '⚡', t('blitz'), S.arcade.blitz ? '🏆 ' + S.arcade.blitz : t('solo_bz')],
     ['wordfree', '🔤', t('wordfree'), S.arcade.wordWins ? '✓ ' + S.arcade.wordWins : t('solo_wf_s')],
@@ -749,15 +749,28 @@ function renderHome() {
 
   const detOk = typeof DETECTIVE_N !== 'undefined' && DETECTIVE_N[LANG === 'ru' ? 'ru' : 'en'] > 0; // плитка детектива — когда дела готовы
   if (!detOk) solo.splice(solo.findIndex(x => x[0] === 'detective'), 1);
+  // Главная (26.12, по просьбе владельца): все игры сразу видны маленькими плитками, без свёрток
+  const MP_ORDER = ['draw', 'quiz', 'bomb', 'anagram', 'chain', 'math', 'chess'].filter(id => HOME_MODES.includes(id));
+  // пустые места в последнем ряду (по 4 в ряд) — плитка «Скоро», чтобы сетка была ровной
+  const soon = n => Array.from({ length: (4 - n % 4) % 4 }, () => `<div class="mini soon" aria-hidden="true"><span class="mi">✨</span><b>${L2('Скоро', 'Soon')}</b><small>${L2('новая игра', 'new game')}</small></div>`).join('');
+  const mini = (attr, ic, title, sub) => `<button class="mini press" ${attr}><span class="mi" aria-hidden="true">${ic}</span><b>${title}</b>${sub != null ? `<small>${sub}</small>` : ''}</button>`;
   $app.innerHTML = `${topBar()}
-    ${firstVisit ? `<section class="onboard">
-      <div class="onlang">${LANGS_ON.map(l => `<button class="mchip lvlchip ${l === LANG ? 'on' : ''}" data-uil="${l}">${langFlag(l)} ${(LANGS.find(x => x[0] === l) || ['', '', l])[2]}</button>`).join('')}</div>
-      <b>${t('on_hi')}</b>
-      <div>${t('on_short')}</div>
-      <button class="primary" id="gotit">▶ ${nextDaily ? nextDaily.title : t('on_go')}</button>
-    </section>` : ''}
     <div id="cbanner"></div>
-    <div class="homecols"><div class="hc-daily">
+    <div class="homecols">
+    <section class="mp homemp hc-friends">
+      <div class="mp-head"><span class="mp-icon noico" aria-hidden="true">${ico('friends', 'orange', 44)}</span>
+        <div><b>${t('with_friends')}</b><small>${L2('Выбери игру — и отправь другу ссылку', 'Pick a game and send a friend the link')}</small></div></div>
+      <div class="minis">${MP_ORDER.map(id => mini(`data-fmode="${id}"`, MODES[id].icon, MODES[id].title)).join('')}${soon(MP_ORDER.length)}</div>
+      <div class="mp-row">
+        <button class="secondary" id="mpfind">🔎 ${t('find_game')}</button>
+        <button class="secondary" id="mpcode">🔑 ${t('by_code')}</button>
+      </div>
+      <form class="codeform" id="codeform" hidden>
+        <input id="codein" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${t('code_ph')}" aria-label="${t('code_ph')}">
+        <button class="primary">${t('code_go')}</button>
+      </form>
+    </section>
+    <div class="hc-daily">
     <div class="sec-head"><h3 class="h">${t('daily')}</h3><span class="small">${t('daily_meta', { n: issueNo(), d: doneCount })}</span></div>
     <div class="tiles" style="--n:3">
       ${GAMES.map(g => `
@@ -771,43 +784,15 @@ function renderHome() {
     <button class="aqbanner press" data-go="about"><span class="aq-ic" aria-hidden="true">🪞</span>
       <span><b>${L2('Викторина про меня', 'About me quiz')}</b><small>${L2('Кто из друзей знает тебя лучше всех?', 'Which friend knows you best?')}</small></span><span aria-hidden="true">→</span></button>
     </div>
-    <section class="mp homemp hc-friends">
-      <div class="mp-head"><span class="mp-icon noico" aria-hidden="true">${ico('friends', 'orange', 44)}</span>
-        <div><b>${t('with_friends')}</b><small>${t('mp_sub')}</small></div></div>
-      <div class="modes gamegrid" role="radiogroup" aria-label="${t('pick_game')}">${HOME_MODES.map(id =>
-        `<button class="mchip ${id === mpMode ? 'on' : ''}" data-mode="${id}" role="radio" aria-checked="${id === mpMode}"><span class="mci">${MODES[id].icon}</span><span>${MODES[id].title}</span></button>`).join('')}</div>
-      <p class="mp-rule small">${m.rule}</p>
-      <button class="primary big" id="mpfriend">${t('mp_friend')}</button>
-      <div class="mp-row">
-        <button class="secondary" id="mpfind">🔎 ${t('find_game')}</button>
-        <button class="secondary" id="mpcode">🔑 ${t('by_code')}</button>
-      </div>
-      <form class="codeform" id="codeform" hidden>
-        <input id="codein" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${t('code_ph')}" aria-label="${t('code_ph')}">
-        <button class="primary">${t('code_go')}</button>
-      </form>
-      <p class="small center mphint">${t('mp_hint')}</p>
-    </section>
-
-    <section class="mp rankcard hc-rank">
-      <div class="mp-head"><span class="mp-icon" aria-hidden="true">🏆</span>
-        <div><b>${t('ranked')}</b><small>${t('ranked_sub')}</small></div></div>
-      <div class="rkrow">
-        <button class="rkbtn" id="rkbomb"><span>💣</span><b>${t('mode_bomb')}</b><small>${t('rating')}: ${myRatings.bomb}</small></button>
-        <button class="rkbtn" id="rkchess"><span>♟️</span><b>${t('mode_chess')}</b><small>${t('rating')}: ${myRatings.chess}</small></button>
-      </div>
-    </section>
-
-    <div class="hc-solo"><h3 class="h">${t('solo')}</h3>
-    <div class="sologrid">${solo.map(([id, ic, title, sub]) => `<button class="stile g-${id} press" ${id === 'botchess' ? 'id="botchess"' : `data-go="${id}"`}>
-      <span class="sti" aria-hidden="true">${ic}</span><b>${title}</b><small>${sub}</small></button>`).join('')}</div></div></div>
+    <div class="hc-more">
+    <h3 class="h">${t('solo')}</h3>
+    <div class="minis">${solo.map(([id, ic, title]) => mini(id === 'botchess' ? 'id="botchess"' : `data-go="${id}"`, ic, title)).join('')}${soon(solo.length)}</div>
+    <h3 class="h">🏆 ${t('ranked')}</h3>
+    <div class="minis">${mini('id="rkbomb"', '💣', t('mode_bomb'), `${t('rating')}: ${myRatings.bomb}`)}${mini('id="rkchess"', '♟️', t('mode_chess'), `${t('rating')}: ${myRatings.chess}`)}</div>
+    </div></div>
     <p class="note">${t('money')}</p>`;
 
-  $app.querySelectorAll('.onlang [data-uil]').forEach(b => b.onclick = () => { tap(); setUiLang(b.dataset.uil); });
-  const gotit = document.getElementById('gotit');
-  if (gotit) gotit.onclick = () => { S.onboarded = true; save(); tap(); go(nextDaily ? nextDaily.id : 'home'); };
-  $app.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { mpMode = b.dataset.mode; S.mpMode = mpMode; save(); tap(); go('home'); });
-  document.getElementById('mpfriend').onclick = () => { tap(); playWithFriend(); };
+  $app.querySelectorAll('[data-fmode]').forEach(b => b.onclick = () => { tap(); mpMode = b.dataset.fmode; S.mpMode = mpMode; save(); playWithFriend(mpMode); });
   document.getElementById('mpfind').onclick = () => { tap(); openFind(); };
   document.getElementById('botchess').onclick = () => { tap(); openBotSheet(); };
   document.getElementById('rkbomb').onclick = () => { tap(); rankedSearch('bomb'); };
@@ -1929,6 +1914,14 @@ function net() {
   };
   return true;
 }
+// Нажатия на главной: какую кнопку жмут (для админки)
+document.addEventListener('click', e => {
+  if (screen !== 'home') return;
+  const b = e.target.closest('button');
+  if (!b || !$app.contains(b)) return;
+  const id = b.dataset.fmode ? 'f_' + b.dataset.fmode : b.dataset.go || (b.dataset.mode ? 'm_' + b.dataset.mode : '') || b.id || (b.dataset.join ? 'join' : '');
+  if (id) track('tap', 'home', String(id).slice(0, 30));
+}, true);
 // Что делает игрок (экраны, итоги игр) — для админки организатора. Без связи копим немного и шлём при подключении.
 let evQ = [];
 function track(e, g, v) {
@@ -2132,6 +2125,10 @@ function onNet(m) {
   else if (m.t === 'error' && /^aq_/.test(m.code || '')) {
     toast(m.code === 'aq_text' ? L2('В своём вопросе есть запрещённые слова или ссылки — исправь', 'Your question has banned words or links — please edit') : m.code === 'aq_limit' ? L2('Слишком много викторин за сутки', 'Too many quizzes today') : L2('Не получилось сохранить', 'Could not save'));
     if (AQ.draft) { AQ.draft.sent = false; const b = document.getElementById('aqsave'); if (b) b.disabled = false; }
+  } else if (m.t === 'error' && wantCode && wantRoom && ['notfound', 'full'].includes(m.code)) {
+    wantRoom = false; wantCode = null; R = null; callFriend = null;
+    if (screen === 'room') go('home');
+    deadInvite(m.code);
   } else if (m.t === 'error') {
     toast(t('e_' + m.code));
     if (m.code === 'rkban' && rankedWait) { rankedWait = null; closeSheet(); }
@@ -2139,6 +2136,24 @@ function onNet(m) {
     callFriend = null;
     if (screen === 'room' && (!R || wantCode)) { wantRoom = false; wantCode = null; R = null; go('home'); }
   }
+}
+
+// Пришёл по ссылке, а комнаты уже нет (друг вышел) или она полная — не бросаем человека на главной, а предлагаем, что делать
+function deadInvite(code) {
+  track('view', 'deadinvite', code);
+  const h = code === 'full' ? L2('Комната уже заполнена', 'The room is already full') : L2('Эта игра уже закончилась', 'This game is already over');
+  const sub = code === 'full' ? L2('Можно начать свою — это одно нажатие.', 'You can start your own in one tap.') : L2('Друг успел выйти. Начни свою игру и позови его снова — это одно нажатие.', 'Your friend has left. Start your own game and invite them again — it takes one tap.');
+  openSheet('😕 ' + h, `<p class="small" style="margin:0 0 12px">${sub}</p>
+    <button class="primary big" data-dead="draw">🎨 ${L2('Позвать друга в Крокодил', 'Invite a friend to Draw & guess')}</button>
+    <div class="mp-row" style="margin-top:8px"><button class="secondary" data-dead="quiz">🧠 ${t('mode_quiz')}</button><button class="secondary" data-dead="find">🔎 ${t('find_game')}</button></div>
+    <button class="secondary" data-dead="daily" style="margin-top:8px">📅 ${L2('Сыграть одному в игру дня', 'Play a daily game solo')}</button>`, d => {
+    d.querySelectorAll('[data-dead]').forEach(b => b.onclick = () => {
+      const a = b.dataset.dead; tap(); closeSheet(); track('tap', 'deadinvite', a);
+      if (a === 'find') openFind();
+      else if (a === 'daily') { const g = GAMES.find(x => !isDone(x.id)); go(g ? g.id : 'home'); }
+      else { mpMode = a; S.mpMode = a; save(); playWithFriend(a); }
+    });
+  });
 }
 
 // «Позвать друзей» в комнате: список друзей (уведомление в приложении) + ссылка в чат

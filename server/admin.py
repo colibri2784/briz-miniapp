@@ -19,7 +19,7 @@ HERE = Path(__file__).resolve().parent
 COOKIE = "briz_adm"
 SESSION_SEC = 30 * 86400
 MSK = 3 * 3600
-EV_RE = {"open", "view", "end", "room", "share", "buy", "invite", "link"}
+EV_RE = {"open", "view", "end", "room", "share", "buy", "invite", "link", "tap"}
 EV_DAY_CAP = 600  # событий от одного игрока в день — больше не пишем (защита базы)
 
 S = {}  # db, hub, admins, secret, db_path

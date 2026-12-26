@@ -1082,9 +1082,9 @@ body.fs #tabs { padding-bottom: calc(8px + var(--tg-safe-area-inset-bottom, 0px)
   #app { max-width: 760px; }
   #app[data-screen="home"], #app[data-screen="top"], #app[data-screen="shop"], #app[data-screen="friends"], #app[data-screen="profile"], #app[data-screen="contests"] { max-width: 1180px; padding-left: 32px; padding-right: 32px; }
   .homecols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 24px; align-items: start;
-    grid-template-areas: "daily daily" "friends solo" "friends rank"; }
-  .hc-daily { grid-area: daily; margin-bottom: 18px; } .hc-friends { grid-area: friends; margin-top: 0 !important; }
-  .hc-rank { grid-area: rank; margin-top: 4px; } .hc-solo { grid-area: solo; }
+    grid-template-areas: "friends daily" "more more"; }
+  .hc-daily { grid-area: daily; } .hc-friends { grid-area: friends; margin-top: 0 !important; }
+  .hc-more { grid-area: more; } .hc-daily > .sec-head:first-child .h { margin-top: 0; }
   .hc-solo > .h { margin-top: 0; }
   .hc-solo .sologrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .hc-solo .stile { min-height: 0; }
@@ -1428,3 +1428,18 @@ img.life.l-lost { animation: none !important; opacity: .9; }
 @keyframes ffog2 { from { transform: rotate(0) scale(1); } 50% { transform: rotate(-180deg) scale(1.04); } to { transform: rotate(-360deg) scale(1); } }
 .avatar.fr-fog { margin-bottom: 16px; }
 .mava.rk { width: 42px; height: 42px; margin: 0 6px; }
+
+/* Главная (26.12): все игры — маленькими плитками */
+.minis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.mini { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 10px 4px 9px; min-height: 76px;
+  border-radius: 16px; background: var(--bg2); border: 1px solid rgb(139 152 165 / .22); color: var(--text); text-align: center; }
+.homemp .mini { background: rgb(0 0 0 / .22); border-color: rgb(255 122 89 / .3); --c: #ff7a59; }
+.mi { font-size: 26px; line-height: 1; height: 30px; display: flex; align-items: center; justify-content: center; }
+.mi img, .mi svg { width: 28px; height: 28px; }
+.mini b { font-size: 12.5px; font-weight: 700; line-height: 1.15; overflow-wrap: anywhere; }
+.mini small { font-size: 11px; color: var(--hint); line-height: 1.1; }
+.mini.soon { opacity: .55; border-style: dashed; box-shadow: none; cursor: default; }
+.hc-more { margin-top: 6px; }
+.hc-more > .h { margin: 18px 0 10px; }
+.hc-daily { margin-top: 18px; }
+@media (min-width: 900px) { .hc-daily { margin-top: 0; } .hc-more .minis { grid-template-columns: repeat(8, minmax(0, 1fr)); } }

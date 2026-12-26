@@ -82,18 +82,21 @@ const fmt = n => Number(n || 0).toLocaleString('ru-RU');
 const pad = n => String(n).padStart(2, '0');
 const dt = ts => { if (!ts) return '—'; const d = new Date(ts * 1000); return `${pad(d.getDate())}.${pad(d.getMonth() + 1)} ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
 const ago = ts => { if (!ts) return '—'; const s = Date.now() / 1000 - ts; if (s < 90) return 'сейчас'; if (s < 3600) return Math.round(s / 60) + ' мин'; if (s < 86400) return Math.round(s / 3600) + ' ч'; return Math.round(s / 86400) + ' дн'; };
-const EV = { open: 'открыл приложение', view: 'открыл экран', end: 'закончил игру', room: 'сыграл в комнате', share: 'поделился', buy: 'купил', invite: 'пригласил' };
+const EV = { open: 'открыл приложение', view: 'открыл экран', end: 'закончил игру', room: 'сыграл в комнате', share: 'поделился', buy: 'купил', invite: 'пригласил', link: 'пришёл по ссылке', tap: 'нажал' };
 const GN = { home: 'Главная', word: 'Слово дня', worden: 'Word of the day', wordfree: 'Слово без лимита', quiz: 'Викторина дня', emoji: 'Эмодзи дня', emojifree: 'Эмодзи-кино',
   tquiz: 'Викторина по темам', lies: 'Правда или ложь', groups: 'Четыре группы', blitz: 'Блиц', bomb: 'Бомба', chain: 'Цепочка', chess: 'Шахматы', math: 'Математика',
-  anagram: 'Анаграммы', type: 'Гонка', friends: 'Друзья', shop: 'Магазин', top: 'Рейтинг', profile: 'Профиль', room: 'Комната', contests: 'Конкурсы', mod: 'Модерация' };
+  anagram: 'Анаграммы', type: 'Гонка', friends: 'Друзья', shop: 'Магазин', top: 'Рейтинг', profile: 'Профиль', room: 'Комната', contests: 'Конкурсы', mod: 'Модерация', deadinvite: 'Комната закрыта', draw: 'Крокодил', detective: 'Мини-детектив', about: 'Викторина про меня', aboutplay: 'Прохождение «Про меня»', aq: '«Про меня»' };
 const gname = g => GN[g] || g || '';
 
-let tab = location.hash.slice(1) || 'overview', timer = null, sort = { k: 'seen', d: -1 }, usersCache = [], filter = '';
+let tab = location.hash.slice(1) || 'overview', timer = null, gen = 0, sort = { k: 'seen', d: -1 }, usersCache = [], filter = '';
 
+// gen растёт при каждой смене вкладки: ответ, пришедший после переключения, выбрасываем — иначе он затирал новую вкладку
 async function api(path, opts) {
+  const g = gen;
   const r = await fetch('/admin/api/' + path, Object.assign({ credentials: 'same-origin' }, opts || {}));
   if (r.status === 401) { showLogin(); throw new Error('auth'); }
   const d = await r.json().catch(() => ({}));
+  if (g !== gen) throw new Error('stale');
   if (!r.ok) throw new Error(d.error || ('Ошибка ' + r.status));
   return d;
 }
@@ -196,7 +199,7 @@ function evText(e) {
     if (v.score) extra += ' · ' + v.score;
     if (v.n && e.ev === 'room') extra += ` · игроков ${v.n}`;
     if (v.item) extra += ' · ' + v.item;
-  } else if (v && e.ev === 'open') extra = ' · ' + v;
+  } else if (v && ['open', 'tap', 'view'].includes(e.ev)) extra = ' · ' + v;
   return `${EV[e.ev] || e.ev}${e.game ? ' «' + esc(gname(e.game)) + '»' : ''}<span class="mut">${esc(extra)}</span>`;
 }
 async function rUser(id) {
@@ -246,11 +249,11 @@ async function rLinks() {
   $('#lnew').onclick = async () => {
     const label = $('#lname').value.trim(); if (!label) return;
     try { const r = await api('links/new', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ label }) });
-      await navigator.clipboard.writeText(url(r.code)).catch(() => {}); await rLinks(); $('#lmsg').textContent = 'Создана и скопирована ✓'; } catch (e) { $('#lmsg').textContent = e.message; }
+      await navigator.clipboard.writeText(url(r.code)).catch(() => {}); await rLinks(); const m = $('#lmsg'); if (m) m.textContent = 'Создана и скопирована ✓'; } catch (e) { const m = $('#lmsg'); if (m && e.message !== 'stale' && e.message !== 'auth') m.textContent = e.message; }
   };
   document.querySelectorAll('[data-copy]').forEach(b => b.onclick = async () => { await navigator.clipboard.writeText(b.dataset.copy).catch(() => {}); b.textContent = 'Скопировано ✓'; });
   document.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => { if (!confirm('Удалить ссылку? Статистика по ней останется в базе, но ссылка пропадёт из списка.')) return;
-    await api('links/del', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: b.dataset.del }) }); rLinks(); });
+    try { await api('links/del', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: b.dataset.del }) }); await rLinks(); } catch (_) {} });
 }
 const SQL_EX = [
   ['Кто во что играл сегодня', "SELECT u.first_name, e.game, COUNT(*) AS раз\nFROM events e JOIN users u ON u.id = e.uid\nWHERE e.ev = 'end' AND e.ts > strftime('%s','now','-1 day')\nGROUP BY 1, 2 ORDER BY 3 DESC"],
@@ -276,16 +279,16 @@ async function runSql() {
     const d = await api('sql', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q: text }) });
     $('#sqs').textContent = `${d.rows.length}${d.more ? '+' : ''} строк · ${Math.round(performance.now() - t0)} мс`;
     $('#sqr').innerHTML = `<table><thead><tr>${d.cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${d.rows.map(r => `<tr>${r.map(v => `<td class="${typeof v === 'number' ? 'n' : ''}">${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
-  } catch (e) { if (e.message !== 'auth') { $('#sqs').innerHTML = `<span class="err">${esc(e.message)}</span>`; $('#sqr').innerHTML = ''; } }
+  } catch (e) { if (e.message !== 'auth' && e.message !== 'stale') { $('#sqs').innerHTML = `<span class="err">${esc(e.message)}</span>`; $('#sqr').innerHTML = ''; } }
 }
 
 async function render(manual) {
-  clearInterval(timer);
+  clearInterval(timer); gen++;
   const [t, arg] = tab.split(':');
-  if (!$('#main')) shell();
+  if (!$('#main')) shell(); else if (!manual) $('#main').innerHTML = '<p class="mut">Загрузка…</p>';
   document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === (t === 'user' ? 'users' : t)));
   const fn = { links: rLinks, overview: rOverview, games: rGames, users: rUsers, user: () => rUser(arg), feed: rFeed, rooms: rRooms, sql: rSql }[t] || rOverview;
-  try { await fn(); stamp(['overview', 'feed', 'rooms'].includes(t)); } catch (e) { if (e.message !== 'auth') $('#main').innerHTML = `<p class="err">${esc(e.message)}</p>`; return; }
+  try { await fn(); stamp(['overview', 'feed', 'rooms'].includes(t)); } catch (e) { if (e.message !== 'auth' && e.message !== 'stale') $('#main').innerHTML = `<p class="err">${esc(e.message)}</p>`; return; }
   if (['overview', 'feed', 'rooms'].includes(t)) timer = setInterval(async () => { if (document.hidden) return; try { await fn(); stamp(true); } catch (_) {} }, 15000);
 }
 addEventListener('hashchange', () => { const h = location.hash.slice(1); if (h && h !== tab) { tab = h; render(); } });
