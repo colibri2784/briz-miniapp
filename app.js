@@ -2182,18 +2182,52 @@ function deadInvite(code) {
 }
 
 // «Позвать друзей» в комнате: список друзей (уведомление в приложении) + ссылка в чат
+// Приглашённые друзья: ждём их в лобби полупрозрачной аватаркой с часами (10 минут или пока не зайдут)
+const INVITED = {}; // код комнаты -> {id: {id, name, av, frame, ts}}
+const pendingInv = () => {
+  if (!R) return [];
+  const m = INVITED[R.code] || {}, now = Date.now();
+  return Object.values(m).filter(f => now - f.ts < 600000 && !R.players.some(p => p.id === f.id));
+};
+const agoText = ts => {
+  if (!ts) return t('fr_offline');
+  const m = Math.max(1, Math.round((Date.now() / 1000 - ts) / 60));
+  if (m < 60) return L2(`в сети ${m} мин назад`, `online ${m} min ago`);
+  const h = Math.round(m / 60);
+  if (h < 24) return L2(`в сети ${h} ч назад`, `online ${h} h ago`);
+  const d = Math.round(h / 24);
+  return d === 1 ? L2('в сети вчера', 'online yesterday') : L2(`в сети ${d} дн назад`, `online ${d} days ago`);
+};
 function inviteFriends() {
   if (!R) return;
   const fr = FR.friends.filter(f => !R.players.some(p => p.id === f.id));
-  if (!fr.length) return inviteByLink();
-  openSheet(t('choose_friend'), fr.map(f => `<div class="sheet-row">${ava(f)}<span class="sr-name"><b>${esc(f.name)}</b>
-      <small>${f.online ? '🟢 ' + t(f.inRoom ? 'fr_inroom' : 'fr_online') : t('fr_offline')}</small></span>
-      <button class="ojoin" data-call="${f.id}">${t('fr_call')}</button></div>`).join('') +
-    `<button class="secondary" id="bylink">${t('by_link')}</button>`,
+  if (!fr.length) return inviteByLink(); // друзей ещё нет — сразу выбор чата в Telegram
+  const code = R.code, inv = INVITED[code] || (INVITED[code] = {});
+  const status = f => f.online ? `<span class="iv-on"><i></i>${t(f.inRoom ? 'fr_inroom' : 'fr_online')}</span>` : `<span>${agoText(f.seen)}</span>`;
+  const row = f => `<div class="iv-row" data-name="${esc((f.name || '').toLowerCase())}">${ava(f)}<span class="iv-t"><b>${esc(f.name)}</b>${status(f)}</span>
+      ${inv[f.id] ? `<span class="iv-done">${LI(LIC.check)}${L2('Приглашён', 'Invited')}</span>` : `<button class="iv-go" data-call="${f.id}">${L2('Позвать', 'Invite')}</button>`}</div>`;
+  openSheet(`<span>${L2('Позвать друзей', 'Invite friends')}</span><button class="sheet-x" id="ivx" aria-label="${t('close')}">✕</button>`,
+    `${fr.length > 4 ? `<label class="iv-search"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="ivq" placeholder="${L2('Поиск по имени', 'Search by name')}" autocomplete="off"></label>` : ''}
+    <div class="iv-list">${fr.map(row).join('')}</div>
+    <button class="primary iv-tg" id="bylink"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4L3 11l6 2.5M21 4l-3 16-9-6.5M21 4L9 13.5V19l3-3.5"/></svg>${L2('Пригласить через Telegram', 'Invite via Telegram')}</button>
+    <button class="linkbtn iv-copy" id="ivcopy"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3.2-3.2a4.5 4.5 0 0 0-6.4-6.4L12 5.6M14 10a4.5 4.5 0 0 0-6.4 0l-3.2 3.2a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2"/></svg>${L2('Скопировать ссылку', 'Copy link')}</button>`,
   el => {
-    el.querySelectorAll('[data-call]').forEach(b => b.onclick = () => { send({ t: 'invite', id: +b.dataset.call }); b.disabled = true; b.textContent = '✓'; tap(); });
+    el.querySelector('.sheet').classList.add('ivsheet');
+    el.querySelector('#ivx').onclick = () => { tap(); closeSheet(); };
+    el.querySelectorAll('[data-call]').forEach(b => b.onclick = () => {
+      const id = +b.dataset.call, f = fr.find(x => x.id === id);
+      send({ t: 'invite', id }); tap(); haptic('success');
+      inv[id] = { id, name: f.name, av: f.av, frame: f.frame, ts: Date.now() };
+      b.outerHTML = `<span class="iv-done">${LI(LIC.check)}${L2('Приглашён', 'Invited')}</span>`;
+      if (R && R.code === code && screen === 'room') updateRoom(R);
+    });
+    const q = el.querySelector('#ivq');
+    if (q) q.oninput = () => { const v = q.value.trim().toLowerCase(); el.querySelectorAll('.iv-row').forEach(r => { r.hidden = !!v && !r.dataset.name.includes(v); }); };
     el.querySelector('#bylink').onclick = () => { closeSheet(); inviteByLink(); };
+    el.querySelector('#ivcopy').onclick = () => { tap(); const link = BOT_START('r_' + code);
+      if (navigator.clipboard) navigator.clipboard.writeText(link).then(() => toast(L2('Ссылка скопирована — вставь в чат', 'Link copied — paste it into a chat')), () => toast(link)); else toast(link); };
   });
+  document.getElementById('sheet').classList.add('rsheet');
 }
 let inviting = false;
 function inviteByLink() {
@@ -2646,6 +2680,7 @@ function updateRoom(prev) {
         <div class="lp-head"><b>${L2('Игроки', 'Players')} · ${R.players.length}</b>${priv}</div>
         <div class="plist">${R.players.map(p => `<div class="pl ${p.online ? '' : 'off'}" data-uid="${p.id}"><span class="lava">${ava(p, 'big')}${p.id === R.host ? '<i class="lhost" aria-label="host">👑</i>' : ''}</span>
           <b>${esc(p.name)}</b><small>${p.id === myId ? L2('Это ты', "It's you") : p.online ? t('in_room') : t('reconnecting')}</small></div>`).join('')}
+          ${pendingInv().slice(0, Math.max(0, roomCap() - R.players.length)).map(f => `<div class="pl wait" title="${L2('Ждём', 'Waiting')}"><span class="lava">${ava(f, 'big')}<i class="lclock">${LI(LIC.clock)}</i></span><b>${esc(f.name)}</b><small>${L2('приглашён', 'invited')}</small></div>`).join('')}
           ${canInvite ? `<button class="pl add" id="invite2"><span class="mava big"><span>＋</span></span><b>${L2('Позвать', 'Invite')}</b></button>` : ''}</div>
       </div>
       ${status}
