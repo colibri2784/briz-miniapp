@@ -752,8 +752,8 @@ function renderHome() {
   // Главная (26.12, по просьбе владельца): все игры сразу видны маленькими плитками, без свёрток
   const MP_ORDER = ['draw', 'quiz', 'bomb', 'anagram', 'chain', 'math', 'chess'].filter(id => HOME_MODES.includes(id));
   // пустые места в последнем ряду (по 4 в ряд) — плитка «Скоро», чтобы сетка была ровной
-  const soon = n => Array.from({ length: (4 - n % 4) % 4 }, () => `<div class="mini soon" aria-hidden="true"><span class="mi">✨</span><b>${L2('Скоро', 'Soon')}</b><small>${L2('новая игра', 'new game')}</small></div>`).join('');
-  const mini = (attr, ic, title, sub) => `<button class="mini press" ${attr}><span class="mi" aria-hidden="true">${ic}</span><b>${title}</b>${sub != null ? `<small>${sub}</small>` : ''}</button>`;
+  const soon = n => Array.from({ length: (4 - n % 4) % 4 }, () => `<div class="gtile soon" aria-hidden="true"><span class="mi">✨</span><b>${L2('Скоро', 'Soon')}</b><small>${L2('новая игра', 'new game')}</small></div>`).join('');
+  const mini = (attr, ic, title, sub) => `<button class="gtile press" ${attr}><span class="mi" aria-hidden="true">${ic}</span><b>${title}</b>${sub != null ? `<small>${sub}</small>` : ''}</button>`;
   $app.innerHTML = `${topBar()}
     <div id="cbanner"></div>
     <div class="homecols">
@@ -2200,49 +2200,73 @@ const OLD_HEARTS = new Set(['orange', 'yellow', 'green', 'blue', 'purple', 'star
 const promptText = r => r.mode === 'chain' ? t('on_letter', { p: r.prompt.toUpperCase() }) : r.prompt.toUpperCase();
 
 // ---------- Лобби: кратко что выбрано + настройки ведущего в шторке ----------
-function lobbySummary() {
+const langName = l => (LANGS.find(x => x[0] === l) || ['', '', l])[2];
+let lhowOpen = false; // «Как играть?» раскрыто — не сворачиваем при каждом обновлении комнаты
+const noEmo = s => String(s).replace(/^\S+\s/, ''); // «🟡 Средний» → «Средний»
+function lobbyTags() {
   const p = [];
   if (R.mode === 'chess') p.push('⏱ ' + tcLabel(R.tc));
   else {
-    if (R.mode !== 'math') p.push(langFlag(R.lang));
-    p.push(t('lvl_' + R.level).replace(/^\S+\s/, ''));
-    if (R.mode === 'quiz') { const tp = normTopic(R.topic); p.push(tp === 'all' ? t('qc_all').replace(/^\S+\s/, '') : tp.split(',').map(x => t('qc_' + x).replace(/^\S+\s/, '')).join(', ')); }
+    if (R.mode !== 'math') p.push(langFlag(R.lang) + ' ' + langName(R.lang));
+    p.push(noEmo(t('lvl_' + R.level)));
     if (SCORED.includes(R.mode)) p.push(t('rounds_n', { n: R.rounds }));
   }
   if (!R.auto) p.push(R.public ? '🌍 ' + t('r_open') : '🔒 ' + t('r_closed'));
-  return p.join(' · ');
+  return p;
 }
+const topicLabel = tp => { tp = normTopic(tp); return tp === 'all' ? noEmo(t('qc_all')) : tp.split(',').map(x => noEmo(t('qc_' + x))).join(', '); };
+const ROOM_LANGS = () => LANGS.map(l => l[0]).filter(l => R.mode !== 'quiz' || LANGS_ON.includes(l));
+const swHtml = (id, on, label) => `<button class="sw ${on ? 'on' : ''}" id="${id}" role="switch" aria-checked="${on}" aria-label="${esc(label)}"><i></i></button>`;
 function openRoomSettings() {
   if (!R || R.host !== myId) return;
-  openSheet('⚙️ ' + t('r_settings'), '<div id="rset"></div>');
+  openSheet(`<span>⚙️ ${L2('Настройки комнаты', 'Room settings')}</span><button class="sheet-x" id="rsetx" aria-label="${t('close')}">✕</button>`, '<div id="rset"></div>');
+  document.getElementById('sheet').classList.add('rsheet');
+  document.getElementById('rsetx').onclick = () => { tap(); closeSheet(); };
   drawRoomSettings();
+}
+// вложенный выбор (игра, язык, темы): своя шторка, после выбора — назад в настройки
+function roomSubPick(title, opts, cur, onPick) {
+  openSheet(title, opts.map(([v, ic, name]) => `<button class="sheet-opt ${v === cur ? 'on' : ''}" data-v="${v}"><span>${ic}</span>${name}${v === cur ? '<i>✓</i>' : ''}</button>`).join(''),
+    el => el.querySelectorAll('[data-v]').forEach(o => o.onclick = () => { tap(); if (o.dataset.v !== cur) onPick(o.dataset.v); openRoomSettings(); }));
+  document.getElementById('sheet').classList.add('rsheet');
 }
 function drawRoomSettings() { // перерисовка при каждом обновлении комнаты, если шторка открыта
   const el = document.getElementById('rset');
   if (!el) return;
   if (!R || R.host !== myId || R.state !== 'lobby') return closeSheet();
-  el.innerHTML = (R.mode === 'chess'
-    ? `<div class="setrow"><span class="small">${t('tc_label')}</span>${tcChips(R.tc, 'data-rtc')}</div>`
-    : `${modeChips(R.mode, 'data-rmode')}
-      ${R.mode === 'quiz' ? topicChips(R.topic || 'all', 'data-rtopic') : ''}
-      ${SCORED.includes(R.mode) ? roundsRow(R.roundsSet, R.mode, 'data-rrnd') : ''}
-      <div class="setrow"><span class="small">${t('lvl_label')}</span>${chips(LEVELS, R.level, 'data-rlvl', v => t('lvl_' + v))}</div>
-      ${R.mode === 'math' ? '' : `<div class="setrow"><span class="small">🌐 ${t('words_lang')}:</span>${chips(LANGS.map(l => l[0]).filter(l => R.mode !== 'quiz' || LANGS_ON.includes(l)), R.lang, 'data-rlang', v => langFlag(v) + ' ' + (LANGS.find(l => l[0] === v) || ['', '', v])[2])}</div>`}`)
-    + (R.auto ? '' : `<button class="pubtoggle ${R.public ? 'on' : ''}" id="rpub">${R.public ? t('room_public') : t('room_private')}</button>`)
-    + `<button class="primary" id="rsetok">✓ ${t('tc_ok')}</button>`;
-  el.querySelectorAll('[data-rmode]').forEach(b => b.onclick = () => { tap(); send({ t: 'mode', mode: b.dataset.rmode }); });
+  const row = (id, label, val) => `<button class="rs-row" id="${id}"><span class="rs-l">${label}</span><span class="rs-v">${val}</span><i class="rs-go">›</i></button>`;
+  el.innerHTML = `<div class="rs">${R.mode === 'chess'
+    ? `<div class="rs-blk"><span class="rs-l">${noEmo(t('tc_label')).replace(/:$/, '')}</span>${tcChips(R.tc, 'data-rtc')}</div>`
+    : `${row('rs-game', L2('Игра', 'Game'), `<span class="rs-ic">${MODES[R.mode].icon}</span>${MODES[R.mode].title}`)}
+      ${R.mode === 'quiz' ? row('rs-topic', L2('Темы', 'Topics'), esc(topicLabel(R.topic || 'all'))) : ''}
+      ${SCORED.includes(R.mode) ? `<div class="rs-row nohov"><span class="rs-l">${L2('Раунды', 'Rounds')}</span><span class="rs-step">
+        <button class="stp" data-rrnd="-1" aria-label="−">−</button><b>${R.roundsSet || ROUNDS_DEF[R.mode] || 10}</b><button class="stp" data-rrnd="1" aria-label="+">+</button></span></div>` : ''}
+      <div class="rs-blk"><span class="rs-l">${L2('Сложность', 'Difficulty')}</span>
+        <div class="seg" role="radiogroup">${LEVELS.map(v => `<button class="${v === R.level ? 'on' : ''}" data-rlvl="${v}" role="radio" aria-checked="${v === R.level}">${noEmo(t('lvl_' + v))}</button>`).join('')}</div></div>
+      ${R.mode === 'math' ? '' : row('rs-lang', L2('Язык слов', 'Word language'), `${langFlag(R.lang)} ${langName(R.lang)}`)}`}
+    ${R.auto ? '' : `<div class="rs-row nohov"><span class="rs-l">${L2('Закрытая комната', 'Private room')}<small>${L2('Только по приглашению', 'Invite only')}</small></span>${swHtml('rpub', !R.public, L2('Закрытая комната', 'Private room'))}</div>`}
+    </div><button class="primary" id="rsetok">${t('tc_ok')}</button>`;
   // выбор ведущего запоминаем — следующая комната и быстрый поиск будут с теми же настройками
   const keep = (k, v) => { S[k] = v; save(); };
+  const on = (sel, f) => { const b = el.querySelector(sel); if (b) b.onclick = () => { tap(); f(b); }; };
+  on('#rs-game', () => roomSubPick(L2('Выбери игру', 'Choose a game'), WORD_MODES.map(id => [id, MODES[id].icon, MODES[id].title]), R.mode,
+    v => { keep('mpMode', mpMode = v); send({ t: 'mode', mode: v }); }));
+  on('#rs-lang', () => roomSubPick(t('lang_pick'), ROOM_LANGS().map(l => [l, langFlag(l), langName(l)]), R.lang,
+    v => { keep('wlang', v); send({ t: 'lang', lang: v }); }));
+  on('#rs-topic', () => {
+    openSheet(noEmo(t('qc_label')).replace(/:$/, ''), `<div id="rtop"></div><button class="primary" id="rtopok">${t('tc_ok')}</button>`, d => {
+      const draw = () => { d.querySelector('#rtop').innerHTML = topicChips(R.topic || 'all', 'data-rtopic');
+        d.querySelectorAll('[data-rtopic]').forEach(b => b.onclick = () => { tap(); const v = toggleTopic(normTopic(R.topic), b.dataset.rtopic); keep('qtopic', v); R.topic = v; send({ t: 'set', topic: v }); draw(); }); };
+      draw(); d.querySelector('#rtopok').onclick = () => { tap(); openRoomSettings(); };
+    });
+    document.getElementById('sheet').classList.add('rsheet');
+  });
   el.querySelectorAll('[data-rlvl]').forEach(b => b.onclick = () => { tap(); keep('level', b.dataset.rlvl); send({ t: 'set', level: b.dataset.rlvl }); });
   el.querySelectorAll('[data-rrnd]').forEach(b => b.onclick = () => { tap(); const v = stepRounds(R.roundsSet, R.mode, +b.dataset.rrnd); keep('rounds', v); send({ t: 'set', rounds: v }); });
-  el.querySelectorAll('[data-rtopic]').forEach(b => b.onclick = () => { tap(); const v = toggleTopic(normTopic(R.topic), b.dataset.rtopic); keep('qtopic', v); send({ t: 'set', topic: v }); });
   el.querySelectorAll('[data-rtc]').forEach(b => b.onclick = () => { tap(); keep('chessTc', b.dataset.rtc); send({ t: 'set', tc: b.dataset.rtc }); });
-  el.querySelectorAll('[data-tccustom]').forEach(b => b.onclick = () => { tap(); pickCustomTc(R.tc, v => { keep('chessTc', v); send({ t: 'set', tc: v }); }); });
-  el.querySelectorAll('[data-rlang]').forEach(b => b.onclick = () => { tap(); keep('wlang', b.dataset.rlang); send({ t: 'lang', lang: b.dataset.rlang }); });
-  el.querySelectorAll('[data-rmode]').forEach(b => b.addEventListener('click', () => keep('mpMode', mpMode = b.dataset.rmode)));
-  const rp = el.querySelector('#rpub');
-  if (rp) rp.onclick = () => { tap(); send({ t: 'public', on: !R.public }); };
-  el.querySelector('#rsetok').onclick = () => { tap(); closeSheet(); };
+  el.querySelectorAll('[data-tccustom]').forEach(b => b.onclick = () => { tap(); pickCustomTc(R.tc, v => { keep('chessTc', v); send({ t: 'set', tc: v }); openRoomSettings(); }); });
+  on('#rpub', () => send({ t: 'public', on: !R.public }));
+  on('#rsetok', () => closeSheet());
 }
 
 // ---------- Жалоба на игрока (после игры) ----------
@@ -2449,7 +2473,7 @@ function renderRoom() {
     $app.removeEventListener('click', tapFocus);
     if (next === 'room') return; // перерисовка той же комнаты — не выходим
     const cb = document.getElementById('chatbubble'); if (cb) cb.remove();
-    document.body.classList.remove('inroom');
+    document.body.classList.remove('inroom', 'inlobby');
     wsQueue = []; send({ t: 'leave' }); R = null; wantRoom = false; autoInvite = false; callFriend = null;
   };
 }
@@ -2474,6 +2498,8 @@ function updateRoom(prev) {
     body.innerHTML = updateBox(); document.getElementById('hardreload').onclick = hardReload; return;
   }
   document.getElementById('rcode').textContent = t('room', { c: R.code });
+  document.getElementById('rcode').hidden = R.state === 'lobby' && !R.ranked; // в лобби код — крупно по центру
+  document.body.classList.toggle('inlobby', R.state === 'lobby' && !R.ranked); // место под кнопки внизу
   const meP = R.players.find(p => p.id === myId);
   const isHost = R.host === myId;
   const myTurn = R.state === 'play' && R.turn === myId;
@@ -2554,23 +2580,42 @@ function updateRoom(prev) {
     return;
   }
   const online = R.players.filter(p => p.online).length, canInvite = R.players.length < roomCap();
-  body.innerHTML = `<section class="lobby">
-      <div class="lhead"><span class="mp-icon" aria-hidden="true">${MODES[R.mode].icon}</span>
-        <div class="lsum"><b>${MODES[R.mode].title}</b><small>${esc(lobbySummary())}</small></div>
-        ${isHost ? `<button class="secondary lset" id="rsetbtn">⚙️ ${t('r_settings')}</button>` : ''}</div>
-      <p class="mp-rule small">${MODES[R.mode].rule}</p>
-      <div class="plist">${R.players.map(p => `<div class="pl ${p.online ? '' : 'off'}" data-uid="${p.id}">${ava(p, 'big')}
-        <b>${esc(p.name)}${p.id === R.host ? ' 👑' : ''}</b><small>${p.id === myId ? t('it_you') : p.online ? t('in_room') : t('reconnecting')}</small></div>`).join('')}
-        ${canInvite ? `<button class="pl add" id="invite2"><span class="mava big"><span>＋</span></span><b>${t('add')}</b><small>${t('friend')}</small></button>` : ''}</div>
-      ${R.public && R.auto ? (R.autostartIn != null ? `<p class="center">${t('autostart')} <b id="rauto">${R.autostartIn}</b> ${t('sec')}</p>`
-        : `<p class="small center">${t('searching')}</p>`) : online < 2 ? `<p class="small center">${t(R.public ? 'waiting_players' : 'wait_friend')}</p>` : ''}
-      ${isHost && online >= 2 ? `<button class="primary big startbtn" id="start">${t('start')}</button>` : ''}
-      ${canInvite ? `<button class="${online < 2 ? 'primary big' : 'secondary'}" id="invite">${t('invite')}</button>` : ''}
-      ${!isHost ? `<p class="small center">${t('wait_host')}</p>` : ''}
+  const COPY = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="3"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>';
+  const status = R.public && R.auto ? (R.autostartIn != null ? `<p class="lstat">${t('autostart')} <b id="rauto">${R.autostartIn}</b> ${t('sec')}</p>` : `<p class="lstat">${t('searching')}</p>`)
+    : online < 2 ? `<p class="lstat">${R.public ? L2('⏳ Комната видна всем в «Открытых комнатах» — ждём игроков', '⏳ Your room is listed under “Open rooms” — waiting for players') : L2('Позови друга — начнёте, когда он зайдёт', 'Invite a friend — start when they join')}</p>`
+    : !isHost ? `<p class="lstat">${t('wait_host')}</p>` : '';
+  body.innerHTML = `<section class="lobby lb2">
+      <button class="lcode" id="lcode" aria-label="${L2('Скопировать код комнаты', 'Copy room code')}"><small>${L2('Код комнаты', 'Room code')}</small><b>${esc(R.code)}</b>${COPY}</button>
+      <div class="lgame">
+        ${isHost ? `<button class="lgear" id="rsetbtn" aria-label="${t('r_settings')}">⚙️</button>` : ''}
+        <span class="lg-ic" aria-hidden="true">${MODES[R.mode].icon}</span>
+        <h2>${MODES[R.mode].title}</h2>
+        <div class="lg-tags">${lobbyTags().map(x => `<span>${esc(x)}</span>`).join('')}</div>
+        <details class="lhow" ${lhowOpen ? 'open' : ''}><summary>${L2('Как играть?', 'How to play?')}</summary><p>${MODES[R.mode].rule}</p></details>
+      </div>
+      <div class="lplayers">
+        <div class="lp-head"><span>${L2('Игроки', 'Players')}</span><b>${R.players.length}/${roomCap()}</b></div>
+        <div class="plist">${R.players.map(p => `<div class="pl ${p.online ? '' : 'off'}" data-uid="${p.id}">${p.id === R.host ? '<i class="lhost" aria-label="host">👑</i>' : ''}${ava(p, 'big')}
+          <b>${esc(p.name)}</b><small>${p.id === myId ? t('it_you') : p.online ? t('in_room') : t('reconnecting')}</small></div>`).join('')}
+          ${canInvite ? `<button class="pl add" id="invite2"><span class="mava big"><span>＋</span></span><b>${t('add')}</b><small>${t('friend')}</small></button>` : ''}</div>
+      </div>
+      ${isHost && !R.auto && canInvite ? `<div class="lopen"><span><b>${L2('Открыть для всех', 'Open to everyone')}</b><small>${L2('Зайдут случайные игроки из «Открытых комнат»', 'Random players from “Open rooms” can join')}</small></span>${swHtml('lpub', R.public, L2('Открыть для всех', 'Open to everyone'))}</div>` : ''}
+      ${status}
+      <div class="lbar">
+        ${isHost && online >= 2 ? `<button class="primary big startbtn" id="start">${t('start')}</button>` : ''}
+        ${canInvite ? `<button class="${isHost && online >= 2 ? 'secondary' : 'primary big'}" id="invite">${t('invite')}</button>` : ''}
+      </div>
     </section>`;
   const rs = document.getElementById('rsetbtn');
   if (rs) rs.onclick = () => { tap(); openRoomSettings(); };
   drawRoomSettings();
+  document.getElementById('lcode').onclick = () => {
+    tap(); const c = R.code, ok = () => { toast(L2('Код скопирован: ', 'Code copied: ') + c); haptic('success'); };
+    if (navigator.clipboard) navigator.clipboard.writeText(c).then(ok, () => toast(t('copy_fail'))); else toast(c);
+  };
+  body.querySelector('.lhow').ontoggle = e => { lhowOpen = e.target.open; };
+  const lp = document.getElementById('lpub');
+  if (lp) lp.onclick = () => { tap(); send({ t: 'public', on: !R.public }); };
   const invb = document.getElementById('invite');
   if (invb) invb.onclick = () => { tap(); inviteFriends(); };
   const inv2 = document.getElementById('invite2');

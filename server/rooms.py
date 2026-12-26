@@ -651,7 +651,7 @@ class Hub:
             alive = room.alive()
             drawer = alive[(room.round - 1) % len(alive)]
             words = DRAW.get(room.lang) or DRAW.get("en") or [("кот", 1)]
-            want = {"easy": (1,), "normal": (1, 2), "hard": (2, 3)}.get(room.level, (1, 2))
+            want = {"easy": (1,), "normal": (2,), "hard": (3,)}.get(room.level, (2,))  # каждый уровень — только свои слова (26.12)
             cands = [w for w, d in words if d in want and w not in room.drawn] or [w for w, _ in words if w not in room.drawn] or [w for w, _ in words]
             room.choices = random.sample(cands, min(3, len(cands)))
             room.drawn.update(room.choices)

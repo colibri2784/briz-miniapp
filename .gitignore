@@ -4,3 +4,5 @@ __pycache__/
 server/data/
 tools/content/logs/
 tools/content/out/gpt/
+_lobby.html
+_mock.js
