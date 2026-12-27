@@ -2114,6 +2114,9 @@ function onNet(m) {
     S.earnQ = (S.earnQ || []).filter(x => !done.has(x.e));
     applyEarned(m.earned); flushEarn();
     if (m.bonus) { today().bonus = 15; save(); setTimeout(() => toast(L2(`🔥 ${m.bonus} дней подряд! +15 Briz`, `🔥 ${m.bonus} days in a row! +15 Briz`), 'gold'), 600); }
+  } else if (m.t === 'mpbriz') { // Briz за игру с друзьями (сервер сам считает, идут в недельный топ)
+    applyEarned(m.earned);
+    setTimeout(() => toast(L2(`+${m.n} Briz за игру с друзьями 🎉`, `+${m.n} Briz for playing with friends 🎉`), 'gold'), 900);
   } else if (m.t === 'report_ok') { closeSheet(); toast(t('rep_ok')); haptic('success');
   } else if (m.t === 'mod') { MOD = m.list || []; if (screen === 'mod') drawMod();
   } else if (m.t === 'mod_games') { showModGames(m);

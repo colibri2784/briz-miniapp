@@ -83,7 +83,7 @@ const pad = n => String(n).padStart(2, '0');
 const dt = ts => { if (!ts) return '—'; const d = new Date(ts * 1000); return `${pad(d.getDate())}.${pad(d.getMonth() + 1)} ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
 const ago = ts => { if (!ts) return '—'; const s = Date.now() / 1000 - ts; if (s < 90) return 'сейчас'; if (s < 3600) return Math.round(s / 60) + ' мин'; if (s < 86400) return Math.round(s / 3600) + ' ч'; return Math.round(s / 86400) + ' дн'; };
 const EV = { open: 'открыл приложение', view: 'открыл экран', end: 'закончил игру', room: 'сыграл в комнате', share: 'поделился', buy: 'купил', invite: 'пригласил', link: 'пришёл по ссылке', tap: 'нажал' };
-const GN = { home: 'Главная', word: 'Слово дня', worden: 'Word of the day', wordfree: 'Слово без лимита', quiz: 'Викторина дня', emoji: 'Эмодзи дня', emojifree: 'Эмодзи-кино',
+const GN = { home: 'Главная', mp: 'Игры с друзьями', streak: 'Бонус за серию', word: 'Слово дня', worden: 'Word of the day', wordfree: 'Слово без лимита', quiz: 'Викторина дня', emoji: 'Эмодзи дня', emojifree: 'Эмодзи-кино',
   tquiz: 'Викторина по темам', lies: 'Правда или ложь', groups: 'Четыре группы', blitz: 'Блиц', bomb: 'Бомба', chain: 'Цепочка', chess: 'Шахматы', math: 'Математика',
   anagram: 'Анаграммы', type: 'Гонка', friends: 'Друзья', shop: 'Магазин', top: 'Рейтинг', profile: 'Профиль', room: 'Комната', contests: 'Конкурсы', mod: 'Модерация', deadinvite: 'Комната закрыта', draw: 'Крокодил', detective: 'Мини-детектив', about: 'Викторина про меня', aboutplay: 'Прохождение «Про меня»', aq: '«Про меня»' };
 const gname = g => GN[g] || g || '';

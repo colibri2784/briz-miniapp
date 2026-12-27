@@ -463,6 +463,27 @@ class Hub:
         self.broadcast(room, {"t": "chat", "code": room.code, "m": m})
         return None
 
+    def game_over(self, room, winner):
+        """Конец партии с живыми игроками: статистика + Briz за игру с друзьями (тем, кто дождался конца)."""
+        started = getattr(room, "play_started", 0) or 0
+        if getattr(room, "rewarded_at", None) == started:  # эта партия уже засчитана — второй вызов ничего не даёт
+            return
+        room.rewarded_at = started
+        secs = time.time() - (started or time.time())
+        # «играл по-настоящему»: в Бомбе/Цепочке назвал слово, в режимах на очки набрал очки, в шахматах сделал 5+ ходов
+        if room.mode in BOARD:
+            acted = {u for u, n in getattr(room, "moves_by", {}).items() if n >= 5}
+        elif room.mode in SCORED:
+            acted = {u for u, v in (room.scores or {}).items() if v > 0}
+        else:
+            acted = {p.id for p in room.players if p.words >= 1}
+        present = {p.id for p in room.players if not p.spectator and p.ws is not None} & acted
+        gains = self.on_win(winner, room.mode, room.participants, secs=secs, present=present) or {}
+        for uid, (n, total) in gains.items():
+            p = room.get(uid)
+            if p and p.ws is not None:
+                self.send(p.ws, {"t": "mpbriz", "n": n, "earned": total})
+
     def push_room(self, room):
         room.touched = time.time()
         self.broadcast(room, {"t": "room", "room": room.snapshot()})
@@ -626,6 +647,7 @@ class Hub:
         random.shuffle(room.players)
         room.state, room.used, room.winner, room.last_word = "play", set(), None, None
         room.bomb_no, room.autostart_at, room.started_with = 0, None, len(room.alive())
+        room.play_started, room.moves_by = time.time(), {}  # для Briz за игру с друзьями: короткие партии и бездействие не считаются
         if room.mode in BOARD:
             room.game = BOARD[room.mode][0]([p.id for p in playing], room.tc)
             room.draw_offer = None
@@ -741,7 +763,7 @@ class Hub:
         tie = len(ranked) > 1 and ranked[1][1] == best[1]
         room.winner = best[0] if best and best[1] > 0 and not tie else None
         if room.started_with >= 2 and room.participants and room.mode != "type":
-            self.on_win(room.winner, room.mode, room.participants)  # «Гонку» легко пройти скриптом — в рейтинг не идёт
+            self.game_over(room, room.winner)  # «Гонку» легко пройти скриптом — в рейтинг не идёт
             self.rate(room, room.winner)
         free = MAX_PLAYERS
         for p in room.players:
@@ -1094,7 +1116,7 @@ class Hub:
         g = room.game
         room.state, room.turn, room.winner = "over", None, g.winner
         if room.participants and not room.bot:  # партии с ботом не идут в статистику
-            self.on_win(g.winner, room.mode, room.participants)
+            self.game_over(room, g.winner)
             self.rate(room, g.winner)
         for p in room.players:
             p.spectator = False
@@ -1124,7 +1146,7 @@ class Hub:
         room.turn, room.typing = None, ""
         if room.started_with >= 2 and room.participants:
             winner = alive[0].id if alive and alive[0].words >= 1 else None
-            self.on_win(winner, room.mode, room.participants)  # все участники, включая вышедших
+            self.game_over(room, winner)  # все участники, включая вышедших
             self.rate(room, room.winner)  # в рейтинге — тот же победитель, что на экране
         free = MAX_PLAYERS
         for p in room.players:  # в следующую партию — не больше 8 игроков, остальные смотрят
@@ -1323,6 +1345,7 @@ class Hub:
             if err:
                 return {"t": "error", "code": err}
             room.draw_offer = None  # ход снимает предложение ничьей
+            room.moves_by[uid] = room.moves_by.get(uid, 0) + 1  # для Briz: награда только тем, кто реально играл
             room.turn = room.game.turn
             if room.game.over:
                 await self.finish_board(room)

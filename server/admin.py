@@ -91,10 +91,10 @@ def note_open(uid, platform, ver, src=None):
 
 def wrap_win(on_win):
     """Партия в комнате закончилась — событие «room» каждому участнику."""
-    def f(winner, mode, participants):
+    def f(winner, mode, participants, **kw):
         for uid, _, _ in participants:
             track(uid, "room", mode, {"win": uid == winner, "n": len(participants)})
-        return on_win(winner, mode, participants)
+        return on_win(winner, mode, participants, **kw)
     return f
 
 

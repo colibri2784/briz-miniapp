@@ -562,14 +562,50 @@ def h2h_of(me, other):
     return {"all": [sum(v[i] for v in games.values()) for i in range(3)], "games": games}
 
 
-def record_win(winner, mode, participants):
+MP_PLAY, MP_WIN, MP_CAP, MP_MIN_SECS, MP_GROUP_DAY = 3, 3, 30, 60, 5  # Briz за игру с друзьями: за партию +3, победителю ещё +3, не больше 30 в день
+mp_groups = {}  # день -> {(игра, игроки…): партий} — тот же состав не больше MP_GROUP_DAY раз в день
+
+
+def record_win(winner, mode, participants, secs=None, present=None):
+    """Конец партии: статистика; Briz за игру с друзьями (идут в недельный топ). Возвращает {uid: (получил, всего)}.
+    Защита от накрутки: только живые игроки (не бот), партия не короче минуты, награда — тем, кто дождался конца,
+    и не больше MP_CAP в день на человека."""
     record_h2h(winner, mode, [p[0] for p in participants])
     for uid, name, frame in participants:
         db.execute("""INSERT INTO stats (user_id, game, wins, games, name, frame) VALUES (?, ?, ?, 1, ?, ?)
                       ON CONFLICT(user_id, game) DO UPDATE SET wins = wins + excluded.wins, games = games + 1,
                       name = excluded.name, frame = excluded.frame""",
                    (uid, mode, 1 if uid == winner else 0, name, frame))
+    gains = {}
+    real = [p[0] for p in participants if p[0] > 0]
+    group = (mode, *sorted(real))
+    if secs is not None and secs >= MP_MIN_SECS and len(real) >= 2:
+        # день по Москве — как и недельный топ (неделя с понедельника 00:00 МСК)
+        day = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=3)).date().isoformat()
+        cnt = mp_groups.setdefault(day, {})
+        if len(mp_groups) > 2:  # старые дни не храним
+            for d in [d for d in mp_groups if d != day]:
+                mp_groups.pop(d, None)
+        cnt[group] = cnt.get(group, 0) + 1
+        if cnt[group] > MP_GROUP_DAY:  # тот же состав в той же игре — не больше 5 оплачиваемых партий в день (накрутка вдвоём)
+            real = []
+        now = int(time.time())
+        for uid in real:
+            if present is not None and uid not in present:
+                continue
+            ensure_baseline(uid)
+            used = db.execute("SELECT COALESCE(SUM(amount), 0) FROM briz_log WHERE uid = ? AND day = ? AND src = 'mp'", (uid, day)).fetchone()[0]
+            n = max(0, min(MP_PLAY + (MP_WIN if uid == winner else 0), MP_CAP - used))
+            if n:
+                db.execute("INSERT OR IGNORE INTO briz_log (uid, eid, day, src, amount, ts) VALUES (?, ?, ?, 'mp', ?, ?)",
+                           (uid, "mp" + secrets.token_hex(8), day, n, now))
+                total = earned_total(uid)
+                db.execute("UPDATE users SET briz = ? WHERE id = ?", (total, uid))
+                gains[uid] = (n, total)
     db.commit()
+    for uid in gains:
+        check_overtake(uid)
+    return gains
 
 
 START_RATING = 500
