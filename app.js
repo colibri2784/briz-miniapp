@@ -434,7 +434,11 @@ function dayChanged() {
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) dayChanged(); });
 // Вкладки внизу и куда ведёт «Назад» из каждой игры
-const TABS = [['home', '🎮', 'tab_play'], ['friends', '👥', 'tab_friends'], ['top', '🏆', 'tab_top'], ['shop', '🛒', 'tab_shop'], ['profile', '👤', 'tab_profile']]; // конкурсы — баннер на главной и кнопка в профиле
+// Новогодний розыгрыш 2 подарков (29.12.2026): вкладка 🎁 посередине до 3 января, потом исчезает сама
+const GW = { end: Date.UTC(2026, 11, 31, 21), hideAt: Date.UTC(2027, 0, 3, 21),
+  prizes: [{ img: 'img/gw/stocking.png', name: 'Xmas Stocking' }, { img: 'img/gw/snakebox.png', name: 'Snake Box' }] };
+const gwOn = () => Date.now() < GW.hideAt;
+const TABS = [['home', '🎮', 'tab_play'], ['friends', '👥', 'tab_friends'], ...(gwOn() ? [['giveaway', '🎁', 'tab_gw']] : []), ['top', '🏆', 'tab_top'], ['shop', '🛒', 'tab_shop'], ['profile', '👤', 'tab_profile']]; // конкурсы — баннер на главной и кнопка в профиле
 const PARENT = { quiz: 'home', word: 'home', emoji: 'home', blitz: 'home', wordfree: 'home', tquiz: 'home', emojifree: 'home', contests: 'profile', mod: 'profile', room: 'home', lies: 'home', groups: 'home', detective: 'home', about: 'home', aboutnew: 'about', aboutplay: 'home' };
 const $tabs = document.getElementById('tabs');
 // Значки вкладок: «Друзья» — цветная плитка, «Профиль» — твоя аватарка в рамке
@@ -452,7 +456,7 @@ function renderTabs(name) {
   $tabs.hidden = !show;
   document.body.classList.toggle('has-tabs', show);
   if (show) $tabs.innerHTML = TABS.map(([id, ic, key]) =>
-    `<button class="tab ${id === name ? 'on' : ''}" data-go="${id}" ${id === name ? 'aria-current="page"' : ''}><span>${tabIcon(id, ic)}</span>${t(key)}${id === 'friends' && FR.incoming.length ? `<em class="badge">${FR.incoming.length}</em>` : ''}</button>`).join('');
+    `<button class="tab ${id === name ? 'on' : ''}" data-go="${id}" ${id === name ? 'aria-current="page"' : ''}><span>${tabIcon(id, ic)}</span>${key === 'tab_gw' ? L2('Розыгрыш', 'Giveaway') : t(key)}${id === 'friends' && FR.incoming.length ? `<em class="badge">${FR.incoming.length}</em>` : ''}</button>`).join('');
 }
 $tabs.addEventListener('click', e => {
   const b = e.target.closest('[data-go]');
@@ -471,7 +475,7 @@ function go(name) {
   setBack(!!PARENT[name]);
   if (!same) { window.scrollTo(0, 0); $app.classList.remove('enter'); void $app.offsetWidth; $app.classList.add('enter'); }
   if (name === 'arcade') name = screen = 'home'; // старое имя вкладки
-  ({ home: renderHome, contests: renderContests, lies: renderLies, detective: renderDetective, about: renderAbout, aboutnew: renderAboutNew, aboutplay: renderAboutPlay, tquiz: renderTquiz, emojifree: renderEmojiFree, mod: renderMod, groups: renderGroups, friends: renderFriends, shop: renderShop, top: renderTop, room: renderRoom, profile: renderProfile, quiz: renderQuiz, emoji: renderEmoji, blitz: renderBlitz,
+  ({ home: renderHome, giveaway: renderGiveaway, contests: renderContests, lies: renderLies, detective: renderDetective, about: renderAbout, aboutnew: renderAboutNew, aboutplay: renderAboutPlay, tquiz: renderTquiz, emojifree: renderEmojiFree, mod: renderMod, groups: renderGroups, friends: renderFriends, shop: renderShop, top: renderTop, room: renderRoom, profile: renderProfile, quiz: renderQuiz, emoji: renderEmoji, blitz: renderBlitz,
      word: () => renderWord(false), wordfree: () => renderWord(true) })[name]();
   renderTabs(name);
   if (same) window.scrollTo(0, y);
@@ -757,7 +761,7 @@ function renderHome() {
   const soon = n => Array.from({ length: (4 - n % 4) % 4 }, () => `<div class="gtile soon" aria-hidden="true"><span class="mi">${gi('soon')}</span><b>${L2('Скоро', 'Soon')}</b><small>${L2('новая игра', 'new game')}</small></div>`).join('');
   const mini = (attr, ic, title, sub) => `<button class="gtile press" ${attr}><span class="mi" aria-hidden="true">${ic}</span><b>${title}</b>${sub != null ? `<small>${sub}</small>` : ''}</button>`;
   $app.innerHTML = `${topBar()}
-    <div id="cbanner"></div>
+    ${gwBanner()}<div id="cbanner"></div>
     <div class="homecols">
     <section class="mp homemp hc-friends">
       <div class="mp-head"><span class="mp-icon noico" aria-hidden="true">${ico('friends', 'orange', 44)}</span>
@@ -3163,6 +3167,69 @@ function onBoom(m) {
   else try { tg.HapticFeedback.impactOccurred('heavy'); } catch (e) {}
 }
 
+// ---------- Розыгрыш 2 подарков (по очкам недели 📅 + подписка на канал) ----------
+const gwLeft = () => Math.max(0, Math.floor((GW.end - Date.now()) / 1000));
+const gwClock = s => { const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), x = s % 60;
+  return (d ? d + L2(' д ', 'd ') : '') + [h, m, x].map(v => String(v).padStart(2, '0')).join(':'); };
+const gwPics = cls => `<span class="gwpics ${cls || ''}" aria-hidden="true">${GW.prizes.map(p => `<img src="${p.img}" alt="" draggable="false">`).join('')}<i>✦</i><i>✦</i></span>`;
+const GW_CH = '@brizgames';
+function gwBanner() {
+  if (!gwOn()) return '';
+  const over = !gwLeft();
+  return `<button class="gwban press" data-go="giveaway">${gwPics()}
+    <span class="gw-t"><b>${L2('Розыгрыш 2 подарков', '2 gifts giveaway')}</b><small>${over ? L2('Итоги подведены', 'Results are in') : L2('Итоги в ночь на 1 января', 'Results on New Year’s night')}</small></span>
+    <span class="gw-pill">${over ? L2('Итоги', 'Results') : L2('Условия', 'Rules')} ›</span></button>`;
+}
+let gwTop = null;
+function renderGiveaway() {
+  const over = !gwLeft();
+  const prize = (p, i) => `<div class="gwprize p${i + 1}"><img src="${p.img}" alt="${esc(p.name)}" draggable="false">
+    <span class="gwplace">${['🥇', '🥈'][i]} ${i + 1} ${L2('место', 'place')}</span><b>${esc(p.name)}</b></div>`;
+  $app.innerHTML = `${topBar()}
+    <section class="gwhero">${gwPics('big')}
+      <h2>${L2('Розыгрыш 2 подарков', '2 gifts giveaway')}</h2>
+      <div class="gwclock">${over ? L2('Итоги подведены', 'Results are in') : `<small>${L2('До итогов', 'Ends in')}</small><b id="gwcd">${gwClock(gwLeft())}</b>`}</div>
+    </section>
+    <div class="gwprizes">${GW.prizes.map(prize).join('')}</div>
+    <section class="gwcard"><h3>${L2('Условия', 'How to win')}</h3><ol class="gwsteps">
+      <li><i>1</i><span><b>${L2('Играй в Briz', 'Play Briz')}</b><small>${L2('Двое лучших по очкам 📅 — забирают подарки', 'Top 2 by 📅 points win the gifts')}</small></span></li>
+      <li><i>2</i><span><b>${L2('Подпишись на ', 'Follow ')}${GW_CH}</b></span><span id="gwsub"></span></li>
+    </ol></section>
+    <section class="gwcard"><h3>${over ? L2('Итоги', 'Final standings') : L2('Таблица', 'Standings')}</h3><div id="gwlist" class="toplist">${gwList()}</div></section>`;
+  afterTop();
+  gwSubBtn();
+  if (inTelegram) api('/api/top', { board: 'gw' }).then(({ data }) => { gwTop = data; if (screen !== 'giveaway') return; const el = document.getElementById('gwlist'); if (el) el.innerHTML = gwList(); gwSubBtn(); }).catch(() => {});
+  const tick = () => { const el = document.getElementById('gwcd'); if (!el) return; if (!gwLeft()) return go('giveaway'); el.textContent = gwClock(gwLeft()); };
+  const timer = setInterval(tick, 1000);
+  // вернулся из канала — перепроверим подписку
+  const onVis = () => { if (!document.hidden && screen === 'giveaway' && inTelegram) api('/api/top', { board: 'gw' }).then(({ data }) => { gwTop = data; const el = document.getElementById('gwlist'); if (el) el.innerHTML = gwList(); gwSubBtn(); }).catch(() => {}); };
+  document.addEventListener('visibilitychange', onVis);
+  cleanup = () => { clearInterval(timer); document.removeEventListener('visibilitychange', onVis); };
+}
+function gwSubBtn() {
+  const el = document.getElementById('gwsub');
+  if (!el) return;
+  const sub = gwTop && gwTop.sub;
+  el.innerHTML = sub ? `<em class="gwok">✓ ${L2('Готово', 'Done')}</em>` : `<button class="gwgo">${L2('Подписаться', 'Follow')}</button>`;
+  const b = el.querySelector('button');
+  if (b) b.onclick = () => { tap(); const u = 'https://t.me/' + GW_CH.slice(1); inTelegram ? tg.openTelegramLink(u) : window.open(u); };
+}
+function gwList() {
+  if (!inTelegram && !gwTop) return `<p class="small center">${t('top_tg')}</p>`;
+  if (!gwTop) return `<p class="small center">${t('loading')}</p>`;
+  const subs = gwTop.subs || {};
+  const rows = gwTop.top.slice(0, 5).map((r, i) => {
+    const nosub = (r.me ? gwTop.sub : subs[r.id]) === false;
+    return `<div class="trow ${r.me ? 'me' : ''} ${i < 2 ? 'gwwin' : ''}">
+    <span class="tplace">${['🥇', '🥈', '🥉'][i] || i + 1}</span>${ava(r, 'rk')}<b>${esc(r.name)}${r.me ? ' ' + t('you') : ''}${nosub ? `<small class="gwnosub">${L2('не подписан', 'not following')}</small>` : ''}</b>
+    ${i < 2 ? `<img class="gwmini" src="${GW.prizes[i].img}" alt="">` : ''}<span class="twins">${r.v} 📅</span></div>`; }).join('');
+  const me = gwTop.me;
+  const gap = me.place > 2 && gwTop.top[1] ? gwTop.top[1].v - me.v + 1 : 0;
+  return `<div class="tme">${me.place ? L2('Ты на ', 'You are ') + '<b>' + me.place + L2('-м месте', ' place') + '</b> · <b>' + me.v + ' 📅</b>' : L2('Сыграй любую игру, чтобы попасть в таблицу', 'Play any game to get on the board')}${gap > 0 && gwLeft() ? `<br><span class="small">${L2('До 2 места: ', 'To 2nd place: ')}${gap} 📅</span>` : ''}</div>
+    ${rows || `<p class="small center">${t('top_empty')}</p>`}
+    <p class="small center gwfine">${L2('Без подписки подарок уйдёт следующему в таблице', 'No follow — the gift goes to the next player')}</p>`;
+}
+
 // ---------- Конкурсы ----------
 let CT = { list: [], admin: false, me: { briz: 0, streak: 0 }, channel: '@brizgames', at: 0 };
 const fmtLeft = sec => sec >= 3600 ? `${Math.floor(sec / 3600)} ${t('c_h')} ${Math.floor(sec % 3600 / 60)} ${t('c_m')}` : `${Math.max(1, Math.ceil(sec / 60))} ${t('c_m')}`;
@@ -3532,7 +3599,7 @@ function renderTop() {
 }
 
 // Открыть экран по ссылке (#word, #profile…) или комнату по приглашению (?startapp=r_КОД)
-const START = [...GAMES.map(g => g.id), 'contests', 'friends', 'shop', 'top', 'profile', 'blitz', 'wordfree', 'lies', 'tquiz', 'emojifree', 'detective', 'about'];
+const START = [...GAMES.map(g => g.id), 'giveaway', 'contests', 'friends', 'shop', 'top', 'profile', 'blitz', 'wordfree', 'lies', 'tquiz', 'emojifree', 'detective', 'about'];
 // комната приходит либо в start_param (прямая ссылка), либо в ?room= (кнопка от бота)
 const startParam = inTelegram && tg.initDataUnsafe && tg.initDataUnsafe.start_param || '';
 // Откуда открыли: рекламная ссылка (s_метка) или приглашение — для статистики в админке

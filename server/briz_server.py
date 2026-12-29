@@ -982,6 +982,9 @@ def week_start():
     return monday * 86400 - 3 * 3600
 
 
+GW_FROM, GW_TO, GW_END = "2026-12-28", "2026-12-31", 1798750800  # розыгрыш 2 подарков: конец — 1.01.2027 00:00 МСК
+
+
 def week_days():
     """Неделя по дням игры (а не по времени отправки): с понедельника по воскресенье, даты в формате YYYY-MM-DD."""
     mon = datetime.datetime.fromtimestamp(week_start() + 3 * 3600, datetime.timezone.utc).date()
@@ -1319,6 +1322,35 @@ async def is_subscribed(uid, fresh=False):
     return st in ("member", "administrator", "creator") or (st == "restricted" and bool(r.get("is_member")))
 
 
+gw_sub_cache = {}  # uid -> (время проверки, подписан ли) — чтобы не дёргать Telegram на каждое открытие
+
+
+gw_sub_wait = {}  # uid -> идущая проверка: одновременные запросы ждут её, а не спрашивают Telegram ещё раз
+
+
+async def gw_sub(uid):
+    hit = gw_sub_cache.get(uid)
+    if hit and time.time() - hit[0] < (600 if hit[1] is True else 15):
+        return hit[1]
+    if uid in gw_sub_wait:
+        return await asyncio.shield(gw_sub_wait[uid])
+    fut = gw_sub_wait[uid] = asyncio.ensure_future(is_subscribed(uid))
+    try:
+        v = await asyncio.shield(fut)
+    finally:
+        gw_sub_wait.pop(uid, None)
+    gw_sub_cache[uid] = (time.time(), v)
+    return v
+
+
+async def gw_subs(uid, ids):
+    """Розыгрыш: подписан ли я и игроки из топ-5 на канал (подарки — только подписанным)."""
+    ids = list(dict.fromkeys([uid, *ids]))
+    res = await asyncio.gather(*(gw_sub(i) for i in ids))
+    m = dict(zip(ids, res))
+    return {"sub": m[uid], "subs": {str(i): m[i] for i in ids if i != uid}, "channel": CHANNEL}
+
+
 def contest_view(row, uid):
     cid, title, prize, min_briz, min_streak, need_sub, ends_at, status, winner, seed, seed_hash, snapshot = row
     n = db.execute("SELECT COUNT(*) FROM contest_entries WHERE contest_id = ?", (cid,)).fetchone()[0]
@@ -1640,7 +1672,7 @@ async def api_top(request):
     user = check_init_data(body.get("initData")) if body else None
     if not user:
         return reply(request, {"error": "auth"}, 401)
-    board = body.get("board") if body.get("board") in ("streak", "briz", "week", "rating_bomb", "rating_chess") else "briz"
+    board = body.get("board") if body.get("board") in ("streak", "briz", "week", "gw", "rating_bomb", "rating_chess") else "briz"
     uid = user["id"]
     if board.startswith("rating_"):
         game = board.split("_")[1]
@@ -1650,12 +1682,15 @@ async def api_top(request):
         mon, nxt = week_days()
         q = f"""SELECT u.id, COALESCE(u.nick, u.first_name), u.frame, SUM(b.amount) AS v FROM briz_log b JOIN users u ON u.id = b.uid
                 WHERE b.day >= '{mon}' AND b.day < '{nxt}' AND b.src != 'migrate' GROUP BY u.id HAVING v > 0"""
+    elif board == "gw":  # новогодний розыгрыш: очки недели (📅) с 28.12 до полуночи 31.12→1.01 по Москве, после — заморожено
+        q = f"""SELECT u.id, COALESCE(u.nick, u.first_name), u.frame, SUM(b.amount) AS v, MAX(b.ts) AS lt FROM briz_log b JOIN users u ON u.id = b.uid
+                WHERE b.day >= '{GW_FROM}' AND b.day <= '{GW_TO}' AND b.ts < {GW_END} AND b.src != 'migrate' GROUP BY u.id HAVING v > 0"""
     elif board == "streak":  # текущая серия: живая, если играл сегодня или вчера по своему местному времени
         q = """SELECT id, COALESCE(nick, first_name), frame, cur_streak AS v FROM users
                WHERE cur_streak > 0 AND streak_day >= date('now', printf('%+d minutes', COALESCE(tz, 180) - 1440))"""
     else:
         q = "SELECT id, COALESCE(nick, first_name), frame, briz AS v FROM users WHERE briz > 0"
-    top = db.execute(q + " ORDER BY v DESC LIMIT 30").fetchall()
+    top = db.execute(q + (" ORDER BY v DESC, lt ASC LIMIT 30" if board == "gw" else " ORDER BY v DESC LIMIT 30")).fetchall()  # ничья в розыгрыше: выше тот, кто набрал раньше
     mine = db.execute(f"SELECT v FROM ({q}) WHERE id = ?" if board != "points" else f"SELECT v FROM ({q}) WHERE id = ?", (uid,)).fetchone()
     my_v = mine[0] if mine else 0
     place = db.execute(f"SELECT COUNT(*) FROM ({q}) WHERE v > ?", (my_v,)).fetchone()[0] + 1 if my_v else None
@@ -1664,6 +1699,7 @@ async def api_top(request):
         "top": [{"me": r[0] == uid, "id": r[0], "av": ava_sig(r[0]), "name": r[1] or "Игрок", "frame": r[2] or "breeze", "v": r[3]} for r in top],
         "me": {"v": my_v, "place": place},
         "online": len(hub.conns),
+        **(await gw_subs(uid, [r[0] for r in top[:5]]) if board == "gw" else {}),
     })
 
 
@@ -2099,7 +2135,7 @@ async def on_start(app):
     migrate_streaks()
     app["tasks"] = [asyncio.create_task(bot_loop()), asyncio.create_task(cleanup_cards()), asyncio.create_task(hub.tick()),
                    asyncio.create_task(watch_main_app()), asyncio.create_task(contests_loop()),
-                    asyncio.create_task(reminders_loop())]
+                    asyncio.create_task(reminders_loop()), asyncio.create_task(admin.play_time_loop())]
 
 
 async def on_stop(app):
