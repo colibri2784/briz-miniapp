@@ -3620,6 +3620,7 @@ if (inviteCode) {
   S.onboarded = true; // по приглашению — сразу в комнату, без приветствия
   joinRoom(inviteCode);
 } else if (/^[A-Z0-9]{6}$/.test(aqParam)) { S.onboarded = true; AQ.code = aqParam; go('aboutplay'); // по ссылке на «Викторину про меня»
+} else if (startParam === 'giveaway' && gwOn()) { S.onboarded = true; go('giveaway'); // кнопка из поста в канале: t.me/brizgames_bot/Briz?startapp=giveaway
 } else go(START.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'home');
 syncFromServer();
 if (inTelegram) net(); // сразу на связи: приглашения и заявки от друзей приходят в любой момент
