@@ -529,6 +529,52 @@ async def gift_send(request):
     return web.json_response({"ok": True, "balance": bal2, "price": price})
 
 
+# ---------- рейтинги и конкурсы ----------
+BOARD_NAMES = {"briz": "Briz", "week": "Неделя", "streak": "Серия", "gw": "Розыгрыш", "rating_bomb": "Бомба", "rating_chess": "Шахматы"}
+
+
+def _board_rows(board, limit=500):
+    sql_ = S["top_query"](board)
+    order = " ORDER BY v DESC, lt ASC" if board == "gw" else " ORDER BY v DESC"
+    rows = q(f"SELECT t.*, u.username, u.created_at FROM ({sql_}) t JOIN users u ON u.id = t.id{order} LIMIT {int(limit)}")
+    out = []
+    for i, r in enumerate(rows):
+        d = {"place": i + 1, "id": r[0], "name": r[1] or "Игрок", "v": r[3], "username": r[-2], "created": r[-1]}
+        if board == "gw":
+            d["lt"] = r[4]
+        out.append(d)
+    return out
+
+
+async def boards(request):
+    _need(request)
+    board = request.query.get("board", "briz")
+    if board not in S["top_boards"]:
+        board = "briz"
+    rows = _board_rows(board)
+    return web.json_response({"board": board, "boards": [[b, BOARD_NAMES.get(b, b)] for b in S["top_boards"]], "rows": rows})
+
+
+async def contests(request):
+    _need(request)
+    gw = S["gw"]
+    top = _board_rows("gw", 10)
+    subs = await asyncio.gather(*(S["gw_sub"](r["id"]) for r in top))
+    for r, sub in zip(top, subs):
+        r["sub"] = sub
+        # откуда очки — для ручной проверки на накрутку
+        r["src"] = [list(x) for x in q("""SELECT src, SUM(amount), COUNT(DISTINCT day) FROM briz_log WHERE uid = ? AND day >= ? AND day <= ? AND ts < ? AND src != 'migrate'
+                                          GROUP BY src ORDER BY 2 DESC""", (r["id"], gw["from"], gw["to"], gw["end"]))]
+    total = q(f"SELECT COUNT(*) FROM ({S['top_query']('gw')})")[0][0]
+    old = q("""SELECT c.id, c.title, c.prize, c.status, c.ends_at, c.winner, COALESCE(u.nick, u.first_name), u.username,
+                      (SELECT COUNT(*) FROM contest_entries e WHERE e.contest_id = c.id)
+               FROM contests c LEFT JOIN users u ON u.id = c.winner ORDER BY c.id DESC LIMIT 50""")
+    return web.json_response({
+        "gw": {"title": "Розыгрыш 2 NFT-подарков", "prizes": ["Xmas Stocking #206302", "Snake Box #159686"], "from": gw["from"], "to": gw["to"],
+               "end": gw["end"], "channel": gw["channel"], "players": total, "top": top},
+        "contests": [dict(zip(["id", "title", "prize", "status", "ends", "winner", "wname", "wuser", "entries"], r)) for r in old]})
+
+
 def routes(app):
     app.router.add_get("/admin", page)
     app.router.add_get("/admin/login", login)
@@ -542,5 +588,7 @@ def routes(app):
     app.router.add_get("/admin/api/links", links)
     app.router.add_post("/admin/api/links/new", link_new)
     app.router.add_post("/admin/api/links/del", link_del)
+    app.router.add_get("/admin/api/boards", boards)
+    app.router.add_get("/admin/api/contests", contests)
     app.router.add_get("/admin/api/gift", gift_info)
     app.router.add_post("/admin/api/gift", gift_send)

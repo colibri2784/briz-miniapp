@@ -1314,10 +1314,18 @@ sub_slots = asyncio.Semaphore(8)
 
 async def is_subscribed(uid, fresh=False):
     """True — подписан, False — нет, None — Telegram не ответил (бот не админ канала или сбой)."""
-    async with sub_slots:
-        r = await tg("getChatMember", {"chat_id": CHANNEL, "user_id": uid}, timeout=8)
-    if r is None:
+    try:
+        async with sub_slots, session.post(API + "getChatMember", json={"chat_id": CHANNEL, "user_id": uid}, timeout=ClientTimeout(total=8)) as resp:
+            data = await resp.json(content_type=None)
+    except Exception as e:  # noqa: BLE001 — сеть Telegram недоступна
+        log.warning("getChatMember failed: %s", type(e).__name__)
         return None
+    if not data.get("ok"):
+        if "PARTICIPANT_ID_INVALID" in str(data.get("description")):  # ни разу не был в канале — значит, не подписан
+            return False
+        log.warning("getChatMember: %s", data.get("description"))
+        return None
+    r = data["result"]
     st = r.get("status")
     return st in ("member", "administrator", "creator") or (st == "restricted" and bool(r.get("is_member")))
 
@@ -1665,6 +1673,28 @@ async def tg_invite(user, code, join_text, text, photo=None):
     }, timeout=10)
 
 
+TOP_BOARDS = ("streak", "briz", "week", "gw", "rating_bomb", "rating_chess")
+
+
+def top_query(board):
+    """SQL рейтинга: столбцы id, имя, рамка, v (у розыгрыша ещё lt — когда набрал последнее очко). board — из TOP_BOARDS."""
+    if board.startswith("rating_"):
+        game = board.split("_")[1]
+        return f"""SELECT u.id, COALESCE(u.nick, u.first_name), u.frame, r.rating AS v
+                FROM ratings r JOIN users u ON u.id = r.user_id WHERE r.game = '{game}' AND r.games > 0"""
+    elif board == "week":  # заработано Briz с понедельника (по Москве)
+        mon, nxt = week_days()
+        return f"""SELECT u.id, COALESCE(u.nick, u.first_name), u.frame, SUM(b.amount) AS v FROM briz_log b JOIN users u ON u.id = b.uid
+                WHERE b.day >= '{mon}' AND b.day < '{nxt}' AND b.src != 'migrate' GROUP BY u.id HAVING v > 0"""
+    elif board == "gw":  # новогодний розыгрыш: очки недели (📅) с 28.12 до полуночи 31.12→1.01 по Москве, после — заморожено
+        return f"""SELECT u.id, COALESCE(u.nick, u.first_name), u.frame, SUM(b.amount) AS v, MAX(b.ts) AS lt FROM briz_log b JOIN users u ON u.id = b.uid
+                WHERE b.day >= '{GW_FROM}' AND b.day <= '{GW_TO}' AND b.ts < {GW_END} AND b.src != 'migrate' GROUP BY u.id HAVING v > 0"""
+    elif board == "streak":  # текущая серия: живая, если играл сегодня или вчера по своему местному времени
+        return """SELECT id, COALESCE(nick, first_name), frame, cur_streak AS v FROM users
+               WHERE cur_streak > 0 AND streak_day >= date('now', printf('%+d minutes', COALESCE(tz, 180) - 1440))"""
+    return "SELECT id, COALESCE(nick, first_name), frame, briz AS v FROM users WHERE briz > 0"
+
+
 async def api_top(request):
     """Три рейтинга: streak — лучшая серия дней, points — очки за игры с людьми (3 за победу + 1 за участие),
     briz — заработанные Briz. Возвращает топ-30 и место игрока."""
@@ -1672,24 +1702,9 @@ async def api_top(request):
     user = check_init_data(body.get("initData")) if body else None
     if not user:
         return reply(request, {"error": "auth"}, 401)
-    board = body.get("board") if body.get("board") in ("streak", "briz", "week", "gw", "rating_bomb", "rating_chess") else "briz"
+    board = body.get("board") if body.get("board") in TOP_BOARDS else "briz"
     uid = user["id"]
-    if board.startswith("rating_"):
-        game = board.split("_")[1]
-        q = f"""SELECT u.id, COALESCE(u.nick, u.first_name), u.frame, r.rating AS v
-                FROM ratings r JOIN users u ON u.id = r.user_id WHERE r.game = '{game}' AND r.games > 0"""
-    elif board == "week":  # заработано Briz с понедельника (по Москве)
-        mon, nxt = week_days()
-        q = f"""SELECT u.id, COALESCE(u.nick, u.first_name), u.frame, SUM(b.amount) AS v FROM briz_log b JOIN users u ON u.id = b.uid
-                WHERE b.day >= '{mon}' AND b.day < '{nxt}' AND b.src != 'migrate' GROUP BY u.id HAVING v > 0"""
-    elif board == "gw":  # новогодний розыгрыш: очки недели (📅) с 28.12 до полуночи 31.12→1.01 по Москве, после — заморожено
-        q = f"""SELECT u.id, COALESCE(u.nick, u.first_name), u.frame, SUM(b.amount) AS v, MAX(b.ts) AS lt FROM briz_log b JOIN users u ON u.id = b.uid
-                WHERE b.day >= '{GW_FROM}' AND b.day <= '{GW_TO}' AND b.ts < {GW_END} AND b.src != 'migrate' GROUP BY u.id HAVING v > 0"""
-    elif board == "streak":  # текущая серия: живая, если играл сегодня или вчера по своему местному времени
-        q = """SELECT id, COALESCE(nick, first_name), frame, cur_streak AS v FROM users
-               WHERE cur_streak > 0 AND streak_day >= date('now', printf('%+d minutes', COALESCE(tz, 180) - 1440))"""
-    else:
-        q = "SELECT id, COALESCE(nick, first_name), frame, briz AS v FROM users WHERE briz > 0"
+    q = top_query(board)
     top = db.execute(q + (" ORDER BY v DESC, lt ASC LIMIT 30" if board == "gw" else " ORDER BY v DESC LIMIT 30")).fetchall()  # ничья в розыгрыше: выше тот, кто набрал раньше
     mine = db.execute(f"SELECT v FROM ({q}) WHERE id = ?" if board != "points" else f"SELECT v FROM ({q}) WHERE id = ?", (uid,)).fetchone()
     my_v = mine[0] if mine else 0
@@ -2037,6 +2052,8 @@ def has_pending_gift(uid):
 
 
 admin.S["gift_info"], admin.S["send_gift"] = _gift_info, _send_gift
+admin.S["top_query"], admin.S["top_boards"], admin.S["gw_sub"] = top_query, TOP_BOARDS, gw_sub
+admin.S["gw"] = {"from": GW_FROM, "to": GW_TO, "end": GW_END, "channel": CHANNEL}
 
 
 async def admin_cmd(msg):

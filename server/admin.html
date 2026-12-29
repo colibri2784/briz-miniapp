@@ -53,6 +53,8 @@ tbody tr.click:hover { background: var(--card2); }
 .tbl { overflow: auto; max-height: 72vh; border-radius: 12px; }
 .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--good); margin-right: 6px; vertical-align: 1px; }
 .pill { display: inline-block; padding: 1px 8px; border-radius: 99px; background: var(--card2); font-size: 12px; color: var(--mut); margin-right: 4px; }
+a.pill { text-decoration: none; font-size: 14px; padding: 6px 14px; }
+a.pill.on { background: #fff; color: #000; font-weight: 700; }
 input, textarea, select { font: inherit; color: var(--text); background: var(--card2); border: 1px solid var(--line); border-radius: 12px; padding: 9px 12px; }
 textarea { width: 100%; min-height: 120px; font: 14px/1.4 ui-monospace, Menlo, monospace; }
 .toolbar { display: flex; gap: 10px; align-items: center; margin-bottom: 12px; flex-wrap: wrap; }
@@ -105,7 +107,7 @@ function showLogin() {
   $('#root').innerHTML = `<div class="login card"><h1>Briz · Админка</h1><p class="mut">Чтобы войти, напиши боту <b>/admin</b> — он пришлёт ссылку для входа (действует 10 минут).<br>Или открой «Профиль → Админка» в приложении.</p></div>`;
 }
 function shell(inner) {
-  const T = [['overview', 'Обзор'], ['games', 'Игры'], ['users', 'Пользователи'], ['feed', 'Лента'], ['rooms', 'Комнаты'], ['links', 'Ссылки'], ['sql', 'Запросы']];
+  const T = [['overview', 'Обзор'], ['games', 'Игры'], ['users', 'Пользователи'], ['feed', 'Лента'], ['rooms', 'Комнаты'], ['boards', 'Рейтинги'], ['contests', 'Конкурсы'], ['links', 'Ссылки'], ['sql', 'Запросы']];
   $('#root').innerHTML = `<header><h1>Админка</h1><span class="upd" id="upd"></span><span class="sp"></span><button id="refresh">Обновить</button><button id="out">Выйти</button></header>
     <nav class="tabs">${T.map(([id, n]) => `<button data-tab="${id}" class="${(tab.split(':')[0] === id) ? 'on' : ''}">${n}</button>`).join('')}</nav><main id="main">${inner || ''}</main>`;
   document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => go(b.dataset.tab));
@@ -241,6 +243,36 @@ async function rFeed() {
     <div class="list">${d.items.map(e => `<div class="ev"><span class="t" title="${dt(e.ts)}">${ago(e.ts)}</span><a href="#user:${e.uid}">${esc(e.name || e.uid)}</a><span>${evText(e)}</span></div>`).join('') || '<p class="mut">Событий пока нет.</p>'}</div></div>`;
   $('#fev').onchange = e => { feedEv = e.target.value; rFeed(); };
 }
+const uname = r => `<a href="#user:${r.id}"><b>${esc(r.name)}</b></a>${r.username ? ` <span class="mut">@${esc(r.username)}</span>` : ''}`;
+const medal = i => ['🥇', '🥈', '🥉'][i - 1] || i;
+async function rBoards(board) {
+  const d = await api('boards?board=' + encodeURIComponent(board || 'briz'));
+  const unit = { briz: 'Briz', week: 'Briz за неделю', streak: 'дней подряд', gw: 'очков', rating_bomb: 'рейтинг', rating_chess: 'рейтинг' }[d.board] || '';
+  $('#main').innerHTML = `<p>${d.boards.map(([b, n]) => `<a class="pill ${b === d.board ? 'on' : ''}" href="#boards:${b}">${n}</a>`).join(' ')}</p>
+    <div class="card"><div class="k">${d.rows.length} игроков · ${unit}</div>
+    <table><thead><tr><th class="n">#</th><th>Игрок</th><th class="n">${esc(unit)}</th><th class="n">Пришёл</th>${d.board === 'gw' ? '<th class="n">Последнее очко</th>' : ''}</tr></thead>
+    <tbody>${d.rows.map(r => `<tr><td class="n">${medal(r.place)}</td><td>${uname(r)}</td><td class="n"><b>${fmt(r.v)}</b></td><td class="n">${dt(r.created).slice(0, 5)}</td>${d.board === 'gw' ? `<td class="n">${dt(r.lt)}</td>` : ''}</tr>`).join('') || '<tr><td colspan="5" class="mut">Пока пусто</td></tr>'}</tbody></table></div>`;
+}
+const SRC_NAMES = { mp: 'игры с друзьями', streak: 'бонус за серию', quiz: 'викторина дня', word: 'слово дня', worden: 'слово дня EN', emoji: 'эмодзи дня', solo: 'одиночные', wordfree: 'слово без лимита', day: 'день' };
+async function rContests() {
+  const d = await api('contests'), g = d.gw, left = g.end - Date.now() / 1000;
+  const subTxt = v => v === true ? '<span style="color:#5fe3a1">✓ подписан</span>' : v === false ? '<span class="err">✗ не подписан</span>' : '<span class="mut">не проверить</span>';
+  $('#main').innerHTML = `<div class="grid" style="margin-bottom:14px">
+      ${card('Розыгрыш', left > 0 ? 'идёт' : 'закончен', left > 0 ? `до итогов ${Math.floor(left / 86400)} д ${Math.floor(left % 86400 / 3600)} ч ${Math.floor(left % 3600 / 60)} мин` : 'таблица заморожена')}
+      ${card('Участников', fmt(g.players), `очки с ${g.from.slice(8)}.${g.from.slice(5, 7)} по ${g.to.slice(8)}.${g.to.slice(5, 7)}`)}
+      ${card('Призы', '2', g.prizes.map(esc).join('<br>'))}
+      ${card('Условие', esc(g.channel), 'подписка на канал')}</div>
+    <div class="card" style="margin-bottom:14px"><div class="k">${esc(g.title)} · топ-10 (подарки получают первые двое подписанных)</div>
+    <table><thead><tr><th class="n">#</th><th>Игрок</th><th class="n">Очки</th><th>Подписка</th><th>Откуда очки (сумма · дней)</th><th class="n">Пришёл</th></tr></thead><tbody>
+    ${g.top.map(r => `<tr><td class="n">${medal(r.place)}</td><td>${uname(r)}</td><td class="n"><b>${fmt(r.v)}</b></td><td>${subTxt(r.sub)}</td>
+      <td class="mut">${r.src.map(([s, a, n]) => `${esc(SRC_NAMES[s] || s)} ${fmt(a)} · ${n}`).join(', ')}</td><td class="n">${dt(r.created).slice(0, 5)}</td></tr>`).join('') || '<tr><td colspan="6" class="mut">Пока никто не набрал очков</td></tr>'}
+    </tbody></table></div>
+    <div class="card"><div class="k">Конкурсы в приложении (случайный розыгрыш)</div>
+    <table><thead><tr><th class="n">ID</th><th>Название</th><th>Приз</th><th>Статус</th><th class="n">Конец</th><th class="n">Участников</th><th>Победитель</th></tr></thead><tbody>
+    ${d.contests.map(c => `<tr><td class="n">${c.id}</td><td>${esc(c.title)}</td><td>${esc(c.prize)}</td><td>${{ open: 'идёт', done: 'разыгран', cancelled: 'отменён', drawing: 'розыгрыш…' }[c.status] || esc(c.status)}</td>
+      <td class="n">${dt(c.ends)}</td><td class="n">${c.entries}</td><td>${c.winner ? uname({ id: c.winner, name: c.wname || c.winner, username: c.wuser }) : '—'}</td></tr>`).join('') || '<tr><td colspan="7" class="mut">Конкурсов не было</td></tr>'}
+    </tbody></table></div>`;
+}
 async function rRooms() {
   const d = await api('rooms');
   $('#main').innerHTML = `<div class="grid" style="margin-bottom:14px">${card('Онлайн', d.online, 'открыто приложение')}${card('Комнат', d.rooms.length, 'сейчас в памяти сервера')}</div>
@@ -304,7 +336,7 @@ async function render(manual) {
   const [t, arg] = tab.split(':');
   if (!$('#main')) shell(); else if (!manual) $('#main').innerHTML = '<p class="mut">Загрузка…</p>';
   document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === (t === 'user' ? 'users' : t)));
-  const fn = { links: rLinks, overview: rOverview, games: rGames, users: rUsers, user: () => rUser(arg), feed: rFeed, rooms: rRooms, sql: rSql }[t] || rOverview;
+  const fn = { links: rLinks, overview: rOverview, games: rGames, users: rUsers, user: () => rUser(arg), feed: rFeed, rooms: rRooms, boards: () => rBoards(arg), contests: rContests, sql: rSql }[t] || rOverview;
   try { await fn(); stamp(['overview', 'feed', 'rooms'].includes(t)); } catch (e) { if (e.message !== 'auth' && e.message !== 'stale') $('#main').innerHTML = `<p class="err">${esc(e.message)}</p>`; return; }
   if (['overview', 'feed', 'rooms'].includes(t)) timer = setInterval(async () => { if (document.hidden) return; try { await fn(); stamp(true); } catch (_) {} }, 15000);
 }
