@@ -36,10 +36,28 @@ def setup(db, db_path, hub, admin_ids, bot_token):
     db.execute("CREATE INDEX IF NOT EXISTS events_uid ON events (uid, ts)")
     db.execute("CREATE TABLE IF NOT EXISTS ad_links (code TEXT PRIMARY KEY, label TEXT, created INTEGER)")
     db.execute("CREATE TABLE IF NOT EXISTS gifts (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER, uid INTEGER, by INTEGER, stars INTEGER, ok INTEGER, text TEXT)")
-    for col, decl in (("platform", "TEXT"), ("app_ver", "INTEGER"), ("src", "TEXT")):
+    for col, decl in (("platform", "TEXT"), ("app_ver", "INTEGER"), ("src", "TEXT"), ("play_sec", "INTEGER DEFAULT 0")):
         if col not in [c[1] for c in db.execute("PRAGMA table_info(users)")]:
             db.execute(f"ALTER TABLE users ADD COLUMN {col} {decl}")
     db.commit()
+
+
+# ---------- время в игре ----------
+PLAY_TICK = 60
+
+
+async def play_time_loop():
+    """Раз в минуту +60 сек всем, у кого приложение открыто и не свёрнуто."""
+    while True:
+        await asyncio.sleep(PLAY_TICK)
+        try:
+            hub = S["hub"]
+            ids = [(PLAY_TICK, u) for u in list(hub.conns) if u not in hub.hidden]
+            if ids:
+                S["db"].executemany("UPDATE users SET play_sec = COALESCE(play_sec, 0) + ? WHERE id = ?", ids)
+                S["db"].commit()
+        except Exception:  # noqa: BLE001 — счётчик не должен ронять сервер
+            pass
 
 
 # ---------- журнал событий ----------
@@ -286,10 +304,11 @@ async def users_list(request):
                        (SELECT COUNT(DISTINCT day) FROM briz_log b WHERE b.uid = u.id AND src != 'migrate'),
                        (SELECT COUNT(*) FROM friends f WHERE f.from_id = u.id AND f.status = 'ok'),
                        (SELECT COUNT(*) FROM events e WHERE e.uid = u.id AND e.ev IN ('end','room') AND e.ts >= ?),
-                       (SELECT COALESCE(SUM(games),0) FROM stats s WHERE s.user_id = u.id)
+                       (SELECT COALESCE(SUM(games),0) FROM stats s WHERE s.user_id = u.id),
+                       COALESCE(u.play_sec, 0)
                 FROM users u ORDER BY COALESCE(u.seen_at, 0) DESC LIMIT 2000""", (now - 7 * 86400,))
     keys = ["id", "name", "username", "nick", "lang", "country", "platform", "created", "seen", "streak", "best", "can_write",
-            "notify", "ver", "briz", "days", "friends", "plays7", "room_games"]
+            "notify", "ver", "briz", "days", "friends", "plays7", "room_games", "play"]
     online = S["hub"].conns
     return web.json_response({"users": [dict(zip(keys, r), online=r[0] in online) for r in rows]})
 

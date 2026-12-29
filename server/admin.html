@@ -171,7 +171,8 @@ async function rGames() {
       d.briz.sort((a, b) => b.days - a.days).map(g => `<tr><td>${esc(g.name)}</td><td class="n">${fmt(g.days)}</td><td class="n">${fmt(g.players)}</td><td class="n">${fmt(g.briz)}</td></tr>`))}</div></div>`;
 }
 
-const UCOLS = [['name', 'Игрок'], ['seen', 'Был', 'n'], ['created', 'Пришёл', 'n'], ['days', 'Дней играл', 'n'], ['plays7', 'Игр за 7 дн', 'n'], ['room_games', 'Партий с друзьями', 'n'],
+const dur = s => { s = s || 0; if (s < 60) return s ? '<1 мин' : '—'; const m = Math.round(s / 60); return m < 60 ? m + ' мин' : Math.floor(m / 60) + ' ч' + (m % 60 ? ' ' + m % 60 + ' мин' : ''); };
+const UCOLS = [['name', 'Игрок'], ['seen', 'Был', 'n'], ['created', 'Пришёл', 'n'], ['days', 'Дней играл', 'n'], ['play', 'В игре', 'n'], ['plays7', 'Игр за 7 дн', 'n'], ['room_games', 'Партий с друзьями', 'n'],
   ['streak', 'Серия', 'n'], ['briz', 'Briz', 'n'], ['friends', 'Друзей', 'n'], ['lang', 'Язык'], ['country', 'Страна'], ['platform', 'Устройство']];
 async function rUsers() {
   usersCache = (await api('users')).users;
@@ -186,7 +187,7 @@ function drawUsers() {
   $('#cnt').textContent = `${list.length} из ${usersCache.length}`;
   $('#ut').innerHTML = `<table><thead><tr>${UCOLS.map(([k, n, c]) => `<th class="${c || ''}" data-sort="${k}">${n}${sort.k === k ? (sort.d > 0 ? ' ↑' : ' ↓') : ''}</th>`).join('')}</tr></thead><tbody>${list.map(u => `<tr class="click" data-u="${u.id}">
     <td>${u.online ? '<span class="dot" title="онлайн"></span>' : ''}<b>${esc(u.nick || u.name)}</b> ${u.username ? `<span class="mut">@${esc(u.username)}</span>` : ''}</td>
-    <td class="n">${ago(u.seen)}</td><td class="n">${dt(u.created).slice(0, 5)}</td><td class="n">${u.days}</td><td class="n">${u.plays7}</td><td class="n">${u.room_games}</td><td class="n">${u.streak || 0}</td>
+    <td class="n">${ago(u.seen)}</td><td class="n">${dt(u.created).slice(0, 5)}</td><td class="n">${u.days}</td><td class="n" title="${fmt(Math.round((u.play || 0) / 60))} мин">${dur(u.play)}</td><td class="n">${u.plays7}</td><td class="n">${u.room_games}</td><td class="n">${u.streak || 0}</td>
     <td class="n">${fmt(u.briz)}</td><td class="n">${u.friends}</td><td>${esc(u.lang || '')}</td><td>${esc(u.country || '')}</td><td>${esc(u.platform || '')}</td></tr>`).join('')}</tbody></table>`;
   document.querySelectorAll('[data-sort]').forEach(th => th.onclick = () => { const k = th.dataset.sort; sort = { k, d: sort.k === k ? -sort.d : (k === 'name' || k === 'lang' ? 1 : -1) }; drawUsers(); });
   document.querySelectorAll('[data-u]').forEach(tr => tr.onclick = () => go('user:' + tr.dataset.u));
@@ -205,7 +206,7 @@ function evText(e) {
 async function rUser(id) {
   const d = await api('user?id=' + encodeURIComponent(id)), u = d.user;
   const kv = [['ID', u.id], ['Username', u.username ? '@' + u.username : '—'], ['Ник в игре', u.nick || '—'], ['Пришёл', dt(u.created_at)], ['Был', u.online ? 'онлайн' : ago(u.seen_at) + ' назад'],
-    ['Язык / страна', `${u.lang || '—'} / ${u.country || '—'}`], ['Устройство', u.platform || '—'], ['Версия', u.app_ver || '—'], ['Серия / лучшая', `${u.cur_streak || 0} / ${u.best_streak || 0}`],
+    ['Язык / страна', `${u.lang || '—'} / ${u.country || '—'}`], ['Устройство', u.platform || '—'], ['Версия', u.app_ver || '—'], ['Серия / лучшая', `${u.cur_streak || 0} / ${u.best_streak || 0}`], ['Время в игре', dur(u.play_sec)],
     ['Можно писать', u.can_write ? 'да' : 'нет'], ['Напоминания', u.notify ? 'вкл' : 'выкл'], ['Рамка', u.frame || '—'], ['Купил', (u.owned || []).length + ' вещ.'],
     ['Рейтинг', d.ratings.map(r => `${gname(r.game)} ${r.rating}`).join(', ') || '—']];
   $('#main').innerHTML = `<button class="back" id="bk">← Все пользователи</button>
