@@ -1656,3 +1656,16 @@ body.inroom.inlobby #app { padding-bottom: calc(170px + env(safe-area-inset-bott
 .gwnosub { display: block; font-size: 11px; font-weight: 600; color: #ff9a7a; }
 .gwfine { margin: 6px 0 0; }
 .gwhero h2 { margin-bottom: 12px; }
+
+/* Нижние вкладки: свои 3D-плитки; активная — светлая рамка, свечение цвета плитки и искорки */
+#tabs .tab > span { height: 38px; }
+#tabs .tab, #tabs .tab.on { background: none !important; box-shadow: none !important; color: #a9c8ff; }
+#tabs .tab.on { color: #fff; }
+#tabs .tab:not(.on) > span, #tabs .tab.on > span { opacity: 1 !important; filter: none !important; }
+.tabimg { position: relative; width: 34px; height: 34px; border-radius: 10px; transition: transform .15s; }
+.tabimg img { width: 34px; height: 34px; display: block; border-radius: 10px; }
+.tab.on .tabimg { transform: scale(1.08); box-shadow: 0 0 0 2px rgb(255 255 255 / .75), 0 0 10px 2px var(--tc), 0 0 18px 4px color-mix(in srgb, var(--tc) 45%, transparent); }
+.tab.on .tabimg::before, .tab.on .tabimg::after { content: '✦'; position: absolute; color: #fff; line-height: 1; text-shadow: 0 0 4px #fff, 0 0 8px var(--tc); pointer-events: none; }
+.tab.on .tabimg::before { top: -7px; left: -6px; font-size: 11px; }
+.tab.on .tabimg::after { bottom: -6px; right: -6px; font-size: 8px; }
+.tab.on .tabava { box-shadow: 0 0 0 2px rgb(255 255 255 / .75), 0 0 12px 3px #2f8cff; border-radius: 50%; }

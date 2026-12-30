@@ -443,7 +443,8 @@ const PARENT = { quiz: 'home', word: 'home', emoji: 'home', blitz: 'home', wordf
 const $tabs = document.getElementById('tabs');
 // Значки вкладок: «Друзья» — цветная плитка, «Профиль» — твоя аватарка в рамке
 function tabIcon(id, ic) {
-  if (id === 'friends') return `<i class="noico tabico">${ico('friends', 'orange', 26)}</i>`;
+  const TI = { home: ['play', '#2f8cff'], friends: ['friends', '#ff8a1f'], giveaway: ['gift', '#ff3b55'], top: ['top', '#9b3dff'], shop: ['shop', '#22d3c5'] }[id];
+  if (TI) return `<i class="noico tabico tabimg" style="--tc:${TI[1]}"><img src="img/tab/${TI[0]}.png" alt="" draggable="false"></i>`;
   if (id === 'profile') {
     const u = inTelegram && tg.initDataUnsafe.user;
     const nm = myNick || (u && u.first_name) || '?';
