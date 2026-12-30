@@ -253,7 +253,7 @@ async function rBoards(board) {
     <table><thead><tr><th class="n">#</th><th>Игрок</th><th class="n">${esc(unit)}</th><th class="n">Пришёл</th>${d.board === 'gw' ? '<th class="n">Последнее очко</th>' : ''}</tr></thead>
     <tbody>${d.rows.map(r => `<tr><td class="n">${medal(r.place)}</td><td>${uname(r)}</td><td class="n"><b>${fmt(r.v)}</b></td><td class="n">${dt(r.created).slice(0, 5)}</td>${d.board === 'gw' ? `<td class="n">${dt(r.lt)}</td>` : ''}</tr>`).join('') || '<tr><td colspan="5" class="mut">Пока пусто</td></tr>'}</tbody></table></div>`;
 }
-const SRC_NAMES = { mp: 'игры с друзьями', streak: 'бонус за серию', quiz: 'викторина дня', word: 'слово дня', worden: 'слово дня EN', emoji: 'эмодзи дня', solo: 'одиночные', wordfree: 'слово без лимита', day: 'день' };
+const SRC_NAMES = { mp: 'игры с друзьями', streak: 'бонус за серию', quiz: 'викторина дня', word: 'слово дня', worden: 'слово дня EN', emoji: 'эмодзи дня', solo: 'одиночные', wordfree: 'слово без лимита', day: 'день', gwmp: 'игры с друзьями (без лимита)' };
 async function rContests() {
   const d = await api('contests'), g = d.gw, left = g.end - Date.now() / 1000;
   const subTxt = v => v === true ? '<span style="color:#5fe3a1">✓ подписан</span>' : v === false ? '<span class="err">✗ не подписан</span>' : '<span class="mut">не проверить</span>';

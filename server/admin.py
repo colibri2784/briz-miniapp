@@ -563,8 +563,11 @@ async def contests(request):
     for r, sub in zip(top, subs):
         r["sub"] = sub
         # откуда очки — для ручной проверки на накрутку
-        r["src"] = [list(x) for x in q("""SELECT src, SUM(amount), COUNT(DISTINCT day) FROM briz_log WHERE uid = ? AND day >= ? AND day <= ? AND ts < ? AND src != 'migrate'
-                                          GROUP BY src ORDER BY 2 DESC""", (r["id"], gw["from"], gw["to"], gw["end"]))]
+        r["src"] = [list(x) for x in q("""SELECT src, SUM(amount), COUNT(DISTINCT day) FROM (
+                                            SELECT src, amount, day FROM briz_log WHERE uid = ? AND day >= ? AND day <= ? AND ts < ? AND src != 'migrate'
+                                              AND NOT (src = 'mp' AND ts >= ?)
+                                            UNION ALL SELECT 'gwmp', amount, day FROM gw_pts WHERE uid = ? AND ts < ?)
+                                          GROUP BY src ORDER BY 2 DESC""", (r["id"], gw["from"], gw["to"], gw["end"], gw["uncap"], r["id"], gw["end"]))]
     total = q(f"SELECT COUNT(*) FROM ({S['top_query']('gw')})")[0][0]
     old = q("""SELECT c.id, c.title, c.prize, c.status, c.ends_at, c.winner, COALESCE(u.nick, u.first_name), u.username,
                       (SELECT COUNT(*) FROM contest_entries e WHERE e.contest_id = c.id)
