@@ -72,6 +72,27 @@ textarea { width: 100%; min-height: 120px; font: 14px/1.4 ui-monospace, Menlo, m
 .login { max-width: 460px; margin: 18vh auto; text-align: center; }
 .chips span { display: inline-block; margin: 0 6px 6px 0; }
 .lk { font: 12px ui-monospace, Menlo, monospace; color: var(--mut); user-select: all; }
+.kb { display: grid; grid-template-columns: repeat(4, minmax(220px, 1fr)); gap: 14px; align-items: start; }
+@media (max-width: 1000px) { .kb { grid-template-columns: 1fr 1fr; } } @media (max-width: 600px) { .kb { grid-template-columns: 1fr; } }
+.kcol { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 16px 12px 12px; }
+.kcol h3 { margin: 0 6px; display: flex; align-items: center; gap: 8px; }
+.kcol h3 i { font-style: normal; font-size: 12px; background: var(--card2); border-radius: 99px; padding: 1px 8px; }
+.kcol .ksub { color: var(--mut); font-size: 13px; margin: 2px 6px 0; padding-bottom: 10px; border-bottom: 2px solid var(--kc); }
+.kempty { color: var(--mut); text-align: center; padding: 18px 0 8px; }
+.tk, .tk:visited { color: var(--text); text-decoration: none; }
+.tk { display: block; background: var(--card2); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin-top: 10px; cursor: pointer; }
+.tk:hover { border-color: var(--mut); }
+.tk .tt { display: flex; gap: 6px; align-items: baseline; } .tk .tt b { font-weight: 800; } .tk .tt span { color: var(--mut); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tk .tt em { margin-left: auto; font-style: normal; background: var(--bad); color: #fff; border-radius: 99px; font-size: 12px; padding: 0 7px; font-weight: 700; }
+.tk p { margin: 8px 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.tk p small { color: var(--mut); font-size: 13px; }
+.tk .tf { display: flex; justify-content: space-between; color: var(--mut); font-size: 13px; }
+.chat { display: flex; flex-direction: column; gap: 8px; max-height: 60vh; overflow: auto; padding: 4px; }
+.msg { max-width: 75%; padding: 9px 13px; border-radius: 16px; background: var(--card2); white-space: pre-wrap; word-break: break-word; }
+.msg.out { align-self: flex-end; background: var(--acc); color: var(--bg); }
+.msg small { display: block; font-size: 11px; opacity: .6; margin-top: 3px; }
+.msg img { max-width: 260px; max-height: 260px; border-radius: 10px; display: block; }
+.stbtns button.on { background: var(--acc); color: var(--bg); }
 </style>
 </head>
 <body>
@@ -107,7 +128,7 @@ function showLogin() {
   $('#root').innerHTML = `<div class="login card"><h1>Briz · Админка</h1><p class="mut">Чтобы войти, напиши боту <b>/admin</b> — он пришлёт ссылку для входа (действует 10 минут).<br>Или открой «Профиль → Админка» в приложении.</p></div>`;
 }
 function shell(inner) {
-  const T = [['overview', 'Обзор'], ['games', 'Игры'], ['users', 'Пользователи'], ['feed', 'Лента'], ['rooms', 'Комнаты'], ['boards', 'Рейтинги'], ['contests', 'Конкурсы'], ['links', 'Ссылки'], ['sql', 'Запросы']];
+  const T = [['overview', 'Обзор'], ['games', 'Игры'], ['users', 'Пользователи'], ['feed', 'Лента'], ['rooms', 'Комнаты'], ['boards', 'Рейтинги'], ['contests', 'Конкурсы'], ['support', 'Поддержка'], ['links', 'Ссылки'], ['sql', 'Запросы']];
   $('#root').innerHTML = `<header><h1>Админка</h1><span class="upd" id="upd"></span><span class="sp"></span><button id="refresh">Обновить</button><button id="out">Выйти</button></header>
     <nav class="tabs">${T.map(([id, n]) => `<button data-tab="${id}" class="${(tab.split(':')[0] === id) ? 'on' : ''}">${n}</button>`).join('')}</nav><main id="main">${inner || ''}</main>`;
   document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => go(b.dataset.tab));
@@ -331,14 +352,54 @@ async function runSql() {
   } catch (e) { if (e.message !== 'auth' && e.message !== 'stale') { $('#sqs').innerHTML = `<span class="err">${esc(e.message)}</span>`; $('#sqr').innerHTML = ''; } }
 }
 
+// ---------- Поддержка (@brizsupport_bot) ----------
+const KCOLS = [['new', 'Новые', 'ждут ответа', '#e5484d'], ['answered', 'Ответили', 'ответили, ждём игрока', '#6b6b73'], ['progress', 'Идёт разбор', 'разбираемся', '#c2741a'], ['closed', 'Закрытые', 'решены', '#2f9e5a']];
+const MEDIA = { photo: '[фото]', document: '[файл]', video: '[видео]', voice: '[голосовое]', audio: '[аудио]', sticker: '[стикер]', animation: '[гифка]', video_note: '[кружок]' };
+async function rSupport() {
+  const d = await api('support');
+  const who = t => t.username ? '@' + esc(t.username) : esc(t.user_id);
+  const cardT = t => `<a class="tk" href="#support:${t.id}"><div class="tt"><b>${t.kind === 'idea' ? '💡 ' : ''}#${t.id}</b><span>${esc(t.name || '')}</span>${t.unread ? `<em>${t.unread}</em>` : ''}</div>
+    <p>${t.last_dir === 'out' ? '<small>Вы:</small> ' : ''}${esc(t.last_text || MEDIA[t.last_media] || '')}</p><div class="tf"><span>${who(t)}</span><span>${ago(t.updated_at) === 'сейчас' ? 'сейчас' : ago(t.updated_at) + ' назад'}</span></div></a>`;
+  $('#main').innerHTML = `${d.enabled ? '' : '<p class="err">Бот поддержки не подключён: нет SUPPORT_BOT_TOKEN на сервере.</p>'}
+    <p class="mut">Игроки пишут в <b>@${esc(d.bot)}</b>. Сообщения приходят и тебе в бота — нажми там Start один раз.</p>
+    <div class="kb">${KCOLS.map(([st, n, sub, c]) => { const ts = d.tickets.filter(t => t.status === st);
+      return `<div class="kcol" style="--kc:${c}"><h3>${n} <i>${ts.length}</i></h3><div class="ksub">${sub}</div>${ts.map(cardT).join('') || '<div class="kempty">Пусто</div>'}</div>`; }).join('')}</div>`;
+}
+let supBusy = false;
+const supErr = e => { if (e.message !== 'auth' && e.message !== 'stale' && $('#sendmsg')) $('#sendmsg').textContent = e.message; };
+async function rTicket(id) {
+  if (supBusy || (document.activeElement && document.activeElement.id === 'ans')) return; // пишешь/отправляешь ответ — автообновление не мешает
+  const d = await api('support/ticket?id=' + encodeURIComponent(id)), t = d.ticket;
+  const keep = $('#ans') && $('#ans').dataset.id === String(t.id) ? $('#ans').value : '';
+  $('#main').innerHTML = `<button class="back" onclick="go('support')">← Все обращения</button>
+    <div class="card"><h3>${t.kind === 'idea' ? '💡 Идея ' : ''}#${t.id} ${esc(t.name || '')} ${t.username ? `<a class="mut" href="https://t.me/${esc(t.username)}" target="_blank" rel="noopener">@${esc(t.username)}</a>` : ''} <span class="mut">· ${esc(t.user_id)}</span></h3>
+      <p class="mut" style="margin-top:-6px">${esc(d.info)} · <a class="mut" href="#user:${esc(t.user_id)}">профиль игрока</a></p>
+      <div class="toolbar stbtns">${KCOLS.map(([st, n]) => `<button data-st="${st}" class="${t.status === st ? 'on' : ''}">${n}</button>`).join('')}</div>
+      <div class="chat" id="chat">${d.messages.map(m => `<div class="msg ${m.dir === 'out' ? 'out' : ''}">${m.ticket_id !== t.id ? `<small>обращение #${m.ticket_id}</small>` : ''}${
+        m.media === 'photo' || m.media === 'sticker' ? `<img src="/admin/api/support/media?id=${m.id}" alt="">` : m.media ? esc(MEDIA[m.media] || m.media) + ' ' : ''}${esc(m.text || '')}<small>${dt(m.at)}${m.by ? ' · ' + esc(m.by) : ''}</small></div>`).join('')}</div>
+      <div style="margin-top:12px"><textarea id="ans" data-id="${t.id}" placeholder="Ответ игроку — уйдёт от имени бота поддержки" style="min-height:80px;font:inherit">${esc(keep)}</textarea>
+      <div class="toolbar" style="margin-top:8px"><button id="send">Отправить</button><span id="sendmsg" class="mut"></span></div></div></div>`;
+  const ch = $('#chat'); ch.scrollTop = ch.scrollHeight;
+  document.querySelectorAll('[data-st]').forEach(b => b.onclick = async () => {
+    try { await api('support/status', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: t.id, status: b.dataset.st }) }); rTicket(id); }
+    catch (e) { supErr(e); }
+  });
+  $('#send').onclick = async () => {
+    const text = $('#ans').value.trim(); if (!text) return;
+    $('#send').disabled = true; supBusy = true;
+    try { await api('support/answer', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: t.id, text }) }); supBusy = false; if ($('#ans')) $('#ans').value = ''; rTicket(id); }
+    catch (e) { supBusy = false; supErr(e); if ($('#send')) $('#send').disabled = false; }
+  };
+}
+
 async function render(manual) {
   clearInterval(timer); gen++;
   const [t, arg] = tab.split(':');
   if (!$('#main')) shell(); else if (!manual) $('#main').innerHTML = '<p class="mut">Загрузка…</p>';
   document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === (t === 'user' ? 'users' : t)));
-  const fn = { links: rLinks, overview: rOverview, games: rGames, users: rUsers, user: () => rUser(arg), feed: rFeed, rooms: rRooms, boards: () => rBoards(arg), contests: rContests, sql: rSql }[t] || rOverview;
-  try { await fn(); stamp(['overview', 'feed', 'rooms'].includes(t)); } catch (e) { if (e.message !== 'auth' && e.message !== 'stale') $('#main').innerHTML = `<p class="err">${esc(e.message)}</p>`; return; }
-  if (['overview', 'feed', 'rooms'].includes(t)) timer = setInterval(async () => { if (document.hidden) return; try { await fn(); stamp(true); } catch (_) {} }, 15000);
+  const fn = { links: rLinks, overview: rOverview, games: rGames, users: rUsers, user: () => rUser(arg), feed: rFeed, rooms: rRooms, boards: () => rBoards(arg), contests: rContests, support: () => arg ? rTicket(arg) : rSupport(), sql: rSql }[t] || rOverview;
+  try { await fn(); stamp(['overview', 'feed', 'rooms', 'support'].includes(t)); } catch (e) { if (e.message !== 'auth' && e.message !== 'stale') $('#main').innerHTML = `<p class="err">${esc(e.message)}</p>`; return; }
+  if (['overview', 'feed', 'rooms', 'support'].includes(t)) timer = setInterval(async () => { if (document.hidden) return; try { await fn(); stamp(true); } catch (_) {} }, 15000);
 }
 addEventListener('hashchange', () => { const h = location.hash.slice(1); if (h && h !== tab) { tab = h; render(); } });
 render();

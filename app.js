@@ -1858,6 +1858,7 @@ function renderProfile() {
     ${inTelegram ? `<button class="uilang cctoggle" id="ntog"><span>🔔 ${t('n_toggle')}</span><i class="sw ${NOTIFY.canWrite && NOTIFY.on ? 'on' : ''}"></i></button>` : ''}
     ${inTelegram ? `<button class="uilang" id="ccpick"><span>${myCc ? flagOf(myCc) : '🏳️'} ${t('cc_country')}: <b>${myCc ? esc(ccName(myCc)) : '—'}</b>${myCcManual ? '' : ` <small>(${t('cc_auto')})</small>`}</span><span>›</span></button>` : ''}
     ${inTelegram && myCc ? `<button class="uilang cctoggle" id="cctog"><span>${flagOf(myCc)} ${t('cc_show')}</span><i class="sw ${myCcHide ? '' : 'on'}"></i></button>` : ''}
+    <button class="uilang" id="suplink"><span>💬 ${L2('Поддержка', 'Support')}</span><span>›</span></button>
 
     <h3 class="h">${t('frames')}</h3>
     <div class="frames">${frames.filter(f => f.id === 'breeze' || hasDeco(f.id) || f.id === cur.id || (trying && f.id === trying.id) || (f.open && !isAdmin)).map(f => `
@@ -1874,6 +1875,7 @@ function renderProfile() {
     if (S.frame === f.id) return renderProfile();
     S.frame = f.id; save(); haptic('success'); frameChanged(); renderProfile();
   });
+  document.getElementById('suplink').onclick = () => { tap(); const u = 'https://t.me/brizsupport_bot'; inTelegram ? tg.openTelegramLink(u) : window.open(u); };
   const nt = document.getElementById('ntog');
   if (nt) nt.onclick = () => {
     if (!(wsOpen && ws && ws.readyState === 1)) return toast(t('connecting'));
@@ -2259,7 +2261,7 @@ function inviteByLink() {
 const deco = id => (typeof frameDecoHTML === 'function' && /^[a-z]{1,16}$/.test(id || '') ? frameDecoHTML(id) : ''); // украшение рамки (framedeco.js)
 const hasDeco = id => typeof FRAME_DECO === 'object' && !!FRAME_DECO[id] && id !== 'defs';
 const frameRing = id => (FRAMES.find(f => f.id === id) || FRAMES[0]).ring;
-const ava = (p, cls) => `<span class="mava fr-${esc(p.frame || 'breeze')} ${cls || ''}" style="--ring:${frameRing(p.frame)}">${cls === 'big' || cls === 'rk' ? deco(p.frame) : ''}<span>${esc(([...(p.name || '?')][0] || '?').toUpperCase())}${p.id === myTgId && myPhoto ? myPhotoImg(p.av) : avaImg(p.id, p.av)}</span>${(p.id === myTgId ? (myCcHide ? '' : myCc) : p.cc) ? `<i class="ccf">${flagOf(p.id === myTgId ? myCc : p.cc)}</i>` : ''}</span>`;
+const ava = (p, cls) => `<span class="mava fr-${esc(p.frame || 'breeze')} ${cls || ''}" style="--ring:${frameRing(p.frame)}">${cls === 'big' || cls === 'rk' || cls === 'tabava' ? deco(p.frame) : ''}<span>${esc(([...(p.name || '?')][0] || '?').toUpperCase())}${p.id === myTgId && myPhoto ? myPhotoImg(p.av) : avaImg(p.id, p.av)}</span>${(p.id === myTgId ? (myCcHide ? '' : myCc) : p.cc) ? `<i class="ccf">${flagOf(p.id === myTgId ? myCc : p.cc)}</i>` : ''}</span>`;
 const pcos = p => (p && p.cos) || {};
 const hearts = p => Array.from({ length: Math.max(0, p.lives) }, (_, i) => lifeIcon(pcos(p).heart, i)).join('') + lifeLost(pcos(p).heart).repeat(Math.max(0, 3 - p.lives));
 const OLD_SKINS = new Set(['wood', 'green', 'ice', 'candy']); // старые скины шахмат — только у купивших

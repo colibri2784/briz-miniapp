@@ -36,6 +36,7 @@ import admin
 import cardstyle
 import aboutme
 import stars
+import support
 
 BASE = Path(__file__).resolve().parent
 DATA = Path(os.environ.get("BRIZ_DATA", BASE / "data"))
@@ -1317,6 +1318,7 @@ def html_escape(s):
 # ---------- Конкурсы ----------
 ADMIN_IDS = {int(x) for x in os.environ.get("ADMIN_IDS", "").split(",") if x.strip().isdigit()}  # организаторы — только из .env
 admin.setup(db, DATA / "briz.db", hub, ADMIN_IDS, BOT_TOKEN)
+support.setup(db, ADMIN_IDS, lambda: session, admin._need)  # бот поддержки @brizsupport_bot
 admin.S.update(bot_username=BOT_USERNAME, app_name=os.environ.get("APP_SHORT_NAME", "Briz"))
 hub.on_win = admin.wrap_win(hub.on_win)  # партии в комнатах — в журнал событий
 
@@ -2220,7 +2222,7 @@ async def on_start(app):
     app["tasks"] = [asyncio.create_task(bot_loop()), asyncio.create_task(cleanup_cards()), asyncio.create_task(hub.tick()),
                    asyncio.create_task(watch_main_app()), asyncio.create_task(contests_loop()),
                     asyncio.create_task(reminders_loop()), asyncio.create_task(admin.play_time_loop()),
-                    asyncio.create_task(gw_remind_loop())]
+                    asyncio.create_task(gw_remind_loop()), asyncio.create_task(support.loop())]
 
 
 async def on_stop(app):
@@ -2243,6 +2245,7 @@ def main():
     app.router.add_static("/cards", CARDS)
     app.router.add_get("/health", health)
     admin.routes(app)
+    support.routes(app)
     app.on_startup.append(on_start)
     app.on_cleanup.append(on_stop)
     web.run_app(app, host="127.0.0.1", port=PORT, access_log=None)
