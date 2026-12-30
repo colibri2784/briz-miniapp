@@ -1670,3 +1670,8 @@ body.inroom.inlobby #app { padding-bottom: calc(170px + env(safe-area-inset-bott
 .tab.on .tabimg::after { bottom: -6px; right: -6px; font-size: 8px; }
 .tab.on .tabava { box-shadow: 0 0 0 2px rgb(255 255 255 / .75), 0 0 12px 3px #2f8cff; border-radius: 50%; }
 #suplink { width: 100%; font-weight: 500; min-height: 52px; }
+.gwnudge { text-align: center; }
+.gwnudge .gwpics { margin: 4px auto 10px; }
+.gwnudge p { margin: 8px 0; line-height: 1.45; }
+#gwnsub { margin-top: 6px; }
+#gwnlater { margin-top: 8px; }

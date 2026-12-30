@@ -2081,6 +2081,7 @@ function onNet(m) {
     ws.send(JSON.stringify({ t: 'friends' }));
     ws.send(JSON.stringify({ t: 'contests' }));
     if (pendingFriendAdd) { ws.send(JSON.stringify({ t: 'friend_peek', id: pendingFriendAdd })); pendingFriendAdd = null; }
+    setTimeout(gwNudge, 1200);
   } else if (m.t === 'room') {
     if (rankedWait && m.room.ranked) { // нашёлся соперник — сразу в партию
       rankedWait = null; closeSheet(); haptic('success');
@@ -3184,6 +3185,42 @@ function gwBanner() {
     <span class="gw-pill">${over ? L2('Итоги', 'Results') : L2('Условия', 'Rules')} ›</span></button>`;
 }
 let gwTop = null;
+// Розыгрыш: тем, кто в топ-10 без подписки на канал, при открытии приложения — окно «подпишись» (бот может писать не всем)
+let gwNudged = false;
+function gwNudge() {
+  if (gwNudged || !inTelegram || !gwLeft() || screen === 'room') return;
+  gwNudged = true;
+  api('/api/top', { board: 'gw' }).then(({ data }) => {
+    gwTop = data;
+    if (data.sub === false && data.me && data.me.place && data.me.place <= 10 && screen !== 'room' && !document.getElementById('sheet')) gwNudgeShow(data);
+  }).catch(() => {});
+}
+function gwNudgeShow(data) {
+  const p = data.me.place, top2 = p <= 2;
+  openSheet(`🎁 ${L2('Ты на ' + p + '-м месте!', "You're #" + p + '!')}`, `<div class="gwnudge">${gwPics()}
+      <p>${top2 ? L2('Сейчас ты забираешь NFT-подарок в розыгрыше. Но подарки получают только подписчики <b>@brizgames</b> — без подписки он уйдёт следующему.',
+        'Right now you win an NFT gift. But only <b>@brizgames</b> followers get the gifts — without following it goes to the next player.')
+        : L2('Ты в топ-10 розыгрыша 2 NFT-подарков. Подарки получают только подписчики <b>@brizgames</b> — подпишись, чтобы не потерять шанс.',
+        "You're in the top 10 of the 2 NFT gifts giveaway. Only <b>@brizgames</b> followers get the gifts — follow so you don't lose your chance.")}</p>
+      <p class="small">${L2('Итоги — в ночь на 1 января', 'Results on the night of Jan 1')} · ${L2("осталось", "left")} ${gwClock(gwLeft())}</p></div>
+    <button class="primary" id="gwnsub">📣 ${L2('Подписаться', 'Follow')}</button>
+    <button class="secondary" id="gwnlater">${L2('Позже', 'Later')}</button>`, d => {
+    d.querySelector('#gwnlater').onclick = () => { tap(); closeSheet(); };
+    d.querySelector('#gwnsub').onclick = () => {
+      tap(); const u = 'https://t.me/' + GW_CH.slice(1);
+      inTelegram ? tg.openTelegramLink(u) : window.open(u);
+      const back = () => {
+        if (document.hidden) return;
+        document.removeEventListener('visibilitychange', back);
+        setTimeout(() => api('/api/top', { board: 'gw' }).then(({ data }) => {
+          gwTop = data;
+          if (data.sub) { closeSheet(); toast(L2('✓ Подписка есть — ты в игре!', "✓ You're following — you're in!")); haptic('success'); }
+        }).catch(() => {}), 1500);
+      };
+      document.addEventListener('visibilitychange', back);
+    };
+  });
+}
 function renderGiveaway() {
   const over = !gwLeft();
   const prize = (p, i) => `<div class="gwprize p${i + 1}"><img src="${p.img}" alt="${esc(p.name)}" draggable="false">
