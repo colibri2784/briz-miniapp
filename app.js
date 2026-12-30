@@ -1871,7 +1871,7 @@ function renderProfile() {
     if (!f.open) { tryFrame = tryFrame === f.id ? null : f.id; tap(); renderProfile(); window.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); return; }
     tryFrame = null;
     if (S.frame === f.id) return renderProfile();
-    S.frame = f.id; save(); haptic('success'); renderProfile();
+    S.frame = f.id; save(); haptic('success'); frameChanged(); renderProfile();
   });
   const nt = document.getElementById('ntog');
   if (nt) nt.onclick = () => {
@@ -3484,11 +3484,16 @@ const cosIcon = (cat, id) => (SHOP[cat].find(x => x[0] === id) || SHOP[cat][0])[
 const myCos = () => ({ heart: S.eq.heart || 'red', tile: S.eq.tile || 'base', chess: S.eq.chess || 'base' });
 let shopCat = 'frames', shopPick = null, starBusy = null;
 // рамка оплачена звёздами (подтвердил сервер): открыть, надеть, праздновать
+// рамку сменили: обновить аватарку на вкладке «Профиль» и переподключиться, чтобы в комнатах была новая рамка
+function frameChanged() {
+  if (TABS.some(x => x[0] === screen)) renderTabs(screen);
+  if (ws) { try { ws.close(); } catch (e) {} }
+}
 function starGot(key) {
   if (!/^frame:[a-z]{1,16}$/.test(key || '')) return;
   if (!S.owned.includes(key)) S.owned.push(key);
   S.frame = key.slice(6); starBusy = null; save(); confetti(); haptic('success'); toast(t('bought'));
-  if (ws) { try { ws.close(); } catch (e) {} } // переподключимся с новой рамкой
+  frameChanged();
   if (screen === 'shop') drawShop(); else if (screen === 'profile') renderProfile();
 }
 
@@ -3561,7 +3566,7 @@ function drawShop() {
     } else tap();
     if (shopCat === 'frames') S.frame = pick.id; else S.eq[SLOT[shopCat]] = pick.id;
     save(); haptic('success');
-    if (ws) { try { ws.close(); } catch (e) {} } // переподключимся с новыми украшениями
+    frameChanged(); // новая аватарка внизу + переподключимся с новыми украшениями
     const hb = document.getElementById('homebal'); if (hb) hb.textContent = `🪙 ${coins()}`;
     drawShop();
   };
