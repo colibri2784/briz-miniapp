@@ -1359,6 +1359,47 @@ async def gw_subs(uid, ids):
     return {"sub": m[uid], "subs": {str(i): m[i] for i in ids if i != uid}, "channel": CHANNEL}
 
 
+GW_REMIND = {
+    "ru": ("🎁 Ты на <b>{p}-м месте</b> в розыгрыше 2 NFT-подарков в Briz!\n\n"
+           "Подарки получат двое лучших, но только если они подписаны на @brizgames. Сейчас подписки нет — "
+           "подпишись, чтобы не потерять подарок.\n\n⏰ Итоги — в ночь с 31 декабря на 1 января.", "📣 Подписаться", "🎁 Открыть розыгрыш"),
+    "en": ("🎁 You're <b>#{p}</b> in the Briz giveaway of 2 NFT gifts!\n\n"
+           "The top 2 get the gifts, but only if they follow @brizgames. You're not following yet — "
+           "follow so you don't lose your gift.\n\n⏰ Results on the night of Dec 31 → Jan 1.", "📣 Follow", "🎁 Open giveaway"),
+}
+
+
+async def gw_remind_loop():
+    """Розыгрыш: каждому, кто попал в топ-10 без подписки на канал, бот один раз пишет «подпишись».
+    Раз в 10 минут, только днём по Москве (10:00–23:00), до конца розыгрыша."""
+    await asyncio.sleep(30)
+    while time.time() < GW_END:
+        try:
+            hour = time.gmtime(time.time() + 3 * 3600).tm_hour
+            if 10 <= hour < 23:
+                done = set(json.loads((db.execute("SELECT v FROM kv WHERE k = 'gw_reminded'").fetchone() or ["[]"])[0]))
+                rows = db.execute(top_query("gw") + " ORDER BY v DESC, lt ASC LIMIT 10").fetchall()
+                for place, r in enumerate(rows, 1):
+                    uid = r[0]
+                    if uid in done:
+                        continue
+                    u = db.execute("SELECT can_write, lang FROM users WHERE id = ?", (uid,)).fetchone()
+                    if not u or not u[0] or await is_subscribed(uid) is not False:
+                        continue
+                    text, b1, b2 = GW_REMIND["ru" if (u[1] or "ru").startswith(("ru", "uk", "be", "kk")) else "en"]
+                    data = await tg("sendMessage", {"chat_id": uid, "text": text.format(p=place), "parse_mode": "HTML", "reply_markup": {"inline_keyboard": [
+                        [{"text": b1, "url": "https://t.me/" + CHANNEL.lstrip("@")}],
+                        [{"text": b2, "url": "https://t.me/brizgames_bot/Briz?startapp=giveaway"}]]}}, timeout=10)
+                    done.add(uid)  # одна попытка на человека — даже если Telegram отказал, не долбим
+                    db.execute("INSERT OR REPLACE INTO kv (k, v) VALUES ('gw_reminded', ?)", (json.dumps(sorted(done)),))
+                    db.commit()
+                    log.info("gw remind %s place %s: %s", uid, place, bool(data))
+                    await asyncio.sleep(0.2)
+        except Exception as e:  # noqa: BLE001 — рассылка не должна ронять сервер
+            log.warning("gw_remind_loop: %s", e)
+        await asyncio.sleep(600)
+
+
 def contest_view(row, uid):
     cid, title, prize, min_briz, min_streak, need_sub, ends_at, status, winner, seed, seed_hash, snapshot = row
     n = db.execute("SELECT COUNT(*) FROM contest_entries WHERE contest_id = ?", (cid,)).fetchone()[0]
@@ -2152,7 +2193,8 @@ async def on_start(app):
     migrate_streaks()
     app["tasks"] = [asyncio.create_task(bot_loop()), asyncio.create_task(cleanup_cards()), asyncio.create_task(hub.tick()),
                    asyncio.create_task(watch_main_app()), asyncio.create_task(contests_loop()),
-                    asyncio.create_task(reminders_loop()), asyncio.create_task(admin.play_time_loop())]
+                    asyncio.create_task(reminders_loop()), asyncio.create_task(admin.play_time_loop()),
+                    asyncio.create_task(gw_remind_loop())]
 
 
 async def on_stop(app):
