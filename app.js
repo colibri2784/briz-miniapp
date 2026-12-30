@@ -3568,7 +3568,8 @@ function drawShop() {
 }
 
 // ---------- Вкладка «Рейтинг»: три таблицы ----------
-const BOARDS = [['briz', '🪙'], ['week', '📅'], ['streak', '🔥'], ['rating_bomb', '💣'], ['rating_chess', '♟️']];
+const bico = n => `<span class="inl"><img class="fx3d" src="img/fx/${n}.png" alt="" draggable="false"></span>`;
+const BOARDS = [['briz', bico('brizcoin')], ['week', bico('calsun')], ['streak', bico('fire3')], ['rating_bomb', bico('bomb3')], ['rating_chess', bico('knight')]];
 let topBoard = 'briz';
 function renderTop() {
   $app.innerHTML = `${topBar()}

@@ -121,7 +121,7 @@ const fx = name => () => `<img class="fx3d fx-${name}" src="img/fx/${name}.png" 
 // Остальные значки — обычные эмодзи (на iPhone/Mac они объёмные и реалистичные).
 // Свои — только там, где эмодзи плоские: монетка, шарики уровней, «abc», анаграммы, пешка, пазл, лупа, медаль.
 const ICO_MAP = {
-  '🪙': () => coin(), '🟢': () => orb('green'), '🟡': () => orb('yellow'), '🔴': () => orb('red'),
+  '🪙': fx('brizcoin'), '🟢': () => orb('green'), '🟡': () => orb('yellow'), '🔴': () => orb('red'),
   '🔀': fx('shuffle'), '♟': fx('pawn'), '🔤': fx('abc'), '🧩': fx('puzzle'), '🕵': fx('magnifier'), '🎯': fx('medal'), '📅': fx('calsun'),
 };
 const ICO_RE = new RegExp('(' + Object.keys(ICO_MAP).join('|') + ')️?', 'gu');
