@@ -576,7 +576,7 @@ def record_win(winner, mode, participants, secs=None, present=None):
                       ON CONFLICT(user_id, game) DO UPDATE SET wins = wins + excluded.wins, games = games + 1,
                       name = excluded.name, frame = excluded.frame""",
                    (uid, mode, 1 if uid == winner else 0, name, frame))
-    gains = {}
+    gains, week_got = {}, set()
     real = [p[0] for p in participants if p[0] > 0]
     group = (mode, *sorted(real))
     if secs is not None and secs >= MP_MIN_SECS and len(real) >= 2:
@@ -588,11 +588,11 @@ def record_win(winner, mode, participants, secs=None, present=None):
                 mp_groups.pop(d, None)
         cnt[group] = cnt.get(group, 0) + 1
         now = int(time.time())
-        if GW_UNCAP <= now < GW_END and GW_FROM <= day <= GW_TO:  # розыгрыш: очки без потолка
-            for uid in real:
-                if present is None or uid in present:
-                    db.execute("INSERT INTO gw_pts (uid, day, amount, ts) VALUES (?, ?, ?, ?)",
-                               (uid, day, MP_PLAY + (MP_WIN if uid == winner else 0), now))
+        for uid in real:  # очки недели — без потолка
+            if present is None or uid in present:
+                db.execute("INSERT INTO week_pts (uid, day, amount, ts) VALUES (?, ?, ?, ?)",
+                           (uid, day, MP_PLAY + (MP_WIN if uid == winner else 0), now))
+                week_got.add(uid)
         if cnt[group] > MP_GROUP_DAY:  # тот же состав в той же игре — не больше 5 оплачиваемых партий в день (накрутка вдвоём)
             real = []
         now = int(time.time())
@@ -609,7 +609,7 @@ def record_win(winner, mode, participants, secs=None, present=None):
                 db.execute("UPDATE users SET briz = ? WHERE id = ?", (total, uid))
                 gains[uid] = (n, total)
     db.commit()
-    for uid in gains:
+    for uid in set(gains) | week_got:
         check_overtake(uid)
     return gains
 
@@ -989,14 +989,25 @@ def week_start():
 
 
 GW_FROM, GW_TO, GW_END = "2026-12-28", "2026-12-31", 1798750800  # розыгрыш 2 подарков: конец — 1.01.2027 00:00 МСК
-# С 30.12 очки розыгрыша за игры с друзьями — без дневного потолка (Briz по-прежнему не больше 30 в день).
-# Они пишутся в gw_pts; mp-записи briz_log после GW_UNCAP в розыгрыше не считаются, чтобы не было двойного счёта.
+# Очки недели 📅 (и розыгрыша) с 30.12 — отдельно от Briz и без дневного потолка: за игру с друзьями +3, победителю ещё +3.
+# Briz по-прежнему не больше 30 в день. Очки за игры с друзьями пишутся в week_pts; mp-записи briz_log после GW_UNCAP
+# в неделе/розыгрыше не считаются (иначе двойной счёт). Игры дня идут в неделю как раньше — из briz_log.
 db.execute("CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT)")
-db.execute("CREATE TABLE IF NOT EXISTS gw_pts (uid INTEGER, day TEXT, amount INTEGER, ts INTEGER)")
-db.execute("CREATE INDEX IF NOT EXISTS gw_pts_uid ON gw_pts (uid)")
+if db.execute("SELECT 1 FROM sqlite_master WHERE name = 'gw_pts'").fetchone() and not db.execute("SELECT 1 FROM sqlite_master WHERE name = 'week_pts'").fetchone():
+    db.execute("ALTER TABLE gw_pts RENAME TO week_pts")
+db.execute("CREATE TABLE IF NOT EXISTS week_pts (uid INTEGER, day TEXT, amount INTEGER, ts INTEGER)")
+db.execute("DROP INDEX IF EXISTS gw_pts_uid")
+db.execute("CREATE INDEX IF NOT EXISTS week_pts_day ON week_pts (day)")
 db.execute("INSERT OR IGNORE INTO kv (k, v) VALUES ('gw_uncap', ?)", (str(int(time.time())),))
 db.commit()
 GW_UNCAP = int(db.execute("SELECT v FROM kv WHERE k = 'gw_uncap'").fetchone()[0])
+
+
+def week_pts_src(where):
+    """Подзапрос очков недели (uid, src, amount, day, ts): игры дня и бонусы из briz_log + игры с друзьями без потолка.
+    where — условие на day/ts (одинаковое для обеих частей)."""
+    return f"""(SELECT uid, src, amount, day, ts FROM briz_log WHERE src != 'migrate' AND NOT (src = 'mp' AND ts >= {GW_UNCAP}) AND {where}
+               UNION ALL SELECT uid, 'mp', amount, day, ts FROM week_pts WHERE {where})"""
 
 
 def week_days():
@@ -1739,13 +1750,11 @@ def top_query(board):
                 FROM ratings r JOIN users u ON u.id = r.user_id WHERE r.game = '{game}' AND r.games > 0"""
     elif board == "week":  # заработано Briz с понедельника (по Москве)
         mon, nxt = week_days()
-        return f"""SELECT u.id, COALESCE(u.nick, u.first_name), u.frame, SUM(b.amount) AS v FROM briz_log b JOIN users u ON u.id = b.uid
-                WHERE b.day >= '{mon}' AND b.day < '{nxt}' AND b.src != 'migrate' GROUP BY u.id HAVING v > 0"""
+        return f"""SELECT u.id, COALESCE(u.nick, u.first_name), u.frame, SUM(b.amount) AS v FROM {week_pts_src(f"day >= '{mon}' AND day < '{nxt}'")} b
+                JOIN users u ON u.id = b.uid GROUP BY u.id HAVING v > 0"""
     elif board == "gw":  # новогодний розыгрыш: очки недели (📅) с 28.12 до полуночи 31.12→1.01 по Москве, после — заморожено
-        return f"""SELECT u.id, COALESCE(u.nick, u.first_name), u.frame, SUM(b.amount) AS v, MAX(b.ts) AS lt FROM (
-                  SELECT uid, amount, ts FROM briz_log WHERE day >= '{GW_FROM}' AND day <= '{GW_TO}' AND ts < {GW_END} AND src != 'migrate'
-                    AND NOT (src = 'mp' AND ts >= {GW_UNCAP})
-                  UNION ALL SELECT uid, amount, ts FROM gw_pts WHERE ts < {GW_END}) b JOIN users u ON u.id = b.uid GROUP BY u.id HAVING v > 0"""
+        return f"""SELECT u.id, COALESCE(u.nick, u.first_name), u.frame, SUM(b.amount) AS v, MAX(b.ts) AS lt
+                FROM {week_pts_src(f"day >= '{GW_FROM}' AND day <= '{GW_TO}' AND ts < {GW_END}")} b JOIN users u ON u.id = b.uid GROUP BY u.id HAVING v > 0"""
     elif board == "streak":  # текущая серия: живая, если играл сегодня или вчера по своему местному времени
         return """SELECT id, COALESCE(nick, first_name), frame, cur_streak AS v FROM users
                WHERE cur_streak > 0 AND streak_day >= date('now', printf('%+d minutes', COALESCE(tz, 180) - 1440))"""
@@ -2030,8 +2039,8 @@ async def reminders_loop():
 
 def week_top(limit=3):
     mon, nxt = week_days()
-    return db.execute(f"""SELECT uid, SUM(amount) AS v FROM briz_log WHERE day >= ? AND day < ? AND src != 'migrate'
-                          GROUP BY uid HAVING v > 0 ORDER BY v DESC LIMIT {int(limit)}""", (mon, nxt)).fetchall()
+    return db.execute(f"""SELECT uid, SUM(amount) AS v FROM {week_pts_src(f"day >= '{mon}' AND day < '{nxt}'")}
+                          GROUP BY uid HAVING v > 0 ORDER BY v DESC LIMIT {int(limit)}""").fetchall()
 
 
 week_top_cache = {"top": [], "week": None}
@@ -2110,6 +2119,7 @@ def has_pending_gift(uid):
 
 admin.S["gift_info"], admin.S["send_gift"] = _gift_info, _send_gift
 admin.S["top_query"], admin.S["top_boards"], admin.S["gw_sub"] = top_query, TOP_BOARDS, gw_sub
+admin.S["week_src"] = week_pts_src
 admin.S["gw"] = {"from": GW_FROM, "to": GW_TO, "end": GW_END, "channel": CHANNEL, "uncap": GW_UNCAP}
 
 
