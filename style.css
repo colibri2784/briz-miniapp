@@ -1180,10 +1180,10 @@ body.inroom #snow { display: none; } /* в играх с друзьями сне
   #app[data-screen="detective"] .dpic { grid-row: 1 / span 2; width: 100%; margin: 0; border-radius: 14px; } }
 
 /* ---------- Украшения рамок (framedeco.js) ---------- */
-.avatar, .mava.big, .mava.rk, .mava.tabava { isolation: isolate; }
-.mava.big .deco, .mava.rk .deco, .mava.tabava .deco, .avatar .deco { position: absolute; left: -22%; top: -22%; width: 144%; height: 144%; pointer-events: none; overflow: visible; z-index: 2; }
-.avatar .deco.back, .mava.big .deco.back, .mava.rk .deco.back, .mava.tabava .deco.back { z-index: -1; }
-.mava.big .deco *, .mava.rk .deco *, .mava.tabava .deco * { transform-box: view-box; }
+.avatar, .mava.dk { isolation: isolate; }
+.mava.dk .deco, .avatar .deco { position: absolute; left: -22%; top: -22%; width: 144%; height: 144%; pointer-events: none; overflow: visible; z-index: 2; }
+.avatar .deco.back, .mava.dk .deco.back { z-index: -1; }
+.mava.dk .deco * { transform-box: view-box; }
 .avatar .deco * { transform-box: view-box; }
 @keyframes frot { to { transform: rotate(360deg); } }
 @keyframes ftw { 0%, 100% { opacity: 0; transform: scale(.3); } 50% { opacity: 1; transform: scale(1); } }
