@@ -434,11 +434,11 @@ function dayChanged() {
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) dayChanged(); });
 // Вкладки внизу и куда ведёт «Назад» из каждой игры
-// Новогодний розыгрыш 2 подарков (29.12.2026): вкладка 🎁 посередине до 3 января, потом исчезает сама
+// Розыгрыши: вкладка 🎁 всегда; когда розыгрыша нет — «Пока розыгрышей нет, подпишись на канал» (решение владельца 1.01.2027)
 const GW = { end: Date.UTC(2026, 11, 31, 21), hideAt: Date.UTC(2027, 0, 3, 21),
   prizes: [{ img: 'img/gw/stocking.png', name: 'Xmas Stocking' }, { img: 'img/gw/snakebox.png', name: 'Snake Box' }] };
 const gwOn = () => Date.now() < GW.hideAt;
-const TABS = [['home', '🎮', 'tab_play'], ['friends', '👥', 'tab_friends'], ...(gwOn() ? [['giveaway', '🎁', 'tab_gw']] : []), ['top', '🏆', 'tab_top'], ['shop', '🛒', 'tab_shop'], ['profile', '👤', 'tab_profile']]; // конкурсы — баннер на главной и кнопка в профиле
+const TABS = [['home', '🎮', 'tab_play'], ['friends', '👥', 'tab_friends'], ['giveaway', '🎁', 'tab_gw'], ['top', '🏆', 'tab_top'], ['shop', '🛒', 'tab_shop'], ['profile', '👤', 'tab_profile']]; // конкурсы — баннер на главной и кнопка в профиле
 const PARENT = { quiz: 'home', word: 'home', emoji: 'home', blitz: 'home', wordfree: 'home', tquiz: 'home', emojifree: 'home', contests: 'profile', mod: 'profile', room: 'home', lies: 'home', groups: 'home', detective: 'home', about: 'home', aboutnew: 'about', aboutplay: 'home' };
 const $tabs = document.getElementById('tabs');
 // Значки вкладок: «Друзья» — цветная плитка, «Профиль» — твоя аватарка в рамке
@@ -3178,8 +3178,8 @@ const gwClock = s => { const d = Math.floor(s / 86400), h = Math.floor(s % 86400
 const gwPics = cls => `<span class="gwpics ${cls || ''}" aria-hidden="true">${GW.prizes.map(p => `<img src="${p.img}" alt="" draggable="false">`).join('')}<i>✦</i><i>✦</i></span>`;
 const GW_CH = '@brizgames';
 function gwBanner() {
-  if (!gwOn()) return '';
-  const over = !gwLeft();
+  if (!gwLeft()) return ''; // розыгрыш закончился — баннер на главной не нужен
+  const over = false;
   return `<button class="gwban press" data-go="giveaway">${gwPics()}
     <span class="gw-t"><b>${L2('Розыгрыш 2 подарков', '2 gifts giveaway')}</b><small>${over ? L2('Итоги подведены', 'Results are in') : L2('Итоги в ночь на 1 января', 'Results on New Year’s night')}</small></span>
     <span class="gw-pill">${over ? L2('Итоги', 'Results') : L2('Условия', 'Rules')} ›</span></button>`;
@@ -3221,7 +3221,22 @@ function gwNudgeShow(data) {
     };
   });
 }
+function renderGiveawayNone() {
+  $app.innerHTML = `${topBar()}
+    <section class="gwhero gwnone"><img class="gwnone-ico" src="img/tab/gift.png" alt="" draggable="false">
+      <h2>${L2('Пока розыгрышей нет', 'No giveaways right now')}</h2>
+      <p>${L2('Новые розыгрыши подарков мы объявляем в канале ' + GW_CH + '. Подпишись — и узнаешь о них первым!', 'We announce new gift giveaways in ' + GW_CH + '. Follow to hear about them first!')}</p>
+      <div id="gwsub" class="gwnone-sub"></div>
+    </section>`;
+  afterTop();
+  gwSubBtn();
+  if (inTelegram) api('/api/top', { board: 'gw' }).then(({ data }) => { gwTop = data; if (screen === 'giveaway') gwSubBtn(); }).catch(() => {});
+  const onVis = () => { if (!document.hidden && screen === 'giveaway' && inTelegram) api('/api/top', { board: 'gw' }).then(({ data }) => { gwTop = data; gwSubBtn(); }).catch(() => {}); };
+  document.addEventListener('visibilitychange', onVis);
+  cleanup = () => document.removeEventListener('visibilitychange', onVis);
+}
 function renderGiveaway() {
+  if (!gwLeft()) return renderGiveawayNone();
   const over = !gwLeft();
   const prize = (p, i) => `<div class="gwprize p${i + 1}"><img src="${p.img}" alt="${esc(p.name)}" draggable="false">
     <span class="gwplace">${['🥇', '🥈'][i]} ${i + 1} ${L2('место', 'place')}</span><b>${esc(p.name)}</b></div>`;
@@ -3250,7 +3265,9 @@ function gwSubBtn() {
   const el = document.getElementById('gwsub');
   if (!el) return;
   const sub = gwTop && gwTop.sub;
-  el.innerHTML = sub ? `<em class="gwok">✓ ${L2('Готово', 'Done')}</em>` : `<button class="gwgo">${L2('Подписаться', 'Follow')}</button>`;
+  const none = el.classList.contains('gwnone-sub');
+  el.innerHTML = sub ? `<em class="gwok">✓ ${none ? L2('Ты подписан — ждём новых розыгрышей!', "You're following — stay tuned!") : L2('Готово', 'Done')}</em>`
+    : `<button class="${none ? 'primary' : 'gwgo'}">${none ? '📣 ' + L2('Подписаться на ', 'Follow ') + GW_CH : L2('Подписаться', 'Follow')}</button>`;
   const b = el.querySelector('button');
   if (b) b.onclick = () => { tap(); const u = 'https://t.me/' + GW_CH.slice(1); inTelegram ? tg.openTelegramLink(u) : window.open(u); };
 }
@@ -3666,7 +3683,7 @@ if (inviteCode) {
   S.onboarded = true; // по приглашению — сразу в комнату, без приветствия
   joinRoom(inviteCode);
 } else if (/^[A-Z0-9]{6}$/.test(aqParam)) { S.onboarded = true; AQ.code = aqParam; go('aboutplay'); // по ссылке на «Викторину про меня»
-} else if (startParam === 'giveaway' && gwOn()) { S.onboarded = true; go('giveaway'); // кнопка из поста в канале: t.me/brizgames_bot/Briz?startapp=giveaway
+} else if (startParam === 'giveaway') { S.onboarded = true; go('giveaway'); // кнопка из поста в канале: t.me/brizgames_bot/Briz?startapp=giveaway
 } else go(START.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'home');
 syncFromServer();
 if (inTelegram) net(); // сразу на связи: приглашения и заявки от друзей приходят в любой момент

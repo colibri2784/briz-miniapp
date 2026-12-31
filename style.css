@@ -1675,3 +1675,9 @@ body.inroom.inlobby #app { padding-bottom: calc(170px + env(safe-area-inset-bott
 .gwnudge p { margin: 8px 0; line-height: 1.45; }
 #gwnsub { margin-top: 6px; }
 #gwnlater { margin-top: 8px; }
+/* «Пока розыгрышей нет» */
+.gwnone { text-align: center; padding: 34px 20px 26px; }
+.gwnone-ico { width: 96px; height: 96px; border-radius: 26px; box-shadow: 0 10px 34px rgb(255 59 85 / .35); margin-bottom: 14px; }
+.gwnone p { color: var(--hint); font-size: 15px; line-height: 1.45; margin: 8px auto 20px; max-width: 320px; }
+.gwnone-sub .primary { width: 100%; }
+.gwnone-sub .gwok { display: block; font-style: normal; font-weight: 600; color: #4ade80; padding: 12px 0; }
