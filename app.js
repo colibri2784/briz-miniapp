@@ -2116,7 +2116,7 @@ function onNet(m) {
   else if (m.t === 'nick_ok') {
     myNick = m.name; try { localStorage.setItem('briz-nick', myNick); } catch (e) {}
     closeSheet(); toast(t('nick_ok')); haptic('success'); if (screen === 'profile') go('profile');
-  } else if (m.t === 'notify') { NOTIFY = { canWrite: !!m.canWrite, on: !!m.on, known: true, gift: !!m.gift }; if (screen === 'profile') go('profile'); setTimeout(maybeGiftAsk, 1200);
+  } else if (m.t === 'notify') { NOTIFY = { canWrite: !!m.canWrite, on: !!m.on, known: true, gift: typeof m.gift === 'string' ? m.gift : !!m.gift }; if (screen === 'profile') go('profile'); setTimeout(maybeGiftAsk, 1200);
   } else if (m.t === 'bal') {
     const done = new Set(m.done || []);
     S.earnQ = (S.earnQ || []).filter(x => !done.has(x.e));
@@ -2454,11 +2454,11 @@ function maybeGiftAsk() {
   const ae = document.activeElement; if (ae && /INPUT|TEXTAREA/.test(ae.tagName)) return; // человек что-то вводит (код комнаты) — не мешаем
   if (!(tg.requestWriteAccess && tg.isVersionAtLeast && tg.isVersionAtLeast('6.9'))) return;
   giftAskHold = true;
-  const g = NOTIFY.gift; // организатор уже подарил мишку — он ждёт, пока игрок разрешит боту писать
-  openSheet(g ? L2('🎁 Тебе подарок!', '🎁 You have a gift!') : t('g_ask_t'), `<div class="gask"><div class="gask-ico">${g ? '🧸' : '🎁🧸'}</div><p>${g
-      ? L2('Мишка 🧸 за активную игру в Briz уже ждёт тебя! Нажми кнопку и разреши боту отправить его — подарок придёт прямо в Telegram.', 'A teddy bear 🧸 for playing Briz is waiting for you! Tap the button and let the bot send it — the gift will arrive right in Telegram.')
+  const g = NOTIFY.gift, ge = typeof g === 'string' ? esc(g) : '🧸'; // организатор уже подарил подарок — он ждёт, пока игрок разрешит боту писать
+  openSheet(g ? L2('🎁 Тебе подарок!', '🎁 You have a gift!') : t('g_ask_t'), `<div class="gask"><div class="gask-ico">${g ? ge : '🎁🧸'}</div><p>${g
+      ? L2(`Подарок ${ge} за активную игру в Briz уже ждёт тебя! Нажми кнопку и разреши боту отправить его — подарок придёт прямо в Telegram.`, `A gift ${ge} for playing Briz is waiting for you! Tap the button and let the bot send it — the gift will arrive right in Telegram.`)
       : t('g_ask_sub')}</p>
-    <button class="primary" id="gyes">${g ? L2('🧸 Забрать подарок', '🧸 Get my gift') : t('g_ask_yes')}</button><button class="linkbtn" id="gno">${t('g_ask_no')}</button></div>`, el => {
+    <button class="primary" id="gyes">${g ? L2(`${ge} Забрать подарок`, `${ge} Get my gift`) : t('g_ask_yes')}</button><button class="linkbtn" id="gno">${t('g_ask_no')}</button></div>`, el => {
     el.querySelector('#gyes').onclick = () => { tap(); giftAskDone = true; askWrite(ok => { if (document.getElementById('sheet') === el) closeSheet(); if (ok) { NOTIFY.gift = false; sendNotify({ granted: true }); } },
       g ? L2('Готово! Мишка уже летит к тебе 🧸', 'Done! Your teddy bear is on its way 🧸') : t('g_ask_ok')); };
     el.querySelector('#gno').onclick = () => { tap(); giftAskDone = true; closeSheet(); };

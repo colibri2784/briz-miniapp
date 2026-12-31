@@ -39,6 +39,9 @@ def setup(db, db_path, hub, admin_ids, bot_token):
     for col, decl in (("platform", "TEXT"), ("app_ver", "INTEGER"), ("src", "TEXT"), ("play_sec", "INTEGER DEFAULT 0")):
         if col not in [c[1] for c in db.execute("PRAGMA table_info(users)")]:
             db.execute(f"ALTER TABLE users ADD COLUMN {col} {decl}")
+    for col in ("gift_id", "emoji"):  # какой подарок выбрали (раньше всегда был мишка)
+        if col not in [c[1] for c in db.execute("PRAGMA table_info(gifts)")]:
+            db.execute(f"ALTER TABLE gifts ADD COLUMN {col} TEXT")
     db.commit()
 
 
@@ -340,7 +343,7 @@ async def user_detail(request):
                  q("SELECT day, src, COUNT(*), SUM(amount) FROM briz_log WHERE uid = ? GROUP BY day, src ORDER BY day DESC LIMIT 200", (uid,))],
         "stats": [dict(zip(["game", "games", "wins"], r)) for r in q("SELECT game, games, wins FROM stats WHERE user_id = ?", (uid,))],
         "ratings": [dict(zip(["game", "rating"], r)) for r in q("SELECT game, rating FROM ratings WHERE user_id = ?", (uid,))],
-        "gifts": [dict(zip(["ts", "ok", "text", "stars"], r)) for r in q("SELECT ts, ok, text, stars FROM gifts WHERE uid = ? ORDER BY id DESC LIMIT 20", (uid,))],
+        "gifts": [dict(zip(["ts", "ok", "text", "stars", "emoji"], r)) for r in q("SELECT ts, ok, text, stars, emoji FROM gifts WHERE uid = ? ORDER BY id DESC LIMIT 20", (uid,))],
         "friends": [dict(zip(["id", "name"], r)) for r in
                     q("SELECT f.to_id, COALESCE(u.nick, u.first_name) FROM friends f LEFT JOIN users u ON u.id = f.to_id WHERE f.from_id = ? AND f.status = 'ok'", (uid,))],
     })
@@ -482,15 +485,26 @@ async def sql(request):
         return web.json_response({"error": str(e)[:300]}, status=400)
 
 
-# ---------- подарки (мишка 🧸 за звёзды бота) ----------
-# S["gift_info"]() -> (баланс, цена), S["send_gift"](uid, text) -> bool — их задаёт briz_server (там доступ к Telegram)
+# ---------- подарки Telegram за звёзды бота ----------
+# S["gift_info"]() -> (баланс, каталог), S["send_gift"](uid, text, gift_id), S["gift_thumb"](id), S["gift_by_id"](id) — задаёт briz_server
 _gift_busy = set()
 
 
 async def gift_info(request):
     _need(request)
-    bal, price = await S["gift_info"]()
-    return web.json_response({"balance": bal, "price": price})
+    bal, cat = await S["gift_info"]()
+    return web.json_response({"balance": bal, "gifts": cat})
+
+
+async def gift_img(request):
+    _need(request)
+    gid = request.query.get("id", "")
+    if not gid.isdigit() or len(gid) > 25:
+        raise web.HTTPBadRequest()
+    r = await S["gift_thumb"](gid)
+    if not r:
+        raise web.HTTPNotFound()
+    return web.Response(body=r[0], content_type=r[1], headers={"Cache-Control": "private, max-age=86400"})
 
 
 async def gift_send(request):
@@ -502,7 +516,10 @@ async def gift_send(request):
         uid = int(body.get("id"))
     except (ValueError, TypeError, AttributeError):
         raise web.HTTPBadRequest()
-    text = " ".join(str(body.get("text") or "").split())[:120] or "За активную игру в Briz 🧸"
+    gift = await S["gift_by_id"](str(body.get("gift") or ""))
+    if not gift:
+        return web.json_response({"error": "Этого подарка сейчас нет в Telegram — обнови страницу и выбери другой"}, status=400)
+    text = " ".join(str(body.get("text") or "").split())[:120] or "Подарок от Briz 🎁"
     if not q("SELECT 1 FROM users WHERE id = ?", (uid,)):
         return web.json_response({"error": "Нет такого пользователя"}, status=404)
     if q("SELECT 1 FROM gifts WHERE uid = ? AND ok IN (2, 3)", (uid,)):
@@ -514,19 +531,19 @@ async def gift_send(request):
         return web.json_response({"error": "Уже отправляется"}, status=429)
     _gift_busy.add(uid)
     try:
-        bal, price = await S["gift_info"]()
-        res = await S["send_gift"](uid, text)
+        res = await S["send_gift"](uid, text, gift["id"])
         ok = 2 if res == "pending" else int(bool(res))
-        S["db"].execute("INSERT INTO gifts (ts, uid, by, stars, ok, text) VALUES (?, ?, ?, ?, ?, ?)", (int(time.time()), uid, admin_id, price, ok, text))
+        S["db"].execute("INSERT INTO gifts (ts, uid, by, stars, ok, text, gift_id, emoji) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                        (int(time.time()), uid, admin_id, gift["stars"], ok, text, gift["id"], gift["emoji"]))
         S["db"].commit()
         bal2, _ = await S["gift_info"]()
     finally:
         _gift_busy.discard(uid)
     if ok == 2:
-        return web.json_response({"ok": True, "pending": True, "balance": bal2, "price": price})
+        return web.json_response({"ok": True, "pending": True, "balance": bal2})
     if not ok:
-        return web.json_response({"error": f"Telegram не отправил подарок. Скорее всего, у бота мало звёзд (баланс {bal2}, мишка стоит {price}). Пополни: /topup в боте"}, status=400)
-    return web.json_response({"ok": True, "balance": bal2, "price": price})
+        return web.json_response({"error": f"Telegram не отправил подарок. Скорее всего, у бота мало звёзд (баланс {bal2}, подарок стоит {gift['stars']}). Пополни: /topup в боте"}, status=400)
+    return web.json_response({"ok": True, "balance": bal2})
 
 
 # ---------- рейтинги и конкурсы ----------
@@ -592,3 +609,4 @@ def routes(app):
     app.router.add_get("/admin/api/contests", contests)
     app.router.add_get("/admin/api/gift", gift_info)
     app.router.add_post("/admin/api/gift", gift_send)
+    app.router.add_get("/admin/api/gift/img", gift_img)

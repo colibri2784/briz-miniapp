@@ -2078,18 +2078,63 @@ async def bear_gift_id():
     return (bears[0]["id"], bears[0].get("star_count")) if bears else (None, None)
 
 
+_gift_cat = [0.0, []]  # (когда загрузили, список) — каталог подарков Telegram за звёзды, обновляем раз в 5 минут
+_gift_thumbs = {}  # id подарка -> (байты, тип) — картинки для админки
+
+
+async def gift_catalog():
+    if _gift_cat[1] and time.time() - _gift_cat[0] < 300:
+        return _gift_cat[1]
+    r = await tg("getAvailableGifts", {})
+    if r is not None:
+        out = []
+        for g in r.get("gifts", []):
+            if g.get("remaining_count") == 0:  # лимитированный и уже раскупили
+                continue
+            st = g.get("sticker") or {}
+            out.append({"id": str(g["id"]), "stars": g.get("star_count", 0), "emoji": st.get("emoji") or "🎁",
+                        "thumb": (st.get("thumbnail") or {}).get("file_id"), "left": g.get("remaining_count"),
+                        "premium": bool(g.get("is_premium"))})
+        out.sort(key=lambda g: (g["stars"], g["id"]))
+        _gift_cat[:] = [time.time(), out]
+    return _gift_cat[1]
+
+
+async def gift_by_id(gift_id):
+    return next((g for g in await gift_catalog() if g["id"] == str(gift_id)), None)
+
+
 async def _gift_info():
     bal = await tg("getMyStarBalance", {}) or {}
-    _, price = await bear_gift_id()
-    return bal.get("amount"), price
+    cat = await gift_catalog()
+    return bal.get("amount"), [{k: v for k, v in g.items() if k != "thumb"} for g in cat]
 
 
-async def _send_gift(uid, text):
+async def _gift_thumb(gift_id):
+    if gift_id in _gift_thumbs:
+        return _gift_thumbs[gift_id]
+    g = await gift_by_id(gift_id)
+    f = g and g["thumb"] and await tg("getFile", {"file_id": g["thumb"]})
+    if not f or not f.get("file_path"):
+        return None
+    try:
+        async with session.get(API.replace("/bot", "/file/bot", 1) + f["file_path"]) as r:
+            if r.status != 200:
+                return None
+            data = await r.read()
+    except Exception as e:
+        log.warning("gift thumb failed: %s", type(e).__name__)
+        return None
+    ext = f["file_path"].rsplit(".", 1)[-1].lower()
+    _gift_thumbs[gift_id] = (data, {"webp": "image/webp", "png": "image/png"}.get(ext, "image/jpeg"))
+    return _gift_thumbs[gift_id]
+
+
+async def _send_gift(uid, text, gift_id):
     """True — отправлен; "pending" — бот ещё не может писать игроку (Telegram: user not found): подарок ждёт разрешения."""
     if not (db.execute("SELECT can_write FROM users WHERE id = ?", (uid,)).fetchone() or [0])[0]:
         return "pending"
-    gid, _ = await bear_gift_id()
-    return bool(gid) and bool(await tg("sendGift", {"user_id": uid, "gift_id": gid, "text": text}))
+    return bool(await tg("sendGift", {"user_id": uid, "gift_id": str(gift_id), "text": text}))
 
 
 gift_sending = set()
@@ -2101,11 +2146,11 @@ async def deliver_pending_gifts(uid):
         return
     gift_sending.add(uid)
     try:
-        for gid_row, text in db.execute("SELECT id, text FROM gifts WHERE uid = ? AND ok = 2 ORDER BY id", (uid,)).fetchall():
+        for gid_row, text, gift_id in db.execute("SELECT id, text, gift_id FROM gifts WHERE uid = ? AND ok = 2 ORDER BY id", (uid,)).fetchall():
             db.execute("UPDATE gifts SET ok = 3 WHERE id = ?", (gid_row,))  # 3 — отправляется (повторно не возьмём)
             db.commit()
-            gid, _ = await bear_gift_id()
-            ok = bool(gid) and bool(await tg("sendGift", {"user_id": uid, "gift_id": gid, "text": text or "Подарок от Briz 🧸"}))
+            gid = gift_id or (await bear_gift_id())[0]  # старые записи без gift_id — это мишка
+            ok = bool(gid) and bool(await tg("sendGift", {"user_id": uid, "gift_id": str(gid), "text": text or "Подарок от Briz 🎁"}))
             db.execute("UPDATE gifts SET ok = ?, ts = ? WHERE id = ?", (1 if ok else 2, int(time.time()), gid_row))
             db.commit()
             log.info("pending gift to %s: %s", uid, ok)
@@ -2116,10 +2161,12 @@ async def deliver_pending_gifts(uid):
 
 
 def has_pending_gift(uid):
-    return bool(db.execute("SELECT 1 FROM gifts WHERE uid = ? AND ok = 2 LIMIT 1", (uid,)).fetchone())
+    """Эмодзи подарка, который ждёт игрока (или False)."""
+    r = db.execute("SELECT emoji FROM gifts WHERE uid = ? AND ok = 2 ORDER BY id LIMIT 1", (uid,)).fetchone()
+    return (r[0] or "🧸") if r else False
 
 
-admin.S["gift_info"], admin.S["send_gift"] = _gift_info, _send_gift
+admin.S["gift_info"], admin.S["send_gift"], admin.S["gift_thumb"], admin.S["gift_by_id"] = _gift_info, _send_gift, _gift_thumb, gift_by_id
 admin.S["top_query"], admin.S["top_boards"], admin.S["gw_sub"] = top_query, TOP_BOARDS, gw_sub
 admin.S["week_src"] = week_pts_src
 admin.S["gw"] = {"from": GW_FROM, "to": GW_TO, "end": GW_END, "channel": CHANNEL, "uncap": GW_UNCAP}
