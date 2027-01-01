@@ -250,6 +250,9 @@ def clip(s, n):
 
 ASSETS = BASE / "assets"
 CARD_ICONS = {"abc", "brain", "clapper", "bolt", "magnifier", "puzzle", "trophy", "bomb", "pawn"}
+# новые 3D-иконки игр (как на главной приложения) — assets/gi2/*.webp; старые имена от закэшированных клиентов ведут на них
+CARD_GI = {"daily-quiz", "daily-word", "word-unlimited", "daily-cinema", "emoji-cinema", "quiz-topics", "blitz", "true-false", "detective"}
+CARD_OLD2GI = {"abc": "word-unlimited", "brain": "daily-quiz", "clapper": "daily-cinema", "bolt": "blitz", "magnifier": "detective"}
 
 
 def _asset(name, size):
@@ -304,7 +307,10 @@ def draw_card(game, score, rank, rows, accent, icon=None, cta="Сыграй и �
     ImageDraw.Draw(ov).rounded_rectangle([W - 54 - gw, 50, W - 54, 112], 31, fill=(255, 255, 255, 34), outline=(255, 255, 255, 70), width=2)
     img = _I.alpha_composite(img, ov)
     d = ImageDraw.Draw(img)
-    if icon in CARD_ICONS:
+    icon = CARD_OLD2GI.get(icon, icon)
+    if icon in CARD_GI:
+        img.alpha_composite(_asset(f"gi2/{icon}.webp", 50), (W - 54 - gw + 10, 56))
+    elif icon in CARD_ICONS:
         img.alpha_composite(_asset(f"fx_{icon}.png", 46), (W - 54 - gw + 12, 58))
     d.text((W - 54 - 22, 81), gname, font=font(FONT_BOLD, 26), fill=(235, 240, 255), anchor="rm")
     # счёт со свечением
@@ -501,7 +507,7 @@ async def api_share(request):
     game, score, rank = clip(body.get("game"), 40), clip(body.get("score"), 20), clip(body.get("rank"), 40)
     caption = clip(body.get("caption"), 300)
 
-    icon = body.get("icon") if body.get("icon") in CARD_ICONS else None
+    icon = body.get("icon") if body.get("icon") in CARD_ICONS | CARD_GI else None
     async with render_slots:
         name = await asyncio.to_thread(draw_card, game, score, rank, rows, accent, icon, tx(user.get("language_code"), "cta"), words)
     photo = f"{PUBLIC_URL}/cards/{name}"

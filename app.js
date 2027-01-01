@@ -999,7 +999,7 @@ function renderQuiz() {
     return resultScreen({
       emoji: st.correct >= 8 ? '🏆' : st.correct >= 5 ? '👏' : '💪', score: t('res_of', { n: st.correct, m: 10 }),
       title: quizTitle(st.correct), bar, earned: st.correct + 2, good: st.correct >= 7,
-      card: { game: `${L2('Викторина', 'Quiz')} №${issueNo()}`, icon: 'brain', score: t('res_of', { n: st.correct, m: 10 }), rank: quizTitle(st.correct), rows: marksRows(st.marks), accent: '#B49AFF' },
+      card: { game: `${L2('Викторина', 'Quiz')} №${issueNo()}`, icon: 'daily-quiz', score: t('res_of', { n: st.correct, m: 10 }), rank: quizTitle(st.correct), rows: marksRows(st.marks), accent: '#B49AFF' },
       shareText: `Briz · ${L2('Викторина', 'Quiz')} №${issueNo()}: ${st.correct}/10 — ${quizTitle(st.correct)}\n${bar}`,
     });
   }
@@ -1170,7 +1170,7 @@ function renderWord(free) {
     const icons = { correct: '🟩', present: '🟨', absent: '⬛' };
     const pic = st.guesses.map(g => scoreGuess(g, answer).map(s => icons[s]).join('')).join('\n');
     const rows = st.guesses.map(g => scoreGuess(g, answer).map(s => ({ correct: 'g', present: 'y', absent: 'x' })[s]).join(''));
-    const card = { icon: 'abc', game: free ? t('wordfree') + (EN ? ' · EN' : '') + (L === 8 ? ' · 8' : '') : dayTitle, score: t('res_of', { n: st.won ? st.guesses.length : 'X', m: 6 }),
+    const card = { icon: 'word-unlimited', game: free ? t('wordfree') + (EN ? ' · EN' : '') + (L === 8 ? ' · 8' : '') : dayTitle, score: t('res_of', { n: st.won ? st.guesses.length : 'X', m: 6 }),
       rank: st.won ? wordTitle(st).replace(/[^\p{L}\p{N} !?.,-]/gu, '').trim() : L2('Не сдаюсь!', 'Not giving up!'), rows, accent: '#5FE0B0' };
     if (free) card.words = st.guesses.map(g => g.toUpperCase()); // в «Слове без лимита» — с буквами (в «Слове дня» не раскрываем ответ)
     if (free) return resultScreen({
@@ -1278,7 +1278,7 @@ function renderEmoji() {
     return resultScreen({
       emoji: '🎬', score: t('res_of', { n: st.correct, m: 5 }), title: emojiTitle(st.correct), bar,
       earned: st.correct, good: st.correct >= 4,
-      card: { game: `${t('emojifree')} №${issueNo()}`, icon: 'clapper', score: t('res_of', { n: st.correct, m: 5 }), rank: emojiTitle(st.correct), rows: marksRows(st.marks), accent: '#FFB36B' },
+      card: { game: `${t('emojifree')} №${issueNo()}`, icon: 'daily-cinema', score: t('res_of', { n: st.correct, m: 5 }), rank: emojiTitle(st.correct), rows: marksRows(st.marks), accent: '#FFB36B' },
       shareText: `Briz · ${t('emojifree')} №${issueNo()}: ${st.correct}/5 — ${emojiTitle(st.correct)}\n${bar}`,
     });
   }
@@ -1356,7 +1356,7 @@ function renderEmojiFree() {
       const bar = marks.map(m => (m ? '🟩' : '🟥')).join('');
       resultScreen({
         emoji: good ? '🍿' : '🤔', score: t('res_of', { n: correct, m: n }), title: scoreTitle(correct, n), bar, earned: earned || null, good,
-        card: { game: t('emojifree'), icon: 'clapper', score: t('res_of', { n: correct, m: n }), rank: scoreTitle(correct, n), rows: marksRows(marks), accent: '#FFB36B' },
+        card: { game: t('emojifree'), icon: 'emoji-cinema', score: t('res_of', { n: correct, m: n }), rank: scoreTitle(correct, n), rows: marksRows(marks), accent: '#FFB36B' },
         shareText: `Briz · ${t('emojifree')}: ${correct}/${n}\n${bar}`,
         actions: `<button class="secondary" data-go="emojifree">${t('again')}</button><button class="secondary" data-go="home">${t('to_games')}</button>`,
       });
@@ -1410,7 +1410,7 @@ function renderTquiz() {
       const bar = marks.map(m => (m ? '🟩' : '🟥')).join('');
       resultScreen({
         emoji: good ? '🧠' : '🤔', score: t('res_of', { n: correct, m: n }), title: scoreTitle(correct, n), bar, earned: earned || null, good,
-        card: { game: t('tquiz'), icon: 'brain', score: t('res_of', { n: correct, m: n }), rank: scoreTitle(correct, n), rows: marksRows(marks), accent: '#B49AFF' },
+        card: { game: t('tquiz'), icon: 'quiz-topics', score: t('res_of', { n: correct, m: n }), rank: scoreTitle(correct, n), rows: marksRows(marks), accent: '#B49AFF' },
         shareText: `Briz · ${t('tquiz')}: ${correct}/${n}\n${bar}`,
         actions: `<button class="secondary" data-go="tquiz">${t('again')}</button><button class="secondary" data-go="home">${t('to_games')}</button>`,
       });
@@ -1469,7 +1469,7 @@ function renderBlitz() {
       title: isRec && score ? L2('Новый рекорд!', 'New record!') : `${L2('Рекорд', 'Record')}: ${rec}`,
       bar: `<span class="small">${miss ? '✗ ' + miss : '✓'}</span>`, earned: earned || null, good: isRec && score > 0,
       shareText: `Briz · Блиц ⚡ ${score} ${ptsWord(score)} ${L2('за 60 секунд. Побьёшь?', 'in 60 seconds. Can you beat it?')}`,
-      card: { game: L2('Блиц · 60 секунд', 'Blitz · 60 seconds'), icon: 'bolt', score: `${score} ${ptsWord(score)}`, rank: isRec && score ? L2('Новый рекорд!', 'New record!') : 'Побьёшь?', rows: [], accent: '#FFD166' },
+      card: { game: L2('Блиц · 60 секунд', 'Blitz · 60 seconds'), icon: 'blitz', score: `${score} ${ptsWord(score)}`, rank: isRec && score ? L2('Новый рекорд!', 'New record!') : 'Побьёшь?', rows: [], accent: '#FFD166' },
       actions: `<button class="secondary" data-go="blitz">${t('again')}</button><button class="secondary" data-go="home">${t('to_games')}</button>`,
     });
   }
@@ -1509,7 +1509,7 @@ function renderLies() {
     const bar = marks.map(m => (m ? '🟩' : '🟥')).join('');
     resultScreen({
       emoji: correct >= 4 ? '🕵️' : '🤔', score: t('res_of', { n: correct, m: 5 }), title: scoreTitle(correct, 5), bar, earned: earned || null, good: correct >= 4,
-      card: { game: t('lies'), icon: 'magnifier', score: t('res_of', { n: correct, m: 5 }), rank: scoreTitle(correct, 5), rows: marksRows(marks), accent: '#7FD6FF' },
+      card: { game: t('lies'), icon: 'true-false', score: t('res_of', { n: correct, m: 5 }), rank: scoreTitle(correct, 5), rows: marksRows(marks), accent: '#7FD6FF' },
       shareText: `Briz · ${t('lies')}: ${correct}/5\n${bar}`,
       actions: `<button class="secondary" data-go="lies">${t('again')}</button><button class="secondary" data-go="home">${t('to_games')}</button>`,
     });
@@ -1695,7 +1695,7 @@ function renderDetective() {
     const bar = marks.map(m => (m ? '🟩' : '🟥')).join('');
     resultScreen({
       emoji: correct === n ? '🕵️' : '🔎', score: t('res_of', { n: correct, m: n }), title, bar, earned: earned || null, good: correct >= 2,
-      card: { game: L2('Мини-детектив', 'Mini detective'), icon: 'magnifier', score: t('res_of', { n: correct, m: n }), rank: title, rows: marksRows(marks), accent: '#8FB3FF' },
+      card: { game: L2('Мини-детектив', 'Mini detective'), icon: 'detective', score: t('res_of', { n: correct, m: n }), rank: title, rows: marksRows(marks), accent: '#8FB3FF' },
       shareText: `Briz · ${L2('Мини-детектив', 'Mini detective')}: ${correct}/${n} ${L2('дел раскрыто', 'cases solved')}\n${bar}`,
       actions: `<button class="secondary" data-go="detective">${L2('Ещё дела', 'More cases')}</button><button class="secondary" data-go="home">${t('to_games')}</button>`,
     });
