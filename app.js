@@ -877,7 +877,8 @@ function drawOpenRooms() {
 }
 
 // ---------- Общий экран результата ----------
-const CARD_EMO = { abc: '🔤', brain: '🧠', clapper: '🎬', bolt: '⚡', magnifier: '🕵️', puzzle: '🧩' };
+const CARD_EMO = { abc: '🔤', brain: '🧠', clapper: '🎬', bolt: '⚡', magnifier: '🕵️', puzzle: '🧩',
+  'word-unlimited': '🔤', 'daily-quiz': '🧠', 'quiz-topics': '🧠', 'daily-cinema': '🎬', 'emoji-cinema': '🎬', blitz: '⚡', 'true-false': '🕵️', detective: '🕵️' }; // имена иконок карточки (сервер рисует 3D-иконки игр)
 // отметки верно/неверно → строки по 5 квадратиков (как сетка в «Слове»)
 const marksRows = marks => { const s = marks.map(m => (m ? 'g' : 'r')).join(''), out = []; for (let i = 0; i < s.length; i += 5) out.push(s.slice(i, i + 5)); return out; };
 // звание по доле верных (для режимов без своего)
