@@ -410,7 +410,7 @@ class Room:
 
     def bot_offer_in(self):
         """Через сколько секунд предложить Бризика (None — не предлагаем)."""
-        if self.mode not in TRAINER_MODES or self.state != "lobby" or self.ranked or self.bot or self.auto or getattr(self, "trainer", False):
+        if self.mode not in TRAINER_MODES or self.state != "lobby" or self.ranked or self.bot or getattr(self, "trainer", False):
             return None
         if len([p for p in self.players if p.id != BOT_ID and not p.spectator]) != 1:
             return None
@@ -1620,7 +1620,7 @@ class Hub:
         cap = BOARD[mode][2] if mode in BOARD else MAX_PLAYERS
         for r in sorted(self.rooms.values(), key=lambda r: -len(r.active())):
             same = (r.tc == tc) if mode in BOARD else (r.lang == lang and r.level == level)
-            if r.public and r.auto and r.mode == mode and same and r.state == "lobby" and len(r.active()) < cap:
+            if r.public and r.auto and r.mode == mode and same and (r.state == "lobby" or getattr(r, "trainer", False)) and len(r.active()) < cap:  # играет с Бризиком — живой соперник важнее
                 return await self.join(uid, name, frame, r.code)
         err = await self.create(uid, name, frame, mode, True, lang, level, tc)
         room = self.rooms.get(self.user_room.get(uid))
