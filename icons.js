@@ -124,9 +124,9 @@ const ICO_MAP = {
   '🪙': fx('brizcoin'), '🟢': () => orb('green'), '🟡': () => orb('yellow'), '🔴': () => orb('red'),
   '🔀': fx('shuffle'), '♟': fx('knight'), '🔥': fx('fire3'), '💣': fx('bomb3'), '🔤': fx('abc'), '🧩': fx('puzzle'), '🕵': fx('magnifier'), '🎯': fx('medal'), '📅': fx('calsun'),
   // 3D-иконки владельца (2.01.2027) — везде, включая кнопки и подсказки
-  '✅': fx('check3'), '✔': fx('check3'), '✓': fx('check3'), '🏆': fx('trophy3'), '⚔': fx('swords3'), '👋': fx('wave3'), '📨': fx('mail3'), '📩': fx('mail3'), '✉': fx('mail3'),
+  '✅': fx('check3'), '✔': fx('check3'), '✓': fx('check3'), '🏆': fx('trophy3'), '⚔': fx('swords3'), '👋': fx('wave3'), '📨': fx('mail3'), '📩': fx('mail3'), '✉': fx('mail3'), '🤖': fx('robot3'),
 };
-const ICO_KEEP = new Set(['🪙', '🟢', '🟡', '🔴', '✅', '✔', '✓', '🏆', '⚔', '👋', '📨', '📩', '✉']); // эти видны и в «спокойных» местах (кнопки, заголовки, подсказки)
+const ICO_KEEP = new Set(['🪙', '🟢', '🟡', '🔴', '✅', '✔', '✓', '🏆', '⚔', '👋', '📨', '📩', '✉', '🤖']); // эти видны и в «спокойных» местах (кнопки, заголовки, подсказки)
 const ICO_RE = new RegExp('(' + Object.keys(ICO_MAP).join('|') + ')️?', 'gu');
 function iconize(root) {
   if (!root || root.nodeType === 3 && !root.parentElement) return;

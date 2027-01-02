@@ -2627,6 +2627,8 @@ function renderRoom() {
     if (el && R && R.autostartIn != null) el.textContent = Math.max(0, R.autostartIn - Math.floor((Date.now() - roomAt) / 1000));
     drawFuse();
     drawBoardClock();
+    const ba = document.getElementById('botask');
+    if (ba && ba.hidden && R && R.botIn != null && (Date.now() - roomAt) / 1000 >= R.botIn) { ba.hidden = false; haptic('success'); track('prompt', 'trainer', { a: 'show', mode: R.mode }); }
 
   }, 100);
   // нажатие в любое место игрового поля ставит курсор в поле ввода (легче попасть пальцем)
@@ -2777,10 +2779,12 @@ function updateRoom(prev) {
       </div>
       <div class="lplayers">
         <div class="lp-head"><b>${L2('Игроки', 'Players')} · ${R.players.length}</b>${priv}</div>
-        <div class="plist">${R.players.map(p => `<div class="pl ${p.online ? '' : 'off'} ${p.bot ? 'isbot' : ''}" data-uid="${p.id}"><span class="lava">${ava(p, 'big')}${p.id === R.host ? '<i class="lhost" aria-label="host">👑</i>' : ''}${p.bot ? '<i class="lbot">BOT</i>' : ''}</span>
+        <div class="plist">${R.players.map(p => `<div class="pl ${p.online ? '' : 'off'} ${p.bot ? 'isbot' : ''}" data-uid="${p.id}"><span class="lava">${ava(p, 'big')}${p.id === R.host ? '<i class="lhost" aria-label="host">👑</i>' : ''}${p.bot ? '<i class="lbot">BOT</i>' : ''}${p.bot && isHost ? `<button class="lbot-x" id="botx" aria-label="${L2('Убрать Бризика', 'Remove Brizik')}">✕</button>` : ''}</span>
           <b>${esc(p.name)}</b><small>${p.bot ? L2('бот · пока нет друга', 'bot · until a friend joins') : p.id === myId ? L2('Это ты', "It's you") : p.online ? t('in_room') : t('reconnecting')}</small></div>`).join('')}
           ${pendingInv().slice(0, Math.max(0, roomCap() - R.players.length)).map(f => `<div class="pl wait" title="${L2('Ждём', 'Waiting')}"><span class="lava">${ava(f, 'big')}<i class="lclock">${LI(LIC.clock)}</i></span><b>${esc(f.name)}</b><small>${L2('приглашён', 'invited')}</small></div>`).join('')}
-          ${canInvite ? `<button class="pl add" id="invite2"><span class="mava big"><span>＋</span></span><b>${L2('Позвать', 'Invite')}</b></button>` : ''}</div>
+          ${canInvite ? `<button class="pl add" id="invite2"><span class="mava big"><span>＋</span></span><b>${L2('Позвать', 'Invite')}</b></button>` : ''}
+          ${R.botIn != null && isHost && !R.trainer ? `<div class="pl botask" id="botask" ${(Date.now() - roomAt) / 1000 >= R.botIn ? '' : 'hidden'}><span class="lava"><span class="mava big botghost"><span><img class="avimg botimg" src="img/brizik_face.png" alt="" draggable="false"></span></span></span>
+            <b>${L2('Сыграть с Бризиком?', 'Play with Brizik?')}</b><span class="ba-btns"><button class="ba-yes" id="bayes">${L2('Да', 'Yes')}</button><button class="ba-no" id="bano">${L2('Нет', 'No')}</button></span></div>` : ''}</div>
       </div>
       ${status}
       <div class="lbar">
@@ -2802,6 +2806,11 @@ function updateRoom(prev) {
   const st = document.getElementById('start');
   if (st) st.onclick = () => { tap(); send({ t: 'start' }); };
   document.querySelectorAll('.pl.isbot').forEach(el => el.onclick = () => { tap(); brizikSheet(isHost); });
+  const bx = document.getElementById('botx');
+  if (bx) bx.onclick = e => { e.stopPropagation(); tap(); send({ t: 'trainer_off' }); };
+  const by = document.getElementById('bayes'), bn = document.getElementById('bano');
+  if (by) by.onclick = () => { tap(); by.disabled = bn.disabled = true; track('prompt', 'trainer', { a: 'yes', mode: R.mode }); send({ t: 'trainer' }); };
+  if (bn) bn.onclick = () => { tap(); track('prompt', 'trainer', { a: 'no', mode: R.mode }); send({ t: 'trainer_no' }); const el = document.getElementById('botask'); if (el) el.remove(); };
   if (prev && prev.players.length < R.players.length) haptic('success'); // кто-то зашёл
 }
 

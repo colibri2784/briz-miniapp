@@ -276,7 +276,7 @@ BOT_ID = -1  # шахматный бот — особый «игрок» без 
 # За партии с ним не даются Briz, очки недели и рейтинг.
 TRAINER_MODES = ("quiz", "math", "anagram", "bomb", "chain", "draw")
 QD = {}  # «Крокодил» для Бризика: язык -> слово -> несколько настоящих рисунков людей (Google Quick, Draw!, CC BY 4.0)
-TRAINER_WAIT = 15  # сколько секунд одному в комнате, прежде чем предложить Бризика
+TRAINER_WAIT = 10  # сколько секунд одному в комнате, прежде чем предложить Бризика («Сыграть с Бризиком? Да/Нет»)
 TRAINER_NAME = {"ru": "Бризик", "uk": "Бризік"}  # аватарка — робот Бризик (img/brizik_face.png), подпись «бот» в приложении
 TRAINER_SAY = {
     "ru": {"hi": ["Привет! Сыграем, пока ждём друга? 🙂", "Я Бризик, тренировочный бот. Поехали!"],
@@ -410,7 +410,7 @@ class Room:
 
     def bot_offer_in(self):
         """Через сколько секунд предложить Бризика (None — не предлагаем)."""
-        if self.mode not in TRAINER_MODES or self.state != "lobby" or self.ranked or self.bot or getattr(self, "trainer", False):
+        if self.mode not in TRAINER_MODES or self.state != "lobby" or self.ranked or self.bot or getattr(self, "trainer", False) or getattr(self, "trainer_declined", False):
             return None
         if len([p for p in self.players if p.id != BOT_ID and not p.spectator]) != 1:
             return None
@@ -532,7 +532,7 @@ class Hub:
         self.push_room(room)
         return True
 
-    async def start_trainer(self, room, uid):  # старые версии приложения: кнопка «Сыграть с Бризиком»
+    async def start_trainer(self, room, uid):  # ведущий ответил «Да» на «Сыграть с Бризиком?» — Бризик заходит, партия начинается
         if uid != room.host:
             return "hostonly"
         if not getattr(room, "trainer", False) and not self.add_trainer(room):
@@ -1581,9 +1581,7 @@ class Hub:
                         continue
                     if room.state == "play" and getattr(room, "trainer", False):
                         await self.trainer_act(room, now)
-                    elif room.state == "lobby" and room.mode in TRAINER_MODES and not getattr(room, "trainer", False) \
-                            and not getattr(room, "trainer_declined", False) and room.bot_offer_in() == 0:
-                        self.add_trainer(room)
+
                     if room.state == "play" and room.bot and room.game and not room.game.over \
                             and room.game.turn == BOT_ID and not room.bot_busy:
                         room.bot_busy = True
@@ -1681,6 +1679,11 @@ class Hub:
             err = await self.start_trainer(room, uid)
             if err is None:
                 return None
+        elif t == "trainer_no" and room is not None and uid == room.host and not getattr(room, "trainer", False):
+            room.trainer_declined = True  # «Нет» — в этой комнате больше не предлагаем
+            self.ev(uid, "trainer_off", room.mode, {"code": room.code, "why": "no"})
+            self.push_room(room)
+            return None
         elif t == "trainer_off" and room is not None and uid == room.host and getattr(room, "trainer", False) and room.state != "play":
             self.end_trainer(room, "host")
             room.trainer_declined = True  # убрали Бризика — в этой комнате он больше сам не зайдёт

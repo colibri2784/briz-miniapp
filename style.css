@@ -1694,3 +1694,12 @@ body.inroom.inlobby #app { padding-bottom: calc(170px + env(safe-area-inset-bott
   color: #fff; background: #2f8cff; border-radius: 6px; padding: 1px 5px; box-shadow: 0 2px 6px rgb(0 0 0 / .35); }
 .pl.isbot { cursor: pointer; }
 .brizik-big { width: 130px; height: 130px; object-fit: contain; margin: 0 auto 6px; display: block; filter: drop-shadow(0 8px 18px rgb(47 140 255 / .45)); }
+.pl.botask { animation: gaskpop .45s ease; }
+.pl.botask b { font-size: 12.5px; line-height: 1.2; max-width: 110px; white-space: normal; text-align: center; }
+.botghost { background: conic-gradient(#398BFF, #22D3B6, #398BFF); box-shadow: 0 0 16px rgb(47 140 255 / .55); }
+.ba-btns { display: flex; gap: 6px; margin-top: 6px; }
+.ba-btns button { padding: 6px 12px; border-radius: 999px; font-weight: 800; font-size: 13px; border: 0; color: #fff; }
+.ba-yes { background: linear-gradient(135deg, #2f8cff, #22d3c5); box-shadow: 0 3px 10px rgb(47 140 255 / .4); }
+.ba-no { background: rgb(255 255 255 / .12); }
+.lbot-x { position: absolute; top: -4px; right: -4px; width: 26px; height: 26px; border-radius: 50%; border: 2px solid #0f1b3a; padding: 0;
+  background: #ff4d5e; color: #fff; font-size: 13px; font-weight: 900; line-height: 1; display: grid; place-items: center; box-shadow: 0 2px 8px rgb(0 0 0 / .4); }
