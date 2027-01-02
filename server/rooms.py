@@ -277,7 +277,7 @@ BOT_ID = -1  # шахматный бот — особый «игрок» без 
 TRAINER_MODES = ("quiz", "math", "anagram", "bomb", "chain", "draw")
 QD = {}  # «Крокодил» для Бризика: язык -> слово -> несколько настоящих рисунков людей (Google Quick, Draw!, CC BY 4.0)
 TRAINER_WAIT = 15  # сколько секунд одному в комнате, прежде чем предложить Бризика
-TRAINER_NAME = {"ru": "🤖 Бризик", "uk": "🤖 Бризік"}
+TRAINER_NAME = {"ru": "Бризик", "uk": "Бризік"}  # аватарка — робот Бризик (img/brizik_face.png), подпись «бот» в приложении
 TRAINER_SAY = {
     "ru": {"hi": ["Привет! Сыграем, пока ждём друга? 🙂", "Я Бризик, тренировочный бот. Поехали!"],
            "oops": ["Упс 😅", "Ой, не то…", "Эх, чуть-чуть!"], "nice": ["Ого, быстро!", "Вот это да!", "Красиво 👏"],
@@ -513,25 +513,31 @@ class Hub:
         L = TRAINER_SAY["ru" if room.lang in ("ru", "uk", "be", "kk") else "en"]
         now = time.time()
         room.chat_seq += 1
-        m = {"id": BOT_ID, "n": TRAINER_NAME.get(room.lang, "🤖 Brizik"), "x": random.choice(L[kind]), "ts": int(now), "s": room.chat_seq}
+        m = {"id": BOT_ID, "n": TRAINER_NAME.get(room.lang, "Brizik"), "x": random.choice(L[kind]), "ts": int(now), "s": room.chat_seq}
         room.chat = (room.chat + [m])[-CHAT_KEEP:]
         self.broadcast(room, {"t": "chat", "code": room.code, "m": m})
 
-    async def start_trainer(self, room, uid):
-        if uid != room.host or room.bot_offer_in() != 0:
-            return "hostonly" if uid != room.host else None
-        bot = Player(BOT_ID, TRAINER_NAME.get(room.lang, "🤖 Brizik"), "breeze")
+    def add_trainer(self, room):
+        """Ведущий один в лобби 15 с — Бризик сам заходит в комнату (ведущий жмёт «Начать» или ждёт друга)."""
+        if room.bot_offer_in() != 0 or getattr(room, "trainer_declined", False):
+            return False
+        bot = Player(BOT_ID, TRAINER_NAME.get(room.lang, "Brizik"), "breeze")
         bot.ws = BotWS()
         room.players.append(bot)
         room.trainer = True
-        room.tskill = self.trainer_skill.get(uid, 0.5)
-        self.ev(uid, "trainer", room.mode, {"code": room.code, "skill": room.tskill, "wait": round(time.time() - room.idle_since)})
-        err = await self.start(room, uid)
-        if err:
-            self.end_trainer(room, None)
-            return err
+        room.tskill = self.trainer_skill.get(room.host, 0.5)
+        self.ev(room.host, "trainer", room.mode, {"code": room.code, "skill": room.tskill, "wait": round(time.time() - room.idle_since), "auto": True})
         self.bot_say(room, "hi")
-        return None
+        self.update_autostart(room)  # в быстрой игре партия с Бризиком стартует сама через 15 с (если не придёт живой соперник)
+        self.push_room(room)
+        return True
+
+    async def start_trainer(self, room, uid):  # старые версии приложения: кнопка «Сыграть с Бризиком»
+        if uid != room.host:
+            return "hostonly"
+        if not getattr(room, "trainer", False) and not self.add_trainer(room):
+            return None
+        return await self.start(room, uid)
 
     def end_trainer(self, room, reason):
         """Бризик уходит (пришёл человек или ведущий закончил): партия с ним прекращается, комната — снова в лобби."""
@@ -912,6 +918,8 @@ class Hub:
             self.forfeit(room, uid)
             room.players.remove(p)
             getattr(room, "again_votes", set()).discard(uid)
+            if room.state == "lobby":
+                room.idle_since = time.time()  # кто-то ушёл — Бризик не прыгает в комнату сразу, снова ждём 15 с
         await self.after_change(room)
 
     def close_room(self, room):
@@ -1573,6 +1581,9 @@ class Hub:
                         continue
                     if room.state == "play" and getattr(room, "trainer", False):
                         await self.trainer_act(room, now)
+                    elif room.state == "lobby" and room.mode in TRAINER_MODES and not getattr(room, "trainer", False) \
+                            and not getattr(room, "trainer_declined", False) and room.bot_offer_in() == 0:
+                        self.add_trainer(room)
                     if room.state == "play" and room.bot and room.game and not room.game.over \
                             and room.game.turn == BOT_ID and not room.bot_busy:
                         room.bot_busy = True
@@ -1672,6 +1683,9 @@ class Hub:
                 return None
         elif t == "trainer_off" and room is not None and uid == room.host and getattr(room, "trainer", False) and room.state != "play":
             self.end_trainer(room, "host")
+            room.trainer_declined = True  # убрали Бризика — в этой комнате он больше сам не зайдёт
+            self.ev(uid, "trainer_off", room.mode, {"code": room.code, "why": "host"})
+            self.update_autostart(room)
             self.push_room(room)
             return None
         elif t == "botchess":

@@ -2313,7 +2313,7 @@ function inviteByLink() {
 const deco = id => (typeof frameDecoHTML === 'function' && /^[a-z]{1,16}$/.test(id || '') ? frameDecoHTML(id) : ''); // украшение рамки (framedeco.js)
 const hasDeco = id => typeof FRAME_DECO === 'object' && !!FRAME_DECO[id] && id !== 'defs';
 const frameRing = id => (FRAMES.find(f => f.id === id) || FRAMES[0]).ring;
-const ava = (p, cls) => `<span class="mava fr-${esc(p.frame || 'breeze')} ${cls || ''}${cls === 'stk' ? '' : ' dk'}" style="--ring:${frameRing(p.frame)}">${cls === 'stk' ? '' : deco(p.frame)}<span>${esc(([...(p.name || '?')][0] || '?').toUpperCase())}${p.id === myTgId && myPhoto ? myPhotoImg(p.av) : avaImg(p.id, p.av)}</span>${(p.id === myTgId ? (myCcHide ? '' : myCc) : p.cc) ? `<i class="ccf">${flagOf(p.id === myTgId ? myCc : p.cc)}</i>` : ''}</span>`;
+const ava = (p, cls) => `<span class="mava fr-${esc(p.frame || 'breeze')} ${cls || ''}${cls === 'stk' ? '' : ' dk'}" style="--ring:${frameRing(p.frame)}">${cls === 'stk' ? '' : deco(p.frame)}<span>${esc(([...(p.name || '?')][0] || '?').toUpperCase())}${p.id === -1 || p.bot ? '<img class="avimg botimg" src="img/brizik_face.png" alt="" draggable="false">' : p.id === myTgId && myPhoto ? myPhotoImg(p.av) : avaImg(p.id, p.av)}</span>${(p.id === myTgId ? (myCcHide ? '' : myCc) : p.cc) ? `<i class="ccf">${flagOf(p.id === myTgId ? myCc : p.cc)}</i>` : ''}</span>`;
 const pcos = p => (p && p.cos) || {};
 const hearts = p => Array.from({ length: Math.max(0, p.lives) }, (_, i) => lifeIcon(pcos(p).heart, i)).join('') + lifeLost(pcos(p).heart).repeat(Math.max(0, 3 - p.lives));
 const OLD_SKINS = new Set(['wood', 'green', 'ice', 'candy']); // старые скины шахмат — только у купивших
@@ -2627,8 +2627,7 @@ function renderRoom() {
     if (el && R && R.autostartIn != null) el.textContent = Math.max(0, R.autostartIn - Math.floor((Date.now() - roomAt) / 1000));
     drawFuse();
     drawBoardClock();
-    const bo = document.getElementById('botoffer');
-    if (bo && bo.hidden && R && R.botIn != null && (Date.now() - roomAt) / 1000 >= R.botIn) { bo.hidden = false; track('prompt', 'trainer', { a: 'show', mode: R.mode }); }
+
   }, 100);
   // нажатие в любое место игрового поля ставит курсор в поле ввода (легче попасть пальцем)
   const tapFocus = e => {
@@ -2759,7 +2758,8 @@ function updateRoom(prev) {
   }
   const online = R.players.filter(p => p.online).length, canInvite = R.players.length < roomCap();
   const need = Math.max(0, 2 - online);
-  const status = R.public && R.auto ? (R.autostartIn != null ? `<p class="lstat">${t('autostart')} <b id="rauto">${R.autostartIn}</b> ${t('sec')}</p>` : `<p class="lstat">${t('searching')}</p>`)
+  const status = R.trainer && isHost ? `<p class="lstat">${L2('Бризик сыграет с тобой, пока друг не пришёл. Придёт друг — Бризик уступит ему место.', "Brizik will play with you until your friend arrives — then he'll step aside.")}</p>`
+    : R.public && R.auto ? (R.autostartIn != null ? `<p class="lstat">${t('autostart')} <b id="rauto">${R.autostartIn}</b> ${t('sec')}</p>` : `<p class="lstat">${t('searching')}</p>`)
     : need ? `<p class="lstat">${R.public ? L2('Комната видна всем в «Открытых комнатах» — ждём игроков', 'Listed under “Open rooms” — waiting for players') : L2('Для старта нужен ещё один игрок', 'One more player needed to start')}</p>`
     : !isHost ? `<p class="lstat">${t('wait_host')}</p>` : '';
   const priv = R.auto ? '' : isHost && canInvite
@@ -2777,15 +2777,12 @@ function updateRoom(prev) {
       </div>
       <div class="lplayers">
         <div class="lp-head"><b>${L2('Игроки', 'Players')} · ${R.players.length}</b>${priv}</div>
-        <div class="plist">${R.players.map(p => `<div class="pl ${p.online ? '' : 'off'}" data-uid="${p.id}"><span class="lava">${ava(p, 'big')}${p.id === R.host ? '<i class="lhost" aria-label="host">👑</i>' : ''}</span>
-          <b>${esc(p.name)}</b><small>${p.id === myId ? L2('Это ты', "It's you") : p.online ? t('in_room') : t('reconnecting')}</small></div>`).join('')}
+        <div class="plist">${R.players.map(p => `<div class="pl ${p.online ? '' : 'off'} ${p.bot ? 'isbot' : ''}" data-uid="${p.id}"><span class="lava">${ava(p, 'big')}${p.id === R.host ? '<i class="lhost" aria-label="host">👑</i>' : ''}${p.bot ? '<i class="lbot">BOT</i>' : ''}</span>
+          <b>${esc(p.name)}</b><small>${p.bot ? L2('бот · пока нет друга', 'bot · until a friend joins') : p.id === myId ? L2('Это ты', "It's you") : p.online ? t('in_room') : t('reconnecting')}</small></div>`).join('')}
           ${pendingInv().slice(0, Math.max(0, roomCap() - R.players.length)).map(f => `<div class="pl wait" title="${L2('Ждём', 'Waiting')}"><span class="lava">${ava(f, 'big')}<i class="lclock">${LI(LIC.clock)}</i></span><b>${esc(f.name)}</b><small>${L2('приглашён', 'invited')}</small></div>`).join('')}
           ${canInvite ? `<button class="pl add" id="invite2"><span class="mava big"><span>＋</span></span><b>${L2('Позвать', 'Invite')}</b></button>` : ''}</div>
       </div>
       ${status}
-      ${R.botIn != null && isHost ? `<div class="botoffer" id="botoffer" ${(Date.now() - roomAt) / 1000 >= R.botIn ? '' : 'hidden'}>
-        <button class="secondary big" id="trainer">🤖 ${L2('Сыграть с Бризиком, пока ждём друга', 'Play with Brizik while we wait')}</button>
-        <small>${L2('Бризик — тренировочный бот. Друг сможет зайти в любой момент — Бризик уступит место. Briz за тренировку не даются.', "Brizik is a practice bot. Your friend can join any time — Brizik will step aside. No Briz for practice games.")}</small></div>` : ''}
       <div class="lbar">
         ${isHost && online >= 2 ? `<button class="primary big startbtn" id="start">${t('start')}</button>` : ''}
         ${canInvite ? `<button class="${isHost && online >= 2 ? 'secondary' : 'primary big'} linv" id="invite">${LI(LIC.mail)}${noEmo(t('invite'))}</button>` : ''}
@@ -2804,11 +2801,18 @@ function updateRoom(prev) {
   if (inv2) inv2.onclick = () => { tap(); inviteFriends(); };
   const st = document.getElementById('start');
   if (st) st.onclick = () => { tap(); send({ t: 'start' }); };
-  const tr = document.getElementById('trainer');
-  if (tr) tr.onclick = () => { tap(); tr.disabled = true; send({ t: 'trainer' }); };
+  document.querySelectorAll('.pl.isbot').forEach(el => el.onclick = () => { tap(); brizikSheet(isHost); });
   if (prev && prev.players.length < R.players.length) haptic('success'); // кто-то зашёл
 }
 
+// Бризик — тренировочный бот: кто он и как его убрать
+function brizikSheet(isHost) {
+  openSheet(L2('Бризик', 'Brizik'), `<div class="gask"><img class="brizik-big" src="img/brizik.png" alt="" draggable="false"><p>${L2('Бризик — тренировочный бот Briz. Он заходит, когда в комнате долго никого нет, и играет, пока не придёт друг. За игры с ним Briz и очки недели не начисляются.', "Brizik is Briz's practice bot. He joins when nobody else is around and plays until a friend arrives. No Briz or weekly points for games with him.")}</p>
+    ${isHost && R && R.state !== 'play' ? `<button class="secondary" id="bzoff">${L2('Убрать Бризика', 'Remove Brizik')}</button>` : ''}<button class="primary" id="bzok">${L2('Понятно', 'Got it')}</button></div>`, el => {
+    el.querySelector('#bzok').onclick = () => { tap(); closeSheet(); };
+    const off = el.querySelector('#bzoff'); if (off) off.onclick = () => { tap(); send({ t: 'trainer_off' }); closeSheet(); };
+  });
+}
 // Таймер бомбы: сервер присылает, сколько осталось, дальше считаем сами
 function drawFuse() {
   if (!R || R.state !== 'play' || R.left == null) return;

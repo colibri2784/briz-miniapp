@@ -1689,3 +1689,8 @@ body.inroom.inlobby #app { padding-bottom: calc(170px + env(safe-area-inset-bott
 .botoffer button { width: 100%; }
 .botoffer small { display: block; margin-top: 6px; color: var(--hint); font-size: 12.5px; line-height: 1.35; }
 .trainer-note { margin: 0 0 10px; color: var(--hint); }
+.avimg.botimg { object-fit: cover; background: linear-gradient(160deg, #1d3f8f, #0c1f4d); transform: scale(1.08); }
+.lbot { position: absolute; left: 50%; bottom: -6px; transform: translateX(-50%); font-style: normal; font-size: 10px; font-weight: 800; letter-spacing: .5px;
+  color: #fff; background: #2f8cff; border-radius: 6px; padding: 1px 5px; box-shadow: 0 2px 6px rgb(0 0 0 / .35); }
+.pl.isbot { cursor: pointer; }
+.brizik-big { width: 130px; height: 130px; object-fit: contain; margin: 0 auto 6px; display: block; filter: drop-shadow(0 8px 18px rgb(47 140 255 / .45)); }
