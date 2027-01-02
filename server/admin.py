@@ -19,7 +19,7 @@ HERE = Path(__file__).resolve().parent
 COOKIE = "briz_adm"
 SESSION_SEC = 30 * 86400
 MSK = 3 * 3600
-EV_SERVER = {"open", "room", "rcreate", "rjoin", "rstart", "rquit", "rleave", "rclose", "again", "replay", "invite"}  # пишет только сервер
+EV_SERVER = {"open", "room", "rcreate", "rjoin", "rstart", "rquit", "rleave", "rclose", "again", "replay", "invite", "trainer", "trainer_end", "trainer_off"}  # пишет только сервер
 EV_RE = EV_SERVER | {"view", "end", "share", "buy", "link", "tap", "click", "leave", "hide", "show", "prompt", "input", "err"}
 EV_DAY_CAP = 3000  # событий от одного игрока в день — больше не пишем (защита базы)
 

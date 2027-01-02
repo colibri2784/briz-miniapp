@@ -1685,3 +1685,7 @@ body.inroom.inlobby #app { padding-bottom: calc(170px + env(safe-area-inset-bott
 .dots .dot.on { color: #fff; }
 .again-votes { margin: 6px 0 10px; font-size: 17px; font-weight: 800; color: #ffb443; }
 .again-wait { margin: 6px 0 10px; color: #4ade80; font-weight: 600; }
+.botoffer { margin: 4px 0 10px; text-align: center; }
+.botoffer button { width: 100%; }
+.botoffer small { display: block; margin-top: 6px; color: var(--hint); font-size: 12.5px; line-height: 1.35; }
+.trainer-note { margin: 0 0 10px; color: var(--hint); }

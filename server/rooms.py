@@ -204,6 +204,7 @@ def load_words(folder):
         bad_p = folder / f"{lang}_bad.txt"  # неприличные слова: игра их сама не показывает (а введённые игроком — принимаются)
         bad = set(bad_p.read_text(encoding="utf-8").split()) if bad_p.exists() else set()
         COMMON[lang] = [w for w in order[150:n] if w not in bad]  # без самых служебных слов в начале
+        BOT_WORDS[lang] = [w for w in order[150:40000] if w not in bad and 3 <= len(w) <= 10]  # Бризик: частые приличные слова
         ana = folder / f"{lang}_ana.txt"  # загадки «Анаграмм»: только существительные и прилагательные (ru, en)
         ANAGRAM[lang] = [w for w in ana.read_text(encoding="utf-8").split() if w and w not in bad] if ana.exists() else []
         rel = folder / f"draw_rel_{lang}.json"  # «Крокодил»: близкие по смыслу слова — для подсказки «близко!»
@@ -267,6 +268,23 @@ def norm(word, lang="ru"):
 # ---------- Модель ----------
 CC_OF = lambda uid: ""  # код страны игрока (задаёт сервер)
 BOT_ID = -1  # шахматный бот — особый «игрок» без соединения
+# ---------- Бризик: честный тренировочный бот, пока друг не пришёл (2.01.2027) ----------
+# Играет средне (человек выигрывает чаще), ошибается и думает с разной скоростью; когда заходит человек — уходит.
+# За партии с ним не даются Briz, очки недели и рейтинг.
+TRAINER_MODES = ("quiz", "math", "anagram", "bomb", "chain")
+TRAINER_WAIT = 15  # сколько секунд одному в комнате, прежде чем предложить Бризика
+TRAINER_NAME = {"ru": "🤖 Бризик", "uk": "🤖 Бризік"}
+TRAINER_SAY = {
+    "ru": {"hi": ["Привет! Сыграем, пока ждём друга? 🙂", "Я Бризик, тренировочный бот. Поехали!"],
+           "oops": ["Упс 😅", "Ой, не то…", "Эх, чуть-чуть!"], "nice": ["Ого, быстро!", "Вот это да!", "Красиво 👏"],
+           "win": ["Повезло мне 😄 Ещё одну?", "Хорошая партия! Реванш?"], "lose": ["Классная игра! 🎉", "Ты сильный! Ещё раз?"],
+           "friend": ["Твой друг здесь! Удачной игры 👋"]},
+    "en": {"hi": ["Hi! Let's play while we wait for your friend 🙂", "I'm Brizik, a practice bot. Let's go!"],
+           "oops": ["Oops 😅", "Oh, not that…", "So close!"], "nice": ["Wow, fast!", "Nice one 👏"],
+           "win": ["Lucky me 😄 One more?", "Good game! Rematch?"], "lose": ["Great game! 🎉", "You're good! Again?"],
+           "friend": ["Your friend is here! Have fun 👋"]},
+}
+BOT_WORDS = {}  # язык -> частые слова для Бомбы и Цепочки (бот не называет редких слов)
 BOT_NAMES = {"easy": "🤖 Бот · легко", "normal": "🤖 Бот · средне", "hard": "🤖 Бот · сложно"}
 BOT_NAMES_EN = {"easy": "🤖 Bot · easy", "normal": "🤖 Bot · medium", "hard": "🤖 Bot · hard"}
 BOT_POOL = None          # поток для расчёта ходов бота (один на сервер, чтобы не нагружать)
@@ -382,7 +400,17 @@ class Room:
             "guessed": [str(k) for k in self.guessed] if self.mode == "draw" else [],
             "choosing": bool(self.choices) if self.mode == "draw" else False,
             "againVotes": [str(u) for u in getattr(self, "again_votes", ())] if self.state == "over" else [],
+            "trainer": bool(getattr(self, "trainer", False)),
+            "botIn": self.bot_offer_in(),
         }
+
+    def bot_offer_in(self):
+        """Через сколько секунд предложить Бризика (None — не предлагаем)."""
+        if self.mode not in TRAINER_MODES or self.state != "lobby" or self.ranked or self.bot or self.auto or getattr(self, "trainer", False):
+            return None
+        if len([p for p in self.players if p.id != BOT_ID and not p.spectator]) != 1:
+            return None
+        return max(0, round(TRAINER_WAIT - (time.time() - self.idle_since)))
 
 
 class Hub:
@@ -406,6 +434,7 @@ class Hub:
         self.on_close = None  # колбэк: комната закрылась (запомнить для «сыграть снова» и аналитики)
         self.is_reserved = None  # колбэк: код занят недавно закрытой комнатой
         self.seen_get = None  # колбэк: (uids, kind) -> {ключ: когда видел} — что игроки уже видели (вопросы, слова)
+        self.trainer_skill = {}  # uid -> сила Бризика для этого игрока (подстраивается после каждой партии)
         self.seen_add = None  # колбэк: (uids, kind, ключ) — запомнить
         self.frozen = False   # сервер останавливается: игровые команды больше не принимаем
         self.on_ev = None     # колбэк: событие аналитики (uid, ev, game, val)
@@ -474,6 +503,133 @@ class Hub:
         self.rooms.update(data["rooms"])
         self.user_room.update({u: c for u, c in data["user_room"].items() if c in self.rooms})
         return len(data["rooms"])
+
+    # ----- Бризик -----
+    def bot_say(self, room, kind):
+        L = TRAINER_SAY["ru" if room.lang in ("ru", "uk", "be", "kk") else "en"]
+        now = time.time()
+        room.chat_seq += 1
+        m = {"id": BOT_ID, "n": TRAINER_NAME.get(room.lang, "🤖 Brizik"), "x": random.choice(L[kind]), "ts": int(now), "s": room.chat_seq}
+        room.chat = (room.chat + [m])[-CHAT_KEEP:]
+        self.broadcast(room, {"t": "chat", "code": room.code, "m": m})
+
+    async def start_trainer(self, room, uid):
+        if uid != room.host or room.bot_offer_in() != 0:
+            return "hostonly" if uid != room.host else None
+        bot = Player(BOT_ID, TRAINER_NAME.get(room.lang, "🤖 Brizik"), "breeze")
+        bot.ws = BotWS()
+        room.players.append(bot)
+        room.trainer = True
+        room.tskill = self.trainer_skill.get(uid, 0.5)
+        self.ev(uid, "trainer", room.mode, {"code": room.code, "skill": room.tskill, "wait": round(time.time() - room.idle_since)})
+        err = await self.start(room, uid)
+        if err:
+            self.end_trainer(room, None)
+            return err
+        self.bot_say(room, "hi")
+        return None
+
+    def end_trainer(self, room, reason):
+        """Бризик уходит (пришёл человек или ведущий закончил): партия с ним прекращается, комната — снова в лобби."""
+        bot = room.get(BOT_ID)
+        if not getattr(room, "trainer", False):
+            return
+        if reason == "friend":
+            self.bot_say(room, "friend")
+            self.ev(room.host, "trainer_off", room.mode, {"code": room.code, "why": "friend", "state": room.state})
+        if bot:
+            room.players.remove(bot)
+        room.trainer, room.tplan, room.trainer_game = False, None, False
+        if room.state in ("play", "over"):
+            room.state, room.winner, room.turn, room.deadline, room.between_until, room.game = "lobby", None, None, 0.0, 0.0, None
+            room.scores, room.progress, room.choices, room.participants = {}, {}, [], []
+            room.typing, room.prompt, room.answer, room.answers, room.gains, room.options = "", "", "", {}, {}, []
+            room.used, room.last_word, room.round, room.round_winner, room.correct = set(), None, 0, None, -1
+            room.strokes, room.guessed, room.again_votes = [], {}, set()
+            for p in room.players:
+                p.alive, p.spectator, p.lives, p.words = False, False, LIVES, 0
+        room.idle_since = time.time()
+
+    def trainer_word(self, room):
+        """Слово для Бомбы/Цепочки из частых слов: подходит к слогу/букве и ещё не было."""
+        rx = langs.word_re(room.lang)
+        fit = []
+        for w in BOT_WORDS.get(room.lang) or COMMON.get(room.lang, []):  # только заранее очищенный список частых слов
+            if (w.startswith(room.prompt) if room.mode == "chain" else room.prompt in w) and w not in room.used and rx.fullmatch(w):
+                fit.append(w)
+                if len(fit) >= 40:
+                    break
+        return random.choice(fit) if fit else None  # не нашёл — честно «не успел» (взрыв)
+
+    async def trainer_act(self, room, now):
+        """Раз в 0.2 с: что делает Бризик в этот момент. План на ход/раунд составляется один раз — без «подглядывания»."""
+        bot = room.get(BOT_ID)
+        if not bot or not bot.alive or room.state != "play":
+            return
+        s = getattr(room, "tskill", 0.5)
+        if room.mode in SCORED:  # резинка: отстаёт человек — Бризик чуть слабеет, ведёт — чуть сильнее
+            me = max((v for u, v in room.scores.items() if u != BOT_ID), default=0)
+            diff = room.scores.get(BOT_ID, 0) - me
+            unit = 20 if room.mode == "quiz" else 1
+            s = min(0.9, max(0.15, s - 0.15 * (diff >= 2 * unit) + 0.08 * (diff <= -2 * unit)))
+        else:
+            human = [p for p in room.alive() if p.id != BOT_ID]
+            if human and bot.lives > human[0].lives:
+                s -= 0.12
+            elif human and bot.lives < human[0].lives:
+                s += 0.06
+        plan = getattr(room, "tplan", None)
+        if room.mode in SCORED:
+            if room.between_until or room.choices or not room.deadline:
+                return
+            key = ("r", room.round, room.turn_no)
+        else:
+            if room.turn != BOT_ID:
+                return
+            key = ("t", room.turn_no)
+        if not plan or plan["key"] != key:
+            left = max(1.0, room.deadline - now)
+            if room.mode == "quiz":
+                ok = random.random() < 0.3 + 0.55 * s
+                wrong = [i for i in range(len(room.options)) if i != room.correct] or [room.correct]
+                k = room.correct if ok else random.choice(wrong)
+                at = now + min(left - 0.5, random.triangular(2.5, left - 0.5, 4 + 6 * (1 - s)))
+                plan = {"key": key, "at": at, "do": "answer", "k": k, "skip": random.random() < 0.08}
+            elif room.mode in ("math", "anagram"):
+                ok = random.random() < (0.25 + 0.6 * s if room.mode == "math" else 0.2 + 0.6 * s)
+                lo, mode_t = (4, 9) if room.mode == "math" else (6, 14)
+                at = now + min(left - 0.8, random.triangular(lo, left, mode_t * (1.4 - 0.6 * s)))
+                plan = {"key": key, "at": at, "do": "scored", "skip": not ok}
+            else:  # Бомба / Цепочка
+                word = self.trainer_word(room)
+                ok = word is not None and random.random() < (0.55 + 0.4 * s) * min(1.0, left / 5)
+                at = now + min(max(0.8, left - 0.6), random.uniform(1.2, 2.2 + 3.5 * (1 - s)))
+                plan = {"key": key, "at": at, "do": "word", "w": word, "skip": not ok, "typed": 0}
+            room.tplan = plan
+        if plan.get("done"):
+            return
+        if plan["do"] == "word" and not plan["skip"] and plan["w"]:  # «печатает» слово — как человек
+            frac = 1 - (plan["at"] - now) / 1.0
+            n = max(0, min(len(plan["w"]), int(frac * len(plan["w"]))))
+            if n > plan["typed"]:
+                plan["typed"] = n
+                room.typing = plan["w"][:n]
+                for p in room.players:
+                    if p.ws is not None:
+                        self.send(p.ws, {"t": "typing", "text": room.typing})
+        if now < plan["at"]:
+            return
+        plan["done"] = True
+        if plan["skip"]:
+            if random.random() < 0.3:
+                self.bot_say(room, "oops")
+            return
+        if plan["do"] == "answer":
+            await self.submit_answer(room, BOT_ID, plan["k"])
+        elif plan["do"] == "scored":
+            await self.submit_scored(room, BOT_ID, room.answer)
+        else:
+            await self.submit(room, BOT_ID, plan["w"], room.turn_no)
 
     def pick_fresh(self, room, kind, items, key):
         """Выбрать то, чего игроки комнаты ещё не видели (в прошлых партиях тоже); если новое кончилось — давно виденное."""
@@ -594,6 +750,19 @@ class Hub:
             return
         room.rewarded_at = started
         secs = time.time() - (started or time.time())
+        if getattr(room, "trainer_game", False):  # партия с Бризиком — без наград; подстраиваем его силу
+            human_won = winner is not None and winner != BOT_ID
+            host = room.host
+            sk = self.trainer_skill.get(host, getattr(room, "tskill", 0.5))
+            sk = min(0.85, max(0.2, sk + (0.07 if human_won else -0.1)))
+            if len(self.trainer_skill) > 5000:
+                self.trainer_skill.clear()
+            self.trainer_skill[host] = room.tskill = sk
+            self.ev(host, "trainer_end", room.mode, {"code": room.code, "win": human_won, "secs": round(secs),
+                                                     "score": {str(k): v for k, v in (room.scores or {}).items()}, "skill": round(sk, 2)})
+            if room.get(BOT_ID):
+                self.bot_say(room, "lose" if human_won else "win")
+            return
         # «играл по-настоящему»: в Бомбе/Цепочке назвал слово, в режимах на очки набрал очки, в шахматах сделал 5+ ходов
         if room.mode in BOARD:
             acted = {u for u, n in getattr(room, "moves_by", {}).items() if n >= 5}
@@ -647,6 +816,8 @@ class Hub:
         p = room.get(uid)
         if not p and (room.ranked or room.bot):
             return "full"  # в рейтинговую партию и партию с ботом посторонние не входят  # в рейтинговую партию входят только подобранные соперники
+        if not p and uid != BOT_ID and getattr(room, "trainer", False):
+            self.end_trainer(room, "friend")  # пришёл живой игрок — Бризик уступает место
         if not p:
             if self.user_room.get(uid) and self.user_room[uid] != room.code:
                 await self.leave(uid)
@@ -786,11 +957,14 @@ class Hub:
         room.state, room.used, room.winner, room.last_word = "play", set(), None, None
         room.bomb_no, room.autostart_at, room.started_with = 0, None, len(room.alive())
         room.play_started, room.moves_by = time.time(), {}  # для Briz за игру с друзьями: короткие партии и бездействие не считаются
-        room.games += 1
-        room.played |= {p.id for p in playing if p.id != BOT_ID}
+        room.trainer_game = any(p.id == BOT_ID for p in playing) and bool(getattr(room, "trainer", False))
+        room.tplan = None
         room.again_votes = set()
-        for p in playing:
-            self.ev(p.id, "rstart", room.mode, {"code": room.code, "n": len(playing), "wait": round(room.play_started - room.idle_since), "game": room.games})
+        if not room.trainer_game:  # тренировки с Бризиком не считаются совместными партиями
+            room.games += 1
+            room.played |= {p.id for p in playing if p.id != BOT_ID}
+            for p in playing:
+                self.ev(p.id, "rstart", room.mode, {"code": room.code, "n": len(playing), "wait": round(room.play_started - room.idle_since), "game": room.games})
         if room.mode in BOARD:
             room.game = BOARD[room.mode][0]([p.id for p in playing], room.tc)
             room.draw_offer = None
@@ -1338,6 +1512,8 @@ class Hub:
                             await self.after_change(room)
                     if room.code not in self.rooms:
                         continue
+                    if room.state == "play" and getattr(room, "trainer", False):
+                        await self.trainer_act(room, now)
                     if room.state == "play" and room.bot and room.game and not room.game.over \
                             and room.game.turn == BOT_ID and not room.bot_busy:
                         room.bot_busy = True
@@ -1431,6 +1607,14 @@ class Hub:
         elif t == "rq_leave":
             self.rq_leave(uid)
             return {"t": "rq", "state": "off"}
+        elif t == "trainer" and room is not None and not self.frozen:
+            err = await self.start_trainer(room, uid)
+            if err is None:
+                return None
+        elif t == "trainer_off" and room is not None and uid == room.host and getattr(room, "trainer", False) and room.state != "play":
+            self.end_trainer(room, "host")
+            self.push_room(room)
+            return None
         elif t == "botchess":
             return await self.bot_game(uid, name, frame, level, tc, lang)
         elif room is not None and room.bot and t in ("mode", "public", "lang"):
@@ -1464,6 +1648,8 @@ class Hub:
         elif t == "mode" and uid == room.host and room.state != "play":
             if (mode in BOARD) == (room.mode in BOARD):  # словесные режимы и шахматы не смешиваем
                 room.mode = mode
+                if getattr(room, "trainer", False) and mode not in TRAINER_MODES:
+                    self.end_trainer(room, "mode")  # в этом режиме Бризик играть не умеет
             self.push_room(room)
         elif t == "set" and uid == room.host and room.state != "play":  # уровень или время партии
             if "level" in msg:

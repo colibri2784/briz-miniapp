@@ -2627,6 +2627,8 @@ function renderRoom() {
     if (el && R && R.autostartIn != null) el.textContent = Math.max(0, R.autostartIn - Math.floor((Date.now() - roomAt) / 1000));
     drawFuse();
     drawBoardClock();
+    const bo = document.getElementById('botoffer');
+    if (bo && bo.hidden && R && R.botIn != null && (Date.now() - roomAt) / 1000 >= R.botIn) { bo.hidden = false; track('prompt', 'trainer', { a: 'show', mode: R.mode }); }
   }, 100);
   // нажатие в любое место игрового поля ставит курсор в поле ввода (легче попасть пальцем)
   const tapFocus = e => {
@@ -2722,18 +2724,19 @@ function updateRoom(prev) {
     const pn = id => { const p = R.players.find(x => x.id === id); return p ? p.name : (R.pnames || {})[id]; };
     const w = R.winner != null && pn(R.winner) ? { name: pn(R.winner) } : null;
     const iWon = R.winner === myId;
-    if (prev && prev.state === 'play') { iWon ? (haptic('success'), confetti()) : haptic('error'); if (Object.keys(R.pnames || {}).some(id => +id === myId)) { markPlayed(); askWriteAfterGame(); } }
+    if (prev && prev.state === 'play') { iWon ? (haptic('success'), confetti()) : haptic('error'); if (!R.trainer && Object.keys(R.pnames || {}).some(id => +id === myId)) { markPlayed(); askWriteAfterGame(); } } // тренировка с Бризиком — не в зачёт серии
     body.innerHTML = `<div class="result">
       <div class="result-emoji">${iWon ? '🏆' : '💥'}</div>
       <h2>${iWon ? t('win') : w ? t('winner', { n: esc(w.name) }) : t('draw')}</h2>
       <div class="rank">${BOARD_MODES.includes(R.mode) && R.game ? t('why_' + R.game.reason) : SCORED.includes(R.mode)
         ? Object.keys(R.scores || {}).filter(id => pn(+id)).sort((a, b) => R.scores[b] - R.scores[a]).map(id => `${esc(pn(+id))}: ${R.scores[id]}`).join(' · ')
         : t('words_used', { n: R.used })}</div>
+      ${R.trainer ? `<p class="small trainer-note">🤖 ${L2('Тренировка с Бризиком — Briz и очки недели за неё не начисляются. Позови друга — с ним в зачёт!', 'Practice with Brizik — no Briz or weekly points. Invite a friend to play for real!')}</p>` : ''}
       ${R.ranked ? rankDeltaHtml() + `<button class="primary" id="rkagain">${t('rk_again')}</button>`
         : `${againBlock(isHost, pn)}
       ${R.players.length < roomCap() ? `<button class="secondary" id="invite">${t('invite_more')}</button>` : ''}`}
       <button class="secondary" data-go="home">${t('exit')}</button>
-      ${!R.bot && Object.keys(R.pnames || {}).some(id => +id !== myId) ? `<button class="linkbtn" id="rreport">🚩 ${t('rep_btn')}</button>` : ''}</div>`;
+      ${!R.bot && !R.trainer && Object.keys(R.pnames || {}).some(id => +id !== myId) ? `<button class="linkbtn" id="rreport">🚩 ${t('rep_btn')}</button>` : ''}</div>`;
     const rr = document.getElementById('rreport');
     if (rr) rr.onclick = () => { tap(); openReport(); };
     const ag = document.getElementById('again');
@@ -2780,6 +2783,9 @@ function updateRoom(prev) {
           ${canInvite ? `<button class="pl add" id="invite2"><span class="mava big"><span>＋</span></span><b>${L2('Позвать', 'Invite')}</b></button>` : ''}</div>
       </div>
       ${status}
+      ${R.botIn != null && isHost ? `<div class="botoffer" id="botoffer" ${(Date.now() - roomAt) / 1000 >= R.botIn ? '' : 'hidden'}>
+        <button class="secondary big" id="trainer">🤖 ${L2('Сыграть с Бризиком, пока ждём друга', 'Play with Brizik while we wait')}</button>
+        <small>${L2('Бризик — тренировочный бот. Друг сможет зайти в любой момент — Бризик уступит место. Briz за тренировку не даются.', "Brizik is a practice bot. Your friend can join any time — Brizik will step aside. No Briz for practice games.")}</small></div>` : ''}
       <div class="lbar">
         ${isHost && online >= 2 ? `<button class="primary big startbtn" id="start">${t('start')}</button>` : ''}
         ${canInvite ? `<button class="${isHost && online >= 2 ? 'secondary' : 'primary big'} linv" id="invite">${LI(LIC.mail)}${noEmo(t('invite'))}</button>` : ''}
@@ -2798,6 +2804,8 @@ function updateRoom(prev) {
   if (inv2) inv2.onclick = () => { tap(); inviteFriends(); };
   const st = document.getElementById('start');
   if (st) st.onclick = () => { tap(); send({ t: 'start' }); };
+  const tr = document.getElementById('trainer');
+  if (tr) tr.onclick = () => { tap(); tr.disabled = true; send({ t: 'trainer' }); };
   if (prev && prev.players.length < R.players.length) haptic('success'); // кто-то зашёл
 }
 
