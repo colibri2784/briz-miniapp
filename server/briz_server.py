@@ -216,7 +216,7 @@ async def api_state(request):
         n = db.execute("UPDATE users SET state = ?, rev = rev + 1, updated_at = ?, first_name = ?, username = ? WHERE id = ? AND rev = ?",
                        (raw, now, name, uname, uid, cur_rev)).rowcount
     else:
-        n = db.execute("INSERT OR IGNORE INTO users (id, first_name, username, state, rev, updated_at, created_at) VALUES (?, ?, ?, ?, 1, ?, ?)",
+        n = db.execute("INSERT OR IGNORE INTO users (id, first_name, username, state, rev, updated_at, created_at, notify) VALUES (?, ?, ?, ?, 1, ?, ?, 1)",
                        (uid, name, uname, raw, now, now)).rowcount
     if n:  # для рейтингов: заработанные Briz и лучшая серия (из сохранения игрока)
         def num(v):
@@ -804,8 +804,8 @@ async def ws_handler(request):
         pending_ws -= 1
         authed = True
         lc = str(user.get("language_code") or "")[:2]
-        db.execute("""INSERT INTO users (id, first_name, username, frame, lang, seen_at, created_at, updated_at, rev)
-                      VALUES (?, ?, ?, ?, ?, ?, ?, 0, 0)
+        db.execute("""INSERT INTO users (id, first_name, username, frame, lang, seen_at, created_at, updated_at, rev, notify)
+                      VALUES (?, ?, ?, ?, ?, ?, ?, 0, 0, 1)
                       ON CONFLICT(id) DO UPDATE SET first_name = excluded.first_name, username = excluded.username,
                       frame = excluded.frame, lang = excluded.lang, seen_at = excluded.seen_at""",
                    (uid, name, str(user.get("username") or "")[:64], frame, lc, int(time.time()), int(time.time())))
@@ -909,8 +909,16 @@ async def ws_handler(request):
                 out = await contests_msg(uid, msg)
             elif str(msg.get("t", "")).startswith(("friend", "invite")):
                 out = await social(uid, name, frame, msg)
+            elif msg.get("t") == "replay":  # старая ссылка: «сыграть снова с теми же»
+                out = None if hub.frozen else await replay_room(uid, name, frame, msg)
             elif msg.get("t") == "ev":  # что делает игрок: экраны, итоги игр (для админки)
                 admin.on_client_event(uid, msg)
+                continue
+            elif msg.get("t") == "evs" and isinstance(msg.get("list"), list):  # пачка событий аналитики (раз в несколько секунд)
+                for e in msg["list"][:40]:
+                    if isinstance(e, dict):
+                        admin.on_client_event(uid, e, commit=False)
+                db.commit()
                 continue
             elif msg.get("t") == "admin_link" and uid in ADMIN_IDS:  # кнопка «Админка» в профиле
                 out = {"t": "admin_link", "url": f"{PUBLIC_URL}/admin/login?t={admin.make_link_token(uid)}"}
@@ -938,8 +946,12 @@ async def ws_handler(request):
                 out = moderation(uid, msg)
             elif msg.get("t") == "rq_join" and ranked_banned(uid):
                 out = {"t": "error", "code": "rkban"}
+            elif hub.frozen:
+                continue  # сервер перезапускается: комнаты уже сохранены, игровые команды не принимаем
             else:
                 out = await hub.handle(uid, name, frame, msg)
+                if out and out.get("t") == "error" and out.get("code") == "notfound" and msg.get("t") == "join":
+                    out["dead"] = closed_info(msg.get("code"), uid)
             if out:
                 await ws.send_str(json.dumps(out, ensure_ascii=False))
     except (asyncio.TimeoutError, ValueError, TypeError):
@@ -984,7 +996,8 @@ db.execute("CREATE INDEX IF NOT EXISTS briz_log_day ON briz_log (uid, day, src)"
 db.execute("CREATE INDEX IF NOT EXISTS briz_log_week ON briz_log (day)")
 db.commit()
 EARN_CAP = {"quiz": 12, "word": 8, "worden": 8, "emoji": 5, "solo": 20, "wordfree": 30, "day": 0}  # бонус за серию начисляет сам сервер
-DAILY_SRC = ("quiz", "word", "worden", "emoji", "day")  # сыграл игру дня — день идёт в серию
+DAILY_SRC = ("quiz", "word", "worden", "emoji", "day", "solo", "wordfree", "mp")  # с 2.01.2027 серию продлевает любая законченная игра (day — отметка от приложения)
+STREAK_BONUS = {2: 3, 3: 5}  # Briz за 2-й и 3-й день подряд; каждые 7 дней — +15
 
 
 def week_start():
@@ -1110,13 +1123,19 @@ def migrate_streaks():
     db.commit()
 
 
+def real_game_on(uid, day):
+    """Была ли в этот день игра, которую видел сервер: игра дня/одиночная с Briz или партия с друзьями."""
+    return bool(db.execute("SELECT 1 FROM briz_log WHERE uid = ? AND day = ? AND src NOT IN ('day', 'streak', 'migrate') LIMIT 1", (uid, day)).fetchone()
+                or db.execute("SELECT 1 FROM week_pts WHERE uid = ? AND day = ? LIMIT 1", (uid, day)).fetchone())
+
+
 def on_earn(uid, items):
     if not isinstance(items, list):
         return None
     ensure_baseline(uid)
     today = datetime.datetime.now(datetime.timezone.utc).date()
     ok_days = {(today + datetime.timedelta(days=k)).isoformat() for k in (-1, 0, 1)}  # часовые пояса игроков
-    done, best, bonus = [], None, None
+    done, best, bonus, bonus_amt = [], None, None, 0
     for it in items[:50]:
         if not isinstance(it, dict):
             continue
@@ -1126,6 +1145,8 @@ def on_earn(uid, items):
         done.append(eid)  # что бы ни решили — приложению не нужно присылать это событие снова
         if src not in EARN_CAP or not isinstance(n, int) or isinstance(n, bool) or not 0 <= n <= 48 or day not in ok_days:
             continue
+        if src == "day":
+            eid = "day" + day.replace("-", "")  # отметка «день сыгран» — одна в сутки (не раздуваем журнал)
         used = db.execute("SELECT COALESCE(SUM(amount), 0) FROM briz_log WHERE uid = ? AND day = ? AND src = ?", (uid, day, src)).fetchone()[0]
         n = max(0, min(n, EARN_CAP[src] - used))
         if n or src == "day":
@@ -1135,15 +1156,18 @@ def on_earn(uid, items):
             db.execute("UPDATE users SET notif_ignored = 0 WHERE id = ?", (uid,))  # снова играет — напоминания снова работают
             st = note_streak(uid, day)
             best = max(best or 0, st)
-            if st and st % 7 == 0:  # 7, 14, 21… дней подряд — бонус +15, один раз за день
-                cur = db.execute("INSERT OR IGNORE INTO briz_log (uid, eid, day, src, amount, ts) VALUES (?, ?, ?, 'streak', 15, ?)",
-                                 (uid, "streak" + day.replace("-", ""), day, int(time.time())))
+            amt = 15 if st and st % 7 == 0 else STREAK_BONUS.get(st, 0)  # 2-й и 3-й день, потом каждые 7 дней
+            if amt and not real_game_on(uid, day):
+                amt = 0  # бонус — только если в этот день была настоящая игра (не одна отметка от приложения)
+            if amt:
+                cur = db.execute("INSERT OR IGNORE INTO briz_log (uid, eid, day, src, amount, ts) VALUES (?, ?, ?, 'streak', ?, ?)",
+                                 (uid, "streak" + day.replace("-", ""), day, amt, int(time.time())))
                 if cur.rowcount:
-                    bonus = st
+                    bonus, bonus_amt = st, amt
     total = earned_total(uid)
     db.execute("UPDATE users SET briz = ?, best_streak = MAX(COALESCE(best_streak, 0), ?) WHERE id = ?", (total, best or 0, uid))
     db.commit()
-    return {"t": "bal", "earned": total, "done": done, **({"bonus": bonus} if bonus else {})}
+    return {"t": "bal", "earned": total, "done": done, **({"bonus": bonus, "bonusAmt": bonus_amt} if bonus else {})}
 
 
 def public_profile(uid, viewer=None):
@@ -1256,6 +1280,7 @@ async def social(uid, name, frame, msg):
     if t == "friend_add":
         if not db.execute("SELECT 1 FROM users WHERE id = ?", (other,)).fetchone():
             return {"t": "error", "code": "nouser"}
+        note_invited(uid, other, "friend")  # новичок пришёл по ссылке «добавь в друзья»
         if len(friend_ids(uid)) >= MAX_FRIENDS or len(friend_ids(other)) >= MAX_FRIENDS:
             return {"t": "error", "code": "toomany"}
         mine = db.execute("SELECT status FROM friends WHERE from_id = ? AND to_id = ?", (uid, other)).fetchone()
@@ -1293,28 +1318,185 @@ async def social(uid, name, frame, msg):
         room = hub.rooms.get(code)
         if not room:
             return {"t": "error", "code": "notfound"}
-        hits = [x for x in invite_times.get(uid, []) if now - x < 60]
-        pair = [x for x in pair_times.get((uid, other), []) if now - x < 15]
-        recv = [x for x in recv_times.get(other, []) if now - x < 60]
-        if len(hits) >= 20 or pair or len(recv) >= 6:  # не чаще раза в 15 сек одному и не больше 6 в минуту на человека
-            return {"t": "error", "code": "slow"}
-        invite_times[uid] = hits + [now]
-        pair_times[(uid, other)] = [now]
-        recv_times[other] = recv + [now]
-        ws = hub.conns.get(other)
-        if ws is not None and other not in hub.hidden:  # друг в приложении — всплывающее приглашение
-            hub.send(ws, {"t": "invited", "from": person(uid), "code": code, "mode": room.mode})
-            return {"t": "invite_sent", "id": other, "how": "app"}
-        r = db.execute("SELECT lang FROM users WHERE id = ?", (other,)).fetchone()
-        lc = r[0] if r else "en"
-        async with invite_slots:
-          ok = await tg("sendMessage", {  # не в приложении — пишет бот (если друг запускал бота)
+        return await send_room_invite(uid, name, other, room)
+    return None
+
+
+async def send_room_invite(uid, name, other, room):
+    """Позвать человека в комнату: в приложении — всплывающее окно, иначе — сообщение от бота (если он может писать)."""
+    now, code = time.time(), room.code
+    hits = [x for x in invite_times.get(uid, []) if now - x < 60]
+    pair = [x for x in pair_times.get((uid, other), []) if now - x < 15]
+    recv = [x for x in recv_times.get(other, []) if now - x < 60]
+    if len(hits) >= 20 or pair or len(recv) >= 6:  # не чаще раза в 15 сек одному и не больше 6 в минуту на человека
+        return {"t": "error", "code": "slow"}
+    invite_times[uid] = hits + [now]
+    pair_times[(uid, other)] = [now]
+    recv_times[other] = recv + [now]
+    ws = hub.conns.get(other)
+    if ws is not None and other not in hub.hidden:  # друг в приложении — всплывающее приглашение
+        hub.send(ws, {"t": "invited", "from": person(uid), "code": code, "mode": room.mode})
+        admin.track(uid, "invite", room.mode, {"to": other, "how": "app"})
+        return {"t": "invite_sent", "id": other, "how": "app"}
+    r = db.execute("SELECT lang FROM users WHERE id = ?", (other,)).fetchone()
+    lc = r[0] if r else "en"
+    async with invite_slots:
+        if hub.rooms.get(code) is not room:  # пока ждали очереди на отправку — комната закрылась
+            return {"t": "invite_sent", "id": other, "how": "none"}
+        ok = await tg("sendMessage", {  # не в приложении — пишет бот (если друг запускал бота)
             "chat_id": other, "parse_mode": "HTML",
             "text": tx(lc, "invite", name=html_escape(name), game=tx(lc, room.mode), code=code),
             "reply_markup": {"inline_keyboard": [[{"text": tx(lc, "enter"), "web_app": {"url": f"{WEBAPP_URL}?room={code}"}}]]},
         }, timeout=10)
-        return {"t": "invite_sent", "id": other, "how": "bot" if ok else "none"}
-    return None
+    admin.track(uid, "invite", room.mode, {"to": other, "how": "bot" if ok else "none"})
+    return {"t": "invite_sent", "id": other, "how": "bot" if ok else "none"}
+
+
+# ---------- «Сыграть снова» по старой ссылке ----------
+# Закрытые комнаты помним 3 дня: кто в них был и во что играли. По старой ссылке человек одной кнопкой
+# создаёт такую же комнату, а остальным участникам уходит приглашение.
+db.execute("CREATE TABLE IF NOT EXISTS closed_rooms (code TEXT PRIMARY KEY, mode TEXT, lang TEXT, level TEXT, players TEXT, games INTEGER, ts INTEGER)")
+for col in ("tc", "topic", "rounds"):  # настройки партии — чтобы «сыграть снова» повторило их
+    if col not in [c[1] for c in db.execute("PRAGMA table_info(closed_rooms)")]:
+        db.execute(f"ALTER TABLE closed_rooms ADD COLUMN {col} TEXT")
+db.execute("CREATE INDEX IF NOT EXISTS closed_rooms_ts ON closed_rooms (ts)")
+db.execute("""CREATE TABLE IF NOT EXISTS play_log (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER, code TEXT, mode TEXT, uid INTEGER,
+              kind TEXT, data TEXT)""")  # что происходило в партиях: слова, ответы, чат (для аналитики; храним 60 дней)
+db.execute("CREATE INDEX IF NOT EXISTS play_log_uid ON play_log (uid, ts)")
+db.execute("CREATE INDEX IF NOT EXISTS play_log_code ON play_log (code, ts)")
+db.execute("""CREATE TABLE IF NOT EXISTS drawings (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER, code TEXT, uid INTEGER, word TEXT,
+              strokes TEXT, guessed TEXT)""")  # рисунки «Крокодила» (храним 60 дней)
+db.execute("CREATE INDEX IF NOT EXISTS drawings_uid ON drawings (uid, ts)")
+db.execute("CREATE INDEX IF NOT EXISTS play_log_ts ON play_log (ts)")
+db.execute("CREATE INDEX IF NOT EXISTS drawings_ts ON drawings (ts)")
+for col, decl in (("invited_by", "INTEGER"),):  # кто привёл игрока (хозяин комнаты / автор ссылки в друзья / автор викторины)
+    if col not in [c[1] for c in db.execute("PRAGMA table_info(users)")]:
+        db.execute(f"ALTER TABLE users ADD COLUMN {col} {decl}")
+db.commit()
+
+
+def on_room_close(room):
+    now = int(time.time())
+    humans = {u: n for u, n in room.seen.items() if u > 0}
+    host = room.host if room.host in humans else next(iter(humans), None)
+    if host:
+        admin.track(host, "rclose", room.mode, {"code": room.code, "life": now - int(room.created), "games": room.games, "people": len(humans)})
+    # «сыграть снова» — только для закрытых комнат (друзья по ссылке) и только среди тех, кто реально играл
+    players = {u: n for u, n in humans.items() if u in room.played}
+    if room.ranked or room.bot or room.public or getattr(room, "was_public", False) or room.auto or len(players) < 2:
+        db.execute("INSERT OR REPLACE INTO closed_rooms (code, mode, lang, level, players, games, ts) VALUES (?, ?, ?, ?, '[]', ?, ?)",
+                   (room.code, room.mode, room.lang, room.level, room.games, now))  # код всё равно держим 3 дня
+    else:
+        db.execute("INSERT OR REPLACE INTO closed_rooms (code, mode, lang, level, players, games, ts, tc, topic, rounds) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                   (room.code, room.mode, room.lang, room.level, json.dumps([[u, n] for u, n in players.items()], ensure_ascii=False), room.games, now,
+                    room.tc, json.dumps(room.topic) if not isinstance(room.topic, str) else room.topic, str(room.rounds or "")))
+    db.commit()
+
+
+def cleanup_analytics():
+    """Раз в час: старые закрытые комнаты (3 дня), записи партий и рисунки (60 дней)."""
+    now = int(time.time())
+    db.execute("DELETE FROM closed_rooms WHERE ts < ?", (now - 3 * 86400,))
+    db.execute("DELETE FROM play_log WHERE ts < ?", (now - 60 * 86400,))
+    db.execute("DELETE FROM drawings WHERE ts < ?", (now - 60 * 86400,))
+    db.commit()
+
+
+def code_reserved(code):
+    return bool(db.execute("SELECT 1 FROM closed_rooms WHERE code = ? AND ts > ?", (code, int(time.time()) - 3 * 86400)).fetchone())
+
+
+def closed_info(code, uid):
+    """Что было в закрытой комнате — для экрана старой ссылки. Остальных участников показываем только тем, кто сам там был."""
+    r = db.execute("SELECT mode, players, ts FROM closed_rooms WHERE code = ? AND ts > ?", (str(code or "").upper()[:8], int(time.time()) - 3 * 86400)).fetchone()
+    if not r:
+        return None
+    players = json.loads(r[1])
+    member = any(u == uid for u, _ in players)
+    return {"mode": r[0], "member": member, "with": [{"id": u, "name": n} for u, n in players if u != uid][:4] if member else []}
+
+
+play_cap = {}  # (uid, день) -> сколько записей партий сегодня (не больше 1500 — защита базы)
+
+
+def on_play(room, uid, kind, data):
+    now = int(time.time())
+    k = (uid, now // 86400)
+    if play_cap.get(k, 0) >= 1500:
+        return
+    play_cap[k] = play_cap.get(k, 0) + 1
+    if kind == "drawing":
+        strokes = data.get("strokes") or []
+        raw = json.dumps(strokes, separators=(",", ":"))
+        def thin(pts):  # точки идут парами x, y: оставляем каждую вторую пару и последнюю
+            pairs = [pts[i:i + 2] for i in range(0, len(pts) - 1, 2)]
+            keep = pairs[::2] + ([pairs[-1]] if len(pairs) % 2 == 0 else [])
+            return [v for xy in keep for v in xy] if len(keep) >= 2 else pts
+        for _ in range(4):  # очень подробный рисунок — прореживаем точки (не больше ~150 КБ)
+            if len(raw) <= 150000:
+                break
+            strokes = [dict(st, p=thin(st["p"])) for st in strokes]
+            raw = json.dumps(strokes, separators=(",", ":"))
+        if len(raw) > 150000:
+            raw = json.dumps(strokes[:400], separators=(",", ":"))
+        db.execute("INSERT INTO drawings (ts, code, uid, word, strokes, guessed) VALUES (?, ?, ?, ?, ?, ?)",
+                   (now, room.code, uid, str(data.get("word") or "")[:40], raw, json.dumps(data.get("guessed") or [])))
+    else:
+        data = {kk: (vv[:200] if isinstance(vv, str) else vv) for kk, vv in data.items()}  # режем поля, а не JSON — он останется целым
+        db.execute("INSERT INTO play_log (ts, code, mode, uid, kind, data) VALUES (?, ?, ?, ?, ?, ?)",
+                   (now, room.code, room.mode, uid, kind, json.dumps(data, ensure_ascii=False)))
+
+
+hub.on_close, hub.on_play, hub.is_reserved = on_room_close, on_play, code_reserved
+def on_hub_ev(uid, ev, game, val):
+    admin.track(uid, ev, game, val)
+    if ev == "rjoin" and isinstance(val, dict) and val.get("host") and val["host"] != uid:  # новичок зашёл по ссылке в комнату — его привёл хозяин
+        note_invited(uid, val["host"])
+    db.commit()
+
+
+def note_invited(uid, by, how="room"):
+    """Кто привёл новичка: только если он действительно пришёл по такой ссылке (src) и зарегистрировался только что."""
+    db.execute("UPDATE users SET invited_by = ? WHERE id = ? AND invited_by IS NULL AND src = ? AND created_at >= ?", (by, uid, how, int(time.time()) - 600))
+
+
+hub.on_ev = on_hub_ev
+
+
+replay_pairs = {}  # (кто, кого) -> когда звал через «сыграть снова» (не чаще раза в 10 минут)
+
+
+async def replay_room(uid, name, frame, msg):
+    """Старая ссылка: создать такую же комнату и позвать тех, с кем реально играл (не чаще раза в 10 минут каждого)."""
+    code = str(msg.get("code") or "").upper()[:8]
+    info = closed_info(code, uid)
+    if not info or not info["member"] or not info["with"]:
+        return {"t": "error", "code": "notfound"}
+    now = time.time()
+    targets = [p for p in info["with"] if now - replay_pairs.get((uid, p["id"]), 0) > 600
+               and len([x for x in recv_times.get(p["id"], []) if now - x < 60]) < 6]
+    if not targets or len([x for x in invite_times.get(uid, []) if now - x < 60]) >= 20:
+        return {"t": "error", "code": "slow"}  # уже звал их только что — антиспам до создания комнаты
+    r = db.execute("SELECT lang, level, tc, topic, rounds FROM closed_rooms WHERE code = ?", (code,)).fetchone()
+    err = await hub.create(uid, name, frame, info["mode"], False, r[0] or "ru", r[1] or "normal", rooms.board.Chess.parse_tc(r[2]) or "5+0")
+    if err:
+        return {"t": "error", "code": err}
+    room = hub.rooms.get(hub.user_room.get(uid))
+    if room and rooms.parse_topic(r[3]):
+        room.topic = rooms.parse_topic(r[3])
+    if room and r[4]:
+        room.rounds = rooms.parse_rounds(int(r[4]) if str(r[4]).isdigit() else None)
+    if room:
+        hub.push_room(room)
+    admin.track(uid, "replay", info["mode"], {"old": code, "to": [p["id"] for p in targets]})
+    sent = []
+    for p in targets:
+        if not room or hub.rooms.get(room.code) is not room or hub.user_room.get(uid) != room.code:
+            break  # пока звали — комната закрылась или игрок ушёл
+        replay_pairs[(uid, p["id"])] = time.time()
+        res = await send_room_invite(uid, name, p["id"], room)
+        sent.append({"id": p["id"], "name": p["name"], "how": res.get("how", "none")})
+    return {"t": "replay_ok", "code": room.code if room else None, "sent": sent}
 
 
 def html_escape(s):
@@ -1999,35 +2181,41 @@ async def send_reminder(uid, lang, kind, **kw):
     return False
 
 
+REMIND_GAP = {"streak": 2, "back": 3}  # не чаще: про серию — раз в 2 дня, «новые игры ждут» — раз в 3 дня
+
+
 async def reminders_loop():
-    """Раз в 10 минут: утром (9:00) — «новые игры» тем, у кого серия от 3 дней; вечером (19:00) — «серия сгорит».
-    Не больше одного сообщения в день; кто 3 раза подряд не отреагировал — молчим, пока не сыграет."""
+    """Раз в 10 минут, в 19:00 по времени игрока: «серия сгорит» (серия от 2 дней) или «новые игры ждут» (играл за последние 3 дня).
+    Пишем всем, кто разрешил боту писать и не нажал «Не напоминать» (решение владельца 2.01.2027). Редко: см. REMIND_GAP;
+    кто 2 раза подряд не отреагировал — молчим, пока не сыграет."""
     await asyncio.sleep(60)
     while True:
         try:
             rows = db.execute("""SELECT id, lang, tz, notif_day, notif_ignored FROM users
-                                 WHERE can_write = 1 AND notify = 1 AND notif_ignored < 3""").fetchall()
+                                 WHERE can_write = 1 AND notify = 1 AND notif_ignored < 2""").fetchall()
             for uid, lang, tz, nday, ignored in rows:
                 now = local_now(tz)
                 day, yday = now.date().isoformat(), (now.date() - datetime.timedelta(days=1)).isoformat()
-                if nday == day or now.hour not in (9, 19):
+                if nday == day or now.hour != 19:
                     continue
-                if nday == yday and not played_on(uid, yday):
-                    ignored += 1  # вчерашнее напоминание не сработало
                 if played_on(uid, day):
                     db.execute("UPDATE users SET notif_ignored = 0 WHERE id = ?", (uid,))
                     continue  # уже играл сегодня — не беспокоим
                 streak = streak_at(uid, yday)
-                if now.hour == 9 and streak >= 3:
-                    kind = "morning"
-                elif now.hour == 19 and streak >= 1:
+                if streak >= 2:
                     kind = "streak"
-                elif now.hour == 19 and db.execute("SELECT 1 FROM briz_log WHERE uid = ? AND day >= ? LIMIT 1",
-                                                   (uid, (now.date() - datetime.timedelta(days=3)).isoformat())).fetchone():
+                elif db.execute("SELECT 1 FROM briz_log WHERE uid = ? AND day >= ? LIMIT 1",
+                                (uid, (now.date() - datetime.timedelta(days=3)).isoformat())).fetchone():
                     kind = "back"  # серии нет, но играл недавно
                 else:
                     continue
-                if ignored >= 3:
+                if nday:
+                    gap = (now.date() - datetime.date.fromisoformat(nday)).days
+                    if gap < REMIND_GAP[kind]:
+                        continue
+                    if not any(played_on(uid, (datetime.date.fromisoformat(nday) + datetime.timedelta(days=k)).isoformat()) for k in range(gap)):
+                        ignored += 1  # прошлое напоминание не сработало
+                if ignored >= 2:
                     db.execute("UPDATE users SET notif_ignored = ? WHERE id = ?", (ignored, uid))
                     continue
                 fresh = db.execute("SELECT notify, can_write, notif_day FROM users WHERE id = ?", (uid,)).fetchone()
@@ -2064,12 +2252,12 @@ def check_overtake(uid):
         return
     for i, other in enumerate(before):
         if other != uid and other in top and top.index(other) > i or (other != uid and other not in top):
-            row = db.execute("SELECT lang, tz, can_write, notify, notif_day FROM users WHERE id = ?", (other,)).fetchone()
-            if not row or not row[2] or not row[3]:
+            row = db.execute("SELECT lang, tz, can_write, notify, notif_day, notif_ignored FROM users WHERE id = ?", (other,)).fetchone()
+            if not row or not row[2] or not row[3] or (row[5] or 0) >= 2:
                 continue
             now = local_now(row[1])
             day = now.date().isoformat()
-            if row[4] == day or not 10 <= now.hour < 22:  # одно сообщение в день на всё и не ночью
+            if (row[4] and (now.date() - datetime.date.fromisoformat(row[4])).days < 2) or not 10 <= now.hour < 22:  # не чаще раза в 2 дня и не ночью
                 continue
             db.execute("UPDATE users SET notif_day = ? WHERE id = ?", (day, other))
             db.commit()
@@ -2247,6 +2435,7 @@ async def watch_main_app():
 async def cleanup_cards():
     while True:  # картинки старше 3 дней удаляем
         admin.cleanup_old()  # события старше 180 дней
+        cleanup_analytics()
         cutoff = time.time() - 3 * 86400
         for f in CARDS.iterdir():
             if f.stat().st_mtime < cutoff:
@@ -2256,6 +2445,11 @@ async def cleanup_cards():
             del share_hits[uid]
         for uid in [u for u, hits in invite_hits.items() if all(now - t > 60 for t in hits)]:
             del invite_hits[uid]
+        for k in [k for k, t0 in replay_pairs.items() if now - t0 > 600]:
+            del replay_pairs[k]
+        today = int(now // 86400)
+        for k in [k for k in play_cap if k[1] < today]:
+            del play_cap[k]
         for d in (invite_times, pair_times, recv_times):
             for k in [k for k, hits in d.items() if all(now - t > 120 for t in hits)]:
                 del d[k]
@@ -2272,7 +2466,18 @@ async def on_start(app):
     rooms.load_words(BASE / "words")
     log.info("dictionaries: %s", {k: len(v) for k, v in rooms.WORDS.items()})
     migrate_streaks()
-    app["tasks"] = [asyncio.create_task(bot_loop()), asyncio.create_task(cleanup_cards()), asyncio.create_task(hub.tick()),
+    if not db.execute("SELECT 1 FROM kv WHERE k = 'notify_v2'").fetchone():  # 2.01.2027: напоминания всем, кто разрешил писать (отписка — кнопкой)
+        db.execute("UPDATE users SET notify = 1, notif_ignored = 0")
+        db.execute("INSERT INTO kv (k, v) VALUES ('notify_v2', '1')")
+        db.commit()
+    try:  # комнаты, сохранённые перед перезапуском
+        n = hub.load_state(DATA / "rooms.pickle")
+        if n:
+            log.info("restored %s rooms after restart", n)
+    except Exception as e:  # noqa: BLE001 — не смогли поднять — начинаем с пустыми комнатами
+        log.warning("rooms restore failed: %s", type(e).__name__)
+    app["tick"] = asyncio.create_task(hub.tick())
+    app["tasks"] = [asyncio.create_task(bot_loop()), asyncio.create_task(cleanup_cards()), app["tick"],
                    asyncio.create_task(watch_main_app()), asyncio.create_task(contests_loop()),
                     asyncio.create_task(reminders_loop()), asyncio.create_task(admin.play_time_loop()),
                     asyncio.create_task(gw_remind_loop()), asyncio.create_task(support.loop())]
@@ -2282,6 +2487,23 @@ async def on_stop(app):
     for t in app["tasks"]:
         t.cancel()
     await session.close()
+
+
+async def on_shutdown(app):
+    """systemctl restart: сначала останавливаем игры (таймеры и команды), потом сохраняем комнаты — снимок согласованный."""
+    hub.frozen = True
+    t = app.get("tick")
+    if t:
+        t.cancel()
+        try:
+            await t
+        except (asyncio.CancelledError, Exception):  # noqa: BLE001
+            pass
+    try:
+        n = hub.save_state(DATA / "rooms.pickle")
+        log.info("saved %s rooms before shutdown", n)
+    except Exception as e:  # noqa: BLE001
+        log.warning("rooms save failed: %s", type(e).__name__)
 
 
 def main():
@@ -2300,6 +2522,7 @@ def main():
     admin.routes(app)
     support.routes(app)
     app.on_startup.append(on_start)
+    app.on_shutdown.append(on_shutdown)
     app.on_cleanup.append(on_stop)
     web.run_app(app, host="127.0.0.1", port=PORT, access_log=None)
 

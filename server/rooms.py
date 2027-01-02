@@ -10,6 +10,7 @@
 Сервер — единственный судья: он проверяет очередь хода, время, словарь и повторы.
 """
 import asyncio
+import os
 import json
 import random
 import re
@@ -344,6 +345,11 @@ class Room:
         self.tries = {}            # «Крокодил»: попыток угадать за раунд
         self.choices = []          # «Крокодил»: 3 слова на выбор художнику (пусто — слово уже выбрано)
         self.touched = time.time()
+        self.created = self.touched   # для аналитики: сколько ждали до первой партии
+        self.seen = {}                # uid -> имя: все люди, кто заходил (для «сыграть снова» по старой ссылке)
+        self.games = 0                # сколько партий сыграли в комнате
+        self.played = set()           # кто реально играл в партиях (не зрители) — только их зовёт «сыграть снова»
+        self.idle_since = self.touched  # с какого момента комната ждёт в лобби (время ожидания до старта)
 
     def get(self, uid):
         return next((p for p in self.players if p.id == uid), None)
@@ -375,6 +381,7 @@ class Room:
             "gains": {str(k): v for k, v in self.gains.items()} if self.between_until > time.time() else {},
             "guessed": [str(k) for k in self.guessed] if self.mode == "draw" else [],
             "choosing": bool(self.choices) if self.mode == "draw" else False,
+            "againVotes": [str(u) for u in getattr(self, "again_votes", ())] if self.state == "over" else [],
         }
 
 
@@ -396,6 +403,89 @@ class Hub:
         self.senders = {}
         self.chat_times = {}  # uid -> время последних сообщений в чат (антиспам)
         self.hidden = set()   # uid, у кого приложение свёрнуто (приглашение тогда шлёт бот)
+        self.on_close = None  # колбэк: комната закрылась (запомнить для «сыграть снова» и аналитики)
+        self.is_reserved = None  # колбэк: код занят недавно закрытой комнатой
+        self.frozen = False   # сервер останавливается: игровые команды больше не принимаем
+        self.on_ev = None     # колбэк: событие аналитики (uid, ev, game, val)
+        self.on_play = None   # колбэк: содержимое игры (слова, ответы, чат, рисунки) — для аналитики
+
+    # ----- бесшовный перезапуск: комнаты переживают перезапуск сервера -----
+    def save_state(self, path):
+        """Перед остановкой: сохранить комнаты на диск (без соединений). После запуска load_state вернёт их."""
+        import pickle
+        keep = [(p, p.ws) for r in self.rooms.values() for p in r.players]
+        try:
+            for p, _ in keep:
+                p.ws = None
+            data = pickle.dumps({"ts": time.time(), "rooms": self.rooms, "user_room": self.user_room}, protocol=pickle.HIGHEST_PROTOCOL)
+        finally:
+            for p, ws in keep:
+                p.ws = ws
+        tmp = str(path) + ".tmp"
+        with open(tmp, "wb") as f:
+            f.write(data)
+        os.replace(tmp, path)
+        return len(self.rooms)
+
+    def load_state(self, path, max_age=180):
+        """После запуска: поднять сохранённые комнаты. Все отметки времени сдвигаем на время простоя,
+        игрокам даём время переподключиться (приложение само подключится и вернётся в комнату)."""
+        import pickle
+        try:
+            with open(path, "rb") as f:
+                data = pickle.load(f)
+        except FileNotFoundError:
+            return 0
+        finally:
+            try:
+                os.remove(path)
+            except OSError:
+                pass
+        now = time.time()
+        down = now - data.get("ts", now)
+        if down > max_age:
+            return 0
+        delta = down + 8  # +8 с сверх простоя: пока игроки переподключаются, таймеры фактически стоят
+
+        def shift(obj, depth=0):
+            d = getattr(obj, "__dict__", None)
+            if d is None or depth > 2:
+                return
+            for k, v in list(d.items()):
+                if isinstance(v, float) and 1.6e9 < v < 2.5e9:  # похоже на отметку времени
+                    d[k] = v + delta
+                elif isinstance(v, dict):
+                    for kk, vv in list(v.items()):
+                        if isinstance(vv, float) and 1.6e9 < vv < 2.5e9:
+                            v[kk] = vv + delta
+                elif hasattr(v, "__dict__") and not isinstance(v, type):
+                    shift(v, depth + 1)
+        for room in data["rooms"].values():
+            shift(room)
+            room.bot_busy = False  # ход бота, который считался при остановке, пересчитаем заново
+            for p in room.players:
+                p.ws = None
+                if p.id != BOT_ID:
+                    p.offline_since = now + 25  # ~45 с на переподключение
+                else:
+                    p.ws = BotWS()
+        self.rooms.update(data["rooms"])
+        self.user_room.update({u: c for u, c in data["user_room"].items() if c in self.rooms})
+        return len(data["rooms"])
+
+    def ev(self, uid, ev, game=None, val=None):
+        if self.on_ev and uid and uid > 0:
+            try:
+                self.on_ev(uid, ev, game, val)
+            except Exception:  # noqa: BLE001 — аналитика не должна ломать игру
+                pass
+
+    def play_log(self, room, uid, kind, data):
+        if self.on_play and not room.ranked:
+            try:
+                self.on_play(room, uid, kind, data)
+            except Exception:  # noqa: BLE001
+                pass
 
     # ----- отправка -----
     # Отправка не ждёт сеть: игровая логика никогда не стоит из-за медленного игрока.
@@ -461,11 +551,13 @@ class Hub:
         m = {"id": uid, "n": p.name, "x": text, "ts": int(now), "s": room.chat_seq}
         room.chat = (room.chat + [m])[-CHAT_KEEP:]
         self.broadcast(room, {"t": "chat", "code": room.code, "m": m})
+        self.play_log(room, uid, "chat", {"x": text})
         return None
 
     def game_over(self, room, winner):
         """Конец партии с живыми игроками: статистика + Briz за игру с друзьями (тем, кто дождался конца)."""
         started = getattr(room, "play_started", 0) or 0
+        room.idle_since = time.time()  # партия кончилась — отсюда считаем ожидание следующей
         if getattr(room, "rewarded_at", None) == started:  # эта партия уже засчитана — второй вызов ничего не даёт
             return
         room.rewarded_at = started
@@ -502,7 +594,7 @@ class Hub:
     def new_code(self):
         while True:
             code = "".join(secrets.choice(CODE_ABC) for _ in range(5))
-            if code not in self.rooms:
+            if code not in self.rooms and not (self.is_reserved and self.is_reserved(code)):  # код недавно закрытой комнаты не отдаём: по старой ссылке попали бы в чужую
                 return code
 
     async def create(self, uid, name, frame, mode, public, lang, level="normal", tc="5+0"):
@@ -511,7 +603,9 @@ class Hub:
             return "busy"
         room = Room(self.new_code(), uid, mode, public, lang)
         room.level, room.tc = level, tc
+        room.was_public = bool(public)
         self.rooms[room.code] = room
+        self.ev(uid, "rcreate", mode, {"code": room.code, "public": bool(public)})
         return await self.join(uid, name, frame, room.code)
 
     async def join(self, uid, name, frame, code):
@@ -533,6 +627,10 @@ class Hub:
             p = Player(uid, name, frame, self.cos.get(uid))
             p.spectator = playing  # во время партии — смотрим, со следующей играем
             room.players.append(p)
+            if uid != BOT_ID:
+                if uid != room.host:
+                    self.ev(uid, "rjoin", room.mode, {"code": room.code, "host": room.host, "n": len(room.players), "wait": round(time.time() - room.created)})
+                room.seen[uid] = name
         p.name, p.frame, p.cos = name, frame, self.cos.get(uid, p.cos)
         p.ws, p.offline_since = self.conns.get(uid), None
         self.user_room[uid] = room.code
@@ -547,13 +645,21 @@ class Hub:
             return
         p = room.get(uid)
         if p:
+            self.ev(uid, "rquit" if room.state == "play" and not p.spectator else "rleave", room.mode,
+                    {"code": room.code, "state": room.state, "games": room.games, "in": round(time.time() - (getattr(room, "play_started", 0) or room.created))})
             if room.state == "play" and p.alive and room.turn == uid:
                 await self.pass_bomb(room)  # бомба уходит следующему
             self.forfeit(room, uid)
             room.players.remove(p)
+            getattr(room, "again_votes", set()).discard(uid)
         await self.after_change(room)
 
     def close_room(self, room):
+        if self.on_close and room.code in self.rooms:
+            try:
+                self.on_close(room)
+            except Exception:  # noqa: BLE001
+                pass
         for p in room.players:
             if self.user_room.get(p.id) == room.code:
                 self.user_room.pop(p.id, None)
@@ -648,6 +754,11 @@ class Hub:
         room.state, room.used, room.winner, room.last_word = "play", set(), None, None
         room.bomb_no, room.autostart_at, room.started_with = 0, None, len(room.alive())
         room.play_started, room.moves_by = time.time(), {}  # для Briz за игру с друзьями: короткие партии и бездействие не считаются
+        room.games += 1
+        room.played |= {p.id for p in playing if p.id != BOT_ID}
+        room.again_votes = set()
+        for p in playing:
+            self.ev(p.id, "rstart", room.mode, {"code": room.code, "n": len(playing), "wait": round(room.play_started - room.idle_since), "game": room.games})
         if room.mode in BOARD:
             room.game = BOARD[room.mode][0]([p.id for p in playing], room.tc)
             room.draw_offer = None
@@ -746,6 +857,8 @@ class Hub:
         if room.mode == "draw":
             room.prompt = room.answer  # показать слово всем
             winner = next(iter(room.guessed), None)
+            if room.strokes:
+                self.play_log(room, room.turn, "drawing", {"word": room.answer, "strokes": room.strokes, "guessed": list(room.guessed)})
         elif winner is not None:
             room.scores[winner] = room.scores.get(winner, 0) + 1
             p = room.get(winner)
@@ -831,6 +944,7 @@ class Hub:
             return
         ok = k == room.correct
         room.answers[uid] = (k, ok)
+        self.play_log(room, uid, "qans", {"q": room.prompt[:120], "k": k, "ok": ok, "t": round(room.round_len - left, 1)})
         room.gains[uid] = 10 + min(15, math.ceil(left)) if ok else 0
         if all(q.id in room.answers for q in room.alive()):
             await self.end_round(room, None)  # ответили все — показываем ответ сразу
@@ -845,6 +959,7 @@ class Hub:
             txt = str(raw or "").strip().replace("−", "-").replace(" ", "")[:8]
             if not re.fullmatch(r"-?\d+", txt):
                 return self.send(p.ws, {"t": "word", "id": uid, "word": txt, "ok": False, "reason": "num"})
+            self.play_log(room, uid, "word", {"w": txt, "ok": txt.lstrip("+") == room.answer or str(int(txt)) == room.answer, "p": room.prompt[:60]})
             if txt.lstrip("+") != room.answer and str(int(txt)) != room.answer:
                 return self.send(p.ws, {"t": "word", "id": uid, "word": txt, "ok": False, "reason": "wrongnum"})
             self.broadcast(room, {"t": "word", "id": uid, "word": room.answer, "ok": True})
@@ -857,6 +972,7 @@ class Hub:
             room.tries[uid] = room.tries.get(uid, 0) + 1
             if room.tries[uid] > 20:  # перебор словаря не пройдёт: 20 попыток за раунд
                 return self.send(p.ws, {"t": "guess", "id": uid, "ok": False, "text": "", "limit": True})
+            self.play_log(room, uid, "guess", {"w": str(raw or "").strip()[:24], "ok": word.replace("ё", "е") == norm(room.answer, room.lang).replace("ё", "е"), "ans": room.answer})
             if word.replace("ё", "е") == norm(room.answer, room.lang).replace("ё", "е"):
                 left = max(0.0, room.deadline - time.time())
                 pts = 10 + math.ceil(left / 8) + (5 if not room.guessed else 0)  # быстрее — больше, первому +5
@@ -877,6 +993,7 @@ class Hub:
                 self.broadcast(room, {"t": "guess", "id": uid, "ok": False, "text": str(raw or "").strip()[:24], "close": close})
             return
         if room.mode == "anagram":
+            self.play_log(room, uid, "word", {"w": word[:24], "p": room.prompt, "ok": sorted(word) == sorted(room.prompt) and is_word(word, room.lang)})
             if sorted(word) != sorted(room.prompt):
                 return self.send(p.ws, {"t": "word", "id": uid, "word": word, "ok": False, "reason": "letters"})
             if not is_word(word, room.lang):
@@ -962,6 +1079,7 @@ class Hub:
             reason = "used"
         elif not is_word(word, room.lang):
             reason = "nodict"
+        self.play_log(room, uid, "word", {"w": word[:24], "p": room.prompt, "ok": not reason, "why": reason})
         if reason:
             self.broadcast(room, {"t": "word", "id": uid, "word": word, "ok": False, "reason": reason, "p": room.prompt})
             return
@@ -1099,7 +1217,7 @@ class Hub:
                 mv = await asyncio.get_running_loop().run_in_executor(BOT_POOL, chessbot.best_move, pos, room.bot, budget)
             if left > 10:
                 await asyncio.sleep(max(0.0, 0.6 - (time.time() - started)))  # пауза, чтобы ход бота было видно
-            if mv and room.game is game and not game.over and game.turn == BOT_ID and self.rooms.get(room.code) is room:
+            if mv and not self.frozen and room.game is game and not game.over and game.turn == BOT_ID and self.rooms.get(room.code) is room:
                 game.move(BOT_ID, mv)
                 room.turn = game.turn
                 if game.over:
@@ -1177,6 +1295,7 @@ class Hub:
                                     room.prompt = self.pick_prompt(room)
                             self.forfeit(room, p.id)
                             room.players.remove(p)  # не вернулся — выбывает совсем
+                            getattr(room, "again_votes", set()).discard(p.id)
                             if self.user_room.get(p.id) == room.code:
                                 self.user_room.pop(p.id, None)
                             await self.after_change(room)
@@ -1290,8 +1409,16 @@ class Hub:
         elif t == "start":
             err = await self.start(room, uid)
         elif t == "again" and room.state == "over":
-            if uid != room.host:
-                return {"t": "error", "code": "hostonly"}
+            if uid != room.host:  # не ведущий — голос «хочу реванш»: ведущий видит его и запускает одним нажатием
+                votes = getattr(room, "again_votes", set())
+                if uid not in votes:
+                    self.ev(uid, "again", room.mode, {"code": room.code, "host": False})
+                votes.add(uid)
+                room.again_votes = votes
+                self.push_room(room)
+                return None
+            self.ev(uid, "again", room.mode, {"code": room.code, "host": True, "votes": len(getattr(room, "again_votes", ()))})
+            room.again_votes = set()
             room.state, room.winner = "lobby", None
             self.update_autostart(room)
             err = await self.start(room, uid)
@@ -1313,6 +1440,7 @@ class Hub:
             self.push_room(room)
         elif t == "public" and uid == room.host and room.state != "play":  # открыть/закрыть комнату
             room.public = bool(msg.get("on"))
+            room.was_public = getattr(room, "was_public", False) or room.public  # была открытой — «сыграть снова» для неё не работает
             self.update_autostart(room)
             self.push_room(room)
         elif t == "lang" and uid == room.host and room.state != "play":

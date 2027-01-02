@@ -1681,3 +1681,7 @@ body.inroom.inlobby #app { padding-bottom: calc(170px + env(safe-area-inset-bott
 .gwnone p { color: var(--hint); font-size: 15px; line-height: 1.45; margin: 8px auto 20px; max-width: 320px; }
 .gwnone-sub .primary { width: 100%; }
 .gwnone-sub .gwok { display: block; font-style: normal; font-weight: 600; color: #4ade80; padding: 12px 0; }
+.dots .dot { font-size: 12px; font-weight: 700; color: var(--hint); }
+.dots .dot.on { color: #fff; }
+.again-votes { margin: 6px 0 10px; font-size: 17px; font-weight: 800; color: #ffb443; }
+.again-wait { margin: 6px 0 10px; color: #4ade80; font-weight: 600; }

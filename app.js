@@ -397,7 +397,7 @@ function streakNow() {
   const y = new Date(); y.setDate(y.getDate() - 1);
   return (S.lastPlayed === dayKey() || S.lastPlayed === dayKey(y)) ? S.streak : 0;
 }
-function markPlayed() { // вызывается, когда доиграна любая игра дня
+function markPlayed() { // вызывается, когда доиграна любая игра (с 2.01.2027: не только игра дня, но и одиночная, и с друзьями)
   const k = dayKey();
   if (S.lastPlayed === k) return;
   const y = new Date(); y.setDate(y.getDate() - 1);
@@ -464,10 +464,35 @@ $tabs.addEventListener('click', e => {
   if (b && b.dataset.go !== screen) { tap(); go(b.dataset.go); }
 });
 
+var screenAt = 0; // когда открыли текущий экран — для «сколько пробыл»
+// Аналитика (решение владельца 2.01.2027 — собирать как можно больше, чтобы улучшать игру): каждое нажатие, сворачивание, ошибки
+(function analytics() {
+  let lastClick = 0, hiddenAt = 0;
+  const label = el => {
+    if (el.id) return '#' + el.id;
+    for (const k of Object.keys(el.dataset || {})) return k + '=' + String(el.dataset[k]).slice(0, 20);
+    return (el.getAttribute('aria-label') || el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 28) || el.className.split(' ')[0] || el.tagName;
+  };
+  document.addEventListener('click', e => {
+    const el = e.target.closest && e.target.closest('button, a, [data-go], [role="button"], .press, .chip, label, input[type="checkbox"]');
+    if (!el) return;
+    const now = Date.now(); if (now - lastClick < 150) return; lastClick = now;
+    track('click', typeof screen === 'string' ? screen : '', label(el));
+  }, true);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { hiddenAt = Date.now(); track('hide', screen, { sec: screenAt ? Math.round((Date.now() - screenAt) / 1000) : 0 }); }
+    else { track('show', screen, { away: hiddenAt ? Math.round((Date.now() - hiddenAt) / 1000) : 0 }); }
+  });
+  let errs = 0;
+  window.addEventListener('error', e => { if (errs++ < 5) track('err', screen, String(e.message || '').slice(0, 150) + ' @' + String(e.lineno || '')); });
+  window.addEventListener('unhandledrejection', e => { if (errs++ < 5) track('err', screen, 'promise: ' + String((e.reason && e.reason.message) || e.reason || '').slice(0, 140)); });
+})();
 function go(name) {
   const same = name === screen; // перерисовка того же экрана (выбрал уровень и т.п.) — не прыгаем наверх
   if (!same) closeSheet(); // перерисовка того же экрана шторку не закрывает
   if (cleanup) { const c = cleanup; cleanup = null; c(name); } // cleanup знает, куда уходим
+  if (!same && screen && screenAt) { const sec = Math.round((Date.now() - screenAt) / 1000); if (sec >= 1) track('leave', screen, { sec, to: name }); }
+  if (!same || !screenAt) screenAt = Date.now();
   if (!same || !firstViewSent) track('view', name === 'arcade' ? 'home' : name);
   firstViewSent = true;
   screen = name;
@@ -552,6 +577,12 @@ const LOGO = `<svg class="mark" viewBox="0 0 64 64" aria-hidden="true">
 let shownBalance = null; // какой баланс видели в прошлый раз — чтобы анимировать рост
 let weekOpen = false;    // раскрыта ли неделя серии (по нажатию на 🔥)
 
+function streakLine(st, inWeek) { // «🔥 2 дня подряд · завтра +5 Briz»
+  const next = (st <= 7 ? [[2, 3], [3, 5], [7, 15]] : [[7, 15]]).find(([d]) => d > inWeek); // +3 и +5 — только в первую неделю
+  const rest = !next ? t('bonus_got') : next[0] - inWeek === 1 ? L2(`завтра +${next[1]} Briz`, `tomorrow +${next[1]} Briz`)
+    : L2(`ещё ${next[0] - inWeek} ${t_n('days', next[0] - inWeek)} до +${next[1]} Briz`, `${next[0] - inWeek} more days to +${next[1]} Briz`);
+  return t('streak_line', { n: st, days: t_n('days', st), rest });
+}
 function topBar() {
   const st = streakNow();
   const inWeek = st === 0 ? 0 : (st % 7 || 7);
@@ -567,10 +598,10 @@ function topBar() {
     </header>
     <section class="week" id="week" ${weekOpen ? '' : 'hidden'}>
       <b class="wk-title">${L2('🔥 Серия дней', '🔥 Day streak')}</b>
-      <p class="small wk-hint">${L2('Сыграй хотя бы одну игру дня — день засчитан. 7 дней подряд — подарок +15 Briz. Пропустил день — серия начинается заново.', 'Play at least one daily game — the day counts. 7 days in a row — a +15 Briz gift. Miss a day and the streak starts over.')}</p>
+      <p class="small wk-hint">${L2('Сыграй любую игру — с друзьями, одну или игру дня — и день засчитан. Подарки: 2-й день +3 Briz, 3-й +5, 7-й +15. Пропустил день — серия начинается заново.', 'Play any game — with friends, solo or a daily one — and the day counts. Gifts: day 2 +3 Briz, day 3 +5, day 7 +15. Miss a day and the streak starts over.')}</p>
       <div class="dots">${Array.from({ length: 7 }, (_, i) =>
-        `<span class="dot ${i < inWeek ? 'on' : ''}">${i === 6 ? '🎁' : ''}</span>`).join('')}</div>
-      <div class="small">${t('streak_line', { n: st, days: t_n('days', st), rest: inWeek === 7 ? t('bonus_got') : t('bonus_left', { n: 7 - inWeek, days: t_n('days', 7 - inWeek) }) })}</div>
+        `<span class="dot ${i < inWeek ? 'on' : ''}">${(st <= 7 ? { 1: '+3', 2: '+5', 6: '🎁' } : { 6: '🎁' })[i] || ''}</span>`).join('')}</div>
+      <div class="small">${streakLine(st, inWeek)}</div>
     </section>`;
 }
 
@@ -885,6 +916,7 @@ const marksRows = marks => { const s = marks.map(m => (m ? 'g' : 'r')).join(''),
 const scoreTitle = (c, n) => quizTitle(Math.round(c / Math.max(n, 1) * 10)).replace(/[^\p{L}\p{N} !?.,-]/gu, '').trim();
 const trackedEnds = new Set();
 function resultScreen({ emoji, score, title, bar, earned, good, shareText, actions, card, tiles }) {
+  markPlayed(); // любая доигранная игра продлевает серию
   { const g = screen === 'word' && myWordLang() === 'en' ? 'worden' : screen, k = g + '|' + dayKey() + '|' + (shareText || score);
     if (!trackedEnds.has(k) && !sessionStorage.getItem('briz-end|' + k)) { trackedEnds.add(k); try { sessionStorage.setItem('briz-end|' + k, '1'); } catch (e) {}
       const daily = ['word', 'worden', 'quiz', 'emoji'].includes(g), d = today();
@@ -1211,13 +1243,14 @@ function renderWord(free) {
     }
     if (cur !== answer && (EN ? !(L === 8 ? WORDS8_EN_X : WORDS_EN_X).has(cur) : L === 8 ? !WORDS8X.has(cur) : typeof WORDS5 !== 'undefined' && !WORDS5.has(cur) && !(typeof WORDS5X !== 'undefined' && WORDS5X.has(cur)))) {
       toast(L2('Такого слова нет в словаре', 'Not in the word list'));
-      haptic('warning');
+      haptic('warning'); track('input', free ? 'wordfree' : 'word', { w: cur, ok: false, n: st.guesses.length + 1 });
       const row = document.getElementById('currow');
       if (row) { row.classList.remove('shake'); void row.offsetWidth; row.classList.add('shake'); }
       return;
     }
     st.guesses.push(cur);
     const won = cur === answer;
+    track('input', free ? 'wordfree' : 'word', { w: cur, win: won, n: st.guesses.length });
     cur = '';
     revealRow = st.guesses.length - 1;
     if (won || st.guesses.length >= 6) {
@@ -1957,16 +1990,20 @@ document.addEventListener('click', e => {
 }, true);
 // Что делает игрок (экраны, итоги игр) — для админки организатора. Без связи копим немного и шлём при подключении.
 let evQ = [];
+// События копим и отправляем пачкой раз в 4 секунды — одним сообщением, чтобы не мешать игровым командам
 function track(e, g, v) {
   if (!inTelegram) return;
-  const m = { t: 'ev', e, g, v };
-  if (wsOpen && ws && ws.readyState === 1) ws.send(JSON.stringify(m)); else evQ = [...evQ, m].slice(-30);
+  try { evQ = [...evQ, { e, g, v }].slice(-120); } catch (err) {} // ошибка при самой загрузке скрипта — очереди ещё нет
 }
-function flushTrack() { if (wsOpen && ws && ws.readyState === 1) { for (const m of evQ) ws.send(JSON.stringify(m)); evQ = []; } }
+function flushTrack() {
+  if (!evQ.length || !(wsOpen && ws && ws.readyState === 1)) return;
+  ws.send(JSON.stringify({ t: 'evs', list: evQ.slice(0, 40) })); evQ = evQ.slice(40);
+}
+setInterval(flushTrack, 4000);
 function send(m) {
   if (!inTelegram) return;
   if (wsOpen && ws && ws.readyState === 1) ws.send(JSON.stringify(m));
-  else { if (['create', 'join', 'quick', 'botchess', 'aq_answer', 'aq_new', 'aq_get', 'aq_mine'].includes(m.t)) wsQueue = [m]; net(); } // игровые команды без связи не копим (кроме последней)
+  else { if (['create', 'join', 'quick', 'replay', 'botchess', 'aq_answer', 'aq_new', 'aq_get', 'aq_mine'].includes(m.t)) wsQueue = [m]; net(); } // игровые команды без связи не копим (кроме последней)
 }
 function needTelegram() {
   if (inTelegram) return false;
@@ -2122,7 +2159,7 @@ function onNet(m) {
     const done = new Set(m.done || []);
     S.earnQ = (S.earnQ || []).filter(x => !done.has(x.e));
     applyEarned(m.earned); flushEarn();
-    if (m.bonus) { today().bonus = 15; save(); setTimeout(() => toast(L2(`🔥 ${m.bonus} дней подряд! +15 Briz`, `🔥 ${m.bonus} days in a row! +15 Briz`), 'gold'), 600); }
+    if (m.bonus) { const a = m.bonusAmt || 15; today().bonus = a; save(); setTimeout(() => toast(L2(`🔥 ${m.bonus} ${t_n('days', m.bonus)} подряд! +${a} Briz`, `🔥 ${m.bonus} days in a row! +${a} Briz`), 'gold'), 600); }
   } else if (m.t === 'mpbriz') { // Briz за игру с друзьями (сервер сам считает, идут в недельный топ)
     applyEarned(m.earned);
     setTimeout(() => toast(L2(`+${m.n} Briz за игру с друзьями 🎉`, `+${m.n} Briz for playing with friends 🎉`), 'gold'), 900);
@@ -2163,9 +2200,14 @@ function onNet(m) {
     toast(m.code === 'aq_text' ? L2('В своём вопросе есть запрещённые слова или ссылки — исправь', 'Your question has banned words or links — please edit') : m.code === 'aq_limit' ? L2('Слишком много викторин за сутки', 'Too many quizzes today') : L2('Не получилось сохранить', 'Could not save'));
     if (AQ.draft) { AQ.draft.sent = false; const b = document.getElementById('aqsave'); if (b) b.disabled = false; }
   } else if (m.t === 'error' && wantCode && wantRoom && ['notfound', 'full'].includes(m.code)) {
+    const old = wantCode;
     wantRoom = false; wantCode = null; R = null; callFriend = null;
     if (screen === 'room') go('home');
-    deadInvite(m.code);
+    deadInvite(m.code, m.dead, old);
+  } else if (m.t === 'replay_ok') { // «сыграть снова»: комната создана, участникам ушли приглашения
+    const got = (m.sent || []).filter(x => x.how !== 'none'), miss = (m.sent || []).filter(x => x.how === 'none');
+    if (got.length) toast(L2('👋 Позвали: ', '👋 Invited: ') + got.map(x => esc(x.name)).join(', '));
+    if (miss.length) setTimeout(() => { if (screen === 'room') inviteFriends(); }, 500); // бот не может им написать — отправь ссылку сам
   } else if (m.t === 'error') {
     toast(t('e_' + m.code));
     if (m.code === 'rkban' && rankedWait) { rankedWait = null; closeSheet(); }
@@ -2176,18 +2218,26 @@ function onNet(m) {
 }
 
 // Пришёл по ссылке, а комнаты уже нет (друг вышел) или она полная — не бросаем человека на главной, а предлагаем, что делать
-function deadInvite(code) {
-  track('view', 'deadinvite', code);
-  const h = code === 'full' ? L2('Комната уже заполнена', 'The room is already full') : L2('Эта игра уже закончилась', 'This game is already over');
-  const sub = code === 'full' ? L2('Можно начать свою — это одно нажатие.', 'You can start your own in one tap.') : L2('Друг успел выйти. Начни свою игру и позови его снова — это одно нажатие.', 'Your friend has left. Start your own game and invite them again — it takes one tap.');
-  openSheet('😕 ' + h, `<p class="small" style="margin:0 0 12px">${sub}</p>
-    <button class="primary big" data-dead="draw">🎨 ${L2('Позвать друга в Крокодил', 'Invite a friend to Draw & guess')}</button>
-    <div class="mp-row" style="margin-top:8px"><button class="secondary" data-dead="quiz">🧠 ${t('mode_quiz')}</button><button class="secondary" data-dead="find">🔎 ${t('find_game')}</button></div>
+function deadInvite(code, dead, old) {
+  track('view', 'deadinvite', code, dead ? { mode: dead.mode, member: dead.member, n: (dead.with || []).length } : undefined);
+  const full = code === 'full', dm = dead && MODES[dead.mode] ? dead.mode : null, who = dead && dead.with && dead.with.length ? dead.with : [];
+  const names = who.map(x => esc(x.name)).join(', ');
+  const h = full ? L2('Комната уже заполнена', 'The room is already full') : L2('Эта игра уже закончилась', 'This game is already over');
+  const sub = full ? L2('Можно начать свою — это одно нажатие.', 'You can start your own in one tap.')
+    : who.length ? L2(`Комната закрылась, но её можно вернуть одной кнопкой — приглашение получат: ${names}.`, `The room has closed, but you can bring it back in one tap — we'll invite: ${names}.`)
+    : L2('Друг успел выйти. Начни свою игру и позови его снова — это одно нажатие.', 'Your friend has left. Start your own game and invite them again — it takes one tap.');
+  const main = who.length && dm && old ? `<button class="primary big" data-dead="replay">${MODES[dm].icon} ${L2('Сыграть снова', 'Play again')} · ${MODES[dm].title}</button>`
+    : dm ? `<button class="primary big" data-dead="${dm}">${MODES[dm].icon} ${L2('Позвать друга', 'Invite a friend')} · ${MODES[dm].title}</button>`
+    : `<button class="primary big" data-dead="draw">🎨 ${L2('Позвать друга в Крокодил', 'Invite a friend to Draw & guess')}</button>`;
+  const alt = dm && dm !== 'draw' ? 'draw' : 'quiz';
+  openSheet('😕 ' + h, `<p class="small" style="margin:0 0 12px">${sub}</p>${main}
+    <div class="mp-row" style="margin-top:8px"><button class="secondary" data-dead="${alt}">${MODES[alt].icon} ${MODES[alt].title}</button><button class="secondary" data-dead="find">🔎 ${t('find_game')}</button></div>
     <button class="secondary" data-dead="daily" style="margin-top:8px">📅 ${L2('Сыграть одному в игру дня', 'Play a daily game solo')}</button>`, d => {
     d.querySelectorAll('[data-dead]').forEach(b => b.onclick = () => {
       const a = b.dataset.dead; tap(); closeSheet(); track('tap', 'deadinvite', a);
       if (a === 'find') openFind();
       else if (a === 'daily') { const g = GAMES.find(x => !isDone(x.id)); go(g ? g.id : 'home'); }
+      else if (a === 'replay') { if (needTelegram()) return; wantRoom = true; autoInvite = false; R = null; wantCode = null; send({ t: 'replay', code: old }); go('room'); }
       else { mpMode = a; S.mpMode = a; save(); playWithFriend(a); }
     });
   });
@@ -2454,19 +2504,40 @@ function maybeGiftAsk() {
   if (!inTelegram || NOTIFY.canWrite || !NOTIFY.known || (giftAskDone && !NOTIFY.gift) || giftAskHold || screen !== 'home' || document.getElementById('sheet')) return;
   const ae = document.activeElement; if (ae && /INPUT|TEXTAREA/.test(ae.tagName)) return; // человек что-то вводит (код комнаты) — не мешаем
   if (!(tg.requestWriteAccess && tg.isVersionAtLeast && tg.isVersionAtLeast('6.9'))) return;
+  if (!NOTIFY.gift && !S.lastPlayed) return; // сначала пусть сыграет хоть одну игру — просить разрешение до первой игры рано
   giftAskHold = true;
+  track('prompt', 'gift', { a: 'show', pending: !!NOTIFY.gift });
   const g = NOTIFY.gift, ge = typeof g === 'string' ? esc(g) : '🧸'; // организатор уже подарил подарок — он ждёт, пока игрок разрешит боту писать
   openSheet(g ? L2('🎁 Тебе подарок!', '🎁 You have a gift!') : t('g_ask_t'), `<div class="gask"><div class="gask-ico">${g ? ge : '🎁🧸'}</div><p>${g
       ? L2(`Подарок ${ge} за активную игру в Briz уже ждёт тебя! Нажми кнопку и разреши боту отправить его — подарок придёт прямо в Telegram.`, `A gift ${ge} for playing Briz is waiting for you! Tap the button and let the bot send it — the gift will arrive right in Telegram.`)
       : t('g_ask_sub')}</p>
     <button class="primary" id="gyes">${g ? L2(`${ge} Забрать подарок`, `${ge} Get my gift`) : t('g_ask_yes')}</button><button class="linkbtn" id="gno">${t('g_ask_no')}</button></div>`, el => {
-    el.querySelector('#gyes').onclick = () => { tap(); giftAskDone = true; askWrite(ok => { if (document.getElementById('sheet') === el) closeSheet(); if (ok) { NOTIFY.gift = false; sendNotify({ granted: true }); } },
-      g ? L2('Готово! Мишка уже летит к тебе 🧸', 'Done! Your teddy bear is on its way 🧸') : t('g_ask_ok')); };
-    el.querySelector('#gno').onclick = () => { tap(); giftAskDone = true; closeSheet(); };
+    el.querySelector('#gyes').onclick = () => { tap(); giftAskDone = true; track('prompt', 'gift', { a: 'yes' }); askWrite(ok => { track('prompt', 'gift', { a: ok ? 'granted' : 'denied' }); if (document.getElementById('sheet') === el) closeSheet(); if (ok) { NOTIFY.gift = false; sendNotify({ granted: true }); } },
+      g ? L2(`Готово! Подарок ${ge} уже летит к тебе`, `Done! Your gift ${ge} is on its way`) : t('g_ask_ok')); };
+    el.querySelector('#gno').onclick = () => { tap(); giftAskDone = true; track('prompt', 'gift', { a: 'later' }); closeSheet(); };
   });
+}
+// После партии с друзьями: «разреши боту писать — друг сможет звать тебя одной кнопкой» (раз за запуск, не чаще раза в 2 дня)
+let writeAskDone = false;
+function askWriteAfterGame() {
+  if (writeAskDone || !inTelegram || NOTIFY.canWrite || !NOTIFY.known || Date.now() - (S.wAskAt || 0) < 2 * 86400000) return;
+  if (!(tg.requestWriteAccess && tg.isVersionAtLeast && tg.isVersionAtLeast('6.9'))) return;
+  const code = R && R.code;
+  setTimeout(() => {
+    if (writeAskDone || screen !== 'room' || !R || R.code !== code || R.state !== 'over' || document.getElementById('sheet') || NOTIFY.canWrite) return;
+    writeAskDone = true; S.wAskAt = Date.now(); save();
+    track('prompt', 'write', { a: 'show' });
+    openSheet(L2('👋 Чтобы друзья могли тебя звать', '👋 So friends can call you'), `<div class="gask"><div class="gask-ico">📨</div><p>${L2('Разреши боту Briz писать тебе — тогда друг сможет позвать тебя в игру одной кнопкой, а бот напомнит про серию и новые игры. Спама не будет.', 'Allow the Briz bot to message you — then a friend can call you into a game in one tap, and the bot will remind you about your streak and new games. No spam.')}</p>
+      <button class="primary" id="wyes">✅ ${L2('Разрешить', 'Allow')}</button><button class="linkbtn" id="wno">${t('g_ask_no')}</button></div>`, el => {
+      el.querySelector('#wyes').onclick = () => { tap(); track('prompt', 'write', { a: 'yes' }); askWrite(ok => { track('prompt', 'write', { a: ok ? 'granted' : 'denied' }); if (document.getElementById('sheet') === el) closeSheet(); if (ok) sendNotify({ granted: true }); },
+        L2('Готово! Теперь друзья смогут тебя звать 👋', 'Done! Now friends can call you 👋')); };
+      el.querySelector('#wno').onclick = () => { tap(); track('prompt', 'write', { a: 'later' }); closeSheet(); };
+    });
+  }, 2500);
 }
 // Предложение после игры: не чаще раза в 3 дня, только если бот ещё не может писать
 function notifyAskHtml() {
+  return ''; // 2.01.2027: отдельного вопроса «напоминать?» больше нет — напоминания идут всем, кто разрешил боту писать (отписка — кнопкой под сообщением или в профиле)
   if (!inTelegram || NOTIFY.canWrite || !wsOpen || Date.now() - (S.notifyAsked || 0) < 3 * 86400000) return '';
   return `<div class="nask"><b>🔔 ${t('n_ask')}</b><small>${t('n_ask_sub')}</small>
     <div class="mp-row"><button class="primary" id="nyes">${t('n_yes')}</button><button class="secondary" id="nno">${t('n_no')}</button></div></div>`;
@@ -2638,11 +2709,20 @@ function updateRoom(prev) {
   }
 
   if (R.state === 'over') {
+    // «Реванш»: ведущий запускает сразу; остальные голосуют «хочу ещё» — ведущий видит, кто готов
+    var againBlock = (isHost, pn) => {
+      const votes = (R.againVotes || []).map(Number), people = Object.keys(R.pnames || {}).length, duel = people === 2;
+      const label = duel ? L2('⚔️ Реванш', '⚔️ Rematch') : L2('🔁 Ещё партия', '🔁 Play again');
+      if (isHost) return `${votes.length ? `<p class="again-votes">🔥 ${votes.map(id => esc(pn(id) || '?')).join(', ')} ${L2(votes.length > 1 ? 'хотят ещё!' : 'хочет ещё!', votes.length > 1 ? 'want more!' : 'wants more!')}</p>` : ''}
+        <button class="primary big" id="again">${label}</button>`;
+      return votes.includes(myId) ? `<p class="small again-wait">✓ ${L2('Ты готов. Ждём ведущего…', "You're ready. Waiting for the host…")}</p>`
+        : `<button class="primary big" id="again">${duel ? L2('⚔️ Хочу реванш', '⚔️ I want a rematch') : L2('🔁 Хочу ещё', '🔁 Play again')}</button>`;
+    };
     // итог не меняется, даже если кто-то уже вышел: имена берём из списка участников партии
     const pn = id => { const p = R.players.find(x => x.id === id); return p ? p.name : (R.pnames || {})[id]; };
     const w = R.winner != null && pn(R.winner) ? { name: pn(R.winner) } : null;
     const iWon = R.winner === myId;
-    if (prev && prev.state === 'play') { iWon ? (haptic('success'), confetti()) : haptic('error'); }
+    if (prev && prev.state === 'play') { iWon ? (haptic('success'), confetti()) : haptic('error'); if (Object.keys(R.pnames || {}).some(id => +id === myId)) { markPlayed(); askWriteAfterGame(); } }
     body.innerHTML = `<div class="result">
       <div class="result-emoji">${iWon ? '🏆' : '💥'}</div>
       <h2>${iWon ? t('win') : w ? t('winner', { n: esc(w.name) }) : t('draw')}</h2>
@@ -2650,7 +2730,7 @@ function updateRoom(prev) {
         ? Object.keys(R.scores || {}).filter(id => pn(+id)).sort((a, b) => R.scores[b] - R.scores[a]).map(id => `${esc(pn(+id))}: ${R.scores[id]}`).join(' · ')
         : t('words_used', { n: R.used })}</div>
       ${R.ranked ? rankDeltaHtml() + `<button class="primary" id="rkagain">${t('rk_again')}</button>`
-        : `${isHost ? `<button class="primary" id="again">${t('again')}</button>` : `<p class="small">${t('wait_again')}</p>`}
+        : `${againBlock(isHost, pn)}
       ${R.players.length < roomCap() ? `<button class="secondary" id="invite">${t('invite_more')}</button>` : ''}`}
       <button class="secondary" data-go="home">${t('exit')}</button>
       ${!R.bot && Object.keys(R.pnames || {}).some(id => +id !== myId) ? `<button class="linkbtn" id="rreport">🚩 ${t('rep_btn')}</button>` : ''}</div>`;

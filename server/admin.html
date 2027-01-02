@@ -100,6 +100,9 @@ textarea { width: 100%; min-height: 120px; font: 14px/1.4 ui-monospace, Menlo, m
 .gt:hover { border-color: var(--mut); }
 .gt.on { border-color: var(--acc); box-shadow: 0 0 0 2px var(--acc); }
 .gt.poor { opacity: .45; }
+.drw { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.drw figure { margin: 0; } .drw canvas { width: 100%; aspect-ratio: 1; border-radius: 12px; border: 1px solid var(--line); background: #fff; }
+.drw figcaption { font-size: 12px; color: var(--mut); margin-top: 4px; }
 </style>
 </head>
 <body>
@@ -112,7 +115,9 @@ const fmt = n => Number(n || 0).toLocaleString('ru-RU');
 const pad = n => String(n).padStart(2, '0');
 const dt = ts => { if (!ts) return '—'; const d = new Date(ts * 1000); return `${pad(d.getDate())}.${pad(d.getMonth() + 1)} ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
 const ago = ts => { if (!ts) return '—'; const s = Date.now() / 1000 - ts; if (s < 90) return 'сейчас'; if (s < 3600) return Math.round(s / 60) + ' мин'; if (s < 86400) return Math.round(s / 3600) + ' ч'; return Math.round(s / 86400) + ' дн'; };
-const EV = { open: 'открыл приложение', view: 'открыл экран', end: 'закончил игру', room: 'сыграл в комнате', share: 'поделился', buy: 'купил', invite: 'пригласил', link: 'пришёл по ссылке', tap: 'нажал' };
+const EV = { open: 'открыл приложение', view: 'открыл экран', end: 'закончил игру', room: 'сыграл в комнате', share: 'поделился', buy: 'купил', invite: 'позвал в комнату', link: 'пришёл по ссылке', tap: 'нажал',
+  click: 'нажал', leave: 'ушёл с экрана', hide: 'свернул приложение', show: 'вернулся в приложение', prompt: 'окно', input: 'ввёл слово', err: '⚠️ ошибка в приложении',
+  rcreate: 'создал комнату', rjoin: 'зашёл в комнату', rstart: 'начал партию', rquit: 'вышел посреди партии', rleave: 'вышел из комнаты', rclose: 'комната закрылась', again: 'нажал «Ещё/Реванш»', replay: 'позвал снова по старой ссылке' };
 const GN = { home: 'Главная', mp: 'Игры с друзьями', streak: 'Бонус за серию', word: 'Слово дня', worden: 'Word of the day', wordfree: 'Слово без лимита', quiz: 'Викторина дня', emoji: 'Эмодзи дня', emojifree: 'Эмодзи-кино',
   tquiz: 'Викторина по темам', lies: 'Правда или ложь', groups: 'Четыре группы', blitz: 'Блиц', bomb: 'Бомба', chain: 'Цепочка', chess: 'Шахматы', math: 'Математика',
   anagram: 'Анаграммы', type: 'Гонка', friends: 'Друзья', shop: 'Магазин', top: 'Рейтинг', profile: 'Профиль', room: 'Комната', contests: 'Конкурсы', mod: 'Модерация', deadinvite: 'Комната закрыта', draw: 'Крокодил', detective: 'Мини-детектив', about: 'Викторина про меня', aboutplay: 'Прохождение «Про меня»', aq: '«Про меня»' };
@@ -230,7 +235,16 @@ function evText(e) {
     if (v.score) extra += ' · ' + v.score;
     if (v.n && e.ev === 'room') extra += ` · игроков ${v.n}`;
     if (v.item) extra += ' · ' + v.item;
-  } else if (v && ['open', 'tap', 'view'].includes(e.ev)) extra = ' · ' + v;
+    if (v.sec != null) extra += ` · ${v.sec} с`;
+    if (v.away != null) extra += ` · не было ${v.away} с`;
+    if (v.wait != null && e.ev !== 'rjoin') extra += ` · ждал ${v.wait} с`;
+    if (v.wait != null && e.ev === 'rjoin') extra += ` · через ${v.wait} с после создания`;
+    if (v.a) extra += ' · ' + ({ show: 'показано', yes: 'нажал «да»', later: 'нажал «позже»', granted: 'разрешил', denied: 'отказал' }[v.a] || v.a);
+    if (v.w) extra += ` · «${v.w}»${v.ok === false ? ' ✗' : ''}${v.win ? ' ✓ угадал' : ''}`;
+    if (v.how) extra += ' · ' + ({ app: 'в приложении', bot: 'через бота', none: 'не дошло' }[v.how] || v.how);
+    if (v.life != null) extra += ` · жила ${Math.round(v.life / 60)} мин, партий ${v.games}, людей ${v.people}`;
+    if (v.in != null && e.ev === 'rquit') extra += ` · через ${v.in} с`;
+  } else if (v && ['open', 'tap', 'view', 'click', 'err'].includes(e.ev)) extra = ' · ' + v;
   return `${EV[e.ev] || e.ev}${e.game ? ' «' + esc(gname(e.game)) + '»' : ''}<span class="mut">${esc(extra)}</span>`;
 }
 async function rUser(id) {
@@ -238,7 +252,8 @@ async function rUser(id) {
   const kv = [['ID', u.id], ['Username', u.username ? '@' + u.username : '—'], ['Ник в игре', u.nick || '—'], ['Пришёл', dt(u.created_at)], ['Был', u.online ? 'онлайн' : ago(u.seen_at) + ' назад'],
     ['Язык / страна', `${u.lang || '—'} / ${u.country || '—'}`], ['Устройство', u.platform || '—'], ['Версия', u.app_ver || '—'], ['Серия / лучшая', `${u.cur_streak || 0} / ${u.best_streak || 0}`], ['Время в игре', dur(u.play_sec)],
     ['Можно писать', u.can_write ? 'да' : 'нет'], ['Напоминания', u.notify ? 'вкл' : 'выкл'], ['Рамка', u.frame || '—'], ['Купил', (u.owned || []).length + ' вещ.'],
-    ['Рейтинг', d.ratings.map(r => `${gname(r.game)} ${r.rating}`).join(', ') || '—']];
+    ['Рейтинг', d.ratings.map(r => `${gname(r.game)} ${r.rating}`).join(', ') || '—'],
+    ['Кого привёл', d.invited ? d.invited.length : '—'], ['Кто привёл', d.invitedBy ? d.invitedBy.name : '—']];
   $('#main').innerHTML = `<button class="back" id="bk">← Все пользователи</button>
     <div class="card"><h3>${esc(u.nick || u.first_name)} ${u.online ? '<span class="dot"></span>' : ''}</h3><div class="kv">${kv.map(([k, v]) => `<div><span>${k}</span>${esc(v)}</div>`).join('')}</div></div>
     <div class="card gift"><h3>🎁 Подарить подарок</h3>
@@ -246,12 +261,27 @@ async function rUser(id) {
       <div class="ggrid" id="ggrid"><p class="mut">Загружаю подарки…</p></div>
       <div class="toolbar"><input id="gtext" maxlength="120" value="За активную игру в Briz" style="flex:1;min-width:220px"><button id="gsend" disabled>Выбери подарок</button></div>
       <div id="glog">${(d.gifts || []).map(g => `<div class="ev"><span class="t">${dt(g.ts)}</span><span>${g.emoji || '🧸'} ${g.ok === 1 ? '✅ отправлен' : g.ok === 2 || g.ok === 3 ? '⏳ ждёт, пока игрок разрешит боту писать' : '❌ не ушёл'}</span><span class="mut">${esc(g.text || '')}${g.stars ? ' · ' + g.stars + ' ⭐' : ''}</span></div>`).join('') || '<p class="mut">Подарков этому игроку ещё не было.</p>'}</div></div>
+    <div class="row2"><div class="card"><h3>Что писал и вводил в играх</h3><div class="list" style="max-height:420px">${(d.play || []).map(x => { let v = {}; try { v = JSON.parse(x.data); } catch (_) {}
+        const txt = x.kind === 'chat' ? `💬 ${esc(v.x || '')}` : x.kind === 'qans' ? `🧠 ответ ${(v.k ?? 0) + 1} ${v.ok ? '✓' : '✗'} за ${v.t} с <span class="mut">${esc(v.q || '')}</span>`
+          : x.kind === 'guess' ? `🎨 «${esc(v.w || '')}» ${v.ok ? '✓' : '✗'} <span class="mut">(загадано: ${esc(v.ans || '')})</span>` : `✏️ «${esc(v.w || '')}» ${v.ok ? '✓' : '✗ ' + esc(v.why || '')} <span class="mut">${esc(v.p || '')}</span>`;
+        return `<div class="ev"><span class="t">${dt(x.ts)}</span><span>${esc(gname(x.mode))}</span><span>${txt}</span></div>`; }).join('') || '<p class="mut">Пока пусто — записывается с этого обновления.</p>'}</div></div>
+      <div class="card"><h3>Рисунки в «Крокодиле» ${d.drawn ? `<span class="mut">(${d.drawn})</span>` : ''}</h3><div id="drw" class="drw">${d.drawn ? '<p class="mut">Загружаю…</p>' : '<p class="mut">Рисунков пока нет.</p>'}</div>
+        ${d.invited && d.invited.length ? `<h3 style="margin-top:18px">Кого привёл</h3>${d.invited.map(f => `<a class="pill" href="#user:${f.id}">${esc(f.name)}</a>`).join(' ')}` : ''}</div></div>
     <div class="row2"><div class="card"><h3>Что делал (последние 300 событий)</h3><div class="list">${d.events.map(e => `<div class="ev"><span class="t">${dt(e.ts)}</span><span></span><span>${evText(e)}</span></div>`).join('') || '<p class="mut">Событий пока нет — они пишутся с этого обновления.</p>'}</div></div>
     <div class="card"><h3>Игры с друзьями</h3>${d.stats.map(s => `<span class="pill">${esc(gname(s.game))}: ${s.games} (побед ${s.wins})</span>`).join(' ') || '<p class="mut">—</p>'}
       <h3 style="margin-top:18px">Друзья</h3>${d.friends.map(f => `<a class="pill" href="#user:${f.id}">${esc(f.name)}</a>`).join(' ') || '<p class="mut">—</p>'}
       <h3 style="margin-top:18px">Briz по дням</h3><div class="tbl" style="max-height:420px"><table><thead><tr><th>День</th><th>Источник</th><th class="n">Раз</th><th class="n">Briz</th></tr></thead><tbody>
       ${d.briz.map(b => `<tr><td>${esc(b.day || '—')}</td><td>${esc(gname(b.src))}</td><td class="n">${b.n}</td><td class="n">${b.sum}</td></tr>`).join('')}</tbody></table></div></div></div>`;
   $('#bk').onclick = () => go('users');
+  if (d.drawn) api('drawings?uid=' + encodeURIComponent(u.id)).then(r => {
+    if (!document.getElementById('drw') || location.hash !== '#user:' + u.id) return; // уже открыли другого игрока
+    const COL = ['#1b1f2a', '#e53935', '#fb8c00', '#fdd835', '#43a047', '#1e88e5', '#8e24aa', '#6d4c41', '#ffffff'], WID = [5, 10, 20, 44];
+    $('#drw').innerHTML = r.items.map((x, i) => `<figure><canvas width="300" height="300" data-i="${i}"></canvas><figcaption>${esc(x.word)} · угадали ${x.guessed} · ${dt(x.ts)}</figcaption></figure>`).join('');
+    $('#drw').querySelectorAll('canvas').forEach(cv => { const ctx = cv.getContext('2d'), k = cv.width / 1000; ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
+      for (const sg of r.items[+cv.dataset.i].strokes) { const p = sg.p || []; ctx.strokeStyle = ctx.fillStyle = COL[sg.c] || COL[0]; ctx.lineWidth = (WID[sg.w] || 10) * k; ctx.lineCap = ctx.lineJoin = 'round';
+        if (p.length === 2) { ctx.beginPath(); ctx.arc(p[0] * k, p[1] * k, ctx.lineWidth / 2, 0, 6.283); ctx.fill(); continue; }
+        ctx.beginPath(); ctx.moveTo(p[0] * k, p[1] * k); for (let j = 2; j < p.length; j += 2) ctx.lineTo(p[j] * k, p[j + 1] * k); ctx.stroke(); } });
+  }).catch(() => {});
   let bal = null, gifts = [], pick = null;
   const gbtn = () => { const b = $('#gsend'), g = gifts.find(x => x.id === pick); b.disabled = !g; b.textContent = g ? `Отправить ${g.emoji} · ${g.stars} ⭐` : 'Выбери подарок'; };
   api('gift').then(d => {

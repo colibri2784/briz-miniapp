@@ -252,7 +252,7 @@ class Chess:
             return "badmove"
         now = time.time()
         if self.plies >= 2:  # первый ход белых и чёрных время не тратит — часы возвращаются к полному
-            self.clock[uid] -= now - self.turn_started
+            self.clock[uid] -= max(0.0, now - self.turn_started)  # после восстановления комнат turn_started может быть чуть в будущем
             if self.clock[uid] <= 0:
                 return self._flag(uid)
             self.clock[uid] += self.inc  # добавка за ход (например, 3+2)

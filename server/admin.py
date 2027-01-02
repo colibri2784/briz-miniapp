@@ -19,8 +19,9 @@ HERE = Path(__file__).resolve().parent
 COOKIE = "briz_adm"
 SESSION_SEC = 30 * 86400
 MSK = 3 * 3600
-EV_RE = {"open", "view", "end", "room", "share", "buy", "invite", "link", "tap"}
-EV_DAY_CAP = 600  # событий от одного игрока в день — больше не пишем (защита базы)
+EV_SERVER = {"open", "room", "rcreate", "rjoin", "rstart", "rquit", "rleave", "rclose", "again", "replay", "invite"}  # пишет только сервер
+EV_RE = EV_SERVER | {"view", "end", "share", "buy", "link", "tap", "click", "leave", "hide", "show", "prompt", "input", "err"}
+EV_DAY_CAP = 3000  # событий от одного игрока в день — больше не пишем (защита базы)
 
 S = {}  # db, hub, admins, secret, db_path
 _tokens = {}  # одноразовые ссылки: token -> (uid, срок)
@@ -80,11 +81,11 @@ def track(uid, ev, game=None, val=None):
     S["db"].execute("INSERT INTO events (ts, uid, ev, game, val) VALUES (?, ?, ?, ?, ?)", (int(time.time()), uid, ev, g, v))
 
 
-def on_client_event(uid, msg):
+def on_client_event(uid, msg, commit=True):
     """Событие из приложения: {t:'ev', e:'view'|'end'|'share'|..., g:'word', v:{...}}."""
     e = msg.get("e")
     g = msg.get("g")
-    if not isinstance(e, str) or e not in EV_RE or e in ("open", "room"):
+    if not isinstance(e, str) or e not in EV_RE or e in EV_SERVER:
         return
     if g is not None and not (isinstance(g, str) and g.replace("_", "").isalnum()):
         return
@@ -92,7 +93,8 @@ def on_client_event(uid, msg):
     if v is not None and not isinstance(v, (dict, str, int, float)):
         v = None
     track(uid, e, g, v)
-    S["db"].commit()
+    if commit:
+        S["db"].commit()
 
 
 SRC_RE = __import__("re").compile(r"^(s_[A-Za-z0-9_-]{1,40}|friend|room|aq)$")
@@ -346,7 +348,30 @@ async def user_detail(request):
         "gifts": [dict(zip(["ts", "ok", "text", "stars", "emoji"], r)) for r in q("SELECT ts, ok, text, stars, emoji FROM gifts WHERE uid = ? ORDER BY id DESC LIMIT 20", (uid,))],
         "friends": [dict(zip(["id", "name"], r)) for r in
                     q("SELECT f.to_id, COALESCE(u.nick, u.first_name) FROM friends f LEFT JOIN users u ON u.id = f.to_id WHERE f.from_id = ? AND f.status = 'ok'", (uid,))],
+        "play": _safe(lambda: [dict(zip(["ts", "mode", "kind", "data", "code"], r)) for r in
+                               q("SELECT ts, mode, kind, data, code FROM play_log WHERE uid = ? ORDER BY id DESC LIMIT 200", (uid,))]),
+        "drawn": _safe(lambda: q("SELECT COUNT(*) FROM drawings WHERE uid = ?", (uid,))[0][0]),
+        "invitedBy": _safe(lambda: dict(zip(["id", "name"], q("SELECT i.id, COALESCE(i.nick, i.first_name) FROM users u JOIN users i ON i.id = u.invited_by WHERE u.id = ?", (uid,))[0]))),
+        "invited": _safe(lambda: [dict(zip(["id", "name"], r)) for r in q("SELECT id, COALESCE(nick, first_name) FROM users WHERE invited_by = ? ORDER BY created_at DESC LIMIT 50", (uid,))]),
     })
+
+
+def _safe(f):
+    """Таблицы аналитики создаёт briz_server; если их ещё нет — просто пусто."""
+    try:
+        return f()
+    except (sqlite3.Error, IndexError):
+        return None
+
+
+async def drawings(request):
+    _need(request)
+    try:
+        uid = int(request.query.get("uid", ""))
+    except ValueError:
+        raise web.HTTPBadRequest()
+    rows = _safe(lambda: q("SELECT ts, word, strokes, guessed FROM drawings WHERE uid = ? ORDER BY id DESC LIMIT 8", (uid,))) or []
+    return web.json_response({"items": [{"ts": r[0], "word": r[1], "strokes": json.loads(r[2] or "[]"), "guessed": len(json.loads(r[3] or "[]"))} for r in rows]})
 
 
 async def feed(request):
@@ -610,3 +635,4 @@ def routes(app):
     app.router.add_get("/admin/api/gift", gift_info)
     app.router.add_post("/admin/api/gift", gift_send)
     app.router.add_get("/admin/api/gift/img", gift_img)
+    app.router.add_get("/admin/api/drawings", drawings)
