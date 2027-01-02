@@ -196,6 +196,9 @@ BETWEEN = 3.0                              # пауза между раунда�
 
 def load_words(folder):
     QUIZ.update(json.loads((folder.parent / "content" / "quiz.json").read_text(encoding="utf-8")))
+    qd = folder.parent / "content" / "qd_draw.json"
+    if qd.exists():
+        QD.update(json.loads(qd.read_text(encoding="utf-8")))
     for lang in langs.LANGS:
         order = (folder / f"{lang}.txt").read_text(encoding="utf-8").split()
         WORDS[lang] = set(order)
@@ -271,7 +274,8 @@ BOT_ID = -1  # шахматный бот — особый «игрок» без 
 # ---------- Бризик: честный тренировочный бот, пока друг не пришёл (2.01.2027) ----------
 # Играет средне (человек выигрывает чаще), ошибается и думает с разной скоростью; когда заходит человек — уходит.
 # За партии с ним не даются Briz, очки недели и рейтинг.
-TRAINER_MODES = ("quiz", "math", "anagram", "bomb", "chain")
+TRAINER_MODES = ("quiz", "math", "anagram", "bomb", "chain", "draw")
+QD = {}  # «Крокодил» для Бризика: язык -> слово -> несколько настоящих рисунков людей (Google Quick, Draw!, CC BY 4.0)
 TRAINER_WAIT = 15  # сколько секунд одному в комнате, прежде чем предложить Бризика
 TRAINER_NAME = {"ru": "🤖 Бризик", "uk": "🤖 Бризік"}
 TRAINER_SAY = {
@@ -566,6 +570,8 @@ class Hub:
         bot = room.get(BOT_ID)
         if not bot or not bot.alive or room.state != "play":
             return
+        if room.mode == "draw":
+            return await self.trainer_draw(room, now)
         s = getattr(room, "tskill", 0.5)
         if room.mode in SCORED:  # резинка: отстаёт человек — Бризик чуть слабеет, ведёт — чуть сильнее
             me = max((v for u, v in room.scores.items() if u != BOT_ID), default=0)
@@ -630,6 +636,57 @@ class Hub:
             await self.submit_scored(room, BOT_ID, room.answer)
         else:
             await self.submit(room, BOT_ID, plan["w"], room.turn_no)
+
+    async def trainer_draw(self, room, now):
+        """Крокодил с Бризиком: рисует настоящий рисунок человека кусочками (как рукой) или угадывает рисунок игрока."""
+        if room.between_until or not room.deadline:
+            return
+        s = getattr(room, "tskill", 0.5)
+        plan = getattr(room, "tplan", None)
+        if room.turn == BOT_ID:
+            if room.choices:  # выбирает слово
+                key = ("pick", room.round)
+                if not plan or plan["key"] != key:
+                    room.tplan = plan = {"key": key, "at": now + random.uniform(1.8, 3.5)}
+                if now >= plan["at"]:
+                    ok = [i for i, w in enumerate(room.choices) if w in QD.get(room.lang, {})]
+                    self.draw_pick(room, random.choice(ok) if ok else -1)
+                return
+            key = ("draw", room.round)
+            if not plan or plan["key"] != key:
+                variants = QD.get(room.lang, {}).get(room.answer) or []
+                chunks = []  # [(точки, последний кусок линии?)]
+                for stroke in (random.choice(variants) if variants else []):
+                    for i in range(0, len(stroke) - 2, 10):  # по 5–6 точек, с общей точкой — линия непрерывная
+                        chunks.append((stroke[i:i + 12], i + 12 >= len(stroke)))
+                room.tplan = plan = {"key": key, "q": chunks, "at": now + random.uniform(0.8, 1.6)}
+            while plan["q"] and now >= plan["at"]:
+                pts, last = plan["q"].pop(0)
+                if len(pts) >= 4 and len(room.strokes) < 1500:
+                    seg = {"p": pts, "c": 0, "w": 1, "s": False}
+                    room.strokes.append(seg)
+                    self.broadcast(room, dict(seg, t="stroke"))
+                plan["at"] += random.uniform(0.45, 0.9) if last else random.uniform(0.09, 0.16)
+            return
+        if room.choices or BOT_ID in room.guessed:  # рисует человек — Бризик угадывает
+            return
+        drawn = sum(len(sg.get("p", [])) for sg in room.strokes) // 2  # сколько точек нарисовано
+        key = ("guess", room.round)
+        if not plan or plan["key"] != key:
+            room.tplan = plan = {"key": key, "at": now + random.uniform(4, 7), "n": 0}
+        if now < plan["at"] or drawn < 25 or plan["n"] >= 7:
+            return  # пока почти ничего не нарисовано — смотрит
+        plan["n"] += 1
+        plan["at"] = now + random.uniform(3.5, 7.5)
+        p = min(0.9, (0.15 + 0.6 * s) * min(1.0, drawn / 140) + 0.15 * room.hint_n + 0.05 * plan["n"])
+        if random.random() < p:
+            await self.submit_scored(room, BOT_ID, room.answer)
+            return
+        near = list(DRAW_REL.get(room.lang, {}).get(room.answer, ()))
+        pool = near if near and random.random() < 0.5 else [w for w, _ in DRAW.get(room.lang, [])]
+        wrong = [w for w in pool if w != room.answer]
+        if wrong:
+            await self.submit_scored(room, BOT_ID, random.choice(wrong))
 
     def pick_fresh(self, room, kind, items, key):
         """Выбрать то, чего игроки комнаты ещё не видели (в прошлых партиях тоже); если новое кончилось — давно виденное."""
@@ -993,6 +1050,8 @@ class Hub:
             words = DRAW.get(room.lang) or DRAW.get("en") or [("кот", 1)]
             want = {"easy": (1,), "normal": (2,), "hard": (3,)}.get(room.level, (2,))  # каждый уровень — только свои слова (26.12)
             cands = [w for w, d in words if d in want and w not in room.drawn] or [w for w, _ in words if w not in room.drawn] or [w for w, _ in words]
+            if drawer.id == BOT_ID and QD.get(room.lang):  # рисует Бризик — только слова, для которых есть настоящие рисунки
+                cands = [w for w in QD[room.lang] if w not in room.drawn] or list(QD[room.lang])
             cands = self.pick_fresh(room, "draw", cands, lambda w: w)  # слова, которых эти игроки ещё не рисовали и не угадывали
             room.choices = random.sample(cands, min(3, len(cands)))
             room.drawn.update(room.choices)

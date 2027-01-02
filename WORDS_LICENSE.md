@@ -48,3 +48,10 @@ IP Geolocation by DB-IP (https://db-ip.com) — DB-IP Country Lite, CC BY 4.0. �
 - Английский: dwyl/english-words (words_alpha.txt), Unlicense — https://github.com/dwyl/english-words
 - Русский на сервере: полный словарь форм OpenCorpora через pymorphy3 (MIT) / pymorphy3-dicts-ru (CC BY-SA).
 - «Слово»: words5x.js — формы из 5 букв из OpenCorpora и FrequencyWords.
+
+## Рисунки Бризика в «Крокодиле»
+
+Рисунки, которые тренировочный бот Бризик рисует в «Крокодиле» (`server/content/qd_draw.json`), взяты из открытого набора
+[Quick, Draw! The Data](https://github.com/googlecreativelab/quickdraw-dataset) © Google LLC, лицензия
+[Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). Мы отобрали по 8 распознанных рисунков
+на слово и перевели координаты в формат холста Briz.
