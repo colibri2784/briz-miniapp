@@ -405,6 +405,8 @@ class Hub:
         self.hidden = set()   # uid, у кого приложение свёрнуто (приглашение тогда шлёт бот)
         self.on_close = None  # колбэк: комната закрылась (запомнить для «сыграть снова» и аналитики)
         self.is_reserved = None  # колбэк: код занят недавно закрытой комнатой
+        self.seen_get = None  # колбэк: (uids, kind) -> {ключ: когда видел} — что игроки уже видели (вопросы, слова)
+        self.seen_add = None  # колбэк: (uids, kind, ключ) — запомнить
         self.frozen = False   # сервер останавливается: игровые команды больше не принимаем
         self.on_ev = None     # колбэк: событие аналитики (uid, ev, game, val)
         self.on_play = None   # колбэк: содержимое игры (слова, ответы, чат, рисунки) — для аналитики
@@ -472,6 +474,36 @@ class Hub:
         self.rooms.update(data["rooms"])
         self.user_room.update({u: c for u, c in data["user_room"].items() if c in self.rooms})
         return len(data["rooms"])
+
+    def pick_fresh(self, room, kind, items, key):
+        """Выбрать то, чего игроки комнаты ещё не видели (в прошлых партиях тоже); если новое кончилось — давно виденное."""
+        uids = [p.id for p in room.alive() if p.id > 0 and p.id != BOT_ID]
+        cache = getattr(room, "seen_cache", None)
+        if cache is None or cache.get("_uids") != uids:
+            cache = {"_uids": uids}
+            if self.seen_get and uids:
+                try:
+                    for k in ("quiz", "draw", "ana"):
+                        cache[k] = self.seen_get(uids, k)
+                except Exception:  # noqa: BLE001 — без памяти просто выбираем случайно
+                    pass
+            room.seen_cache = cache
+        seen = cache.get(kind) or {}
+        fresh = [x for x in items if key(x) not in seen]
+        if fresh:
+            return fresh
+        old = sorted(items, key=lambda x: seen.get(key(x), 0))  # всё видели — берём самое давнее
+        return old[:max(3, len(old) // 10)]
+
+    def mark_seen(self, room, kind, k):
+        cache = getattr(room, "seen_cache", None)
+        if cache is not None:
+            cache.setdefault(kind, {})[k] = time.time()
+        if self.seen_add:
+            try:
+                self.seen_add([p.id for p in room.alive() if p.id > 0 and p.id != BOT_ID], kind, k)
+            except Exception:  # noqa: BLE001
+                pass
 
     def ev(self, uid, ev, game=None, val=None):
         if self.on_ev and uid and uid > 0:
@@ -787,6 +819,7 @@ class Hub:
             words = DRAW.get(room.lang) or DRAW.get("en") or [("кот", 1)]
             want = {"easy": (1,), "normal": (2,), "hard": (3,)}.get(room.level, (2,))  # каждый уровень — только свои слова (26.12)
             cands = [w for w, d in words if d in want and w not in room.drawn] or [w for w, _ in words if w not in room.drawn] or [w for w, _ in words]
+            cands = self.pick_fresh(room, "draw", cands, lambda w: w)  # слова, которых эти игроки ещё не рисовали и не угадывали
             room.choices = random.sample(cands, min(3, len(cands)))
             room.drawn.update(room.choices)
             room.turn, room.answer, room.strokes, room.guessed, room.hint_n, room.tries = drawer.id, "", [], {}, 0, {}
@@ -809,8 +842,10 @@ class Hub:
             if len(fit) < 10:  # мало вопросов такой темы/сложности — берём тему целиком, потом все
                 fit = [i for i, q in enumerate(qs) if tset is None or q.get("c") in tset] or list(range(len(qs)))
             free = [i for i in fit if i not in room.asked] or fit
-            i = random.choice(free)
+            qkey = lambda i: str(zlib.crc32(qs[i]["q"].encode()))
+            i = random.choice(self.pick_fresh(room, "quiz", free, qkey))  # вопросы, которых никто из игроков ещё не видел
             room.asked.add(i)
+            self.mark_seen(room, "quiz", qkey(i))
             q = qs[i]
             opts = list(q["a"])
             if room.level == "easy" and len(opts) > 3:  # лёгкий: на один неверный вариант меньше
@@ -824,7 +859,8 @@ class Hub:
                 cands = [w for w in cands[:900] if len(w) <= 6] or cands
             elif room.level == "hard":  # длинные или редкие слова
                 cands = [w for i, w in enumerate(cands) if len(w) >= 7 or (i > len(cands) // 2 and len(w) >= 6)] or cands
-            word = random.choice(cands)
+            word = random.choice(self.pick_fresh(room, "ana", cands, lambda w: w))
+            self.mark_seen(room, "ana", word)
             letters = list(word)
             for _ in range(10):
                 random.shuffle(letters)
@@ -888,6 +924,7 @@ class Hub:
         """«Крокодил»: художник выбрал слово (или время вышло) — начинаем рисовать."""
         word = room.choices[i] if 0 <= i < len(room.choices) else random.choice(room.choices)
         room.choices, room.answer = [], word
+        self.mark_seen(room, "draw", word)
         room.prompt = draw_mask(word, 0, f"{room.code}{room.round}")
         room.round_len = ROUND_TIME["draw"]
         room.deadline = time.time() + room.round_len

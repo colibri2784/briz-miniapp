@@ -1399,6 +1399,7 @@ def cleanup_analytics():
     db.execute("DELETE FROM closed_rooms WHERE ts < ?", (now - 3 * 86400,))
     db.execute("DELETE FROM play_log WHERE ts < ?", (now - 60 * 86400,))
     db.execute("DELETE FROM drawings WHERE ts < ?", (now - 60 * 86400,))
+    db.execute("DELETE FROM seen_items WHERE ts < ?", (now - 365 * 86400,))
     db.commit()
 
 
@@ -1447,7 +1448,26 @@ def on_play(room, uid, kind, data):
                    (now, room.code, room.mode, uid, kind, json.dumps(data, ensure_ascii=False)))
 
 
+# Что игрок уже видел в комнатах (вопросы викторины, слова Крокодила и Анаграмм) — чтобы реже повторялось (2.01.2027)
+db.execute("CREATE TABLE IF NOT EXISTS seen_items (uid INTEGER, kind TEXT, k TEXT, ts INTEGER, PRIMARY KEY (uid, kind, k)) WITHOUT ROWID")
+db.commit()
+
+
+def seen_get(uids, kind):
+    uids = [int(u) for u in uids][:8]
+    if not uids:
+        return {}
+    rows = db.execute(f"SELECT k, MAX(ts) FROM seen_items WHERE kind = ? AND uid IN ({','.join('?' * len(uids))}) GROUP BY k", (kind, *uids)).fetchall()
+    return {k: ts for k, ts in rows}
+
+
+def seen_add(uids, kind, k):
+    now = int(time.time())
+    db.executemany("INSERT OR REPLACE INTO seen_items (uid, kind, k, ts) VALUES (?, ?, ?, ?)", [(int(u), kind, str(k)[:60], now) for u in uids[:8]])
+
+
 hub.on_close, hub.on_play, hub.is_reserved = on_room_close, on_play, code_reserved
+hub.seen_get, hub.seen_add = seen_get, seen_add
 def on_hub_ev(uid, ev, game, val):
     admin.track(uid, ev, game, val)
     if ev == "rjoin" and isinstance(val, dict) and val.get("host") and val["host"] != uid:  # новичок зашёл по ссылке в комнату — его привёл хозяин
