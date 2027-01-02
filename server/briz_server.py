@@ -2524,6 +2524,11 @@ async def on_shutdown(app):
         log.info("saved %s rooms before shutdown", n)
     except Exception as e:  # noqa: BLE001
         log.warning("rooms save failed: %s", type(e).__name__)
+    for ws in list(hub.conns.values()):  # сами закрываем соединения — приложения сразу переподключатся к новому серверу
+        try:
+            await ws.close(code=1012, message=b"restart")
+        except Exception:  # noqa: BLE001
+            pass
 
 
 def main():
@@ -2544,7 +2549,7 @@ def main():
     app.on_startup.append(on_start)
     app.on_shutdown.append(on_shutdown)
     app.on_cleanup.append(on_stop)
-    web.run_app(app, host="127.0.0.1", port=PORT, access_log=None)
+    web.run_app(app, host="127.0.0.1", port=PORT, access_log=None, shutdown_timeout=3)  # не ждём минуту при перезапуске
 
 
 if __name__ == "__main__":
